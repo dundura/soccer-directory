@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useSession } from "next-auth/react";
 import { ShareButtons, VideoEmbed } from "@/components/profile-ui";
 
 function EmbedPlayer({ embedUrl, embedHtml }: { embedUrl?: string; embedHtml?: string }) {
@@ -35,12 +36,37 @@ interface Props {
     links?: Link[];
     slug?: string;
     id?: string | number;
+    videoOnTop?: boolean;
   };
+  podcastId?: string;
   pageUrl: string;
 }
 
-export function EpisodeLayout({ podcastSlug, podcastName, episode, pageUrl }: Props) {
-  const [videoOnTop, setVideoOnTop] = useState(false);
+export function EpisodeLayout({ podcastSlug, podcastName, episode, podcastId, pageUrl }: Props) {
+  const [videoOnTop, setVideoOnTop] = useState(!!episode.videoOnTop);
+  const [saving, setSaving] = useState(false);
+  const { data: session } = useSession();
+  const canEdit = !!session?.user;
+
+  // Saved per episode, so the order stays for every visitor (not just this browser).
+  async function toggleVideo() {
+    const next = !videoOnTop;
+    setVideoOnTop(next);
+    if (!podcastId || !episode.id) return;
+    setSaving(true);
+    try {
+      const res = await fetch("/api/podcast-topics", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "setEpisodeVideoPosition", podcastId, podcastSlug, episodeId: episode.id, videoOnTop: next }),
+      });
+      if (!res.ok) setVideoOnTop(!next);
+    } catch {
+      setVideoOnTop(!next);
+    } finally {
+      setSaving(false);
+    }
+  }
 
   const hasEmbed = !!(episode.embedUrl || episode.embedHtml);
 
@@ -81,10 +107,11 @@ export function EpisodeLayout({ podcastSlug, podcastName, episode, pageUrl }: Pr
         Topic: {episode.topicTitle}
       </p>
 
-      {hasEmbed && (
+      {hasEmbed && canEdit && (
         <div className="flex justify-end mb-4">
           <button
-            onClick={() => setVideoOnTop(v => !v)}
+            onClick={toggleVideo}
+            disabled={saving}
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted hover:text-primary border border-border rounded-full px-3 py-1.5 transition-colors"
           >
             {videoOnTop ? "▼ Move video below text" : "▲ Move video above text"}

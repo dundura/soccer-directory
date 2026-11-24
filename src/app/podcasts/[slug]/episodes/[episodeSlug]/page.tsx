@@ -82,7 +82,9 @@ export default async function EpisodePage({ params }: Props) {
                 links: episode.links,
                 slug: episode.slug,
                 id: episode.id,
+                videoOnTop: episode.videoOnTop,
               }}
+              podcastId={episode.podcastId}
               pageUrl={pageUrl}
             />
           </div>

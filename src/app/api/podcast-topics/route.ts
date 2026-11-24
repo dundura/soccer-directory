@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth";
 import {
   getPodcastTopics,
@@ -8,6 +9,7 @@ import {
   createPodcastEpisode,
   updatePodcastEpisode,
   deletePodcastEpisode,
+  setPodcastEpisodeVideoOnTop,
   getListingOwnerIdById,
   getUserByEmail,
 } from "@/lib/db";
@@ -96,6 +98,15 @@ export async function POST(req: Request) {
         embedUrl: body.embedUrl ?? null,
         embedHtml: body.embedHtml ?? null,
       });
+      return NextResponse.json({ success: true });
+    }
+
+    if (action === "setEpisodeVideoPosition") {
+      const { episodeId, videoOnTop } = body;
+      if (!episodeId) return NextResponse.json({ error: "Missing episodeId" }, { status: 400 });
+      const row = await setPodcastEpisodeVideoOnTop(episodeId, !!videoOnTop);
+      if (!row) return NextResponse.json({ error: "Episode not found" }, { status: 404 });
+      if (body.podcastSlug && row.slug) revalidatePath(`/podcasts/${body.podcastSlug}/episodes/${row.slug}`);
       return NextResponse.json({ success: true });
     }
 

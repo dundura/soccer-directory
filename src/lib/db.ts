@@ -4373,6 +4373,7 @@ export interface PodcastEpisode {
   embedHtml?: string;
   previewImage?: string;
   links?: PodcastEpisodeLink[];
+  videoOnTop?: boolean;
   sortOrder: number;
 }
 
@@ -4442,6 +4443,12 @@ export async function createPodcastEpisode(topicId: string, data: { title?: stri
   return id;
 }
 
+export async function setPodcastEpisodeVideoOnTop(id: string, videoOnTop: boolean): Promise<{ slug: string | null } | null> {
+  await sql`ALTER TABLE podcast_episodes ADD COLUMN IF NOT EXISTS video_on_top BOOLEAN`;
+  const rows = await sql`UPDATE podcast_episodes SET video_on_top = ${videoOnTop} WHERE id = ${id} RETURNING slug`;
+  return rows[0] ? { slug: (rows[0].slug as string) || null } : null;
+}
+
 export async function getPodcastEpisodeBySlug(episodeSlug: string): Promise<(PodcastEpisode & { podcastId: string; topicTitle: string }) | null> {
   let rows = await sql`SELECT e.*, t.podcast_id, t.title as topic_title FROM podcast_episodes e JOIN podcast_topics t ON t.id = e.topic_id WHERE e.slug = ${episodeSlug} LIMIT 1`;
   if (!rows[0]) rows = await sql`SELECT e.*, t.podcast_id, t.title as topic_title FROM podcast_episodes e JOIN podcast_topics t ON t.id = e.topic_id WHERE e.id = ${episodeSlug} LIMIT 1`;
@@ -4453,6 +4460,7 @@ export async function getPodcastEpisodeBySlug(episodeSlug: string): Promise<(Pod
     embedUrl: e.embed_url as string | undefined, embedHtml: e.embed_html as string | undefined,
     previewImage: e.preview_image as string | undefined,
     links: e.links ? (typeof e.links === 'string' ? JSON.parse(e.links) : e.links) : undefined,
+    videoOnTop: e.video_on_top === true,
     sortOrder: e.sort_order as number, podcastId: e.podcast_id as string, topicTitle: e.topic_title as string,
   };
 }
