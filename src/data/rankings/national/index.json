@@ -1,0 +1,19 @@
+{
+  "source": "National Youth Soccer Rankings (usysrankings.com)",
+  "fetchedAt": "2026-11-29T19:13:53.177Z",
+  "updated": "November 25, 2026 at 5:39 PM EST",
+  "tables": {
+    "boys-u13": 1248,
+    "boys-u14": 1280,
+    "boys-u15": 793,
+    "boys-u16": 831,
+    "boys-u17": 792,
+    "boys-u19": 821,
+    "girls-u13": 838,
+    "girls-u14": 855,
+    "girls-u15": 559,
+    "girls-u16": 573,
+    "girls-u17": 498,
+    "girls-u19": 565
+  }
+}
