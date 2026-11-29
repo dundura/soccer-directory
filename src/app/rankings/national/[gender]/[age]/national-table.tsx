@@ -6,15 +6,6 @@ import type { RankedTeam } from '@/lib/usys-rankings';
 
 const SIZES = [25, 50, 100, 250, 500, 0] as const; // 0 = all
 
-function Move({ team }: { team: RankedTeam }) {
-  if (team.isNew) return <span className="text-xs font-bold text-blue-600">NEW</span>;
-  if (!team.move) return <span className="text-slate-300">—</span>;
-  return team.move > 0 ? (
-    <span className="text-xs font-bold text-emerald-600">▲{team.move}</span>
-  ) : (
-    <span className="text-xs font-bold text-red-500">▼{-team.move}</span>
-  );
-}
 
 function Logo({ team }: { team: RankedTeam }) {
   const [err, setErr] = useState(false);
@@ -71,9 +62,8 @@ export function NationalTable({ teams }: { teams: RankedTeam[] }) {
       </div>
 
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm" role="table" aria-label="Team rankings">
-        <div role="row" className="grid grid-cols-[2.5rem_2.5rem_1fr_4.5rem] items-center gap-x-3 border-b border-slate-200 bg-slate-50 px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-slate-500 md:grid-cols-[2.5rem_3rem_1fr_4rem_5.5rem_4rem_5.5rem]">
+        <div role="row" className="grid grid-cols-[2.5rem_1fr_4.5rem] items-center gap-x-3 border-b border-slate-200 bg-slate-50 px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-slate-500 md:grid-cols-[2.5rem_1fr_4rem_5.5rem_4rem_5.5rem]">
           <span role="columnheader">Rk</span>
-          <span role="columnheader">Mv</span>
           <span role="columnheader">Team</span>
           <span role="columnheader" className="hidden md:block">State</span>
           <span role="columnheader" className="hidden md:block">W-L-T</span>
@@ -82,9 +72,8 @@ export function NationalTable({ teams }: { teams: RankedTeam[] }) {
         </div>
         {shown.map((t, i) => (
           <div key={t.id} role="row"
-            className={`grid grid-cols-[2.5rem_2.5rem_1fr_4.5rem] items-center gap-x-3 border-b border-slate-100 px-4 py-2.5 last:border-b-0 hover:bg-blue-50/60 md:grid-cols-[2.5rem_3rem_1fr_4rem_5.5rem_4rem_5.5rem] ${i % 2 ? 'bg-slate-50/50' : ''}`}>
+            className={`grid grid-cols-[2.5rem_1fr_4.5rem] items-center gap-x-3 border-b border-slate-100 px-4 py-2.5 last:border-b-0 hover:bg-blue-50/60 md:grid-cols-[2.5rem_1fr_4rem_5.5rem_4rem_5.5rem] ${i % 2 ? 'bg-slate-50/50' : ''}`}>
             <RankBadge rank={t.rank} />
-            <Move team={t} />
             <div className="flex min-w-0 items-center gap-3">
               <Logo team={t} />
               <div className="min-w-0">
