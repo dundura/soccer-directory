@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import Link from 'next/link';
 import type { RankedTeam } from '@/lib/usys-rankings';
 
 const SIZES = [25, 50, 100, 250, 500, 0] as const; // 0 = all
@@ -87,7 +88,7 @@ export function NationalTable({ teams }: { teams: RankedTeam[] }) {
             <div className="flex min-w-0 items-center gap-3">
               <Logo team={t} />
               <div className="min-w-0">
-                <div className="truncate text-sm font-bold text-slate-900">{t.name}</div>
+                <Link href={`/rankings/teams/${t.id}`} className="block truncate text-sm font-bold text-slate-900 hover:text-blue-600 hover:underline">{t.name}</Link>
                 <div className="truncate text-xs text-slate-500">
                   {t.club}
                   <span className="md:hidden"> · {t.state} · {t.w}-{t.l}-{t.t}</span>

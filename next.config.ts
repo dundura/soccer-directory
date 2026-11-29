@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  outputFileTracingIncludes: {
+    "/rankings/teams/[id]": ["./src/data/rankings/**/*"],
+  },
   async redirects() {
     return [
       { source: "/shop/:slug", destination: "/gear/:slug", permanent: true },
