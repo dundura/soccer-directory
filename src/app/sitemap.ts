@@ -8,6 +8,7 @@ import {
   getServiceSlugs, getSoccerBookSlugs, getPhotoVideoServiceSlugs,
   getTrainingAppSlugs, getBlogSlugs, getEbookSlugs, getGiveawaySlugs,
 } from "@/lib/db";
+import { AGES, GENDERS, loadNational } from "@/lib/usys-rankings";
 
 const BASE = "https://www.soccer-near-me.com";
 
@@ -42,6 +43,32 @@ const STATIC_PAGES: MetadataRoute.Sitemap = [
   })),
 ];
 
+// National rankings: one page per gender/age, plus a page for every ranked team.
+async function rankingsPages(): Promise<MetadataRoute.Sitemap> {
+  const pages: MetadataRoute.Sitemap = [];
+  for (const gender of GENDERS) {
+    for (const age of AGES) {
+      pages.push({
+        url: `${BASE}/rankings/national/${gender}/${age}`,
+        lastModified: new Date(),
+        changeFrequency: "weekly",
+        priority: 0.7,
+      });
+      try {
+        for (const t of await loadNational(gender, age)) {
+          pages.push({
+            url: `${BASE}/rankings/teams/${t.id}`,
+            lastModified: new Date(),
+            changeFrequency: "weekly",
+            priority: 0.6,
+          });
+        }
+      } catch {}
+    }
+  }
+  return pages;
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [
     clubSlugs, teamSlugs, trainerSlugs, consultantSlugs,
@@ -60,6 +87,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     slugs(getServiceSlugs), slugs(getSoccerBookSlugs), slugs(getPhotoVideoServiceSlugs),
     slugs(getTrainingAppSlugs), slugs(getBlogSlugs), slugs(getEbookSlugs), slugs(getGiveawaySlugs),
   ]);
+  const rankings = await rankingsPages();
 
   return [
     ...STATIC_PAGES,
@@ -90,5 +118,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...listing("blogs", blogSlugs),
     ...listing("ebooks", ebookSlugs),
     ...listing("giveaways", giveawaySlugs),
+    ...rankings,
   ];
 }
