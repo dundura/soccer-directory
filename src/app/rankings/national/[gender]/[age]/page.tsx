@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { AGES, GENDERS, ageLabel, genderLabel, isAge, isGender, loadIndex, loadNational } from '@/lib/usys-rankings';
+import { AGES, FREE_ROWS, GENDERS, ageLabel, genderLabel, isAge, isGender, loadIndex, loadNational } from '@/lib/usys-rankings';
 import { NationalTable } from './national-table';
 
 type Params = { gender: string; age: string };
@@ -72,7 +72,7 @@ export default async function NationalRankingsPage({ params }: { params: Promise
       </section>
 
       <div className="mx-auto max-w-6xl px-4 py-8">
-        <NationalTable teams={teams} />
+        <NationalTable preview={teams.slice(0, FREE_ROWS)} total={teams.length} gender={gender} age={age} />
         <p className="mt-4 text-xs text-slate-500">Rankings by National Youth Soccer Rankings.</p>
       </div>
     </div>

@@ -6,6 +6,8 @@ import path from 'node:path';
 
 export const AGES = ['u13', 'u14', 'u15', 'u16', 'u17', 'u19'] as const;
 export const GENDERS = ['boys', 'girls'] as const;
+// Rows anyone can see on a national table; the rest needs a free account.
+export const FREE_ROWS = 25;
 export type Age = (typeof AGES)[number];
 export type Gender = (typeof GENDERS)[number];
 

@@ -3,6 +3,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/rankings/teams/[id]": ["./src/data/rankings/**/*"],
+    "/api/rankings/national": ["./src/data/rankings/national/**/*"],
   },
   async redirects() {
     return [

@@ -1,11 +1,11 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { signIn, useSession } from 'next-auth/react';
 import type { RankedTeam } from '@/lib/usys-rankings';
 
 const SIZES = [25, 50, 100, 250, 500, 0] as const; // 0 = all
-
 
 function Logo({ team }: { team: RankedTeam }) {
   const [err, setErr] = useState(false);
@@ -32,33 +32,126 @@ function RankBadge({ rank }: { rank: number }) {
   return <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-extrabold ${cls}`}>{rank}</div>;
 }
 
-export function NationalTable({ teams }: { teams: RankedTeam[] }) {
+// Free account form shown under the Top 25. Creates the account (or signs in) without leaving the page.
+function UnlockCard({ total }: { total: number }) {
+  const [mode, setMode] = useState<'signup' | 'login'>('signup');
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError('');
+    try {
+      if (mode === 'signup') {
+        const res = await fetch('/api/auth/signup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, password }),
+        });
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.error || 'Sign up failed');
+      }
+      const r = await signIn('credentials', { email, password, redirect: false });
+      if (r?.error) throw new Error(mode === 'login' ? 'Invalid email or password' : 'Account created. Please sign in.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Something went wrong');
+    }
+    setBusy(false);
+  }
+
+  const input = 'h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none focus:border-blue-400';
+  return (
+    <div id="unlock-rankings" className="border-t border-slate-200 bg-[linear-gradient(180deg,#F8FAFC,#EEF4FF)] px-4 py-10">
+      <div className="mx-auto max-w-md text-center">
+        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#0B2545] text-xl text-white" aria-hidden>🔒</div>
+        <h2 className="text-xl font-extrabold text-slate-900">See all {total.toLocaleString()} ranked teams</h2>
+        <p className="mt-1 text-sm text-slate-600">
+          Create a free account to unlock the full rankings, search for any team and see where your club stands.
+        </p>
+        <form onSubmit={submit} className="mt-5 space-y-3 text-left">
+          {mode === 'signup' && (
+            <input className={input} value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" aria-label="Your name" required autoComplete="name" />
+          )}
+          <input className={input} type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" aria-label="Email" required autoComplete="email" />
+          <input className={input} type="password" value={password} onChange={(e) => setPassword(e.target.value)}
+            placeholder={mode === 'signup' ? 'Password (min. 6 characters)' : 'Password'} aria-label="Password" required
+            minLength={mode === 'signup' ? 6 : undefined} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} />
+          {error && <p className="text-sm font-semibold text-red-600">{error}</p>}
+          <button type="submit" disabled={busy}
+            className="h-11 w-full rounded-lg bg-[#DC373E] text-sm font-bold text-white hover:bg-[#c42f35] disabled:opacity-60">
+            {busy ? 'Please wait...' : mode === 'signup' ? 'Create Free Account' : 'Sign In'}
+          </button>
+        </form>
+        <p className="mt-3 text-sm text-slate-600">
+          {mode === 'signup' ? 'Already have an account? ' : 'New here? '}
+          <button type="button" onClick={() => { setMode(mode === 'signup' ? 'login' : 'signup'); setError(''); }}
+            className="font-bold text-blue-600 hover:underline">
+            {mode === 'signup' ? 'Sign in' : 'Create a free account'}
+          </button>
+        </p>
+        <p className="mt-2 text-xs text-slate-400">Free forever. No credit card.</p>
+      </div>
+    </div>
+  );
+}
+
+export function NationalTable({ preview, total, gender, age }: { preview: RankedTeam[]; total: number; gender: string; age: string }) {
+  const { status } = useSession();
+  const signedIn = status === 'authenticated';
+  const [full, setFull] = useState<RankedTeam[] | null>(null);
   const [size, setSize] = useState<number>(100);
   const [q, setQ] = useState('');
 
+  // Signed in: fetch the whole table once.
+  useEffect(() => {
+    if (!signedIn || full) return;
+    let off = false;
+    fetch(`/api/rankings/national?gender=${gender}&age=${age}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => { if (!off && j?.teams) setFull(j.teams); })
+      .catch(() => {});
+    return () => { off = true; };
+  }, [signedIn, full, gender, age]);
+
+  const unlocked = signedIn && !!full;
+  const goUnlock = () => document.getElementById('unlock-rankings')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
   const shown = useMemo(() => {
+    if (!unlocked || !full) return preview;
     const term = q.trim().toLowerCase();
     const list = term
-      ? teams.filter((t) => `${t.name} ${t.club} ${t.state}`.toLowerCase().includes(term))
-      : teams;
+      ? full.filter((t) => `${t.name} ${t.club} ${t.state}`.toLowerCase().includes(term))
+      : full;
     return size ? list.slice(0, size) : list;
-  }, [teams, size, q]);
+  }, [unlocked, full, preview, size, q]);
 
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <div className="flex rounded-lg border border-slate-200 bg-white p-1">
-          {SIZES.map((s) => (
-            <button key={s} type="button" onClick={() => setSize(s)} aria-pressed={size === s}
-              className={`rounded-md px-3 py-1 text-xs font-bold ${size === s ? 'bg-[#0B2545] text-white' : 'text-slate-500 hover:text-slate-900'}`}>
-              {s ? `Top ${s}` : 'All'}
-            </button>
-          ))}
+          {SIZES.map((s) => {
+            const locked = !unlocked && s !== preview.length;
+            const active = unlocked ? size === s : s === preview.length;
+            return (
+              <button key={s} type="button" onClick={() => (locked ? goUnlock() : setSize(s))} aria-pressed={active}
+                title={locked ? 'Create a free account to unlock' : undefined}
+                className={`rounded-md px-3 py-1 text-xs font-bold ${active ? 'bg-[#0B2545] text-white' : 'text-slate-500 hover:text-slate-900'}`}>
+                {locked && <span aria-hidden className="mr-1">🔒</span>}{s ? `Top ${s}` : 'All'}
+              </button>
+            );
+          })}
         </div>
-        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search teams, clubs or states"
+        <input type="search" value={q} onChange={(e) => setQ(e.target.value)}
+          onFocus={() => { if (!unlocked && status === 'unauthenticated') goUnlock(); }}
+          readOnly={!unlocked}
+          placeholder={unlocked ? 'Search teams, clubs or states' : '🔒 Sign in to search all teams'}
           aria-label="Search teams, clubs or states"
           className="h-9 min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none focus:border-blue-400 sm:max-w-xs" />
-        <span className="ml-auto text-xs text-slate-500">{shown.length} / {teams.length} shown</span>
+        <span className="ml-auto text-xs text-slate-500">{shown.length} / {total} shown</span>
       </div>
 
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm" role="table" aria-label="Team rankings">
@@ -90,7 +183,9 @@ export function NationalTable({ teams }: { teams: RankedTeam[] }) {
             <span className="text-right font-mono text-sm font-bold text-slate-900">{t.rating.toFixed(2)}</span>
           </div>
         ))}
-        {!shown.length && <div className="px-4 py-10 text-center text-sm text-slate-500">No teams match your search.</div>}
+        {unlocked && !shown.length && <div className="px-4 py-10 text-center text-sm text-slate-500">No teams match your search.</div>}
+        {signedIn && !full && <div className="px-4 py-6 text-center text-sm text-slate-500">Loading the full rankings…</div>}
+        {status === 'unauthenticated' && total > preview.length && <UnlockCard total={total} />}
       </div>
     </div>
   );
