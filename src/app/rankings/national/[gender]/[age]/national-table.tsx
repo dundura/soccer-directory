@@ -50,7 +50,7 @@ function UnlockCard({ total }: { total: number }) {
         const res = await fetch('/api/auth/signup', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name, email, password }),
+          body: JSON.stringify({ name, email, password, from: window.location.pathname }),
         });
         const json = await res.json();
         if (!res.ok) throw new Error(json.error || 'Sign up failed');

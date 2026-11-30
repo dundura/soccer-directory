@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { getUserByEmail, createUser } from "@/lib/db";
+import { sendSignupEmails } from "@/lib/signup-emails";
 
 export async function POST(req: Request) {
   try {
-    const { email, password, name } = await req.json();
+    const { email, password, name, from } = await req.json();
 
     if (!email || !password || !name) {
       return NextResponse.json({ error: "All fields are required" }, { status: 400 });
@@ -22,6 +23,7 @@ export async function POST(req: Request) {
     const id = "u" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     const passwordHash = await bcrypt.hash(password, 10);
     await createUser(id, email, name, passwordHash);
+    await sendSignupEmails({ name, email }, typeof from === "string" ? from : undefined);
 
     return NextResponse.json({ success: true });
   } catch {
