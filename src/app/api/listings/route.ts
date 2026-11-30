@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth";
 import { notifyNewListing } from "@/lib/notifications";
+import { sendWelcomeForNewListing } from "@/lib/listing-welcome";
 import { getListingPath } from "@/lib/utils";
 import {
   getListingsByUserId,
@@ -242,6 +243,8 @@ export async function POST(req: Request) {
 
     // Send notifications (don't block the response)
     notifyNewListing(type, data, slug).catch(() => {});
+    // The owner's welcome goes out on its own now; awaited so the function is not frozen before it sends.
+    await sendWelcomeForNewListing(type, slug);
 
     return NextResponse.json({ success: true, slug });
   } catch (err) {

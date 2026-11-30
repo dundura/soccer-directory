@@ -249,6 +249,59 @@ export async function notifyListingFeatured(type: string, listingName: string, s
   }
 }
 
+/** The welcome in the same look as the coach onboarding emails: navy header, orange rule, tips card, orange button. */
+export function listingWelcomeHtml({ first, listingName, label, listingUrl, past = false }: { first: string; listingName: string; label: string; listingUrl: string; past?: boolean }) {
+  const tip = (n: number, title: string, text: string) => `
+    <tr>
+      <td width="40" valign="top" style="padding:0 0 18px;"><div style="width:30px;height:30px;line-height:30px;border-radius:15px;background:#F97316;color:#ffffff;font-weight:800;font-size:15px;text-align:center;">${n}</div></td>
+      <td valign="top" style="padding:3px 0 18px;font-size:15px;line-height:1.55;color:#0F3154;"><strong>${title}</strong><br/>${text}</td>
+    </tr>`;
+  return `
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f1f5f9;margin:0;">
+  <tr>
+    <td align="center" style="padding:28px 12px;">
+      <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" align="center" style="max-width:600px;width:100%;font-family:Arial,Helvetica,sans-serif;">
+        <tr>
+          <td bgcolor="#1e3a8a" style="background:#1e3a8a;background-color:#1e3a8a;background-image:linear-gradient(135deg,#1e3a8a,#2563eb);border-radius:16px 16px 0 0;padding:30px 36px;text-align:center;">
+            <div style="color:#bfdbfe;font-size:11px;font-weight:bold;letter-spacing:3px;margin-bottom:10px;">SOCCER NEAR ME</div>
+            <div style="color:#ffffff;font-size:26px;font-weight:800;line-height:1.25;">${past ? "Thanks for being on Soccer Near Me" : "You're live on Soccer Near Me"}</div>
+          </td>
+        </tr>
+        <tr>
+          <td style="background:#ffffff;border-top:5px solid #F97316;padding:30px 36px 8px;font-size:16px;line-height:1.65;color:#334155;">
+            <p style="margin:0 0 14px;">Hi ${first},</p>
+            <p style="margin:0 0 22px;">${past ? `Thanks for being on Soccer Near Me with <strong>${listingName}</strong>. Here are three quick ways to get more families to your listing.` : `Thanks for listing <strong>${listingName}</strong>. It's live on the site now.`}</p>
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto 26px;">
+              <tr>
+                <td align="center" bgcolor="#F97316" style="background-color:#F97316;border-radius:28px;">
+                  <a href="${listingUrl}" target="_blank" style="display:block;padding:15px 38px;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:28px;"><span style="color:#ffffff;">View your ${label.toLowerCase()}</span></a>
+                </td>
+              </tr>
+            </table>
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background:#F5F8FB;border-left:4px solid #DC373E;border-radius:4px;">
+              <tr><td style="padding:20px 22px 4px;">
+                <div style="font-size:12px;font-weight:bold;color:#64748b;letter-spacing:2px;margin:0 0 16px;">GET THE MOST OUT OF YOUR LISTING</div>
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
+                  ${tip(1, "Add photos and videos.", "They get far more views.")}
+                  ${tip(2, "Post often.", "Share news and updates on your listing. New posts help you show up on Google.")}
+                  ${tip(3, "Share it in our Facebook groups.", "Post your listing link with a short description.")}
+                </table>
+              </td></tr>
+            </table>
+          </td>
+        </tr>
+        <tr>
+          <td style="background:#ffffff;border-radius:0 0 16px 16px;padding:18px 36px 32px;font-size:16px;line-height:1.65;color:#334155;">
+            <p style="margin:0 0 18px;">If you have any questions, just reply to this email.</p>
+            <p style="margin:0;">The Soccer Near Me Team</p>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>`;
+}
+
 /**
  * The welcome an owner gets when Neil signs their listing off.
  *
@@ -279,30 +332,7 @@ export async function notifyListingWelcome(
       bcc: [NOTIFY_EMAIL],
       replyTo: NOTIFY_EMAIL,
       subject: `${listingName} is live on Soccer Near Me`,
-      html: `
-        <div style="font-family: sans-serif; max-width: 600px; color: #333;">
-          <h1 style="color: #1a365d; font-size: 22px; margin: 0 0 16px;">You are live on Soccer Near Me</h1>
-          <p style="font-size: 15px; line-height: 1.65; margin: 0 0 16px;">Hi ${first},</p>
-          <p style="font-size: 15px; line-height: 1.65; margin: 0 0 16px;">
-            Thanks for listing <strong>${listingName}</strong>. I have had a look through it and it is live on the site now.
-          </p>
-          <div style="text-align: center; margin: 26px 0;">
-            <a href="${listingUrl}" style="display: inline-block; padding: 14px 32px; background: #DC373E; color: #fff; text-decoration: none; border-radius: 10px; font-weight: bold; font-size: 15px;">View your ${label.toLowerCase()}</a>
-          </div>
-          <div style="background: #F5F8FB; border-left: 4px solid #DC373E; border-radius: 4px; padding: 18px 22px; margin: 0 0 20px;">
-            <p style="margin: 0 0 6px; font-size: 12px; font-weight: bold; color: #64748b; letter-spacing: 0.08em; text-transform: uppercase;">Worth doing next</p>
-            <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #1a365d;">
-              Add a photo and a fuller description &mdash; listings with both get opened far more often than ones without.
-            </p>
-          </div>
-          <p style="font-size: 15px; line-height: 1.65; margin: 0 0 16px;">
-            Anything you want changed, just reply to this email and I will sort it.
-          </p>
-          <p style="font-size: 15px; line-height: 1.65; margin: 0;">Neil<br/>
-            <span style="color: #666; font-size: 14px;">Soccer Near Me</span>
-          </p>
-        </div>
-      `,
+      html: listingWelcomeHtml({ first, listingName, label, listingUrl }),
     });
     return true;
   } catch (err) {

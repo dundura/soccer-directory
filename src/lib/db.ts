@@ -4909,3 +4909,11 @@ export async function getListingOwnerById(type: string, id: string): Promise<{ n
   const user = await getUserByEmail(email);
   return { name: (user?.name || "").trim(), email };
 }
+
+/** A listing's id from its slug, for steps that only know the slug (the welcome sent on create). */
+export async function getListingIdBySlug(type: string, slug: string): Promise<string | null> {
+  const table = TYPE_TO_TABLE[normalizeType(type)];
+  if (!table || !slug) return null;
+  const rows: Record<string, unknown>[] = await sql.query(`SELECT id FROM ${table} WHERE slug = $1 LIMIT 1`, [slug]);
+  return rows[0]?.id != null ? String(rows[0].id) : null;
+}
