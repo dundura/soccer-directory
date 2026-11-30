@@ -49,7 +49,8 @@ function welcomeHtml(first: string, backUrl: string, fromRankings: boolean) {
 }
 
 /**
- * Emails sent when someone creates an account: a welcome to them (BCC Neil) and a heads-up to Neil.
+ * Emails sent when someone creates an account: a heads-up to Neil, plus a welcome to them (BCC Neil)
+ * when they signed up from a rankings page.
  * Never throws: a failed email must not fail the sign-up.
  */
 export async function sendSignupEmails(user: { name: string; email: string }, from?: string) {
@@ -60,14 +61,18 @@ export async function sendSignupEmails(user: { name: string; email: string }, fr
   const first = (user.name || "").trim().split(/\s+/)[0] || "there";
 
   await Promise.allSettled([
-    resend.emails.send({
-      from: FROM,
-      to: [user.email],
-      bcc: [NOTIFY_EMAIL],
-      replyTo: NOTIFY_EMAIL,
-      subject: "Welcome to Soccer Near Me - your full rankings are unlocked",
-      html: welcomeHtml(first, backUrl, fromRankings),
-    }),
+    // The welcome email is about the rankings, so it only goes to people who
+    // signed up from a rankings page (Neil, 2026-11-30).
+    fromRankings
+      ? resend.emails.send({
+          from: FROM,
+          to: [user.email],
+          bcc: [NOTIFY_EMAIL],
+          replyTo: NOTIFY_EMAIL,
+          subject: "Welcome to Soccer Near Me - your full rankings are unlocked",
+          html: welcomeHtml(first, backUrl, fromRankings),
+        })
+      : Promise.resolve(),
     resend.emails.send({
       from: FROM,
       to: [NOTIFY_EMAIL],
