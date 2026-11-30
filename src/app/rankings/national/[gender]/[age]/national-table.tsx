@@ -1,11 +1,11 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { signIn, useSession } from 'next-auth/react';
 import type { RankedTeam } from '@/lib/usys-rankings';
 
-const SIZES = [25, 50, 100, 250, 500, 0] as const; // 0 = all
+const PER_PAGE = 25;
 
 function Logo({ team }: { team: RankedTeam }) {
   const [err, setErr] = useState(false);
@@ -65,7 +65,7 @@ function UnlockCard({ total }: { total: number }) {
 
   const input = 'h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none focus:border-blue-400';
   return (
-    <div id="unlock-rankings" className="border-t border-slate-200 bg-[linear-gradient(180deg,#F8FAFC,#EEF4FF)] px-4 py-10">
+    <div id="unlock-rankings" className="border-t border-slate-200 bg-white px-4 py-10">
       <div className="mx-auto max-w-md text-center">
         <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#0B2545] text-xl text-white" aria-hidden>🔒</div>
         <h2 className="text-xl font-extrabold text-slate-900">See all {total.toLocaleString()} ranked teams</h2>
@@ -103,7 +103,7 @@ export function NationalTable({ preview, total, gender, age }: { preview: Ranked
   const { status } = useSession();
   const signedIn = status === 'authenticated';
   const [full, setFull] = useState<RankedTeam[] | null>(null);
-  const [size, setSize] = useState<number>(100);
+  const [page, setPage] = useState(1);
   const [q, setQ] = useState('');
 
   // Signed in: fetch the whole table once.
@@ -119,39 +119,66 @@ export function NationalTable({ preview, total, gender, age }: { preview: Ranked
 
   const unlocked = signedIn && !!full;
   const goUnlock = () => document.getElementById('unlock-rankings')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  const topRef = useRef<HTMLDivElement>(null);
 
-  const shown = useMemo(() => {
+  const filtered = useMemo(() => {
     if (!unlocked || !full) return preview;
     const term = q.trim().toLowerCase();
-    const list = term
-      ? full.filter((t) => `${t.name} ${t.club} ${t.state}`.toLowerCase().includes(term))
-      : full;
-    return size ? list.slice(0, size) : list;
-  }, [unlocked, full, preview, size, q]);
+    return term ? full.filter((t) => `${t.name} ${t.club} ${t.state}`.toLowerCase().includes(term)) : full;
+  }, [unlocked, full, preview, q]);
+
+  // 25 teams per page. Signed out: page 1 only (the free Top 25); other pages lead to the sign-up form.
+  const pages = Math.max(1, Math.ceil((unlocked ? filtered.length : total) / PER_PAGE));
+  const current = Math.min(page, pages);
+  const shown = unlocked ? filtered.slice((current - 1) * PER_PAGE, current * PER_PAGE) : preview;
+  const from = shown.length ? (current - 1) * PER_PAGE + 1 : 0;
+  const to = (current - 1) * PER_PAGE + shown.length;
+
+  const goTo = (p: number) => {
+    if (!unlocked) { goUnlock(); return; }
+    setPage(Math.max(1, Math.min(pages, p)));
+    topRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  // Page buttons: first, last, and two either side of the current page, with … gaps.
+  const pageList: (number | '…')[] = [];
+  for (let p = 1; p <= pages; p++) {
+    if (p === 1 || p === pages || Math.abs(p - current) <= 2) pageList.push(p);
+    else if (pageList[pageList.length - 1] !== '…') pageList.push('…');
+  }
+
+  const pager = pages > 1 && (
+    <nav aria-label="Rankings pages" className="flex flex-wrap items-center justify-center gap-1 py-4">
+      <button type="button" onClick={() => goTo(current - 1)} disabled={unlocked && current === 1}
+        className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-600 hover:border-slate-300 disabled:opacity-40">
+        ‹ Prev
+      </button>
+      {pageList.map((p, i) => p === '…' ? (
+        <span key={`gap${i}`} className="px-1 text-slate-400">…</span>
+      ) : (
+        <button key={p} type="button" onClick={() => goTo(p)} aria-current={p === current ? 'page' : undefined}
+          title={!unlocked && p !== 1 ? 'Create a free account to unlock' : undefined}
+          className={`h-9 min-w-9 rounded-lg px-2 text-sm font-bold ${p === current ? 'bg-[#0B2545] text-white' : 'border border-slate-200 bg-white text-slate-600 hover:border-slate-300'}`}>
+          {!unlocked && p !== 1 ? <span aria-hidden className="text-xs">🔒</span> : null}{p}
+        </button>
+      ))}
+      <button type="button" onClick={() => goTo(current + 1)} disabled={unlocked && current === pages}
+        className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-600 hover:border-slate-300 disabled:opacity-40">
+        {!unlocked && <span aria-hidden className="mr-1 text-xs">🔒</span>}Next ›
+      </button>
+    </nav>
+  );
 
   return (
-    <div>
+    <div ref={topRef} className="scroll-mt-24">
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <div className="flex rounded-lg border border-slate-200 bg-white p-1">
-          {SIZES.map((s) => {
-            const locked = !unlocked && s !== preview.length;
-            const active = unlocked ? size === s : s === preview.length;
-            return (
-              <button key={s} type="button" onClick={() => (locked ? goUnlock() : setSize(s))} aria-pressed={active}
-                title={locked ? 'Create a free account to unlock' : undefined}
-                className={`rounded-md px-3 py-1 text-xs font-bold ${active ? 'bg-[#0B2545] text-white' : 'text-slate-500 hover:text-slate-900'}`}>
-                {locked && <span aria-hidden className="mr-1">🔒</span>}{s ? `Top ${s}` : 'All'}
-              </button>
-            );
-          })}
-        </div>
-        <input type="search" value={q} onChange={(e) => setQ(e.target.value)}
+        <input type="search" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }}
           onFocus={() => { if (!unlocked && status === 'unauthenticated') goUnlock(); }}
           readOnly={!unlocked}
           placeholder={unlocked ? 'Search teams, clubs or states' : '🔒 Sign in to search all teams'}
           aria-label="Search teams, clubs or states"
           className="h-9 min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none focus:border-blue-400 sm:max-w-xs" />
-        <span className="ml-auto text-xs text-slate-500">{shown.length} / {total} shown</span>
+        <span className="ml-auto text-xs text-slate-500">{from}–{to} of {(unlocked ? filtered.length : total).toLocaleString()} teams</span>
       </div>
 
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm" role="table" aria-label="Team rankings">
@@ -183,9 +210,10 @@ export function NationalTable({ preview, total, gender, age }: { preview: Ranked
             <span className="text-right font-mono text-sm font-bold text-slate-900">{t.rating.toFixed(2)}</span>
           </div>
         ))}
+        {unlocked && pager && <div className="border-t border-slate-200 bg-white">{pager}</div>}
         {unlocked && !shown.length && <div className="px-4 py-10 text-center text-sm text-slate-500">No teams match your search.</div>}
         {signedIn && !full && <div className="px-4 py-6 text-center text-sm text-slate-500">Loading the full rankings…</div>}
-        {status === 'unauthenticated' && total > preview.length && <UnlockCard total={total} />}
+        {status === 'unauthenticated' && total > preview.length && <><div className="border-t border-slate-200 bg-white">{pager}</div><UnlockCard total={total} /></>}
       </div>
     </div>
   );
