@@ -26,16 +26,20 @@ function welcomeHtml(first: string, backUrl: string, fromRankings: boolean) {
           <td style="background:#ffffff;border-top:5px solid #DC373E;padding:30px 36px 8px;font-size:16px;line-height:1.65;color:#334155;">
             <p style="margin:0 0 14px;">Hi ${esc(first)},</p>
             <p style="margin:0 0 22px;">Thanks for creating your free account. ${fromRankings ? "The full national rankings are now unlocked for you: every ranked team, U13 to U19, boys and girls, with search." : "You now have full access to the national youth soccer rankings: every ranked team, U13 to U19, boys and girls, with search."}</p>
-            <div style="text-align:center;margin:0 0 26px;">
-              <a href="${backUrl}" style="display:inline-block;padding:15px 38px;background:#DC373E;color:#ffffff;border-radius:28px;font-size:16px;font-weight:800;text-decoration:none;">See the full rankings</a>
-            </div>
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto 26px;">
+              <tr>
+                <td align="center" bgcolor="#DC373E" style="background-color:#DC373E;border-radius:28px;">
+                  <a href="${backUrl}" target="_blank" style="display:block;padding:15px 38px;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:28px;"><span style="color:#ffffff;">See the full rankings</span></a>
+                </td>
+              </tr>
+            </table>
             <p style="margin:0 0 22px;">You can also use Soccer Near Me to find clubs, camps, tryouts, trainers and tournaments near you.</p>
           </td>
         </tr>
         <tr>
           <td style="background:#ffffff;border-radius:0 0 16px 16px;padding:8px 36px 32px;font-size:16px;line-height:1.65;color:#334155;">
             <p style="margin:0 0 18px;">If you have any questions, just reply to this email.</p>
-            <p style="margin:0;">Neil<br/><span style="color:#64748b;font-size:14px;">Soccer Near Me</span></p>
+            <p style="margin:0;">The Soccer Near Me Team</p>
           </td>
         </tr>
       </table>
