@@ -51,6 +51,7 @@ export function ListingPostsSidebar({
   const [videoUrl, setVideoUrl] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [listingName, setListingName] = useState("");
+  const [visibleCount, setVisibleCount] = useState(3);
 
   useEffect(() => {
     setListingName(document.querySelector("h1")?.textContent || "");
@@ -180,7 +181,7 @@ export function ListingPostsSidebar({
 
       {/* Post links */}
       <div className="space-y-2 px-4 pb-3">
-        {posts.map((post) => {
+        {posts.slice(0, visibleCount).map((post) => {
           const plainBody = post.body.replace(/<[^>]*>/g, "").replace(/&[a-z#0-9]+;/gi, " ").trim();
           const excerpt = plainBody.length > 100 ? plainBody.slice(0, 97) + "..." : plainBody;
           const getVideoThumb = (url?: string) => {
@@ -245,6 +246,15 @@ export function ListingPostsSidebar({
           </div>
           );
         })}
+        {posts.length > visibleCount && (
+          <button
+            type="button"
+            onClick={() => setVisibleCount((n) => n + 3)}
+            className="w-full mt-1 py-2 rounded-xl border border-border text-xs font-bold text-primary hover:border-accent hover:text-accent transition-colors"
+          >
+            Show more posts ({posts.length - visibleCount} more)
+          </button>
+        )}
       </div>
 
       {posts.length === 0 && canManage && !showForm && (
