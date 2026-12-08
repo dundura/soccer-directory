@@ -1,4 +1,4 @@
-// Publishes "The Best Soccer Training App for Kids (2027)" to blog_posts.
+// Publishes "Soccer Training Apps for Kids: Quick Picks for Parents (2027)" to blog_posts.
 // Needs DATABASE_URL. Run from the repo root:
 //   npx vercel env pull .env.prod.local --environment=production --yes
 //   node scripts/insert-best-soccer-training-apps-2027-blog.js
@@ -15,53 +15,52 @@ const SLUG = 'best-soccer-training-apps-for-kids-2027';
 const SITE = 'https://www.soccer-near-me.com';
 const IMG = `${SITE}/blog/best-soccer-training-apps-2027`;
 const AST = 'https://www.anytime-soccer.com';
-const TITLE = 'The Best Soccer Training App for Kids (2027)';
+const TITLE = 'Soccer Training Apps for Kids: Quick Picks for Parents (2027)';
 const EXCERPT =
-  'How to pick a soccer training app your child will actually use at home, plus 7 top apps for ages 6 to 17 compared: Anytime Soccer Training, Performix, box-to-box, Techne Futbol, MOJO, Coerver, Beast Mode Soccer Plus and Train Effective.';
+  'A quick parent guide to 7 soccer training apps for kids: the age each one suits, what it costs and what equipment your child needs, so you can pick one in a few minutes.';
+const FULL_GUIDE = `${AST}/best-soccer-training-app-for-kids`;
 const COVER = `${IMG}/kids-soccer-training-app-2027.jpg`;
 
 const faqs = [
-  ['What is the best soccer training app for kids?',
-    'For kids roughly 6 to 17 training at home, look for short follow-along video sessions they can do alone with one ball. Anytime Soccer Training is built for exactly that, with 5,000+ follow-along videos and a free plan. Older, more advanced players may also like Techne Futbol, Beast Mode Soccer Plus or Train Effective.'],
-  ['What is the best free soccer training app?',
-    'Anytime Soccer Training has a Free Forever plan with dozens of free videos and a free 7-day training plan. MOJO also offers free drills and practice plans, and the Coerver Coaching app is free to download with a 7-day free trial of its subscription content.'],
-  ['Can kids train soccer by themselves?',
-    'Yes. With a ball and a small space, kids can build ball mastery, dribbling and first touch on their own. Follow-along videos help because they show exactly what to do and for how long.'],
-  ['How many minutes a day should my child train?',
-    'Our free plan is built around about 10 minutes a day. Short, consistent sessions beat occasional long ones.'],
-  ['Can coaches assign training to their team?',
-    'Yes. With Anytime Soccer Training, coaches assign homework and track who completed it. Team pricing is $10 per player per year.'],
-  ['What are good alternatives to DribbleUp?',
-    'If you want training without buying a special ball, follow-along apps like Anytime Soccer Training or Techne Futbol work with any regular soccer ball.'],
+  ['Which soccer training app is best for a younger child?',
+    'For younger kids, pick an app with short follow-along videos they can copy on their own with one ball. Anytime Soccer Training is made for ages 6 to 17. Some apps, like Performix (ages 8 to 18), start older, and others, like Train Effective, have longer sessions that suit teens.'],
+  ['How much do soccer training apps for kids cost?',
+    'It varies. Anytime Soccer Training has a free plan, and All Access is $9.89/month or $59.98/year. Beast Mode Soccer Plus lists $19.99/month on its website. MOJO offers free drills, and the Coerver Coaching app is free to download with a 7-day free trial. For other apps, check the App Store or Google Play for current prices.'],
+  ['What equipment does my child need?',
+    'For most apps, a ball, a phone or tablet and a small space are enough. Some apps ask for more: some Beast Mode Soccer Plus sessions call for cones, several balls or a goal.'],
+  ['Can I try an app before paying?',
+    'Yes, several have a free way in. Anytime Soccer Training has a free plan and a free 7-day training plan, MOJO has free drills, and Coerver Coaching has a 7-day free trial.'],
+  ['Where can I read a more detailed comparison?',
+    'Our full guide, The Best Soccer Training App for Kids (2027) on anytime-soccer.com, covers each app in more depth, including what to look for and which features matter most.'],
 ];
 
 const apps = [
-  { n: 2, id: 'performix', name: 'Performix', tag: 'Personalized daily sessions (ages 8 to 18)',
+  { n: 2, id: 'performix', age: '8 to 18', cost: 'Check the App Store or Google Play', need: 'A ball and a phone or tablet', name: 'Performix', tag: 'Personalized daily sessions (ages 8 to 18)',
     points: ['Built for young players ages 8 to 18', "Builds a fresh, personalized daily session around each player's age", 'Sessions run 15 to 30 minutes, so younger and older kids get different workloads'],
     bestFor: 'Families who want a new daily session picked for their child automatically.',
     keepInMind: 'It starts at age 8, so it is not aimed at the youngest players.',
     links: [['Visit Performix', 'https://performixsoccer.com']] },
-  { n: 3, id: 'box-to-box', name: 'box-to-box', tag: 'AI coach with rep tracking',
+  { n: 3, id: 'box-to-box', age: 'Not listed by the app', cost: 'Check Google Play', need: 'A ball and a phone', name: 'box-to-box', tag: 'AI coach with rep tracking',
     points: ['Drills players can run at home without a coach', 'AI coach gives coaching instructions during the session', 'Counts reps in real time, so players do not have to count'],
     bestFor: 'Players who train alone and want instant feedback on their reps.',
     keepInMind: 'Check what setup the AI rep tracking needs before the first session.',
     links: [['See box-to-box on Google Play', 'https://play.google.com/store/apps/details?id=de.streetkickers']] },
-  { n: 4, id: 'techne-futbol', name: 'Techne Futbol', tag: 'Guided sessions designed by pros', img: 'techne-futbol-app.jpg',
+  { n: 4, id: 'techne-futbol', age: 'Not listed by the app', cost: 'Check the App Store or Google Play', need: 'Just a ball', name: 'Techne Futbol', tag: 'Guided sessions designed by pros', img: 'techne-futbol-app.jpg',
     points: ['Soccer training app designed by pro players and coaches', 'Classes, guided sessions and training programs players do on their own with just a ball', 'Focus on touch, control, passing and shooting', 'Players can measure their progress in the app', 'Techne says 1,500+ clubs and programs have used it since 2017'],
     bestFor: 'Players who want guided solo sessions and a clear program to follow.',
     keepInMind: 'Check the current price in the App Store or Google Play before you subscribe.',
     links: [['Visit Techne Futbol', 'https://www.technefutbol.com']] },
-  { n: 5, id: 'mojo-and-coerver', name: 'MOJO and Coerver Coaching', tag: 'Free and free-trial options',
+  { n: 5, id: 'mojo-and-coerver', age: 'Coerver: 5 to 18. MOJO: made for youth coaches', cost: 'MOJO: free drills. Coerver: free download, 7-day free trial', need: 'A ball (MOJO plans are for team practices)', name: 'MOJO and Coerver Coaching', tag: 'Free and free-trial options',
     points: ['MOJO: hundreds of free youth soccer drills and practice plans, aimed mainly at coaches', 'MOJO: build age-appropriate practices at the tap of a button', 'Coerver Coaching: app aimed at players ages 5 to 18', 'Coerver Coaching: free to download, with a 7-day free trial of its player and coaching subscription content'],
     bestFor: 'Parent coaches and volunteers who want free drills and practice ideas.',
     keepInMind: 'MOJO is built mainly for coaches running team practices, not for kids training alone.',
     links: [['Visit MOJO', 'https://mojo.sport'], ['Visit Coerver Coaching', 'https://www.coerver.com']] },
-  { n: 6, id: 'beast-mode-soccer-plus', name: 'Beast Mode Soccer Plus', tag: 'Individual sessions for older players', img: 'beast-mode-soccer-plus-app.jpg',
+  { n: 6, id: 'beast-mode-soccer-plus', age: 'Older players', cost: '$19.99/month (listed on its website)', need: 'Some sessions need cones, several balls or a goal', name: 'Beast Mode Soccer Plus', tag: 'Individual sessions for older players', img: 'beast-mode-soccer-plus-app.jpg',
     points: ['100+ sessions covering footwork, passing, finishing, first touch and dribbling', '10 full training programs', 'Each session lists the equipment needed up front', 'Its website lists it at $19.99/month'],
     bestFor: 'Older, motivated players who have space and some equipment to train with.',
     keepInMind: 'Some sessions call for extras like cones, several balls or a goal, so check the equipment list first.',
     links: [['Visit Beast Mode Soccer', 'https://beastmodesoccer.com']] },
-  { n: 7, id: 'train-effective', name: 'Train Effective', tag: 'Pro-led academy for older players', img: 'train-effective-app.jpg',
+  { n: 7, id: 'train-effective', age: 'Teens and advanced players', cost: 'Free download, full access on Pro plans', need: 'Time for 20-to-60-minute sessions', name: 'Train Effective', tag: 'Pro-led academy for older players', img: 'train-effective-app.jpg',
     points: ['Calls itself a digital soccer academy', 'Step-by-step drills by position, plus fitness and recovery content', 'Training plans from 1 to 12 weeks and sessions of 20 to 60 minutes', 'Technical drills and an AI coach', 'Free to download, with full access on its Pro plans'],
     bestFor: 'Teens and advanced players who want longer sessions and position-specific work.',
     keepInMind: 'Sessions run 20 to 60 minutes, which can be a lot for younger kids.',
@@ -94,8 +93,8 @@ const appCard = (a) => `
   <section class="snm-app" id="${a.id}">
     <h3><span class="snm-num">${a.n}.</span> ${esc(a.name)}</h3>
     <span class="snm-pill">${esc(a.tag)}</span>
-    <ul class="snm-points">${a.points.map((pt) => `<li>${esc(pt)}</li>`).join('')}</ul>
-    <div class="snm-facts"><p><strong>Best for:</strong> ${esc(a.bestFor)}</p><p><strong>Keep in mind:</strong> ${esc(a.keepInMind)}</p></div>
+    <div class="snm-quick"><div><span>Age</span>${esc(a.age)}</div><div><span>Cost</span>${esc(a.cost)}</div><div><span>What you need</span>${esc(a.need)}</div></div>
+    <div class="snm-facts"><p><strong>Good for:</strong> ${esc(a.bestFor)}</p><p><strong>Heads up:</strong> ${esc(a.keepInMind)}</p></div>
     <p class="snm-links">${a.links.map(([label, href]) => `<a class="snm-visit" href="${href}" target="_blank" rel="nofollow noopener noreferrer">${esc(label)} &rarr;</a>`).join(' ')}</p>
     ${a.img ? `<figure class="snm-fig"><img src="${IMG}/${a.img}" alt="${esc(a.name)} app screens" width="1200" height="675" loading="lazy"><figcaption>Image: ${esc(a.name)}</figcaption></figure>` : ''}
   </section>`;
@@ -145,6 +144,17 @@ const content = `<script type="application/ld+json">${JSON.stringify(jsonLd)}</s
 .snm-points { list-style: none; padding: 0; margin: 0 0 14px; }
 .snm-points li { padding-left: 28px; position: relative; margin: 8px 0; color: #3c5068; }
 .snm-points li::before { content: '\\2713'; position: absolute; left: 0; color: #DC373E; font-weight: 800; }
+.snm-quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0 0 14px; }
+.snm-quick div { background: #ECF1F7; border-radius: 10px; padding: 10px 12px; font-size: .93rem; color: #0F3154; font-weight: 600; line-height: 1.45; }
+.snm-quick span { display: block; color: #DC373E; font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 2px; }
+.snm-table { width: 100%; border-collapse: collapse; font-size: .95rem; margin: 0 0 10px; }
+.snm-table th { background: #0F3154; color: #fff; text-align: left; padding: 10px 12px; }
+.snm-table td { padding: 10px 12px; border-bottom: 1px solid #E3E9F1; vertical-align: top; }
+.snm-table tr:nth-child(even) td { background: #F6F8FB; }
+.snm-table a { color: #0F3154; }
+.snm-tablewrap { overflow-x: auto; border-radius: 12px; border: 1px solid #E3E9F1; margin-bottom: 18px; }
+.snm-guide { background: #FDECEC; border-left: 6px solid #DC373E; border-radius: 12px; padding: 16px 20px; margin: 0 0 18px; }
+@media (max-width: 640px) { .snm-quick { grid-template-columns: 1fr; } }
 .snm-facts { background: #F6F8FB; border-radius: 10px; padding: 12px 16px; margin: 0 0 14px; }
 .snm-facts p { margin: 4px 0; }
 .snm-links { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -179,54 +189,44 @@ const content = `<script type="application/ld+json">${JSON.stringify(jsonLd)}</s
   <p class="snm-byline">By <strong>Sam Maxwell</strong>, Editor-in-Chief, Soccer Tech Magazine. Updated December 2026.</p>
 
   <div class="snm-answer">
-    <div class="snm-answer-label">The short answer</div>
-    <p>The best soccer training app for kids is one your child can use alone, at home, with only a ball, and will want to open again tomorrow. For most kids ages 6 to 17, that means <strong>short follow-along video sessions</strong> rather than drill libraries they have to sort out for themselves.</p>
+    <div class="snm-answer-label">Quick pick</div>
+    <p>Short on time? For kids ages 6 to 17 training at home with one ball, start with <strong>Anytime Soccer Training's free plan</strong>. Older, more advanced players who want longer sessions can also look at Train Effective or Beast Mode Soccer Plus.</p>
   </div>
+
+  <p class="snm-guide">This is the short version for busy parents. For the full comparison, read <a href="${FULL_GUIDE}">The Best Soccer Training App for Kids (2027)</a> on anytime-soccer.com.</p>
 
   <nav class="snm-toc" aria-label="Table of contents">
     <div class="snm-toc-title">In this guide</div>
     <ol>
-      <li><a href="#why-follow-along">Why follow-along videos work</a></li>
-      <li><a href="#what-to-look-for">What to look for in a soccer training app</a></li>
-      <li><a href="#top-apps">The top soccer training apps for kids</a>
+      <li><a href="#at-a-glance">The apps at a glance</a></li>
+      <li><a href="#quick-picks">Quick picks for parents</a>
         <ul>
           <li><a href="#anytime-soccer-training">1. Anytime Soccer Training</a></li>
           ${apps.map((a) => `<li><a href="#${a.id}">${a.n}. ${esc(a.name)}</a></li>`).join('\n          ')}
         </ul>
       </li>
-      <li><a href="#faq">Frequently asked questions</a></li>
+      <li><a href="#faq">Parent questions</a></li>
       <li><a href="#free-7-day-plan">Try it free for 7 days</a></li>
     </ol>
   </nav>
 
-  <h2 id="why-follow-along">Why Anytime Soccer Training is built around follow-along videos</h2>
-  <div class="snm-quote">
-    <p>Founder Neil Crawford had no soccer background when his two sons started in rec soccer. He trained them at home, and they went on to play at elite academies.</p>
-    <p>His biggest lesson was that kids don't need more drill ideas. They need someone to follow, step by step, for 10 minutes a day. That is what every Anytime Soccer Training video does.</p>
-  </div>
-  <div class="snm-highlight">Kids don't need more drill ideas. They need someone to follow.</div>
+  <h2 id="at-a-glance">The apps at a glance</h2>
+  <div class="snm-tablewrap"><table class="snm-table">
+    <thead><tr><th>App</th><th>Age</th><th>Cost</th><th>What you need</th></tr></thead>
+    <tbody>
+      <tr><td><a href="#anytime-soccer-training">Anytime Soccer Training</a></td><td>6 to 17</td><td>Free plan; All Access $9.89/month or $59.98/year</td><td>One ball and a small space</td></tr>
+      ${apps.map((a) => `<tr><td><a href="#${a.id}">${esc(a.name)}</a></td><td>${esc(a.age)}</td><td>${esc(a.cost)}</td><td>${esc(a.need)}</td></tr>`).join('\n      ')}
+    </tbody>
+  </table></div>
 
-  <h2 id="what-to-look-for">What to look for in a soccer training app for kids</h2>
-  <ul class="snm-checks">
-    <li><strong>Can they do it alone?</strong> Follow-along videos with timers work better than drill libraries for younger kids.</li>
-    <li><strong>Does it fit a small space?</strong> Look for sessions that work in a driveway, backyard or living room with one ball.</li>
-    <li><strong>Is there a plan?</strong> A structured program beats a pile of random videos.</li>
-    <li><strong>Will the coach see it?</strong> Apps that let a coach assign homework and track it keep kids consistent.</li>
-    <li><strong>What does it cost?</strong> Choose an app with a free way to try it first.</li>
-  </ul>
-
-  <h2 id="top-apps">The top soccer training apps for kids</h2>
+  <h2 id="quick-picks">Quick picks for parents</h2>
 
   <section class="snm-pick" id="anytime-soccer-training">
     <span class="snm-badge">Our pick</span>
     <h3><span class="snm-num">1.</span> Anytime Soccer Training</h3>
     <span class="snm-pill">Best for follow-along training at home (ages 6 to 17)</span>
-    <ul>
-      <li>5,000+ follow-along training videos with step-by-step demos and timers</li>
-      <li>Structured programs, so kids always know what to do next</li>
-      <li>Coaches can assign homework and track it for the whole team</li>
-      <li>Free Forever plan ($0, dozens of free videos). All Access is $9.89/month or $59.98/year. Teams are $10/player/year. See <a href="${AST}/pricing">pricing</a>.</li>
-    </ul>
+    <div class="snm-quick"><div><span>Age</span>6 to 17</div><div><span>Cost</span>Free plan; All Access $9.89/month or $59.98/year</div><div><span>What you need</span>One ball and a small space</div></div>
+    <div class="snm-facts"><p><strong>Good for:</strong> Kids who need someone to follow. Every session is a follow-along video with step-by-step demos and timers, from a library of 5,000+ videos.</p><p><strong>Coaches:</strong> Assign homework and see who completed it. Teams are $10/player/year. See <a href="${AST}/pricing">pricing</a>.</p></div>
     <a class="snm-btn" href="${AST}/free-soccer-drills-for-kids">Try the free 7-day plan &rarr;</a>
     <figure class="snm-fig" style="margin-top:16px"><img src="${IMG}/anytime-soccer-training-app.jpg" alt="Anytime Soccer Training app: follow-along training at home, 5,000+ training videos, coach homework tracking, free plan, best for ages 6 to 17" width="1672" height="941" loading="lazy"><figcaption>Image: Anytime Soccer Training</figcaption></figure>
   </section>
@@ -234,7 +234,9 @@ ${apps.map(appCard).join('\n')}
 
   <p class="snm-note"><strong>Looking for a coaching app instead?</strong> Apps for tryouts, scheduling and game stats are a different category. See our <a href="${AST}/blog/best-soccer-coaching-apps-2025">best soccer coaching apps</a> guide.</p>
 
-  <h2 id="faq">Frequently asked questions</h2>
+  <p class="snm-guide">Want more detail on each app? Read the full guide: <a href="${FULL_GUIDE}">The Best Soccer Training App for Kids (2027)</a>.</p>
+
+  <h2 id="faq">Parent questions</h2>
   ${faqs.map(([q, a]) => `<div class="snm-faq"><h3>${esc(q)}</h3><p>${esc(a)}</p></div>`).join('\n  ')}
 
   <div class="snm-final" id="free-7-day-plan">
@@ -249,7 +251,7 @@ ${apps.map(appCard).join('\n')}
       <div class="snm-about-label">About the author</div>
       <h2>Sam Maxwell</h2>
       <p class="snm-about-title">Editor-in-Chief, Soccer Tech Magazine</p>
-      <p style="margin:0">Sam Maxwell is the Editor-in-Chief of Soccer Tech Magazine and wrote this guide to the best soccer training apps for kids.</p>
+      <p style="margin:0">Sam Maxwell is the Editor-in-Chief of Soccer Tech Magazine and wrote this quick guide to soccer training apps for kids.</p>
     </div>
   </div>
 </div>`;
