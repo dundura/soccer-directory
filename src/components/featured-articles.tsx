@@ -1,10 +1,16 @@
 import { getBlogPosts, getBlogPostBySlug } from "@/lib/db";
 
-const PINNED_SLUG = "top-7-soccer-training-apps-train-smarter-at-home";
+const PINNED_SLUG = "best-soccer-training-apps-for-kids-2027";
+const FALLBACK_PINNED_SLUG = "top-7-soccer-training-apps-train-smarter-at-home";
 
 export async function FeaturedArticles() {
-  const [posts, pinned] = await Promise.all([getBlogPosts(), getBlogPostBySlug(PINNED_SLUG)]);
-  const others = posts.filter((p) => p.slug !== PINNED_SLUG);
+  const [posts, newPinned, oldPinned] = await Promise.all([
+    getBlogPosts(),
+    getBlogPostBySlug(PINNED_SLUG),
+    getBlogPostBySlug(FALLBACK_PINNED_SLUG),
+  ]);
+  const pinned = newPinned ?? oldPinned;
+  const others = posts.filter((p) => p.slug !== pinned?.slug);
   // Pick 2 random articles from the remaining posts
   const shuffled = others.sort(() => Math.random() - 0.5);
   const random2 = shuffled.slice(0, 2);
