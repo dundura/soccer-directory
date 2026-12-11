@@ -4,19 +4,30 @@ import { Resend } from "resend";
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 const NOTIFY_EMAIL = "neil@anytime-soccer.com";
 
-const BLOCKED_DOMAINS = ["soccerclubhq.com"];
+const BLOCKED_DOMAINS = ["soccerclubhq.com", "agent.qq.com"];
 const BLOCKED_EMAILS: string[] = [];
+const BLOCKED_PHRASES = ["calendariodellavvento", "calendario dell'avvento"];
 
 export async function POST(req: Request) {
   try {
-    const { name, email, subject, message } = await req.json();
+    const { name, email, subject, message, website } = await req.json();
+
+    // Honeypot: the hidden "website" field is invisible to people, so only bots fill it in
+    if (website) {
+      return NextResponse.json({ success: true }); // silently discard
+    }
 
     if (!name || !email || !subject || !message) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
     }
 
-    const domain = email.split("@")[1]?.toLowerCase();
-    if (BLOCKED_EMAILS.includes(email.toLowerCase()) || BLOCKED_DOMAINS.includes(domain)) {
+    const domain = email.split("@")[1]?.toLowerCase() ?? "";
+    const text = `${name} ${subject} ${message}`.toLowerCase();
+    if (
+      BLOCKED_EMAILS.includes(email.toLowerCase()) ||
+      BLOCKED_DOMAINS.some((d) => domain === d || domain.endsWith(`.${d}`)) ||
+      BLOCKED_PHRASES.some((p) => text.includes(p))
+    ) {
       return NextResponse.json({ success: true }); // silently discard
     }
 
