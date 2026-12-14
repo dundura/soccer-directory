@@ -1,12 +1,10 @@
+import { pageMeta } from "@/lib/og";
 import { getActiveFundraisers } from "@/lib/db";
 import type { Metadata } from "next";
 
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
-  title: "Fundraisers | Soccer Near Me",
-  description: "Support youth soccer teams and clubs. Browse active fundraisers and make a donation.",
-};
+export const metadata = pageMeta("/fundraiser", "Fundraisers | Soccer Near Me", "Support youth soccer teams and clubs. Browse active fundraisers and make a donation.");
 
 export default async function FundraisersPage() {
   const fundraisers = await getActiveFundraisers();

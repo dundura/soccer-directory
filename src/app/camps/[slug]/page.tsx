@@ -336,7 +336,7 @@ export default async function CampDetailPage({ params }: Props) {
                 <EditSectionLink ownerId={ownerId} listingType="camp" listingId={camp.id} />
               </div>
               <div className={`grid grid-cols-2 gap-2.5 ${videoUrl ? "mb-4" : ""}`}>
-                <PhotoGrid photos={campPhotos} alt="Camp photo" />
+                <PhotoGrid photos={campPhotos} alt={`${camp.name}${camp.city ? ` ${camp.city}` : ""} youth soccer, photo`} />
               </div>
               {videoUrl && <VideoEmbed url={videoUrl} />}
             </div>

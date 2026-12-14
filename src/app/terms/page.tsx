@@ -1,9 +1,7 @@
+import { pageMeta } from "@/lib/og";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = {
-  title: "Terms of Service | Soccer Near Me",
-  description: "Terms of service for Soccer Near Me — rules and guidelines for using our platform.",
-};
+export const metadata = pageMeta("/terms", "Terms of Service | Soccer Near Me", "Terms of service for Soccer Near Me — rules and guidelines for using our platform.");
 
 export default function TermsPage() {
   return (

@@ -20,7 +20,7 @@ export async function FeaturedArticles() {
   return (
     <div className="border-t border-border pt-6 mt-6">
       <div className="flex items-center justify-between mb-4">
-        <h3 className="font-[family-name:var(--font-display)] text-lg sm:text-xl font-extrabold text-primary uppercase tracking-tight">Featured Articles</h3>
+        <h2 className="font-[family-name:var(--font-display)] text-lg sm:text-xl font-extrabold text-primary uppercase tracking-tight">Featured Articles</h2>
         <a href="/blog" className="text-sm font-semibold text-accent hover:text-accent-hover transition-colors">View All &rarr;</a>
       </div>
       <div className="space-y-3">
@@ -41,7 +41,7 @@ export async function FeaturedArticles() {
               </div>
             </div>
             <div className="flex-1 min-w-0 p-3 sm:p-4 flex flex-col justify-center">
-              <h4 className="font-[family-name:var(--font-display)] text-base sm:text-lg font-extrabold text-primary uppercase tracking-tight leading-tight group-hover:text-accent transition-colors line-clamp-2">{post.title}</h4>
+              <h3 className="font-[family-name:var(--font-display)] text-base sm:text-lg font-extrabold text-primary uppercase tracking-tight leading-tight group-hover:text-accent transition-colors line-clamp-2">{post.title}</h3>
               <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
                 <span className="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold">{post.category}</span>
                 <span className="text-xs text-muted">{post.date} &middot; {post.readTime}</span>

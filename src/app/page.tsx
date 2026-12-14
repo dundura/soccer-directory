@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import {
   getClubs, getTeams, getTrainers, getCamps, getTournaments, getFutsalTeams, getBlogPosts,
   getPlayerProfiles, getTryouts, getSpecialEvents, getPodcasts, getYoutubeChannels,
@@ -13,6 +14,25 @@ import { SectionCarousel } from "@/components/section-carousel";
 import { ExpandableCategories } from "@/components/expandable-categories";
 
 export const revalidate = 3600;
+
+const HOME_TITLE = "Youth Soccer Clubs, Teams, Camps & Trainers | Soccer Near Me";
+const HOME_DESC = "The #1 directory for youth soccer. Find clubs, teams, private trainers, camps, and guest player opportunities near you. Powered by Anytime Soccer Training.";
+const HOME_IMAGE = "https://d2vm0l3c6tu9qp.cloudfront.net/soccer-directory/uploads/1774543421478-69mfuk.png";
+
+export const metadata: Metadata = {
+  title: HOME_TITLE,
+  description: HOME_DESC,
+  alternates: { canonical: "https://www.soccer-near-me.com/" },
+  openGraph: {
+    title: HOME_TITLE,
+    description: HOME_DESC,
+    url: "https://www.soccer-near-me.com/",
+    siteName: "Soccer Near Me",
+    images: [{ url: HOME_IMAGE, width: 1200, height: 630, type: "image/png" }],
+    type: "website",
+  },
+  twitter: { card: "summary_large_image", title: HOME_TITLE, description: HOME_DESC, images: [HOME_IMAGE] },
+};
 
 /* ── Helpers ──────────────────────────────────────────────── */
 

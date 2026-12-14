@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/og";
 import { Suspense } from "react";
 import { getBlogs, getBlogPosts, getMemberArticles } from "@/lib/db";
 import { BlogFilters } from "./filters";
@@ -5,10 +6,7 @@ import type { Metadata } from "next";
 
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
-  title: "Soccer Blogs | Soccer Near Me",
-  description: "Discover soccer blogs covering youth development, coaching, player development, college recruiting, and more.",
-};
+export const metadata = pageMeta("/blogs", "Soccer Blogs | Soccer Near Me", "Discover soccer blogs covering youth development, coaching, player development, college recruiting, and more.");
 
 export default async function BlogsPage() {
   const [blogs, blogPosts, memberArticles] = await Promise.all([getBlogs(), getBlogPosts(), getMemberArticles()]);

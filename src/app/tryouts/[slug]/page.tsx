@@ -46,7 +46,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!tryout) return {};
   const { ogMeta } = await import("@/lib/og");
 const plainDescription = tryout.description
-    ? tryout.description.replace(/<[^>]*>/g, " ").replace(/s+/g, " ").trim()
+    ? tryout.description.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim()
     : `Soccer tryout in ${tryout.city}, ${tryout.state}`;
     return ogMeta(
     `${tryout.name} | Soccer Tryout in ${tryout.city}, ${tryout.state}`,
@@ -345,7 +345,7 @@ export default async function TryoutDetailPage({ params }: Props) {
                 <EditSectionLink ownerId={ownerId} listingType="tryout" listingId={tryout.id} />
               </div>
               <div className={`grid grid-cols-2 gap-2.5 ${videoUrl ? "mb-4" : ""}`}>
-                <PhotoGrid photos={tryoutPhotos} alt="Tryout photo" />
+                <PhotoGrid photos={tryoutPhotos} alt={`${tryout.name}${tryout.city ? ` ${tryout.city}` : ""} youth soccer, photo`} />
               </div>
               {videoUrl && <VideoEmbed url={videoUrl} />}
             </div>

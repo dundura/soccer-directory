@@ -1,9 +1,7 @@
+import { pageMeta } from "@/lib/og";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy | Soccer Near Me",
-  description: "Privacy policy for Soccer Near Me — how we collect, use, and protect your information.",
-};
+export const metadata = pageMeta("/privacy", "Privacy Policy | Soccer Near Me", "Privacy policy for Soccer Near Me — how we collect, use, and protect your information.");
 
 export default function PrivacyPage() {
   return (

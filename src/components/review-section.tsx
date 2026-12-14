@@ -166,14 +166,14 @@ function ReviewSectionInner({ listingType, listingId }: { listingType: string; l
   return (
     <div className="bg-white rounded-2xl p-6 shadow-sm">
       <div className="flex items-center justify-between mb-3.5">
-        <h3 className="text-[15px] font-bold text-primary flex items-center gap-2">
+        <h2 className="text-[15px] font-bold text-primary flex items-center gap-2">
           Reviews
           {reviewCount > 0 && (
             <span className="text-sm font-normal text-muted">
               <Stars count={Math.round(avgRating)} size="text-sm" /> {avgRating} ({reviewCount} review{reviewCount !== 1 ? "s" : ""})
             </span>
           )}
-        </h3>
+        </h2>
         {isOwner && (
           <button
             onClick={() => setShowInvite(!showInvite)}
@@ -190,7 +190,7 @@ function ReviewSectionInner({ listingType, listingId }: { listingType: string; l
       {/* Invite Form (owner only) */}
       {showInvite && isOwner && (
         <div className="bg-surface rounded-xl p-4 mb-4">
-          <h4 className="text-sm font-bold text-primary mb-2">Invite Someone to Review</h4>
+          <h3 className="text-sm font-bold text-primary mb-2">Invite Someone to Review</h3>
           <p className="text-xs text-muted mb-3">Send an email invitation. Their review will be auto-approved.</p>
           <form onSubmit={handleInvite} className="flex flex-col sm:flex-row gap-2">
             <input
@@ -273,9 +273,9 @@ function ReviewSectionInner({ listingType, listingId }: { listingType: string; l
         </div>
       ) : canSubmit ? (
         <form onSubmit={handleSubmit} className="border-t border-border pt-4 space-y-3">
-          <h4 className="text-sm font-bold text-primary">
+          <h3 className="text-sm font-bold text-primary">
             {reviewToken ? "You've been invited to leave a review" : "Leave a Review"}
-          </h4>
+          </h3>
           <div className="grid grid-cols-2 gap-3">
             <input type="text" required value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" className={inputClass} />
             <select required value={role} onChange={(e) => setRole(e.target.value)} className={inputClass + " bg-white"}>

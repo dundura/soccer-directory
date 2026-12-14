@@ -40,7 +40,7 @@ export function ListingEventsSidebar({ listingType, listingId, listingSlug, owne
   return (
     <div className="bg-white rounded-2xl shadow-sm overflow-hidden">
       <div className="flex items-center justify-between px-4 pt-3.5 pb-2">
-        <h4 className="text-sm font-bold">Special Events</h4>
+        <p className="text-sm font-bold">Special Events</p>
         {isOwner && (
           <a href={`/event/new?type=${listingType}&id=${listingId}&slug=${encodeURIComponent(listingSlug)}`} className="text-[11px] font-semibold text-accent hover:text-accent-hover transition-colors">
             + Add Special Event

@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!service) return {};
   const { ogMeta } = await import("@/lib/og");
 const plainDescription = service.description
-    ? service.description.replace(/<[^>]*>/g, " ").replace(/s+/g, " ").trim()
+    ? service.description.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim()
     : `${service.category} by ${service.providerName}`;
     return ogMeta(
     `${service.name} | Products & Services | Soccer Near Me`,

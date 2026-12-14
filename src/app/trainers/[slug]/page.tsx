@@ -47,7 +47,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!trainer) return {};
   const { ogMeta } = await import("@/lib/og");
 const plainDescription = trainer.description
-    ? trainer.description.replace(/<[^>]*>/g, " ").replace(/s+/g, " ").trim()
+    ? trainer.description.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim()
     : `${trainer.specialty} trainer in ${trainer.serviceArea}`;
     return ogMeta(
     `${trainer.name} | Private Soccer Trainer in ${trainer.city}, ${trainer.state}`,
@@ -375,7 +375,7 @@ export default async function TrainerDetailPage({ params }: Props) {
                 <EditSectionLink ownerId={ownerId} listingType="trainer" listingId={trainer.id} />
               </div>
               <div className={`grid grid-cols-2 sm:grid-cols-3 gap-2.5 ${videoUrl ? "mb-4" : ""}`}>
-                <PhotoGrid photos={trainerPhotos} alt="Trainer photo" />
+                <PhotoGrid photos={trainerPhotos} alt={`${trainer.name}${trainer.city ? ` ${trainer.city}` : ""} youth soccer, photo`} />
               </div>
               {videoUrl && <VideoEmbed url={videoUrl} />}
             </div>

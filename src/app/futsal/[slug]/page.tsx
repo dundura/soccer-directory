@@ -45,7 +45,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!team) return {};
   const { ogMeta } = await import("@/lib/og");
 const plainDescription = team.description
-    ? team.description.replace(/<[^>]*>/g, " ").replace(/s+/g, " ").trim()
+    ? team.description.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim()
     : `${team.level} futsal team for ${team.ageGroup} ${team.gender} in ${team.city}, ${team.state}`;
     return ogMeta(
     `${team.name} | Futsal Team in ${team.city}, ${team.state}`,

@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/og";
 import { Suspense } from "react";
 import { getGuestOpportunities } from "@/lib/db";
 import { PageHeader } from "@/components/ui";
@@ -6,10 +7,7 @@ import type { Metadata } from "next";
 
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
-  title: "Guest Player Opportunities | Soccer Near Me",
-  description: "Find guest player opportunities for tournaments and showcases. Get exposure without switching clubs.",
-};
+export const metadata = pageMeta("/guest-play", "Guest Player Opportunities | Soccer Near Me", "Find guest player opportunities for tournaments and showcases. Get exposure without switching clubs.");
 
 function isExpired(dateStr: string): boolean {
   // Try to extract a date from common formats like "June 15-18, 2026", "March 15, 2026", "03/15/2026"

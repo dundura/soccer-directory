@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/og";
 import { getPlayersWithHighlightVideos } from "@/lib/db";
 import { VideoEmbed } from "@/components/profile-ui";
 import { Badge } from "@/components/ui";
@@ -7,10 +8,7 @@ import type { HighlightVideo } from "@/lib/types";
 
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
-  title: "Player Highlights | Soccer Near Me",
-  description: "Watch highlight videos from youth soccer players across the country.",
-};
+export const metadata = pageMeta("/players/highlights", "Player Highlights | Soccer Near Me", "Watch highlight videos from youth soccer players across the country.");
 
 export default async function PlayerHighlightsPage() {
   const players = await getPlayersWithHighlightVideos();

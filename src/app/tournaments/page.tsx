@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/og";
 import { Suspense } from "react";
 import { getTournaments } from "@/lib/db";
 import { PageHeader } from "@/components/ui";
@@ -6,10 +7,7 @@ import type { Metadata } from "next";
 
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
-  title: "Soccer Tournaments | Soccer Near Me",
-  description: "Find youth soccer tournaments near you. Browse by level, age group, format, and location.",
-};
+export const metadata = pageMeta("/tournaments", "Soccer Tournaments | Soccer Near Me", "Find youth soccer tournaments near you. Browse by level, age group, format, and location.");
 
 export default async function TournamentsPage() {
   const tournaments = await getTournaments();

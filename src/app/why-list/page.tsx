@@ -1,9 +1,7 @@
+import { pageMeta } from "@/lib/og";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = {
-  title: "Why List Your Program on Soccer Near Me? | Free Exposure for Soccer Clubs, Camps & Trainers",
-  description: "List your soccer club, camp, training program, or tournament on Soccer Near Me for free. Get Facebook shoutouts, blog posts, backlinks, newsletter features, and more.",
-};
+export const metadata = pageMeta("/why-list", "Why List Your Program on Soccer Near Me? | Free Exposure for Soccer Clubs, Camps & Trainers", "List your soccer club, camp, training program, or tournament on Soccer Near Me for free. Get Facebook shoutouts, blog posts, backlinks, newsletter features, and more.");
 
 export default function WhyListPage() {
   return (

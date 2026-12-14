@@ -128,7 +128,7 @@ export function ListingPostsSidebar({
     {(posts.length > 0 || canManage) && (
     <div id="create-post" className="bg-white rounded-2xl shadow-sm overflow-hidden">
       <div className="flex items-center justify-between px-4 pt-3.5 pb-2">
-        <h4 className="font-[family-name:var(--font-display)] text-lg font-extrabold text-primary uppercase tracking-tight">Our Posts</h4>
+        <p className="font-[family-name:var(--font-display)] text-lg font-extrabold text-primary uppercase tracking-tight">Our Posts</p>
         {canManage && (
           <a
             href={`/posts/new-post?type=${listingType}&id=${listingId}&slug=${encodeURIComponent(slug)}&name=${encodeURIComponent(listingName)}`}
@@ -205,7 +205,7 @@ export function ListingPostsSidebar({
                 )}
                 <div className="flex-1 min-w-0 p-3">
                   {post.title && (
-                    <h4 className="font-[family-name:var(--font-display)] text-sm font-extrabold text-primary uppercase tracking-tight leading-tight group-hover:text-accent transition-colors line-clamp-2">{post.title}</h4>
+                    <h3 className="font-[family-name:var(--font-display)] text-sm font-extrabold text-primary uppercase tracking-tight leading-tight group-hover:text-accent transition-colors line-clamp-2">{post.title}</h3>
                   )}
                   {(!post.title || excerpt) && (
                     <p className={`text-xs ${post.title ? "text-muted mt-0.5" : "text-primary font-medium"} leading-snug line-clamp-2`}>{excerpt}</p>

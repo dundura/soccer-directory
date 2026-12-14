@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/og";
 import { Suspense } from "react";
 import { getFutsalTeams } from "@/lib/db";
 import { PageHeader } from "@/components/ui";
@@ -6,10 +7,7 @@ import type { Metadata } from "next";
 
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
-  title: "Futsal Teams | Soccer Near Me",
-  description: "Find futsal teams looking for players. Browse by age group, level, gender, and location.",
-};
+export const metadata = pageMeta("/futsal", "Futsal Teams | Soccer Near Me", "Find futsal teams looking for players. Browse by age group, level, gender, and location.");
 
 export default async function FutsalPage() {
   const teams = await getFutsalTeams();

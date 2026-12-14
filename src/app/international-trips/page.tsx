@@ -1,13 +1,11 @@
+import { pageMeta } from "@/lib/og";
 import { getInternationalTrips } from "@/lib/db";
 import { PageHeader, ListingCard, AnytimeInlineCTA } from "@/components/ui";
 import type { Metadata } from "next";
 
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
-  title: "International Soccer Trips | Soccer Near Me",
-  description: "Find international soccer trip opportunities for youth players. Train abroad, compete internationally, and experience soccer culture around the world.",
-};
+export const metadata = pageMeta("/international-trips", "International Soccer Trips | Soccer Near Me", "Find international soccer trip opportunities for youth players. Train abroad, compete internationally, and experience soccer culture around the world.");
 
 function isExpired(dateStr: string): boolean {
   const now = new Date();

@@ -4917,3 +4917,30 @@ export async function getListingIdBySlug(type: string, slug: string): Promise<st
   const rows: Record<string, unknown>[] = await sql.query(`SELECT id FROM ${table} WHERE slug = $1 LIMIT 1`, [slug]);
   return rows[0]?.id != null ? String(rows[0].id) : null;
 }
+
+// ── Sitemap lastmod ──────────────────────────────────────────
+const SITEMAP_TABLES = new Set([
+  "clubs", "teams", "trainers", "consultants", "recruiters", "camps", "tryouts", "special_events",
+  "guest_opportunities", "player_profiles", "podcasts", "youtube_channels", "facebook_groups",
+  "instagram_pages", "tiktok_pages", "international_trips", "tournaments", "futsal_teams",
+  "scrimmages", "blog_posts", "services", "books", "photo_video_services", "training_apps",
+  "blogs", "marketplace",
+]);
+
+/** slug -> ISO updated_at (falls back to created_at). Empty map if the table has no such columns. */
+export async function getSlugUpdatedAt(table: string): Promise<Record<string, string>> {
+  if (!SITEMAP_TABLES.has(table)) return {};
+  try {
+    // table comes from the hardcoded allowlist above, so it is safe to build the tagged template
+    const strings = [`SELECT slug, COALESCE(updated_at, created_at) AS ts FROM ${table}`];
+    Object.defineProperty(strings, "raw", { value: strings });
+    const rows = await sql(strings as unknown as TemplateStringsArray);
+    const out: Record<string, string> = {};
+    for (const r of rows as { slug: string; ts: string | Date | null }[]) {
+      if (r.slug && r.ts) out[r.slug] = new Date(r.ts).toISOString();
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}

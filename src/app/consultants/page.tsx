@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/og";
 import { Suspense } from "react";
 import { getConsultants } from "@/lib/db";
 import { ConsultantFilters } from "./filters";
@@ -5,10 +6,7 @@ import type { Metadata } from "next";
 
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
-  title: "Soccer Performance Consultants | Soccer Near Me",
-  description: "Find expert soccer performance consultants specializing in biomechanics, injury prevention, sports science, and athlete development for elite soccer players.",
-};
+export const metadata = pageMeta("/consultants", "Soccer Performance Consultants | Soccer Near Me", "Find expert soccer performance consultants specializing in biomechanics, injury prevention, sports science, and athlete development for elite soccer players.");
 
 export default async function ConsultantsPage() {
   const consultants = await getConsultants();

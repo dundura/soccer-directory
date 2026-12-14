@@ -48,7 +48,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!club) return {};
   const { ogMeta } = await import("@/lib/og");
 const plainDescription = club.description
-    ? club.description.replace(/<[^>]*>/g, " ").replace(/s+/g, " ").trim()
+    ? club.description.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim()
     : `Youth soccer club in ${club.city}, ${club.state}`;
     return ogMeta(
     `${club.name} | Youth Soccer Club in ${club.city}, ${club.state}`,
@@ -131,7 +131,7 @@ export default async function ClubDetailPage({ params }: Props) {
             <div className="bg-white rounded-2xl overflow-hidden shadow-sm">
               <ClickableImage src={club.previewImage || club.teamPhoto || DEFAULT_SIDEBAR_PHOTO} alt={club.name} className="w-full min-h-[150px] max-h-[280px] object-contain bg-surface block p-2" style={{ objectPosition: `center ${imgPos}%` }} />
               <div className="text-center py-3.5 px-4">
-                <h3 className="font-[family-name:var(--font-display)] text-lg sm:text-xl font-extrabold text-primary uppercase tracking-tight leading-snug">{club.name}</h3>
+                <p className="font-[family-name:var(--font-display)] text-lg sm:text-xl font-extrabold text-primary uppercase tracking-tight leading-snug">{club.name}</p>
                 <p className="text-sm text-muted mt-1">{club.city}, {club.state}</p>
               </div>
               <div className="flex flex-col gap-2 px-4 py-2.5 border-t border-border">
@@ -233,13 +233,13 @@ export default async function ClubDetailPage({ params }: Props) {
             {club.blogUrl && (
               <a href={club.blogUrl} className="block bg-white rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow group">
                 <p className="text-[10px] font-bold uppercase tracking-wider text-accent mb-1.5">Featured Article</p>
-                <h4 className="text-sm font-bold text-primary group-hover:text-accent-hover transition-colors leading-snug">Read about {club.name} &rarr;</h4>
+                <p className="text-sm font-bold text-primary group-hover:text-accent-hover transition-colors leading-snug">Read about {club.name} &rarr;</p>
               </a>
             )}
 
             {/* Share */}
             <div className="bg-white rounded-2xl p-4 shadow-sm">
-              <h4 className="text-sm font-bold mb-2.5">Share this profile!</h4>
+              <p className="text-sm font-bold mb-2.5">Share this profile!</p>
               <ShareButtons url={pageUrl} title={club.name} />
             </div>
 
@@ -290,7 +290,7 @@ export default async function ClubDetailPage({ params }: Props) {
           {/* ====== At a Glance ====== */}
           <div className="order-2 lg:order-none lg:col-start-2 bg-white rounded-2xl p-4 sm:p-6 shadow-sm">
               <div className="flex items-center justify-between mb-2.5 sm:mb-3.5">
-                <h3 className="text-[13px] sm:font-[family-name:var(--font-display)] text-lg sm:text-xl font-extrabold text-primary uppercase tracking-tight">At a Glance</h3>
+                <h2 className="text-[13px] sm:font-[family-name:var(--font-display)] text-lg sm:text-xl font-extrabold text-primary uppercase tracking-tight">At a Glance</h2>
                 <EditSectionLink ownerId={ownerId} listingType="club" listingId={club.id} />
               </div>
               <div className="grid grid-cols-2 gap-1.5 sm:gap-2.5 mt-1">
@@ -329,7 +329,7 @@ export default async function ClubDetailPage({ params }: Props) {
           {/* ====== Practice Schedule ====== */}
           <div className="order-3 lg:order-none lg:col-start-2 bg-white rounded-2xl p-6 shadow-sm">
               <div className="flex items-center justify-between mb-3.5">
-                <h3 className="font-[family-name:var(--font-display)] text-lg sm:text-xl font-extrabold text-primary uppercase tracking-tight">Practice Schedule</h3>
+                <h2 className="font-[family-name:var(--font-display)] text-lg sm:text-xl font-extrabold text-primary uppercase tracking-tight">Practice Schedule</h2>
                 <EditSectionLink ownerId={ownerId} listingType="club" listingId={club.id} />
               </div>
               <div className="flex gap-2 flex-wrap">
@@ -355,9 +355,9 @@ export default async function ClubDetailPage({ params }: Props) {
           {/* ====== Special Announcements ====== */}
           {(club.announcementHeading || club.announcementText || club.announcementImage || club.announcementHeading2 || club.announcementText2 || club.announcementImage2 || club.announcementHeading3 || club.announcementText3 || club.announcementImage3) && (
             <div className="order-4 lg:order-none lg:col-start-2 space-y-4">
-              {(club.announcementHeading || club.announcementText || club.announcementImage) && <AnnouncementSection heading={club.announcementHeading} text={club.announcementText} image={club.announcementImage} ctaUrl={normalizeUrl(club.announcementCtaUrl || club.website)} ctaLabel={club.announcementCta || "Learn More →"} />}
-              {(club.announcementHeading2 || club.announcementText2 || club.announcementImage2) && <AnnouncementSection heading={club.announcementHeading2} text={club.announcementText2} image={club.announcementImage2} ctaUrl={normalizeUrl(club.announcementCtaUrl2 || club.website)} ctaLabel={club.announcementCta2 || "Learn More →"} />}
-              {(club.announcementHeading3 || club.announcementText3 || club.announcementImage3) && <AnnouncementSection heading={club.announcementHeading3} text={club.announcementText3} image={club.announcementImage3} ctaUrl={normalizeUrl(club.announcementCtaUrl3 || club.website)} ctaLabel={club.announcementCta3 || "Learn More →"} />}
+              {(club.announcementHeading || club.announcementText || club.announcementImage) && <AnnouncementSection listingName={club.name} heading={club.announcementHeading} text={club.announcementText} image={club.announcementImage} ctaUrl={normalizeUrl(club.announcementCtaUrl || club.website)} ctaLabel={club.announcementCta || "Learn More →"} />}
+              {(club.announcementHeading2 || club.announcementText2 || club.announcementImage2) && <AnnouncementSection listingName={club.name} heading={club.announcementHeading2} text={club.announcementText2} image={club.announcementImage2} ctaUrl={normalizeUrl(club.announcementCtaUrl2 || club.website)} ctaLabel={club.announcementCta2 || "Learn More →"} />}
+              {(club.announcementHeading3 || club.announcementText3 || club.announcementImage3) && <AnnouncementSection listingName={club.name} heading={club.announcementHeading3} text={club.announcementText3} image={club.announcementImage3} ctaUrl={normalizeUrl(club.announcementCtaUrl3 || club.website)} ctaLabel={club.announcementCta3 || "Learn More →"} />}
             </div>
           )}
 
@@ -370,7 +370,7 @@ export default async function ClubDetailPage({ params }: Props) {
           {club.openPositions && club.openPositions.length > 0 && (
             <div className="order-4 lg:order-none lg:col-start-2 bg-white rounded-2xl p-6 shadow-sm">
               <div className="flex items-center justify-between mb-3.5">
-                <h3 className="font-[family-name:var(--font-display)] text-lg sm:text-xl font-extrabold text-primary uppercase tracking-tight">Open Positions</h3>
+                <h2 className="font-[family-name:var(--font-display)] text-lg sm:text-xl font-extrabold text-primary uppercase tracking-tight">Open Positions</h2>
                 <EditSectionLink ownerId={ownerId} listingType="club" listingId={club.id} />
               </div>
               <div className="space-y-3">
@@ -378,7 +378,7 @@ export default async function ClubDetailPage({ params }: Props) {
                   <div key={i} className="border border-border rounded-xl p-4 hover:border-primary/30 transition-colors">
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex-1 min-w-0">
-                        <h4 className="text-sm font-bold text-primary">{pos.title}</h4>
+                        <h3 className="text-sm font-bold text-primary">{pos.title}</h3>
                         {pos.description && (
                           <p className="text-sm text-muted mt-1 leading-relaxed">{pos.description}</p>
                         )}
@@ -410,11 +410,11 @@ export default async function ClubDetailPage({ params }: Props) {
           {/* ====== Photos & Video ====== */}
           <div className="order-5 lg:order-none lg:col-start-2 bg-white rounded-2xl p-5 shadow-sm">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="font-[family-name:var(--font-display)] text-lg sm:text-xl font-extrabold text-primary uppercase tracking-tight">Photos &amp; Video</h3>
+                <h2 className="font-[family-name:var(--font-display)] text-lg sm:text-xl font-extrabold text-primary uppercase tracking-tight">Photos &amp; Video</h2>
                 <EditSectionLink ownerId={ownerId} listingType="club" listingId={club.id} />
               </div>
               <div className={`grid grid-cols-2 gap-1.5 ${videoUrl ? "mb-3" : ""}`}>
-                <PhotoGrid photos={clubPhotos} alt="Club photo" />
+                <PhotoGrid photos={clubPhotos} alt={`${club.name}${club.city ? ` ${club.city}` : ""} youth soccer, photo`} />
               </div>
               {videoUrl && <VideoEmbed url={videoUrl} />}
           </div>
@@ -428,7 +428,7 @@ export default async function ClubDetailPage({ params }: Props) {
           {club.mediaLinks && club.mediaLinks.length > 0 && (
           <div className="order-5 lg:order-none lg:col-start-2 bg-white rounded-2xl p-5 shadow-sm">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="font-[family-name:var(--font-display)] text-lg sm:text-xl font-extrabold text-primary uppercase tracking-tight">Media</h3>
+                <h2 className="font-[family-name:var(--font-display)] text-lg sm:text-xl font-extrabold text-primary uppercase tracking-tight">Media</h2>
                 <EditSectionLink ownerId={ownerId} listingType="club" listingId={club.id} />
               </div>
               <div className="space-y-2">
@@ -453,7 +453,7 @@ export default async function ClubDetailPage({ params }: Props) {
           {clubTeams.length > 0 && (
               <div className="order-7 lg:order-none lg:col-start-2 bg-white rounded-2xl p-6 shadow-sm">
                 <div className="flex items-center justify-between mb-3.5">
-                  <h3 className="font-[family-name:var(--font-display)] text-lg sm:text-xl font-extrabold text-primary uppercase tracking-tight">Teams ({clubTeams.length})</h3>
+                  <h2 className="font-[family-name:var(--font-display)] text-lg sm:text-xl font-extrabold text-primary uppercase tracking-tight">Teams ({clubTeams.length})</h2>
                   <EditSectionLink ownerId={ownerId} listingType="club" listingId={club.id} />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
@@ -463,7 +463,7 @@ export default async function ClubDetailPage({ params }: Props) {
                       href={`/teams/${t.slug}`}
                       className="border-[1.5px] border-border rounded-xl p-3.5 no-underline hover:border-primary hover:shadow-md transition-all block"
                     >
-                      <h4 className="text-[13px] font-bold text-primary mb-1.5 leading-snug">{t.name}</h4>
+                      <h3 className="text-[13px] font-bold text-primary mb-1.5 leading-snug">{t.name}</h3>
                       <div className="flex gap-2 flex-wrap">
                         <span className="bg-surface text-muted px-2 py-0.5 rounded-full text-[11px] font-semibold">{t.level}</span>
                         <span className="bg-surface text-muted px-2 py-0.5 rounded-full text-[11px] font-semibold">{t.gender}</span>

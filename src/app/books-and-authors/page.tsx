@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/og";
 import { Suspense } from "react";
 import { getSoccerBooks } from "@/lib/db";
 import { SoccerBookFilters } from "./filters";
@@ -5,10 +6,7 @@ import type { Metadata } from "next";
 
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
-  title: "Books & Authors | Soccer Near Me",
-  description: "Discover soccer books from coaches, parents, and players. Strategy, development, coaching guides, and more.",
-};
+export const metadata = pageMeta("/books-and-authors", "Books & Authors | Soccer Near Me", "Discover soccer books from coaches, parents, and players. Strategy, development, coaching guides, and more.");
 
 export default async function BooksPage() {
   const books = await getSoccerBooks();

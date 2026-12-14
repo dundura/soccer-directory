@@ -182,9 +182,9 @@ export function InternalLinkBlock({ category, type }: { category?: string; type?
 
   return (
     <div className="my-10 rounded-2xl border border-border bg-muted/30 p-6">
-      <h3 className="font-[family-name:var(--font-display)] text-base font-bold mb-4 text-foreground">
+      <h2 className="font-[family-name:var(--font-display)] text-base font-bold mb-4 text-foreground">
         Explore Related Resources
-      </h3>
+      </h2>
       <div className="grid sm:grid-cols-3 gap-3">
         {resources.map((r) => (
           <a

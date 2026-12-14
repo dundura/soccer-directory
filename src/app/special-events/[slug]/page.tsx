@@ -44,7 +44,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!event) return {};
   const { ogMeta } = await import("@/lib/og");
 const plainDescription = event.description
-    ? event.description.replace(/<[^>]*>/g, " ").replace(/s+/g, " ").trim()
+    ? event.description.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim()
     : `Soccer event in ${event.city}, ${event.state}`;
     return ogMeta(
     `${event.name} | Soccer Event in ${event.city}, ${event.state}`,
