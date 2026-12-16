@@ -58,3 +58,8 @@ h1, h2, h3, h4, h5, h6 {
 .blog-article-body th { background: #1f4e79; color: white; padding: 12px; text-align: left; font-weight: 600; }
 .blog-article-body td { padding: 12px; border-bottom: 1px solid #e5e7eb; }
 .blog-article-body tr:nth-child(even) td { background: #f9fafb; }
+
+/* MyGuestPlayers navy header band: owner-only inline edit controls stay readable. */
+.mgp-hero input,
+.mgp-hero textarea { color: #0F3154; }
+.mgp-hero .group\/inline > button { color: rgb(255 255 255 / 0.9); background: transparent; }

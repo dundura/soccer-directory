@@ -1,5 +1,5 @@
 import { getPlayerProfileBySlug, getPlayerProfileSlugs, getListingOwner } from "@/lib/db";
-import { MgpPage, MgpBackLink, MgpButton, MgpVideo, MGP_ASSETS, metaLine } from "@/components/mgp/mgp-ui";
+import { MgpPage, MgpHero, MgpBackLink, MgpButton, MgpVideo, MGP_ASSETS, metaLine } from "@/components/mgp/mgp-ui";
 import { isEmbeddableVideo } from "@/lib/video-embed";
 import { InternalLinkBlock } from "@/components/internal-link-block";
 import { ManageListingButton, EditSectionLink } from "@/components/manage-listing-button";
@@ -72,23 +72,24 @@ export default async function PlayerDetailPage({ params }: Props) {
   const videoTitles = new Map((Array.isArray(player.highlightVideos) ? player.highlightVideos : []).map((v) => [v.url, v.title]));
 
   return (
-    <MgpPage>
+    <MgpPage hero={
+      <MgpHero>
       <div className="flex items-start justify-between gap-3">
-        <MgpBackLink href="/guest-play?view=players#listings">All players</MgpBackLink>
+        <MgpBackLink tone="light" href="/guest-play?view=players#listings">All players</MgpBackLink>
         <ManageListingButton ownerId={ownerId} listingType="player" listingId={player.id} />
       </div>
 
       {/* ====== Header: photo, name, year/gender, location, contact ====== */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5 pb-6 border-b border-gray-200">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
         <div className="flex items-center gap-5 sm:gap-8 min-w-0">
           {playerPhoto ? (
             <PlayerAvatar src={playerPhoto} name={player.playerName} imagePosition={player.imagePosition} className="w-20 h-20 sm:w-24 sm:h-24 rounded-full object-cover shrink-0" />
           ) : (
-            <img src={`${MGP_ASSETS}/placeholders/default-player-avatar.png`} alt="" width={96} height={96} className="w-20 h-20 sm:w-24 sm:h-24 rounded-full shrink-0" />
+            <img src={`${MGP_ASSETS}/placeholders/default-player-avatar.png`} alt="" width={96} height={96} className="w-20 h-20 sm:w-24 sm:h-24 rounded-full shrink-0 bg-white" />
           )}
           <div className="min-w-0">
-            <InlineEditField ownerId={ownerId} listingType="player" listingId={player.id} field="playerName" value={player.playerName} tag="h1" className="text-3xl sm:text-[38px] font-bold leading-tight text-primary" />
-            <p className="mt-1 text-lg sm:text-[21px] text-primary">
+            <InlineEditField ownerId={ownerId} listingType="player" listingId={player.id} field="playerName" value={player.playerName} tag="h1" className="text-3xl sm:text-[38px] font-bold leading-tight text-white" />
+            <p className="mt-1 text-lg sm:text-[21px] text-white/80">
               {metaLine([[player.birthMonth ? `${player.birthMonth} ${player.birthYear}` : player.birthYear, player.gender].filter(Boolean).join(" "), [player.city, player.state].filter(Boolean).join(", ")])}
             </p>
           </div>
@@ -97,9 +98,11 @@ export default async function PlayerDetailPage({ params }: Props) {
           <MgpButton href={`/contact/player/${slug}`} disabled={!player.contactAvailable} disabledLabel="This player is not accepting messages right now">
             Contact parent/guardian
           </MgpButton>
-          {!player.contactAvailable && <p className="mt-1.5 text-sm text-muted sm:text-right">Not accepting messages right now</p>}
+          {!player.contactAvailable && <p className="mt-1.5 text-sm text-white/80 sm:text-right">Not accepting messages right now</p>}
         </div>
       </div>
+      </MgpHero>
+    }>
 
       {/* ====== Details left, highlight video right (stacked on mobile) ====== */}
       <div className={`grid grid-cols-1 gap-8 py-7 ${featuredVideo ? "md:grid-cols-[280px_1fr] md:gap-0" : ""}`}>

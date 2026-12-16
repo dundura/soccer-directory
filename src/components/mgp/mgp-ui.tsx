@@ -57,10 +57,11 @@ function MgpFooter() {
 }
 
 /** Page frame: MyGuestPlayers bar, white content area, "Powered by" footer. */
-export function MgpPage({ children, width = "narrow" }: { children: ReactNode; width?: "narrow" | "wide" }) {
+export function MgpPage({ children, width = "narrow", hero }: { children: ReactNode; width?: "narrow" | "wide"; hero?: ReactNode }) {
   return (
     <div className="bg-white min-h-screen flex flex-col">
       <MgpHeader />
+      {hero}
       <div className={`flex-1 w-full mx-auto px-4 sm:px-6 ${width === "wide" ? "max-w-[1480px] lg:px-10" : "max-w-[1000px]"} py-6 sm:py-8`}>
         {children}
       </div>
@@ -69,16 +70,27 @@ export function MgpPage({ children, width = "narrow" }: { children: ReactNode; w
   );
 }
 
-export function MgpBackLink({ href, children }: { href: string; children: ReactNode }) {
+/** Full-width navy band at the top of listing, post and profile pages (back link, title,
+ *  meta line, main action). Text on it: white title, white/80 secondary text. */
+export function MgpHero({ children }: { children: ReactNode }) {
   return (
-    <a href={href} className="inline-flex items-center gap-2 text-[17px] font-bold text-accent hover:underline mb-5">
+    <section className="mgp-hero w-full bg-primary text-white">
+      <div className="max-w-[1000px] mx-auto px-4 sm:px-6 pt-6 pb-8 sm:pt-8 sm:pb-11">{children}</div>
+    </section>
+  );
+}
+
+export function MgpBackLink({ href, children, tone = "default" }: { href: string; children: ReactNode; tone?: "default" | "light" }) {
+  const color = tone === "light" ? "text-white/80 hover:text-white" : "text-accent";
+  return (
+    <a href={href} className={`inline-flex items-center gap-2 text-[17px] font-bold ${color} hover:underline mb-5`}>
       <span aria-hidden="true">‹</span> {children}
     </a>
   );
 }
 
-export function MgpEyebrow({ children }: { children: ReactNode }) {
-  return <p className="text-xs font-bold uppercase tracking-wide text-muted mb-1">{children}</p>;
+export function MgpEyebrow({ children, tone = "default" }: { children: ReactNode; tone?: "default" | "light" }) {
+  return <p className={`text-xs font-bold uppercase tracking-wide mb-1 ${tone === "light" ? "text-white/80" : "text-muted"}`}>{children}</p>;
 }
 
 /** Joins the present metadata values with " · " and drops empty ones. */
@@ -103,11 +115,16 @@ export function MgpButton({ href, children, disabled, disabledLabel }: { href: s
   );
 }
 
+const FACEBOOK_HOST = /(^|\.)(facebook\.com|fb\.com|fb\.me)$/i;
+
+/** The poster's original post (e.g. Facebook), shown as the last entry of the details column. */
 export function OriginalPostLink({ url }: { url?: string | null }) {
-  if (!url) return null;
+  if (!url || !/^https?:\/\//i.test(url)) return null;
+  let host = "";
+  try { host = new URL(url).hostname; } catch { return null; }
   return (
-    <a href={url} target="_blank" rel="noopener noreferrer nofollow ugc" className="inline-flex items-center gap-2 text-[17px] font-bold text-accent hover:underline">
-      View original post <span aria-hidden="true">↗</span>
+    <a href={url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-2 text-accent hover:underline">
+      {FACEBOOK_HOST.test(host) ? "View on Facebook" : "View original post"} <span aria-hidden="true">↗</span>
     </a>
   );
 }

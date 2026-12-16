@@ -2,7 +2,7 @@ import { getGuestPostBySlug, incrementGuestPostViewCount, getGuestPostComments, 
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { PLAYER_SEEKING_TEAM, TEAM_SEEKING_PLAYERS } from "@/lib/types";
-import { MgpPage, MgpBackLink, MgpButton, MgpEyebrow, MgpVideo, OriginalPostLink, PostPhotos, metaLine } from "@/components/mgp/mgp-ui";
+import { MgpPage, MgpHero, MgpBackLink, MgpButton, MgpEyebrow, MgpVideo, OriginalPostLink, PostPhotos, metaLine } from "@/components/mgp/mgp-ui";
 import { TeamListingView, DetailsWithImage, DEFAULT_PLAYER_LISTING_IMAGE } from "@/components/mgp/team-listing-view";
 import { GuestPostComments } from "./guest-post-comments";
 import { RequestSpotForm } from "../../[slug]/request-spot-form";
@@ -45,11 +45,10 @@ export default async function GuestPostDetailPage({ params }: Props) {
 
   if (isTeamPost) {
     return (
-      <MgpPage>
-        <TeamListingView
+      <TeamListingView
           eyebrow="Team listing"
           titleText={post.title}
-          title={<h1 className="text-3xl sm:text-[42px] font-bold leading-tight text-primary">{post.title}</h1>}
+          title={<h1 className="text-3xl sm:text-[42px] font-bold leading-tight text-white">{post.title}</h1>}
           subtitle={metaLine([ageGender(post.ageGroup, post.gender), post.location])}
           event={post.eventName}
           dates={post.eventDates}
@@ -61,9 +60,9 @@ export default async function GuestPostDetailPage({ params }: Props) {
           videoUrl={post.videoUrl}
           originalPostUrl={post.originalPostUrl}
           requestForm={<RequestSpotForm kind="post" slug={slug} teamName={post.title} tournament={post.eventName || post.title} />}
-        />
-        {commentsBlock}
-      </MgpPage>
+        >
+          {commentsBlock}
+        </TeamListingView>
     );
   }
 
@@ -71,27 +70,29 @@ export default async function GuestPostDetailPage({ params }: Props) {
   const contactBlocked = profile ? !profile.contactAvailable : false;
 
   return (
-    <MgpPage>
-      <MgpBackLink href={isPlayerPost ? "/guest-play?view=players#listings" : "/guest-play"}>
-        {isPlayerPost ? "All player posts" : "All guest play listings"}
-      </MgpBackLink>
-      <MgpEyebrow>{isPlayerPost ? "Player post" : post.category}</MgpEyebrow>
-      <h1 className="text-3xl sm:text-[34px] font-bold leading-tight text-primary">{post.title}</h1>
-      <div className="mt-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-5 border-b border-gray-200">
-        <div className="min-w-0">
-          {isListing && <p className="text-lg font-bold text-primary">{metaLine([ageGender(post.ageGroup, post.gender), post.location])}</p>}
-          <p className="text-[17px] text-muted mt-0.5">
-            {isPlayerPost ? "Posted by a parent/guardian" : `Posted by ${post.userName} · ${new Date(post.createdAt).toLocaleDateString()}`}
-          </p>
+    <MgpPage hero={
+      <MgpHero>
+        <MgpBackLink tone="light" href={isPlayerPost ? "/guest-play?view=players#listings" : "/guest-play"}>
+          {isPlayerPost ? "All player posts" : "All guest play listings"}
+        </MgpBackLink>
+        <MgpEyebrow tone="light">{isPlayerPost ? "Player post" : post.category}</MgpEyebrow>
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
+          <div className="min-w-0">
+            <h1 className="text-3xl sm:text-[38px] font-bold leading-tight text-white">{post.title}</h1>
+            {isListing && <p className="mt-1.5 text-lg sm:text-[21px] text-white/80">{metaLine([ageGender(post.ageGroup, post.gender), post.location])}</p>}
+            <p className="text-[15px] text-white/80 mt-1">
+              {isPlayerPost ? "Posted by a parent/guardian" : `Posted by ${post.userName} · ${new Date(post.createdAt).toLocaleDateString()}`}
+            </p>
+          </div>
+          <div className="shrink-0">
+            <MgpButton href={`/contact/guestpost/${slug}`} disabled={contactBlocked} disabledLabel="This player is not accepting messages right now">
+              Contact parent/guardian
+            </MgpButton>
+            {contactBlocked && <p className="mt-1.5 text-sm text-white/80 sm:text-right">Not accepting messages right now</p>}
+          </div>
         </div>
-        <div className="shrink-0">
-          <MgpButton href={`/contact/guestpost/${slug}`} disabled={contactBlocked} disabledLabel="This player is not accepting messages right now">
-            Contact parent/guardian
-          </MgpButton>
-          {contactBlocked && <p className="mt-1.5 text-sm text-muted sm:text-right">Not accepting messages right now</p>}
-        </div>
-      </div>
-
+      </MgpHero>
+    }>
       {isListing && (
         <DetailsWithImage
           items={[
@@ -101,6 +102,7 @@ export default async function GuestPostDetailPage({ params }: Props) {
             { label: "Playing level", value: post.level },
           ]}
           image={post.photos?.[0]}
+          originalPostUrl={post.originalPostUrl}
           fallbackImage={DEFAULT_PLAYER_LISTING_IMAGE}
           alt={post.title}
         />
@@ -112,9 +114,11 @@ export default async function GuestPostDetailPage({ params }: Props) {
         <MgpVideo url={post.videoUrl} />
       </div>
 
-      {(post.originalPostUrl || profile) && (
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-t border-gray-200 pt-6 pb-2">
-          <div><OriginalPostLink url={post.originalPostUrl} /></div>
+      {!isListing && post.originalPostUrl && (
+        <div className="border-t border-gray-200 pt-6 pb-2 text-[17px] font-bold"><OriginalPostLink url={post.originalPostUrl} /></div>
+      )}
+      {profile && (
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-end gap-4 border-t border-gray-200 pt-6 pb-2">
           {profile && (
             <a href={`/players/${profile.slug}`} className="inline-flex items-center gap-2 text-[17px] font-bold text-primary hover:text-accent sm:mr-14">
               View player profile <span aria-hidden="true">→</span>

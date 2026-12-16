@@ -5,6 +5,7 @@ import type { ListingType } from "@/lib/types";
 import { ImageUpload } from "@/components/image-upload";
 import { RichTextEditor } from "@/components/rich-text-editor";
 import { CharCount } from "@/components/char-count";
+import { checkOptionalHttpUrl } from "@/lib/safe-url";
 import { LISTING_DESCRIPTION_MAX, LISTING_TITLE_MAX, plainTextLength } from "@/lib/listing-text";
 
 // ── Constants ──────────────────────────────────────────────────
@@ -380,7 +381,7 @@ const FIELDS: Record<ListingType, FieldDef[]> = {
     { name: "contactEmail", label: "Contact Email", required: true, type: "email" },
     { name: "description", label: "Description", type: "richtext", maxChars: LISTING_DESCRIPTION_MAX },
     { name: "teamPhoto", label: "Listing image (shown beside the details; a standard image is used if empty)", type: "image" },
-    { name: "originalPostUrl", label: "Original post link (optional: a public Facebook or other post, https://...)" },
+    { name: "originalPostUrl", label: "Facebook or original post link (optional, https://...)", type: "url" },
     { name: "phone", label: "Phone" },
     { name: "_socials", label: "Social Media", type: "heading" },
     { name: "facebook", label: "Facebook URL" },
@@ -1522,6 +1523,10 @@ export function ListingForm({ onSuccess, onCancel, mode = "create", defaultType,
         const el = document.querySelector(`[data-field="${missing[0].name}"]`);
         el?.scrollIntoView({ behavior: "smooth", block: "center" });
       }, 100);
+      return;
+    }
+    if (formData.originalPostUrl && !checkOptionalHttpUrl(formData.originalPostUrl).ok) {
+      setError("Facebook or original post link must be a full link starting with https://");
       return;
     }
     // Character limits. A field that was already longer and is left unchanged is kept as stored.

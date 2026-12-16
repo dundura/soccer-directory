@@ -3,7 +3,7 @@ import { InternalLinkBlock } from "@/components/internal-link-block";
 import { ManageListingButton } from "@/components/manage-listing-button";
 import { InlineEditField } from "@/components/inline-edit";
 import { SocialLinks } from "@/components/profile-ui";
-import { MgpPage, metaLine } from "@/components/mgp/mgp-ui";
+import { metaLine } from "@/components/mgp/mgp-ui";
 import { TeamListingView } from "@/components/mgp/team-listing-view";
 import { ListingPostsSidebar } from "@/components/listing-posts";
 import { RequestSpotForm } from "./request-spot-form";
@@ -51,10 +51,9 @@ export default async function GuestDetailPage({ params }: Props) {
   const photos = (opp.photos || []).filter((p) => p && p !== image);
 
   return (
-    <MgpPage>
-      <TeamListingView
+    <TeamListingView
         titleText={opp.teamName}
-        title={<InlineEditField ownerId={ownerId} listingType="guest" listingId={opp.id} field="teamName" value={opp.teamName} maxChars={LISTING_TITLE_MAX} tag="h1" className="text-3xl sm:text-[42px] font-bold leading-tight text-primary" />}
+        title={<InlineEditField ownerId={ownerId} listingType="guest" listingId={opp.id} field="teamName" value={opp.teamName} maxChars={LISTING_TITLE_MAX} tag="h1" className="text-3xl sm:text-[42px] font-bold leading-tight text-white" />}
         subtitle={metaLine([[opp.ageGroup, opp.gender].filter(Boolean).join(" "), location])}
         event={opp.tournament}
         dates={opp.dates}
@@ -69,7 +68,7 @@ export default async function GuestDetailPage({ params }: Props) {
         originalPostUrl={opp.originalPostUrl}
         ownerControls={<ManageListingButton ownerId={ownerId} listingType="guest" listingId={opp.id} />}
         requestForm={<RequestSpotForm teamName={opp.teamName} tournament={opp.tournament} slug={slug} />}
-      />
+      >
 
       {/* Existing listing extras (owner-managed); each renders nothing when empty.
           Phone and reviews are not shown on guest-play listings (contact goes through Request to play). */}
@@ -82,6 +81,6 @@ export default async function GuestDetailPage({ params }: Props) {
         {opp.sponsors && opp.sponsors.length > 0 && <SponsorsSection sponsors={opp.sponsors} />}
         <InternalLinkBlock type="guest-play" />
       </div>
-    </MgpPage>
+    </TeamListingView>
   );
 }

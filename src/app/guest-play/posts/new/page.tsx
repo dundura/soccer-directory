@@ -212,7 +212,7 @@ export default function NewGuestPostPage() {
         )}
 
         <div>
-          <label htmlFor="originalPostUrl" className={labelCls}>Original post link (optional)</label>
+          <label htmlFor="originalPostUrl" className={labelCls}>Facebook or original post link (optional)</label>
           <input id="originalPostUrl" type="url" value={form.originalPostUrl} onChange={set("originalPostUrl")} className={field}
             placeholder="Paste a Facebook or other public post link"
             aria-invalid={!!fieldErrors.originalPostUrl} aria-describedby={fieldErrors.originalPostUrl ? "originalPostUrl-err" : undefined} />
