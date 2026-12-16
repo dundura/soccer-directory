@@ -1,0 +1,45 @@
+// Shared option lists and helpers for the MyGuestPlayers community board
+// (guest-play homepage, post form, post API). Safe to import on client and server.
+
+export const LISTING_KINDS = {
+  player: { category: "Looking for Team", label: "Player seeking a team" },
+  team: { category: "Looking for Players", label: "Team seeking players" },
+} as const;
+export type ListingKind = keyof typeof LISTING_KINDS;
+
+export const AGE_GROUPS = [
+  "U8", "U9", "U10", "U11", "U12", "U13", "U14", "U15", "U16", "U17", "U18", "U19",
+  "2019", "2018", "2017", "2016", "2015", "2014", "2013", "2012", "2011", "2010", "2009", "2008", "2007",
+];
+export const GENDERS = ["Boys", "Girls", "Coed"];
+export const POSITIONS = ["Goalkeeper", "Defender", "Midfielder", "Forward", "Any position"];
+export const LEVELS = [
+  "MLS NEXT", "ECNL", "ECNL Regional League (ECRL)", "Girls Academy", "NPL", "EDP", "DPL",
+  "USYS National League", "Regional League", "State League", "Club Travel", "Rec Select", "Recreational", "Other",
+];
+
+export const LIMITS = { title: 140, location: 120, body: 5000, short: 120, photos: 6 };
+
+// Positions are free text on older listings ("CAM / CB", "Midfielder, Defender", "GK").
+// Map them to the four broad lines so the Position filter works across both.
+const POSITION_KEYWORDS: Record<string, RegExp> = {
+  Goalkeeper: /\b(gk|goal ?keeper|keeper|goalie)\b/i,
+  Defender: /\b(cb|lb|rb|fb|wb|fb\/wb|defen[cs]e|defender|back|sweeper)\b/i,
+  Midfielder: /\b(cdm|cm|cam|dm|am|lm|rm|mid|midfield|midfielder)\b/i,
+  Forward: /\b(st|cf|lw|rw|winger|wing|striker|forward|attacker)\b/i,
+};
+
+export function matchesPosition(text: string | undefined, wanted: string): boolean {
+  if (!wanted) return true;
+  if (!text) return false;
+  if (/any/i.test(text)) return true;
+  const re = POSITION_KEYWORDS[wanted];
+  return re ? re.test(text) : text.toLowerCase().includes(wanted.toLowerCase());
+}
+
+/** "Raleigh, NC" -> "NC"; "Florida" -> "Florida". Used to build the Location filter. */
+export function locationRegion(location: string | undefined): string {
+  if (!location) return "";
+  const parts = location.split(",").map((p) => p.trim()).filter(Boolean);
+  return parts[parts.length - 1] || "";
+}

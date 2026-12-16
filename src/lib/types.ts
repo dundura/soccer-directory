@@ -285,6 +285,8 @@ export interface GuestOpportunity extends ProfileFields {
   dates: string;
   tournament: string;
   positionsNeeded: string;
+  /** Optional public link to the original post (Facebook or elsewhere). */
+  originalPostUrl?: string;
   contactEmail: string;
   description?: string;
   featured: boolean;
@@ -436,6 +438,8 @@ export interface PlayerProfile extends ProfileFields {
   cvUrl?: string;
   availableForGuestPlay?: boolean;
   lookingForTeam?: boolean;
+  /** Owner switch: false = Contact parent/guardian is disabled and the contact APIs refuse. */
+  contactAvailable: boolean;
   city: string;
   state: string;
   country?: string;
@@ -467,7 +471,23 @@ export interface GuestPost {
   commentCount: number;
   createdAt: string;
   updatedAt: string;
+  // Community listing fields (all optional; older posts only have title/category/body)
+  ageGroup?: string;
+  gender?: string;
+  location?: string;
+  position?: string;
+  eventName?: string;
+  eventDates?: string;
+  level?: string;
+  photos?: string[];
+  videoUrl?: string;
+  originalPostUrl?: string;
+  playerProfileId?: string;
 }
+
+/** The two listing kinds of the community board, stored in guest_posts.category. */
+export const PLAYER_SEEKING_TEAM: GuestPostCategory = "Looking for Team";
+export const TEAM_SEEKING_PLAYERS: GuestPostCategory = "Looking for Players";
 
 export interface GuestPostComment {
   id: string;

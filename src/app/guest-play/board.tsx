@@ -1,0 +1,129 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { AGE_GROUPS, GENDERS, POSITIONS, matchesPosition } from "@/lib/guest-community";
+
+export interface BoardItem {
+  id: string;
+  kind: "team" | "player";
+  href: string;
+  title: string;
+  meta: string;
+  ageGroup: string;
+  gender: string;
+  location: string;
+  region: string;
+  position: string;
+  sortKey: string;
+}
+
+function FilterSelect({ label, value, onChange, options }: { label: string; value: string; onChange: (v: string) => void; options: string[] }) {
+  return (
+    <label className="relative block">
+      <span className="sr-only">{label}</span>
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="w-full appearance-none rounded-md border-2 border-gray-200 bg-white pl-4 pr-10 py-3 text-[17px] text-primary focus:outline-none focus:border-primary cursor-pointer"
+      >
+        <option value="">{label}</option>
+        {options.map((o) => <option key={o} value={o}>{o}</option>)}
+      </select>
+      <svg aria-hidden="true" className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-primary" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={3}><path d="M5 8l5 5 5-5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+    </label>
+  );
+}
+
+function Column({ heading, items, emptyText }: { heading: string; items: BoardItem[]; emptyText: string }) {
+  return (
+    <section aria-label={heading}>
+      <h2 className="text-[28px] sm:text-[32px] font-bold text-primary">{heading}</h2>
+      <div aria-hidden="true" className="mt-3 h-1 w-[60px] rounded bg-accent" />
+      {items.length === 0 ? (
+        <div className="py-8 text-primary">
+          <p className="text-muted">{emptyText}</p>
+          <a href="/guest-play/posts/new" className="mt-2 inline-block font-bold text-accent hover:underline">Post a listing</a>
+        </div>
+      ) : (
+        <ul className="mt-4">
+          {items.map((item) => (
+            <li key={item.id} className="border-b border-gray-200">
+              <a href={item.href} className="group flex items-center justify-between gap-4 py-4 pl-0.5 pr-2">
+                <span className="min-w-0">
+                  <span className="block text-lg sm:text-[21px] font-bold leading-snug text-primary group-hover:text-accent">{item.title}</span>
+                  {item.meta && <span className="mt-1 block text-[15px] sm:text-[17px] text-muted">{item.meta}</span>}
+                </span>
+                <svg aria-hidden="true" className="w-5 h-5 shrink-0 text-accent" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={3}><path d="M7 4l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+export function CommunityBoard({ items }: { items: BoardItem[] }) {
+  const params = useSearchParams();
+  const view = params.get("view"); // "teams" | "players" | null (both)
+  const [location, setLocation] = useState(params.get("state") || "");
+  const [ageGroup, setAgeGroup] = useState("");
+  const [gender, setGender] = useState("");
+  const [position, setPosition] = useState("");
+
+  const locations = useMemo(() => [...new Set(items.map((i) => i.region).filter(Boolean))].sort(), [items]);
+  const ages = useMemo(() => {
+    const present = new Set(items.map((i) => i.ageGroup).filter(Boolean));
+    const known = AGE_GROUPS.filter((a) => present.has(a));
+    const other = [...present].filter((a) => !AGE_GROUPS.includes(a)).sort();
+    return [...known, ...other];
+  }, [items]);
+
+  const filtered = items.filter((i) => {
+    if (location && !`${i.region}, ${i.location}`.toLowerCase().includes(location.toLowerCase())) return false;
+    if (ageGroup && i.ageGroup !== ageGroup) return false;
+    if (gender && i.gender !== gender && i.gender !== "Coed") return false;
+    if (position && !matchesPosition(i.position, position)) return false;
+    return true;
+  });
+  const teams = filtered.filter((i) => i.kind === "team");
+  const players = filtered.filter((i) => i.kind === "player");
+  const filtering = !!(location || ageGroup || gender || position);
+  const none = filtering ? "No listings match these filters." : "No listings yet.";
+
+  const showTeams = view !== "players";
+  const showPlayers = view !== "teams";
+
+  return (
+    <div id="listings" className="scroll-mt-4">
+      <div className="border-y border-gray-200 py-6 sm:px-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+        <FilterSelect label="Location" value={location} onChange={setLocation} options={locations} />
+        <FilterSelect label="Age group" value={ageGroup} onChange={setAgeGroup} options={ages.length ? ages : AGE_GROUPS} />
+        <FilterSelect label="Gender" value={gender} onChange={setGender} options={GENDERS} />
+        <FilterSelect label="Position" value={position} onChange={setPosition} options={POSITIONS.filter((p) => p !== "Any position")} />
+      </div>
+
+      {view && (
+        <p className="mt-4 text-[15px] text-muted">
+          Showing {view === "teams" ? "teams looking for players" : "players seeking opportunities"} ·{" "}
+          <a href="/guest-play#listings" className="font-bold text-accent hover:underline">Show all listings</a>
+        </p>
+      )}
+
+      <div className={`mt-6 grid gap-10 ${showTeams && showPlayers ? "lg:grid-cols-2 lg:gap-0" : ""}`}>
+        {showTeams && (
+          <div className={showPlayers ? "lg:pr-12 lg:border-r lg:border-gray-200" : ""}>
+            <Column heading="Teams looking for players" items={teams} emptyText={none} />
+          </div>
+        )}
+        {showPlayers && (
+          <div className={showTeams ? "lg:pl-12" : ""}>
+            <Column heading="Players seeking opportunities" items={players} emptyText={none} />
+            <a href="/players" className="mt-5 inline-block text-[15px] font-bold text-primary hover:text-accent">Browse player profiles →</a>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

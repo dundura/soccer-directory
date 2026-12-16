@@ -1,0 +1,121 @@
+// MyGuestPlayers look for the guest-play screens: clean white page, navy text,
+// red primary actions. Shared by the board, post, team listing, profile and form.
+import type { ReactNode } from "react";
+import { MgpAccountLink } from "./mgp-account-link";
+
+export const MGP_POST_HREF = "/guest-play/posts/new";
+
+export function MgpWordmark({ className = "" }: { className?: string }) {
+  return (
+    <span className={`font-[family-name:var(--font-display)] font-bold tracking-tight leading-none text-primary ${className}`}>
+      my<span className="text-accent">guest</span>players
+    </span>
+  );
+}
+
+function MgpHeader() {
+  return (
+    <div className="border-b border-gray-200 bg-white">
+      <div className="max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-10">
+        <div className="flex items-center justify-between gap-4 h-16 sm:h-20">
+          <a href="/guest-play" aria-label="MyGuestPlayers home">
+            <MgpWordmark className="text-[22px] sm:text-[34px] whitespace-nowrap" />
+          </a>
+          <nav aria-label="Guest play" className="flex items-center gap-3 sm:gap-8 shrink-0">
+            <a href="/guest-play?view=players#listings" className="hidden md:inline text-[15px] font-bold text-primary hover:text-accent">Find players</a>
+            <a href="/guest-play?view=teams#listings" className="hidden md:inline text-[15px] font-bold text-primary hover:text-accent">Find opportunities</a>
+            <MgpAccountLink />
+            <a href={MGP_POST_HREF} className="inline-flex items-center rounded-lg bg-accent px-3.5 sm:px-9 py-2.5 sm:py-3 text-sm sm:text-base font-bold text-white hover:bg-accent-hover transition-colors whitespace-nowrap">
+              Post a listing
+            </a>
+          </nav>
+        </div>
+        <div className="md:hidden flex gap-6 pb-3 -mt-1 text-sm font-bold">
+          <a href="/guest-play?view=players#listings" className="text-primary">Find players</a>
+          <a href="/guest-play?view=teams#listings" className="text-primary">Find opportunities</a>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function MgpFooter() {
+  return (
+    <div className="w-full max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-10">
+      <div className="border-t border-gray-200 py-6 text-center text-[15px] text-primary">
+        Powered by{" "}
+        <a href="https://www.anytime-soccer.com" target="_blank" rel="noopener" className="font-bold text-accent hover:underline">
+          Anytime Soccer Training
+        </a>
+      </div>
+    </div>
+  );
+}
+
+/** Page frame: MyGuestPlayers bar, white content area, "Powered by" footer. */
+export function MgpPage({ children, width = "narrow" }: { children: ReactNode; width?: "narrow" | "wide" }) {
+  return (
+    <div className="bg-white min-h-screen flex flex-col">
+      <MgpHeader />
+      <div className={`flex-1 w-full mx-auto px-4 sm:px-6 ${width === "wide" ? "max-w-[1480px] lg:px-10" : "max-w-[1000px]"} py-6 sm:py-8`}>
+        {children}
+      </div>
+      <MgpFooter />
+    </div>
+  );
+}
+
+export function MgpBackLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <a href={href} className="inline-flex items-center gap-2 text-[17px] font-bold text-accent hover:underline mb-5">
+      <span aria-hidden="true">‹</span> {children}
+    </a>
+  );
+}
+
+export function MgpEyebrow({ children }: { children: ReactNode }) {
+  return <p className="text-xs font-bold uppercase tracking-wide text-muted mb-1">{children}</p>;
+}
+
+/** Joins the present metadata values with " · " and drops empty ones. */
+export function metaLine(parts: (string | undefined | null | false)[]): string {
+  return parts.filter((p): p is string => typeof p === "string" && p.trim().length > 0).join(" · ");
+}
+
+export function MgpButton({ href, children, disabled, disabledLabel }: { href: string; children: ReactNode; disabled?: boolean; disabledLabel?: string }) {
+  const base = "inline-flex items-center justify-center rounded-lg px-6 py-3.5 text-base sm:text-[17px] font-bold whitespace-nowrap w-full sm:w-auto";
+  if (disabled) {
+    return (
+      <button type="button" disabled aria-disabled="true" title={disabledLabel} className={`${base} bg-gray-300 text-gray-600 cursor-not-allowed`}>
+        {children}
+      </button>
+    );
+  }
+  return (
+    <a href={href} className={`${base} bg-accent text-white hover:bg-accent-hover transition-colors`}>
+      {children}
+    </a>
+  );
+}
+
+export function OriginalPostLink({ url }: { url?: string | null }) {
+  if (!url) return null;
+  return (
+    <a href={url} target="_blank" rel="noopener noreferrer nofollow ugc" className="inline-flex items-center gap-2 text-[17px] font-bold text-accent hover:underline">
+      View original post <span aria-hidden="true">↗</span>
+    </a>
+  );
+}
+
+export function PostPhotos({ photos, alt }: { photos?: string[]; alt: string }) {
+  if (!photos || photos.length === 0) return null;
+  return (
+    <div className={`grid gap-3.5 ${photos.length === 1 ? "grid-cols-1" : "grid-cols-1 sm:grid-cols-2"}`}>
+      {photos.map((url, i) => (
+        <a key={url + i} href={url} target="_blank" rel="noopener" className="block overflow-hidden rounded-lg bg-gray-100">
+          <img src={url} alt={`${alt}: photo ${i + 1}`} className="w-full aspect-[16/9] object-cover" loading="lazy" />
+        </a>
+      ))}
+    </div>
+  );
+}

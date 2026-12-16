@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
-import { getListingContact } from "@/lib/db";
+import { getListingContact, getGuestPostContact, getPlayerContactAvailability } from "@/lib/db";
 import { verifyCaptcha } from "@/lib/captcha";
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
@@ -12,7 +12,7 @@ const BLOCKED_EMAILS: string[] = ["dan.stitchkrafts@gmail.com"];
 const TYPE_LABELS: Record<string, string> = {
   club: "Club", team: "Team", trainer: "Trainer", camp: "Camp",
   guest: "Guest Play Opportunity", tournament: "Tournament", futsal: "Futsal Team",
-  player: "Player Profile", service: "Product / Service",
+  player: "Player Profile", guestpost: "Guest Play Listing", service: "Product / Service",
   soccerbook: "Book", photovideo: "Photo & Video Service",
   tryout: "Tryout", specialevent: "Special Event", recruiter: "College Recruiting Advisor",
   scrimmage: "Scrimmage",
@@ -21,7 +21,7 @@ const TYPE_LABELS: Record<string, string> = {
 const TYPE_PATHS: Record<string, string> = {
   club: "clubs", team: "teams", trainer: "trainers", camp: "camps",
   guest: "guest-play", tournament: "tournaments", futsal: "futsal",
-  player: "players", service: "services",
+  player: "players", guestpost: "guest-play/posts", service: "services",
   soccerbook: "books-and-authors", photovideo: "photo-video-services",
   tryout: "tryouts", specialevent: "special-events", recruiter: "college-recruiting",
   scrimmage: "scrimmages",
@@ -58,7 +58,22 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
     }
 
-    let listing = await getListingContact(type, slug);
+    // Youth player contact: refuse when the parent/guardian has switched messages off.
+    // Enforced here, not only by the greyed-out button, so a direct POST is refused too.
+    if (type === "player" && (await getPlayerContactAvailability(slug)) === false) {
+      return NextResponse.json({ error: "This player is not accepting messages right now." }, { status: 403 });
+    }
+
+    let listing: { name: string; email: string | null; userId: string } | null;
+    if (type === "guestpost") {
+      const post = await getGuestPostContact(slug);
+      if (post && !post.available) {
+        return NextResponse.json({ error: "This player is not accepting messages right now." }, { status: 403 });
+      }
+      listing = post;
+    } else {
+      listing = await getListingContact(type, slug);
+    }
     // Book pages linked to /contact/service/<slug> until 2026-09-15, and those
     // links are already shared; look the slug up as a book before giving up.
     if (!listing && type === "service") listing = await getListingContact("soccerbook", slug);
@@ -81,7 +96,7 @@ export async function POST(req: Request) {
         html: `
           <div style="font-family: sans-serif; max-width: 600px;">
             <h2 style="color: #1a365d;">New Contact Inquiry</h2>
-            <p style="color: #666;">Someone is interested in your ${label.toLowerCase()} listing on Soccer Near Me.</p>
+            <p style="color: #666;">${type === "player" || type === "guestpost" ? "You are receiving this as the parent/guardian contact for this listing." : `Someone is interested in your ${label.toLowerCase()} listing on Soccer Near Me.`}</p>
             <table style="width: 100%; border-collapse: collapse; margin: 16px 0;">
               <tr><td style="padding: 8px 0; color: #666; width: 120px;">Listing</td><td style="padding: 8px 0; font-weight: bold;">${listing.name}</td></tr>
               <tr><td style="padding: 8px 0; color: #666;">From</td><td style="padding: 8px 0; font-weight: bold;">${senderName}</td></tr>

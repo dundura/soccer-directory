@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
-import { getListingContact } from "@/lib/db";
+import { getListingContact, getGuestPostContact } from "@/lib/db";
 import { verifyCaptcha } from "@/lib/captcha";
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
@@ -8,7 +8,7 @@ const NOTIFY_EMAIL = "neil@anytime-soccer.com";
 
 export async function POST(req: Request) {
   try {
-    const { slug, teamName, tournament, parentName, playerName, position, email, phone, videoLink, message, website, _t, captchaToken } = await req.json();
+    const { slug, kind, teamName, tournament, parentName, playerName, position, email, phone, videoLink, message, website, _t, captchaToken } = await req.json();
 
     if (website) return NextResponse.json({ success: true });
     if (_t && Date.now() - _t < 3000) return NextResponse.json({ success: true });
@@ -21,8 +21,15 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
     }
 
-    const listing = await getListingContact("guest", slug);
-    const listingUrl = `https://www.soccer-near-me.com/guest-play/${slug}`;
+    // kind "post" = a "team seeking players" community post; otherwise a guest opportunity listing.
+    const isPost = kind === "post";
+    const listing = isPost ? await getGuestPostContact(slug) : await getListingContact("guest", slug);
+    if (isPost && !listing) {
+      return NextResponse.json({ error: "Listing not found" }, { status: 404 });
+    }
+    const listingUrl = isPost
+      ? `https://www.soccer-near-me.com/guest-play/posts/${slug}`
+      : `https://www.soccer-near-me.com/guest-play/${slug}`;
 
     if (resend) {
       const to = listing?.email || NOTIFY_EMAIL;

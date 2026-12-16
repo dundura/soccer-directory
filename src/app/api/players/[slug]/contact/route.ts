@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
-import { getListingContact } from "@/lib/db";
+import { getListingContact, getPlayerContactAvailability } from "@/lib/db";
 import { verifyCaptcha } from "@/lib/captcha";
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
@@ -26,6 +26,10 @@ export async function POST(req: Request, { params }: Props) {
 
     if (!name || !email || !message) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
+    }
+
+    if ((await getPlayerContactAvailability(slug)) === false) {
+      return NextResponse.json({ error: "This player is not accepting messages right now." }, { status: 403 });
     }
 
     const listing = await getListingContact("player", slug);

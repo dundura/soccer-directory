@@ -1,4 +1,5 @@
 import { neon } from "@neondatabase/serverless";
+import { checkOptionalHttpUrl, safeHttpUrl } from "./safe-url";
 import type { Club, Team, TeamEvent, Trainer, Recruiter, Camp, Tryout, SpecialEvent, GuestOpportunity, BlogPost, Tournament, FutsalTeam, InternationalTrip, MarketplaceItem, PlayerProfile, Podcast, TopEpisode, FacebookGroup, InstagramPage, TikTokPage, Service, TrainingApp, Blog, FeaturedPost, YoutubeChannel, FeaturedVideo, ProfileFields, MediaLink, Sponsor, Review, ReviewerRole, ReviewStatus, ForumTopic, ForumCategory, ForumComment, GuestPost, GuestPostCategory, GuestPostComment, Scrimmage, SoccerBook, PhotoVideoService } from "./types";
 
 const sql = neon(process.env.DATABASE_URL!);
@@ -439,6 +440,7 @@ function mapGuest(r: Record<string, unknown>): GuestOpportunity {
     level: r.level as string, ageGroup: r.age_group as string, gender: r.gender as string,
     dates: r.dates as string, tournament: r.tournament as string,
     positionsNeeded: r.positions_needed as string,
+    originalPostUrl: safeHttpUrl(r.original_post_url) || undefined,
     contactEmail: r.contact_email as string,
     description: r.description as string | undefined,
     featured: r.featured as boolean,
@@ -492,6 +494,8 @@ function mapPlayerProfile(r: Record<string, unknown>): PlayerProfile {
     cvUrl: r.cv_url as string | undefined,
     availableForGuestPlay: r.available_for_guest_play as boolean | undefined,
     lookingForTeam: r.looking_for_team as boolean | undefined,
+    // Column added by migrations/add_myguestplayers_community_fields.sql; absent = contactable.
+    contactAvailable: r.contact_available !== false,
     city: r.city as string, state: r.state as string, country: r.country as string | undefined,
     level: r.level as string, gender: r.gender as string,
     gpa: r.gpa as string | undefined,
@@ -1293,6 +1297,7 @@ export async function createGuestListing(data: Record<string, string>, userId: s
   const sm = buildSocialMedia(data);
   const pf = profileFields(data);
   await sql`INSERT INTO guest_opportunities (id, slug, team_name, city, country, state, level, age_group, gender, dates, tournament, positions_needed, contact_email, description, phone, social_media, logo, image_url, team_photo, image_position, hero_image_position, photos, video_url, sponsors, featured, user_id, status) VALUES (${id}, ${slug}, ${data.teamName}, ${data.city}, ${data.country || 'United States'}, ${data.state}, ${data.level}, ${data.ageGroup}, ${data.gender}, ${data.dates}, ${data.tournament}, ${data.positionsNeeded}, ${data.contactEmail}, ${data.description || null}, ${data.phone || null}, ${sm}, ${data.logo || null}, ${data.imageUrl || null}, ${pf.teamPhoto}, ${pf.imagePosition}, ${pf.heroImagePosition}, ${pf.photos}, ${pf.videoUrl}, ${pf.sponsors}, false, ${userId}, 'approved')`;
+  await applyCommunityFields("guest", id, data);
   return slug;
 }
 
@@ -1345,6 +1350,7 @@ export async function createPlayerProfile(data: Record<string, string>, userId: 
   const sm = buildSocialMedia(data);
   const pf = profileFields(data);
   await sql`INSERT INTO player_profiles (id, slug, player_name, position, secondary_position, birth_year, birth_month, height, preferred_foot, current_club, league, team_name, favorite_team, favorite_player, game_highlights, highlight_videos, cv_url, available_for_guest_play, looking_for_team, city, country, state, level, gender, gpa, description, looking_for, contact_email, phone, social_media, logo, image_url, team_photo, image_position, hero_image_position, photos, video_url, video_url_2, video_url_3, sponsors, featured, user_id, status) VALUES (${id}, ${slug}, ${data.playerName}, ${data.position}, ${data.secondaryPosition || null}, ${data.birthYear}, ${data.birthMonth || null}, ${data.height || null}, ${data.preferredFoot || null}, ${data.currentClub || null}, ${data.league || null}, ${data.teamName || null}, ${data.favoriteTeam || null}, ${data.favoritePlayer || null}, ${data.gameHighlights || null}, ${data.highlightVideos || '[]'}, ${data.cvUrl || null}, ${data.availableForGuestPlay === "true"}, ${data.lookingForTeam === "true"}, ${data.city}, ${data.country || 'United States'}, ${data.state}, ${data.level}, ${data.gender}, ${data.gpa || null}, ${data.description || null}, ${data.lookingFor || null}, ${data.contactEmail}, ${data.phone || null}, ${sm}, ${data.logo || null}, ${data.imageUrl || null}, ${pf.teamPhoto}, ${pf.imagePosition}, ${pf.heroImagePosition}, ${pf.photos}, ${pf.videoUrl}, ${data.videoUrl2 || null}, ${data.videoUrl3 || null}, ${pf.sponsors}, false, ${userId}, 'approved')`;
+  await applyCommunityFields("player", id, data);
   return slug;
 }
 
@@ -2229,7 +2235,7 @@ function mapSpecialEventToForm(r: Record<string, unknown>): Record<string, strin
 }
 function mapGuestToForm(r: Record<string, unknown>): Record<string, string> {
   const sm = parseSocial(r.social_media);
-  return { slug: s(r.slug), teamName: s(r.team_name), city: s(r.city), country: s(r.country) || "United States", state: s(r.state), level: s(r.level), ageGroup: s(r.age_group), gender: s(r.gender), dates: s(r.dates), tournament: s(r.tournament), positionsNeeded: s(r.positions_needed), contactEmail: s(r.contact_email), description: s(r.description), phone: s(r.phone), facebook: sm.facebook, instagram: sm.instagram, youtube: sm.youtube, logo: s(r.logo), imageUrl: s(r.image_url), ...profileFormFields(r) };
+  return { originalPostUrl: s(r.original_post_url), slug: s(r.slug), teamName: s(r.team_name), city: s(r.city), country: s(r.country) || "United States", state: s(r.state), level: s(r.level), ageGroup: s(r.age_group), gender: s(r.gender), dates: s(r.dates), tournament: s(r.tournament), positionsNeeded: s(r.positions_needed), contactEmail: s(r.contact_email), description: s(r.description), phone: s(r.phone), facebook: sm.facebook, instagram: sm.instagram, youtube: sm.youtube, logo: s(r.logo), imageUrl: s(r.image_url), ...profileFormFields(r) };
 }
 function mapTournamentToForm(r: Record<string, unknown>): Record<string, string> {
   const sm = parseSocial(r.social_media);
@@ -2255,7 +2261,7 @@ function mapMarketplaceToForm(r: Record<string, unknown>): Record<string, string
 }
 function mapPlayerToForm(r: Record<string, unknown>): Record<string, string> {
   const sm = parseSocial(r.social_media);
-  return { slug: s(r.slug), playerName: s(r.player_name), position: s(r.position), secondaryPosition: s(r.secondary_position), birthYear: s(r.birth_year), birthMonth: s(r.birth_month), height: s(r.height), preferredFoot: s(r.preferred_foot), currentClub: s(r.current_club), league: s(r.league), teamName: s(r.team_name), favoriteTeam: s(r.favorite_team), favoritePlayer: s(r.favorite_player), gameHighlights: jsonOrStr(r.game_highlights), highlightVideos: jsonOrStr(r.highlight_videos), cvUrl: s(r.cv_url), availableForGuestPlay: r.available_for_guest_play ? "true" : "false", lookingForTeam: r.looking_for_team ? "true" : "false", city: s(r.city), country: s(r.country) || "United States", state: s(r.state), level: s(r.level), gender: s(r.gender), gpa: s(r.gpa), description: s(r.description), lookingFor: s(r.looking_for), contactEmail: s(r.contact_email), phone: s(r.phone), facebook: sm.facebook, instagram: sm.instagram, youtube: sm.youtube, logo: s(r.logo), imageUrl: s(r.image_url), videoUrl2: s(r.video_url_2), videoUrl3: s(r.video_url_3), ...profileFormFields(r) };
+  return { slug: s(r.slug), playerName: s(r.player_name), position: s(r.position), secondaryPosition: s(r.secondary_position), birthYear: s(r.birth_year), birthMonth: s(r.birth_month), height: s(r.height), preferredFoot: s(r.preferred_foot), currentClub: s(r.current_club), league: s(r.league), teamName: s(r.team_name), favoriteTeam: s(r.favorite_team), favoritePlayer: s(r.favorite_player), gameHighlights: jsonOrStr(r.game_highlights), highlightVideos: jsonOrStr(r.highlight_videos), cvUrl: s(r.cv_url), availableForGuestPlay: r.available_for_guest_play ? "true" : "false", lookingForTeam: r.looking_for_team ? "true" : "false", contactAvailable: r.contact_available === false ? "false" : "true", city: s(r.city), country: s(r.country) || "United States", state: s(r.state), level: s(r.level), gender: s(r.gender), gpa: s(r.gpa), description: s(r.description), lookingFor: s(r.looking_for), contactEmail: s(r.contact_email), phone: s(r.phone), facebook: sm.facebook, instagram: sm.instagram, youtube: sm.youtube, logo: s(r.logo), imageUrl: s(r.image_url), videoUrl2: s(r.video_url_2), videoUrl3: s(r.video_url_3), ...profileFormFields(r) };
 }
 function mapPodcastToForm(r: Record<string, unknown>): Record<string, string> {
   const sm = parseSocial(r.social_media);
@@ -2549,6 +2555,7 @@ export async function updateListing(type: string, id: string, data: Record<strin
     default:
       return false;
   }
+  if (rows.length > 0) await applyCommunityFields(type, id, data);
   return rows.length > 0;
 }
 
@@ -2799,6 +2806,7 @@ export async function updateListingAdmin(type: string, id: string, data: Record<
     default:
       return false;
   }
+  if (rows.length > 0) await applyCommunityFields(type, id, data);
   return rows.length > 0;
 }
 
@@ -3583,10 +3591,35 @@ function mapForumComment(r: Record<string, unknown>): ForumComment {
 
 // ── Guest Posts (Guest Play Forum) ──────────────────────────
 
-export async function createGuestPost(title: string, category: string, body: string, userId: string): Promise<string> {
+export interface GuestPostInput {
+  title: string;
+  category: string;
+  body: string;
+  ageGroup?: string | null;
+  gender?: string | null;
+  location?: string | null;
+  position?: string | null;
+  eventName?: string | null;
+  eventDates?: string | null;
+  level?: string | null;
+  photos?: string[] | null;
+  videoUrl?: string | null;
+  originalPostUrl?: string | null;
+  playerProfileId?: string | null;
+}
+
+export async function createGuestPost(input: GuestPostInput, userId: string): Promise<string> {
   const id = genId();
-  const slug = slugify(title) + "-" + id.slice(-4);
-  await sql`INSERT INTO guest_posts (id, title, slug, category, body, user_id) VALUES (${id}, ${title}, ${slug}, ${category}, ${body}, ${userId})`;
+  const slug = slugify(input.title) + "-" + id.slice(-4);
+  const hasStructured = [input.ageGroup, input.gender, input.location, input.position, input.eventName, input.eventDates, input.level, input.videoUrl, input.originalPostUrl, input.playerProfileId].some(Boolean) || !!input.photos?.length;
+  if (!hasStructured) {
+    // Plain forum-style post: same columns as before the community fields existed.
+    await sql`INSERT INTO guest_posts (id, title, slug, category, body, user_id) VALUES (${id}, ${input.title}, ${slug}, ${input.category}, ${input.body}, ${userId})`;
+    return slug;
+  }
+  const photos = input.photos && input.photos.length ? JSON.stringify(input.photos) : null;
+  await sql`INSERT INTO guest_posts (id, title, slug, category, body, user_id, age_group, gender, location, position, event_name, event_dates, level, photos, video_url, original_post_url, player_profile_id)
+    VALUES (${id}, ${input.title}, ${slug}, ${input.category}, ${input.body}, ${userId}, ${input.ageGroup || null}, ${input.gender || null}, ${input.location || null}, ${input.position || null}, ${input.eventName || null}, ${input.eventDates || null}, ${input.level || null}, ${photos}, ${input.videoUrl || null}, ${input.originalPostUrl || null}, ${input.playerProfileId || null})`;
   return slug;
 }
 
@@ -3632,6 +3665,14 @@ export async function deleteGuestPostComment(id: string, userId: string): Promis
 }
 
 function mapGuestPost(r: Record<string, unknown>): GuestPost {
+  const str = (v: unknown) => (typeof v === "string" && v.trim() ? v : undefined);
+  let photos: string[] | undefined;
+  if (r.photos) {
+    try {
+      const parsed = Array.isArray(r.photos) ? r.photos : JSON.parse(r.photos as string);
+      if (Array.isArray(parsed)) photos = parsed.map((p) => safeHttpUrl(p)).filter((p): p is string => !!p);
+    } catch { photos = undefined; }
+  }
   return {
     id: r.id as string, title: r.title as string, slug: r.slug as string,
     category: r.category as GuestPostCategory, body: r.body as string,
@@ -3639,7 +3680,71 @@ function mapGuestPost(r: Record<string, unknown>): GuestPost {
     viewCount: Number(r.view_count), isPinned: r.is_pinned as boolean,
     commentCount: Number(r.comment_count),
     createdAt: r.created_at as string, updatedAt: r.updated_at as string,
+    // Community listing fields: undefined until the migration adds the columns.
+    ageGroup: str(r.age_group), gender: str(r.gender), location: str(r.location),
+    position: str(r.position), eventName: str(r.event_name), eventDates: str(r.event_dates),
+    level: str(r.level), photos: photos && photos.length ? photos : undefined,
+    videoUrl: safeHttpUrl(r.video_url) || undefined,
+    originalPostUrl: safeHttpUrl(r.original_post_url) || undefined,
+    playerProfileId: str(r.player_profile_id),
   };
+}
+
+// ── MyGuestPlayers community helpers ─────────────────────────
+
+/** Fields from the listing edit forms that live in columns added by
+ *  migrations/add_myguestplayers_community_fields.sql. Written separately so the
+ *  big INSERT/UPDATE statements stay untouched; if the migration has not run yet
+ *  the setting is skipped (logged) instead of breaking the whole save. */
+async function applyCommunityFields(type: string, id: string, data: Record<string, string>): Promise<void> {
+  try {
+    if (type === "guest" && "originalPostUrl" in data) {
+      const url = checkOptionalHttpUrl(data.originalPostUrl);
+      await sql`UPDATE guest_opportunities SET original_post_url = ${url.ok ? url.value : null} WHERE id = ${id}`;
+    }
+    if (type === "player" && "contactAvailable" in data) {
+      await sql`UPDATE player_profiles SET contact_available = ${data.contactAvailable !== "false"} WHERE id = ${id}`;
+    }
+  } catch (err) {
+    if ((err as { code?: string })?.code === "42703") {
+      console.warn("community fields skipped: run migrations/add_myguestplayers_community_fields.sql");
+      return;
+    }
+    throw err;
+  }
+}
+
+/** Whether a player profile accepts contact. Unknown slug = null. */
+export async function getPlayerContactAvailability(slug: string): Promise<boolean | null> {
+  const rows = await sql`SELECT * FROM player_profiles WHERE slug = ${slug} LIMIT 1`;
+  if (!rows[0]) return null;
+  return rows[0].contact_available !== false;
+}
+
+/** Approved player profile by id (for "View player profile" on a post). */
+export async function getPlayerProfileById(id: string): Promise<PlayerProfile | null> {
+  const rows = await sql`SELECT * FROM player_profiles WHERE id = ${id} AND status = 'approved' LIMIT 1`;
+  return rows[0] ? mapPlayerProfile(rows[0]) : null;
+}
+
+/** The signed-in user's own player profiles, for attaching one to a post. */
+export async function getUserPlayerProfiles(userId: string): Promise<{ id: string; slug: string; playerName: string }[]> {
+  const rows = await sql`SELECT id, slug, player_name FROM player_profiles WHERE user_id = ${userId} ORDER BY player_name ASC`;
+  return rows.map((r) => ({ id: r.id as string, slug: r.slug as string, playerName: r.player_name as string }));
+}
+
+/** Contact for a community post: the post author (the parent/guardian or coach who posted).
+ *  available=false when the attached player profile has contact switched off. */
+export async function getGuestPostContact(slug: string): Promise<{ name: string; email: string | null; userId: string; available: boolean } | null> {
+  const rows = await sql`SELECT t.*, u.email AS owner_email FROM guest_posts t JOIN users u ON u.id = t.user_id WHERE t.slug = ${slug} LIMIT 1`;
+  const r = rows[0];
+  if (!r) return null;
+  let available = true;
+  if (r.player_profile_id) {
+    const p = await sql`SELECT * FROM player_profiles WHERE id = ${r.player_profile_id as string} LIMIT 1`;
+    if (p[0] && p[0].contact_available === false) available = false;
+  }
+  return { name: r.title as string, email: (r.owner_email as string) || null, userId: r.user_id as string, available };
 }
 
 function mapGuestPostComment(r: Record<string, unknown>): GuestPostComment {

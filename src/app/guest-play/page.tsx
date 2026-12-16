@@ -1,13 +1,14 @@
 import { pageMeta } from "@/lib/og";
 import { Suspense } from "react";
-import { getGuestOpportunities } from "@/lib/db";
-import { PageHeader } from "@/components/ui";
-import { GuestPlayFilters } from "./filters";
-import type { Metadata } from "next";
+import { getGuestOpportunities, getGuestPosts } from "@/lib/db";
+import { MgpPage, metaLine } from "@/components/mgp/mgp-ui";
+import { PLAYER_SEEKING_TEAM, TEAM_SEEKING_PLAYERS } from "@/lib/types";
+import { locationRegion } from "@/lib/guest-community";
+import { CommunityBoard, type BoardItem } from "./board";
 
 export const revalidate = 3600;
 
-export const metadata = pageMeta("/guest-play", "Guest Player Opportunities | Soccer Near Me", "Find guest player opportunities for tournaments and showcases. Get exposure without switching clubs.");
+export const metadata = pageMeta("/guest-play", "Guest Player Opportunities | Soccer Near Me", "Find a team or find a guest player. Youth soccer guest playing opportunities in the USA and abroad.");
 
 function isExpired(dateStr: string): boolean {
   // Try to extract a date from common formats like "June 15-18, 2026", "March 15, 2026", "03/15/2026"
@@ -41,20 +42,79 @@ function isExpired(dateStr: string): boolean {
   return false;
 }
 
+function shortDate(iso: string): string {
+  const d = new Date(iso);
+  return isNaN(d.getTime()) ? "" : `Posted ${d.toLocaleDateString("en-US", { month: "short", day: "numeric" })}`;
+}
+
+function ageGender(age?: string, gender?: string): string {
+  return [age, gender].filter(Boolean).join(" ");
+}
+
 export default async function GuestPlayPage() {
-  const all = await getGuestOpportunities();
+  const [all, posts] = await Promise.all([
+    getGuestOpportunities(),
+    getGuestPosts().catch(() => []),
+  ]);
   // Filter out expired opportunities
   const guestOpportunities = all.filter((opp) => !isExpired(opp.dates));
 
+  const items: BoardItem[] = [];
+  for (const opp of guestOpportunities) {
+    items.push({
+      id: `opp-${opp.id}`,
+      kind: "team",
+      href: `/guest-play/${opp.slug}`,
+      title: opp.tagline?.trim() || `${opp.teamName}: ${opp.tournament}`,
+      meta: metaLine([ageGender(opp.ageGroup, opp.gender), [opp.city, opp.state].filter(Boolean).join(", "), opp.dates]),
+      ageGroup: opp.ageGroup || "",
+      gender: opp.gender || "",
+      location: [opp.city, opp.state, opp.country].filter(Boolean).join(", "),
+      region: opp.state || "",
+      position: opp.positionsNeeded || "",
+      sortKey: (opp.featured ? "1" : "0") + (opp.createdAt ? new Date(opp.createdAt).toISOString() : ""),
+    });
+  }
+  for (const post of posts) {
+    const kind = post.category === TEAM_SEEKING_PLAYERS ? "team" : post.category === PLAYER_SEEKING_TEAM ? "player" : null;
+    if (!kind) continue; // other forum categories stay on /guest-play/posts
+    const structured = metaLine([
+      ageGender(post.ageGroup, post.gender),
+      kind === "player" ? post.level : undefined,
+      post.location,
+      kind === "team" ? post.eventDates || post.eventName : post.eventName,
+    ]);
+    items.push({
+      id: `post-${post.id}`,
+      kind,
+      href: `/guest-play/posts/${post.slug}`,
+      title: post.title,
+      meta: structured || shortDate(post.createdAt),
+      ageGroup: post.ageGroup || "",
+      gender: post.gender || "",
+      location: post.location || "",
+      region: locationRegion(post.location),
+      position: post.position || "",
+      sortKey: (post.isPinned ? "1" : "0") + new Date(post.createdAt).toISOString(),
+    });
+  }
+  items.sort((a, b) => (a.sortKey < b.sortKey ? 1 : -1));
+
   return (
-    <>
-      <PageHeader
-        title="Guest Player Opportunities"
-        description="Find short-term playing opportunities for tournaments and showcases. Great exposure without switching clubs."
-      />
+    <MgpPage width="wide">
+      <section className="text-center pt-2 pb-8 sm:pb-10">
+        <h1 className="text-4xl sm:text-[56px] font-extrabold tracking-tight text-primary leading-tight">
+          Find a team. Find a guest player.
+        </h1>
+        <p className="mt-3 text-lg sm:text-2xl text-primary">Youth soccer guest playing opportunities in the USA and abroad.</p>
+        <div className="mt-7 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-7">
+          <a href="?view=teams#listings" className="sm:w-[324px] rounded-lg bg-accent px-6 py-4 text-xl font-bold text-white hover:bg-accent-hover transition-colors">Find a team</a>
+          <a href="?view=players#listings" className="sm:w-[324px] rounded-lg border-2 border-primary px-6 py-[14px] text-xl font-bold text-primary hover:bg-primary hover:text-white transition-colors">Find guest players</a>
+        </div>
+      </section>
       <Suspense>
-        <GuestPlayFilters opportunities={guestOpportunities} />
+        <CommunityBoard items={items} />
       </Suspense>
-    </>
+    </MgpPage>
   );
 }

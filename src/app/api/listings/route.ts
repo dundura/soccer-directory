@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { checkOptionalHttpUrl } from "@/lib/safe-url";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth";
 import { notifyNewListing } from "@/lib/notifications";
@@ -87,6 +88,9 @@ export async function POST(req: Request) {
 
   try {
     const { type, data, seriesBookId } = await req.json();
+    if (data && !checkOptionalHttpUrl(data.originalPostUrl).ok) {
+      return NextResponse.json({ error: "Original post link must be a full http:// or https:// URL" }, { status: 400 });
+    }
     let slug: string;
 
     switch (type) {
@@ -263,6 +267,9 @@ export async function PUT(req: Request) {
     const { type, id, data } = await req.json();
     if (!type || !id || !data) {
       return NextResponse.json({ error: "Missing type, id, or data" }, { status: 400 });
+    }
+    if (!checkOptionalHttpUrl(data.originalPostUrl).ok) {
+      return NextResponse.json({ error: "Original post link must be a full http:// or https:// URL" }, { status: 400 });
     }
 
     let updated = await updateListing(type, id, data, session.user.id);

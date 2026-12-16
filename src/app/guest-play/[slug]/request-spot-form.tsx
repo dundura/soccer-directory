@@ -15,9 +15,11 @@ interface Props {
   teamName: string;
   tournament: string;
   slug: string;
+  /** "post" when requesting a spot on a "team seeking players" community post. */
+  kind?: "post";
 }
 
-export function RequestSpotForm({ teamName, tournament, slug }: Props) {
+export function RequestSpotForm({ teamName, tournament, slug, kind }: Props) {
   const [form, setForm] = useState({
     parentName: "",
     playerName: "",
@@ -45,7 +47,7 @@ export function RequestSpotForm({ teamName, tournament, slug }: Props) {
       const res = await fetch("/api/guest-request", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ slug, teamName, tournament, ...form, captchaToken }),
+        body: JSON.stringify({ slug, kind, teamName, tournament, ...form, captchaToken }),
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error);

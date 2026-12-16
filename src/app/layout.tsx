@@ -31,8 +31,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        {/* Tag the MyGuestPlayers domain before paint so its own header shows instead of Soccer Near Me's. No-op on other hosts. */}
+        <script dangerouslySetInnerHTML={{ __html: `if(/(^|\\.)myguestplayers\\.com$/i.test(location.hostname))document.documentElement.dataset.site="mgp";` }} />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <link rel="icon" href="/logo.png" sizes="any" />
         <link rel="manifest" href="/workout-manifest.json" />
@@ -48,7 +50,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="bg-surface antialiased">
         <AuthProvider>
-          <AnnouncementBanner />
+          <div className="snm-chrome"><AnnouncementBanner /></div>
           <Header />
           <main className="min-h-screen">{children}</main>
           <Footer />
@@ -61,7 +63,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 // ── Header ───────────────────────────────────────────────────
 function Header() {
   return (
-    <header className="bg-primary text-white sticky top-0 z-50">
+    <header className="snm-chrome bg-primary text-white sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
@@ -188,7 +190,7 @@ function Header() {
 // ── Footer ───────────────────────────────────────────────────
 function Footer() {
   return (
-    <footer className="bg-primary text-white/60 border-t border-white/10">
+    <footer className="snm-chrome bg-primary text-white/60 border-t border-white/10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-8">
           <div>

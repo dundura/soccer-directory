@@ -8,6 +8,7 @@ const TYPE_LABELS: Record<string, string> = {
   club: "Club", team: "Team", trainer: "Trainer", camp: "Camp",
   guest: "Guest Play Opportunity", tournament: "Tournament", futsal: "Futsal Team",
   player: "Player",
+  guestpost: "Guest Play Listing",
   service: "Product / Service",
   soccerbook: "Book",
   photovideo: "Photo & Video Service",
@@ -21,7 +22,7 @@ const TYPE_LABELS: Record<string, string> = {
 const TYPE_PATHS: Record<string, string> = {
   club: "clubs", team: "teams", trainer: "trainers", camp: "camps",
   guest: "guest-play", tournament: "tournaments", futsal: "futsal",
-  player: "players", service: "services",
+  player: "players", guestpost: "guest-play/posts", service: "services",
   soccerbook: "books-and-authors", photovideo: "photo-video-services",
   tryout: "tryouts",
   trainingapp: "training-apps", ebook: "ebooks", giveaway: "giveaways",
@@ -43,6 +44,8 @@ export default function ContactPage() {
   const [captchaToken, setCaptchaToken] = useState("");
 
   const label = TYPE_LABELS[type] || type;
+  // Youth listings: messages go to the adult who posted / manages the profile.
+  const isYouth = type === "player" || type === "guestpost";
   const backPath = `/${TYPE_PATHS[type] || type}/${slug}`;
 
   async function handleSubmit(e: React.FormEvent) {
@@ -97,13 +100,13 @@ export default function ContactPage() {
       <div className="bg-primary text-white py-12">
         <div className="max-w-2xl mx-auto px-4">
           <a href={backPath} className="text-white/50 text-sm hover:text-white transition-colors mb-4 inline-block">&larr; Back to Listing</a>
-          <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold mb-2">Send a Message</h1>
-          <p className="text-white/60">Contact this {label.toLowerCase()} through Soccer Near Me</p>
+          <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold mb-2">{isYouth ? "Contact parent/guardian" : "Send a Message"}</h1>
+          <p className="text-white/60">{isYouth ? "Your message goes to the player's parent or guardian, not to the player." : `Contact this ${label.toLowerCase()} through Soccer Near Me`}</p>
         </div>
       </div>
 
       <div className="max-w-2xl mx-auto px-4 py-12">
-        {type === "player" && (
+        {isYouth && (
           <div className="bg-red-50 border border-red-200 rounded-xl p-4 mb-6 text-center">
             <p className="text-sm font-semibold text-red-700">No unsolicited solicitation. This form is for legitimate player inquiries only.</p>
             <p className="text-xs text-red-500 mt-1">Violators will be permanently banned from Soccer Near Me.</p>

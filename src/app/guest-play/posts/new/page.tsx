@@ -1,100 +1,229 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
+import { MgpPage } from "@/components/mgp/mgp-ui";
+import { ImageUpload } from "@/components/image-upload";
+import { AGE_GROUPS, GENDERS, LEVELS, LIMITS, POSITIONS, type ListingKind } from "@/lib/guest-community";
+import { checkOptionalHttpUrl } from "@/lib/safe-url";
 
-const inputClass = "w-full px-4 py-3 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent";
+const field = "w-full rounded-md border border-gray-300 bg-white px-3 py-2.5 text-[15px] text-primary placeholder:text-gray-500 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15";
+const labelCls = "block text-[15px] font-bold text-primary mb-1.5";
+const outlineBtn = "inline-flex items-center justify-center rounded-md border-2 border-gray-300 px-5 py-2.5 text-[17px] font-bold text-primary hover:border-primary transition-colors";
 
-const CATEGORIES = ["Looking for Players", "Looking for Team", "Tournament Guest Play", "Showcase Opportunity", "General"];
+type Profile = { id: string; slug: string; playerName: string };
 
 export default function NewGuestPostPage() {
   const { status } = useSession();
-  const [title, setTitle] = useState("");
-  const [category, setCategory] = useState("");
-  const [body, setBody] = useState("");
+  const [kind, setKind] = useState<ListingKind>("player");
+  const [form, setForm] = useState({
+    title: "", ageGroup: "", gender: "", location: "", position: "", body: "",
+    eventName: "", eventDates: "", level: "", videoUrl: "", originalPostUrl: "", playerProfileId: "",
+  });
+  const [photos, setPhotos] = useState<string[]>([]);
+  const [showPhotos, setShowPhotos] = useState(false);
+  const [showVideo, setShowVideo] = useState(false);
+  const [showMore, setShowMore] = useState(false);
+  const [profiles, setProfiles] = useState<Profile[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    if (status !== "authenticated") return;
+    fetch("/api/guest-play/my-profiles").then((r) => (r.ok ? r.json() : [])).then((d) => setProfiles(Array.isArray(d) ? d : [])).catch(() => {});
+  }, [status]);
+
+  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
+    setForm((f) => ({ ...f, [k]: e.target.value }));
 
   if (status === "loading") {
-    return (
-      <div className="max-w-2xl mx-auto px-4 py-20 text-center text-muted">Loading...</div>
-    );
+    return <MgpPage><p className="py-20 text-center text-muted">Loading...</p></MgpPage>;
   }
 
   if (status !== "authenticated") {
     return (
-      <>
-        <div className="bg-primary text-white py-12">
-          <div className="max-w-2xl mx-auto px-4 text-center">
-            <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold mb-2">Sign In Required</h1>
-            <p className="text-white/60">You need to be logged in to create a post</p>
-          </div>
-        </div>
-        <div className="max-w-2xl mx-auto px-4 py-12 text-center">
-          <a href="/dashboard" className="px-8 py-3 rounded-xl bg-accent text-white font-semibold hover:bg-accent-hover transition-colors inline-block">
-            Log In / Sign Up
-          </a>
-        </div>
-      </>
+      <MgpPage>
+        <h1 className="text-4xl sm:text-[44px] font-bold text-primary">Post a listing</h1>
+        <p className="mt-3 text-lg text-primary">Sign in to post a listing. It only takes a minute to create an account.</p>
+        <a href="/dashboard" className="mt-6 inline-flex rounded-lg bg-accent px-8 py-3.5 text-[17px] font-bold text-white hover:bg-accent-hover">Sign in / Sign up</a>
+      </MgpPage>
     );
   }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setSubmitting(true);
     setError("");
+    const errs: Record<string, string> = {};
+    if (!checkOptionalHttpUrl(form.videoUrl).ok) errs.videoUrl = "Enter a full link starting with https://";
+    if (!checkOptionalHttpUrl(form.originalPostUrl).ok) errs.originalPostUrl = "Enter a full link starting with https://";
+    setFieldErrors(errs);
+    if (Object.keys(errs).length) return;
+
+    setSubmitting(true);
     try {
       const res = await fetch("/api/guest-play/posts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, category, body }),
+        body: JSON.stringify({ listingType: kind, ...form, playerProfileId: kind === "player" ? form.playerProfileId : "", photos }),
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error);
       window.location.href = `/guest-play/posts/${json.slug}`;
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to create post");
+      setError(err instanceof Error ? err.message : "Failed to publish listing");
       setSubmitting(false);
     }
   }
 
-  return (
-    <>
-      <div className="bg-primary text-white py-12">
-        <div className="max-w-2xl mx-auto px-4">
-          <a href="/guest-play/posts" className="text-white/50 text-sm hover:text-white transition-colors mb-4 inline-block">&larr; Back to Posts</a>
-          <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold mb-2">Create a Post</h1>
-          <p className="text-white/60">Share a guest play opportunity or request with the community</p>
-        </div>
-      </div>
+  const kindBtn = (k: ListingKind, text: string) => (
+    <button
+      type="button"
+      aria-pressed={kind === k}
+      onClick={() => setKind(k)}
+      className={`rounded-md py-3 text-[17px] font-bold border-2 transition-colors ${kind === k ? "bg-primary border-primary text-white" : "bg-white border-gray-300 text-primary hover:border-primary"}`}
+    >
+      {text}
+    </button>
+  );
 
-      <div className="bg-white min-h-[60vh]">
-      <div className="max-w-2xl mx-auto px-4 py-12">
-        <form onSubmit={handleSubmit} className="bg-white rounded-2xl border border-border p-6 md:p-8 space-y-5">
-          <div>
-            <label className="block text-sm font-medium mb-1">Title <span className="text-accent">*</span></label>
-            <input type="text" required value={title} onChange={(e) => setTitle(e.target.value)} className={inputClass} placeholder="What are you looking for or offering?" />
+  return (
+    <MgpPage>
+      <h1 className="text-4xl sm:text-[44px] font-bold text-primary">Post a listing</h1>
+      <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+        <fieldset>
+          <legend className="text-lg font-bold text-primary mb-3">What are you posting?</legend>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {kindBtn("player", "Player seeking a team")}
+            {kindBtn("team", "Team seeking players")}
           </div>
+        </fieldset>
+
+        <div>
+          <label htmlFor="title" className={labelCls}>Post title</label>
+          <input id="title" required maxLength={LIMITS.title} value={form.title} onChange={set("title")} className={field}
+            placeholder={kind === "player" ? "What are you looking for?" : "Who do you need, and for what?"} />
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1.1fr_1fr] gap-4">
           <div>
-            <label className="block text-sm font-medium mb-1">Category <span className="text-accent">*</span></label>
-            <select required value={category} onChange={(e) => setCategory(e.target.value)} className={inputClass + " bg-white"}>
-              <option value="">Select a category...</option>
-              {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+            <label htmlFor="ageGroup" className={labelCls}>Age group</label>
+            <select id="ageGroup" required value={form.ageGroup} onChange={set("ageGroup")} className={field}>
+              <option value="">Select age group</option>
+              <optgroup label="Age group">{AGE_GROUPS.filter((a) => a.startsWith("U")).map((a) => <option key={a}>{a}</option>)}</optgroup>
+              <optgroup label="Birth year">{AGE_GROUPS.filter((a) => !a.startsWith("U")).map((a) => <option key={a}>{a}</option>)}</optgroup>
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1">Details <span className="text-accent">*</span></label>
-            <textarea required rows={8} value={body} onChange={(e) => setBody(e.target.value)} className={inputClass + " resize-none"} placeholder="Include details like position, age group, dates, location, level of play..." />
+            <label htmlFor="gender" className={labelCls}>Gender</label>
+            <select id="gender" required value={form.gender} onChange={set("gender")} className={field}>
+              <option value="">Select gender</option>
+              {GENDERS.map((g) => <option key={g}>{g}</option>)}
+            </select>
           </div>
+          <div>
+            <label htmlFor="location" className={labelCls}>Location</label>
+            <input id="location" required maxLength={LIMITS.location} value={form.location} onChange={set("location")} className={field} placeholder="City, state or country" />
+          </div>
+          <div>
+            <label htmlFor="position" className={labelCls}>{kind === "team" ? "Positions needed (optional)" : "Position (optional)"}</label>
+            <select id="position" value={form.position} onChange={set("position")} className={field}>
+              <option value="">Select position</option>
+              {POSITIONS.map((p) => <option key={p}>{p}</option>)}
+            </select>
+          </div>
+        </div>
 
-          {error && <p className="text-accent text-sm">{error}</p>}
+        <div>
+          <label htmlFor="body" className={labelCls}>Description</label>
+          <textarea id="body" required rows={3} maxLength={LIMITS.body} value={form.body} onChange={set("body")} className={field + " resize-y"}
+            placeholder="Describe the opportunity, dates, event or other details." />
+        </div>
 
-          <button type="submit" disabled={submitting} className="w-full py-3 rounded-xl bg-accent text-white font-semibold hover:bg-accent-hover transition-colors disabled:opacity-50">
-            {submitting ? "Creating..." : "Create Post"}
+        {showMore ? (
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label htmlFor="eventName" className={labelCls}>Event or tournament (optional)</label>
+              <input id="eventName" maxLength={LIMITS.short} value={form.eventName} onChange={set("eventName")} className={field} placeholder="e.g. Presidents Day Cup" />
+            </div>
+            <div>
+              <label htmlFor="eventDates" className={labelCls}>Dates (optional)</label>
+              <input id="eventDates" maxLength={LIMITS.short} value={form.eventDates} onChange={set("eventDates")} className={field} placeholder="e.g. Feb 14-16, 2027" />
+            </div>
+            <div>
+              <label htmlFor="level" className={labelCls}>Level (optional)</label>
+              <select id="level" value={form.level} onChange={set("level")} className={field}>
+                <option value="">Select level</option>
+                {LEVELS.map((l) => <option key={l}>{l}</option>)}
+              </select>
+            </div>
+          </div>
+        ) : (
+          <button type="button" onClick={() => setShowMore(true)} className="text-[15px] font-bold text-accent hover:underline">
+            + Add event, dates or level (optional)
           </button>
-        </form>
-      </div>
-      </div>
-    </>
+        )}
+
+        <div>
+          <p className={labelCls}>Photos or highlight video (optional)</p>
+          <div className="flex flex-wrap gap-3">
+            <button type="button" onClick={() => setShowPhotos(true)} className={outlineBtn}>+ Add photos</button>
+            <button type="button" onClick={() => setShowVideo(true)} className={outlineBtn}>+ Add video link</button>
+          </div>
+          {(showPhotos || photos.length > 0) && (
+            <div className="mt-3 space-y-3">
+              {photos.length > 0 && (
+                <ul className="flex flex-wrap gap-3">
+                  {photos.map((url) => (
+                    <li key={url} className="relative">
+                      <img src={url} alt="" className="h-20 w-28 rounded-md object-cover border border-gray-200" />
+                      <button type="button" onClick={() => setPhotos((p) => p.filter((x) => x !== url))} aria-label="Remove photo"
+                        className="absolute -top-2 -right-2 h-6 w-6 rounded-full bg-primary text-white text-sm leading-6">×</button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {photos.length < LIMITS.photos && (
+                <div className="max-w-md"><ImageUpload onUploaded={(url) => setPhotos((p) => [...p, url].slice(0, LIMITS.photos))} /></div>
+              )}
+            </div>
+          )}
+          {showVideo && (
+            <div className="mt-3">
+              <label htmlFor="videoUrl" className="sr-only">Highlight video link</label>
+              <input id="videoUrl" type="url" value={form.videoUrl} onChange={set("videoUrl")} className={field} placeholder="YouTube, Vimeo or other video link (https://...)"
+                aria-invalid={!!fieldErrors.videoUrl} aria-describedby={fieldErrors.videoUrl ? "videoUrl-err" : undefined} />
+              {fieldErrors.videoUrl && <p id="videoUrl-err" className="mt-1 text-sm text-accent">{fieldErrors.videoUrl}</p>}
+            </div>
+          )}
+        </div>
+
+        {kind === "player" && profiles.length > 0 && (
+          <div>
+            <label htmlFor="playerProfileId" className={labelCls}>Attach a player profile (optional)</label>
+            <select id="playerProfileId" value={form.playerProfileId} onChange={set("playerProfileId")} className={field + " sm:max-w-md"}>
+              <option value="">No profile</option>
+              {profiles.map((p) => <option key={p.id} value={p.id}>{p.playerName}</option>)}
+            </select>
+          </div>
+        )}
+
+        <div>
+          <label htmlFor="originalPostUrl" className={labelCls}>Original post link (optional)</label>
+          <input id="originalPostUrl" type="url" value={form.originalPostUrl} onChange={set("originalPostUrl")} className={field}
+            placeholder="Paste a Facebook or other public post link"
+            aria-invalid={!!fieldErrors.originalPostUrl} aria-describedby={fieldErrors.originalPostUrl ? "originalPostUrl-err" : undefined} />
+          {fieldErrors.originalPostUrl && <p id="originalPostUrl-err" className="mt-1 text-sm text-accent">{fieldErrors.originalPostUrl}</p>}
+        </div>
+
+        {error && <p role="alert" className="text-accent text-[15px] font-medium">{error}</p>}
+
+        <div className="flex justify-end pt-2">
+          <button type="submit" disabled={submitting} className="w-full sm:w-auto rounded-lg bg-accent px-11 py-3.5 text-xl font-bold text-white hover:bg-accent-hover transition-colors disabled:opacity-50">
+            {submitting ? "Publishing..." : "Publish listing"}
+          </button>
+        </div>
+      </form>
+    </MgpPage>
   );
 }

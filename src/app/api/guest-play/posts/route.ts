@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { auth } from "@/lib/auth";
-import { createGuestPost, getGuestPosts } from "@/lib/db";
+import { revalidatePath } from "next/cache";
+import { createGuestPost, getGuestPosts, getUserPlayerProfiles, type GuestPostInput } from "@/lib/db";
+import { checkOptionalHttpUrl } from "@/lib/safe-url";
+import { AGE_GROUPS, GENDERS, LIMITS, LISTING_KINDS, type ListingKind } from "@/lib/guest-community";
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 const NOTIFY_EMAIL = "neil@anytime-soccer.com";
@@ -19,19 +22,87 @@ export async function GET(req: Request) {
   }
 }
 
+function esc(v: unknown): string {
+  return String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+}
+
+function text(v: unknown, max: number): string {
+  return typeof v === "string" ? v.trim().slice(0, max) : "";
+}
+
+const bad = (error: string) => NextResponse.json({ error }, { status: 400 });
+
 export async function POST(req: Request) {
   const session = await auth();
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
   }
 
+  let raw: Record<string, unknown>;
   try {
-    const { title, category, body } = await req.json();
-    if (!title || !category || !body) {
-      return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
+    raw = await req.json();
+  } catch {
+    return bad("Invalid request");
+  }
+
+  // Community listing: { listingType: "player" | "team", ...fields }.
+  // Legacy forum post: { title, category, body } (still accepted).
+  const kind = raw.listingType as ListingKind | undefined;
+  const isListing = kind === "player" || kind === "team";
+  const title = text(raw.title, LIMITS.title);
+  const body = text(raw.body, LIMITS.body);
+  const category = isListing ? LISTING_KINDS[kind].category : text(raw.category, 60);
+  if (!title || !category || !body) return bad("Please add a title and a description.");
+
+  let input: GuestPostInput = { title, category, body };
+
+  if (isListing) {
+    const ageGroup = text(raw.ageGroup, 20);
+    const gender = text(raw.gender, 20);
+    const location = text(raw.location, LIMITS.location);
+    if (!ageGroup || !gender || !location) return bad("Age group, gender and location are required.");
+    if (!AGE_GROUPS.includes(ageGroup)) return bad("Please choose an age group from the list.");
+    if (!GENDERS.includes(gender)) return bad("Please choose a gender from the list.");
+
+    const video = checkOptionalHttpUrl(raw.videoUrl);
+    if (!video.ok) return bad("Highlight video link must be a full http:// or https:// URL.");
+    const original = checkOptionalHttpUrl(raw.originalPostUrl);
+    if (!original.ok) return bad("Original post link must be a full http:// or https:// URL.");
+
+    const photos: string[] = [];
+    if (raw.photos !== undefined && raw.photos !== null) {
+      if (!Array.isArray(raw.photos) || raw.photos.length > LIMITS.photos) return bad(`Up to ${LIMITS.photos} photos.`);
+      for (const p of raw.photos) {
+        const r = checkOptionalHttpUrl(p);
+        if (!r.ok || !r.value) return bad("One of the photos has an invalid link. Please upload it again.");
+        photos.push(r.value);
+      }
     }
 
-    const slug = await createGuestPost(title, category, body, session.user.id);
+    // A profile can only be attached by its owner, and only to a player post.
+    let playerProfileId: string | null = null;
+    if (kind === "player" && typeof raw.playerProfileId === "string" && raw.playerProfileId) {
+      const mine = await getUserPlayerProfiles(session.user.id);
+      if (!mine.some((p) => p.id === raw.playerProfileId)) return bad("That player profile is not on your account.");
+      playerProfileId = raw.playerProfileId;
+    }
+
+    input = {
+      ...input,
+      ageGroup, gender, location,
+      position: text(raw.position, LIMITS.short) || null,
+      eventName: text(raw.eventName, LIMITS.short) || null,
+      eventDates: text(raw.eventDates, LIMITS.short) || null,
+      level: text(raw.level, LIMITS.short) || null,
+      photos,
+      videoUrl: video.value,
+      originalPostUrl: original.value,
+      playerProfileId,
+    };
+  }
+
+  try {
+    const slug = await createGuestPost(input, session.user.id);
 
     if (resend) {
       await resend.emails.send({
@@ -42,12 +113,13 @@ export async function POST(req: Request) {
           <div style="font-family:sans-serif;max-width:600px;">
             <h2 style="color:#1a365d;">New Guest Player Post</h2>
             <table style="width:100%;border-collapse:collapse;margin:16px 0;">
-              <tr><td style="padding:8px 0;color:#666;width:100px;">Title</td><td style="padding:8px 0;font-weight:bold;">${title}</td></tr>
-              <tr><td style="padding:8px 0;color:#666;">Category</td><td style="padding:8px 0;">${category}</td></tr>
-              <tr><td style="padding:8px 0;color:#666;">Author</td><td style="padding:8px 0;">${session.user.name}</td></tr>
+              <tr><td style="padding:8px 0;color:#666;width:100px;">Title</td><td style="padding:8px 0;font-weight:bold;">${esc(title)}</td></tr>
+              <tr><td style="padding:8px 0;color:#666;">Category</td><td style="padding:8px 0;">${esc(category)}</td></tr>
+              ${input.ageGroup ? `<tr><td style="padding:8px 0;color:#666;">Details</td><td style="padding:8px 0;">${esc([input.ageGroup, input.gender, input.location].join(" · "))}</td></tr>` : ""}
+              <tr><td style="padding:8px 0;color:#666;">Author</td><td style="padding:8px 0;">${esc(session.user.name)}</td></tr>
             </table>
             <div style="background:#f7f7f7;padding:16px;border-radius:8px;margin:16px 0;">
-              <p style="color:#333;line-height:1.6;margin:0;">${body.substring(0, 500)}</p>
+              <p style="color:#333;line-height:1.6;margin:0;">${esc(body.substring(0, 500))}</p>
             </div>
             <a href="https://www.soccer-near-me.com/guest-play/posts/${slug}" style="display:inline-block;padding:12px 24px;background:#DC373E;color:white;text-decoration:none;border-radius:8px;">View Post</a>
           </div>
@@ -55,8 +127,10 @@ export async function POST(req: Request) {
       }).catch(() => {});
     }
 
+    revalidatePath("/guest-play");
     return NextResponse.json({ success: true, slug });
-  } catch {
+  } catch (err) {
+    console.error("guest post create failed", err);
     return NextResponse.json({ error: "Failed to create post" }, { status: 500 });
   }
 }
