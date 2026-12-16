@@ -2,6 +2,36 @@
 // for "team seeking players" community posts (/guest-play/posts/[slug]).
 import type { ReactNode } from "react";
 import { MgpBackLink, MgpButton, MgpEyebrow, MgpVideo, OriginalPostLink, PostPhotos } from "./mgp-ui";
+import { displayValue } from "@/lib/listing-text";
+
+export const DEFAULT_TEAM_LISTING_IMAGE = "/myguestplayers-assets/placeholders/default-team-listing.jpg";
+export const DEFAULT_PLAYER_LISTING_IMAGE = "/myguestplayers-assets/placeholders/default-player-listing.jpg";
+
+export type DetailItem = { label: string; value?: string | null };
+
+/** Details on the left, the listing's image (or the standard image) on the right.
+ *  Stacks details first, then the image, on mobile. Empty / "None" values are not shown. */
+export function DetailsWithImage({ items, image, fallbackImage, alt }: { items: DetailItem[]; image?: string | null; fallbackImage: string; alt: string }) {
+  const shown = items
+    .map((i) => ({ label: i.label, value: displayValue(i.value) }))
+    .filter((i): i is { label: string; value: string } => !!i.value);
+  const src = image || fallbackImage;
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] gap-6 md:gap-10 py-7 border-b border-gray-200 items-start">
+      <dl className="divide-y divide-gray-200 md:border-t-0">
+        {shown.map((s) => (
+          <div key={s.label} className="py-3.5 first:pt-0 last:pb-0">
+            <dt className="text-[17px] text-muted">{s.label}</dt>
+            <dd className="mt-1 text-xl sm:text-[23px] font-bold text-primary break-words">{s.value}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="overflow-hidden rounded-xl bg-gray-100">
+        <img src={src} alt={image ? alt : ""} className="w-full aspect-[4/3] object-cover" />
+      </div>
+    </div>
+  );
+}
 
 export function TeamListingView(props: {
   eyebrow?: string;
@@ -13,18 +43,14 @@ export function TeamListingView(props: {
   level?: string;
   positions?: string;
   description?: ReactNode;
+  /** The listing's own image; the standard team image is shown when absent. */
+  image?: string;
   photos?: string[];
   videoUrl?: string;
   originalPostUrl?: string;
   ownerControls?: ReactNode;
   requestForm: ReactNode;
 }) {
-  const stats = [
-    { label: "Event", value: props.event },
-    { label: "Dates", value: props.dates },
-    { label: "Playing level", value: props.level },
-  ].filter((s) => s.value && s.value.trim());
-
   return (
     <>
       <div className="flex items-start justify-between gap-3">
@@ -36,33 +62,24 @@ export function TeamListingView(props: {
         <div className="min-w-0">
           {props.eyebrow && <MgpEyebrow>{props.eyebrow}</MgpEyebrow>}
           {props.title}
-          <p className="text-lg sm:text-[21px] text-primary mt-1.5">{props.subtitle}</p>
-          <p className="flex items-center gap-2.5 mt-2 text-[17px] font-bold text-primary">
-            <span aria-hidden="true" className="inline-block w-3.5 h-3.5 rounded-full bg-primary" /> Guest players needed
-          </p>
+          {props.subtitle && <p className="text-lg sm:text-[21px] text-primary mt-1.5">{props.subtitle}</p>}
         </div>
         <div className="shrink-0">
           <MgpButton href="#request-spot">Request to play</MgpButton>
         </div>
       </div>
 
-      {stats.length > 0 && (
-        <dl className="grid grid-cols-1 sm:grid-cols-3 border-b border-gray-200 py-6 gap-y-4">
-          {stats.map((s, i) => (
-            <div key={s.label} className={`sm:px-8 ${i === 0 ? "sm:pl-0" : "sm:border-l sm:border-gray-200"}`}>
-              <dt className="text-[17px] text-muted">{s.label}</dt>
-              <dd className="mt-1 text-xl sm:text-[23px] font-bold text-primary">{s.value}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
-
-      {props.positions && props.positions.trim() && (
-        <section className="py-6 border-b border-gray-200">
-          <h2 className="text-2xl sm:text-[27px] font-bold text-primary">Positions needed</h2>
-          <p className="mt-2 text-lg sm:text-[21px] text-primary">{props.positions}</p>
-        </section>
-      )}
+      <DetailsWithImage
+        items={[
+          { label: "Event", value: props.event },
+          { label: "Dates", value: props.dates },
+          { label: "Playing level", value: props.level },
+          { label: "Positions needed", value: props.positions },
+        ]}
+        image={props.image}
+        fallbackImage={DEFAULT_TEAM_LISTING_IMAGE}
+        alt={props.titleText}
+      />
 
       <section className="py-6 space-y-5">
         {props.description && (
@@ -78,7 +95,7 @@ export function TeamListingView(props: {
 
       <section id="request-spot" className="scroll-mt-24 mt-2 rounded-xl border border-gray-200 p-5 sm:p-7">
         <h2 className="text-2xl font-bold text-primary mb-1">Request to play</h2>
-        <p className="text-muted text-[15px] mb-5">A parent or guardian fills this in. The team gets your details and replies by email.</p>
+        <p className="text-muted text-[15px] mb-5">The team gets your details and replies by email.</p>
         {props.requestForm}
       </section>
     </>

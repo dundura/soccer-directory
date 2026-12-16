@@ -1,6 +1,7 @@
 "use client";
 
-import { useEditor, EditorContent } from "@tiptap/react";
+import { useEditor, EditorContent, Extension } from "@tiptap/react";
+import { Plugin } from "@tiptap/pm/state";
 import StarterKit from "@tiptap/starter-kit";
 import Link from "@tiptap/extension-link";
 import Image from "@tiptap/extension-image";
@@ -9,6 +10,7 @@ import TextAlign from "@tiptap/extension-text-align";
 import { useRef } from "react";
 
 interface RichTextEditorProps {
+  maxChars?: number;
   content: string;
   onChange: (html: string) => void;
   placeholder?: string;
@@ -30,11 +32,29 @@ function ToolbarButton({ active, onClick, title, children }: { active?: boolean;
   );
 }
 
-export function RichTextEditor({ content, onChange, placeholder, minHeight = "300px" }: RichTextEditorProps) {
+/** Stops typing/pasting past maxChars of visible text (deleting is always allowed). */
+const MaxChars = Extension.create<{ max: number }>({
+  name: "maxChars",
+  addOptions() { return { max: 0 }; },
+  addProseMirrorPlugins() {
+    const max = this.options.max;
+    return [new Plugin({
+      filterTransaction: (tr, state) => {
+        if (!max || !tr.docChanged) return true;
+        const next = tr.doc.textContent.length;
+        return next <= max || next <= state.doc.textContent.length;
+      },
+    })];
+  },
+});
+
+export function RichTextEditor({ content, onChange, placeholder, minHeight = "300px", maxChars }: RichTextEditorProps) {
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
 
   const editor = useEditor({
+    // Same as production behaviour under Next (create after mount); in dev Tiptap throws without it.
+    immediatelyRender: false,
     extensions: [
       StarterKit.configure({
         heading: { levels: [2, 3] },
@@ -51,6 +71,7 @@ export function RichTextEditor({ content, onChange, placeholder, minHeight = "30
       TextAlign.configure({
         types: ["heading", "paragraph"],
       }),
+      ...(maxChars ? [MaxChars.configure({ max: maxChars })] : []),
     ],
     content: content || "",
     onUpdate: ({ editor }) => {

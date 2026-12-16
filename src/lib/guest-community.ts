@@ -18,7 +18,10 @@ export const LEVELS = [
   "USYS National League", "Regional League", "State League", "Club Travel", "Rec Select", "Recreational", "Other",
 ];
 
-export const LIMITS = { title: 140, location: 120, body: 5000, short: 120, photos: 6 };
+import { LISTING_DESCRIPTION_MAX, LISTING_TITLE_MAX } from "./listing-text";
+
+// title/body come from listing-text.ts so there is one place to change them.
+export const LIMITS = { title: LISTING_TITLE_MAX, location: 120, body: LISTING_DESCRIPTION_MAX, short: 120, photos: 6 };
 
 // Positions are free text on older listings ("CAM / CB", "Midfielder, Defender", "GK").
 // Map them to the four broad lines so the Position filter works across both.

@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { patchListingField, getListingSlugById } from "@/lib/db";
 import { getListingPath } from "@/lib/utils";
+import { listingTextError } from "@/lib/listing-text";
 
 export async function PATCH(req: Request) {
   const session = await auth();
@@ -14,6 +15,13 @@ export async function PATCH(req: Request) {
     const { type, id, field, value } = await req.json();
     if (!type || !id || !field || value === undefined) {
       return NextResponse.json({ error: "Missing type, id, field, or value" }, { status: 400 });
+    }
+
+    if (type === "guest" && (field === "teamName" || field === "description")) {
+      const tooLong = field === "teamName"
+        ? listingTextError({ title: value }, { title: "Team name", description: "Description" })
+        : listingTextError({ description: value });
+      if (tooLong) return NextResponse.json({ error: tooLong }, { status: 400 });
     }
 
     const isAdmin = (session.user as { role?: string }).role === "admin";

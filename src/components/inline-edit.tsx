@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { useSession } from "next-auth/react";
+import { CharCount } from "@/components/char-count";
+import { plainTextLength } from "@/lib/listing-text";
 
 export function InlineEditField({
   ownerId,
@@ -13,6 +15,7 @@ export function InlineEditField({
   multiline,
   overlayEdit,
   tag: Tag = "p",
+  maxChars,
 }: {
   ownerId: string | null;
   listingType: string;
@@ -24,6 +27,8 @@ export function InlineEditField({
   /** Floats the Edit button over the field so it adds no empty line below it. */
   overlayEdit?: boolean;
   tag?: "p" | "h1" | "h2" | "h3" | "span" | "div";
+  /** Character limit with a live counter (visible text when the value is HTML). */
+  maxChars?: number;
 }) {
   const { data: session } = useSession();
   const [editing, setEditing] = useState(false);
@@ -75,13 +80,15 @@ export function InlineEditField({
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             className="w-full px-3 py-2 rounded-lg border border-border text-sm focus:outline-none focus:ring-2 focus:ring-accent/30"
+            maxLength={maxChars}
             autoFocus
           />
         )}
+        {maxChars && <CharCount n={plainTextLength(draft)} max={maxChars} />}
         <div className="flex items-center gap-2">
           <button
             onClick={save}
-            disabled={saving || draft === current}
+            disabled={saving || draft === current || (!!maxChars && plainTextLength(draft) > maxChars)}
             className="px-3 py-1.5 rounded-lg bg-accent text-white text-xs font-bold hover:bg-accent-hover transition-colors disabled:opacity-50"
           >
             {saving ? "Saving..." : "Save"}

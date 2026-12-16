@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { PLAYER_SEEKING_TEAM, TEAM_SEEKING_PLAYERS } from "@/lib/types";
 import { MgpPage, MgpBackLink, MgpButton, MgpEyebrow, MgpVideo, OriginalPostLink, PostPhotos, metaLine } from "@/components/mgp/mgp-ui";
-import { TeamListingView } from "@/components/mgp/team-listing-view";
+import { TeamListingView, DetailsWithImage, DEFAULT_PLAYER_LISTING_IMAGE } from "@/components/mgp/team-listing-view";
 import { GuestPostComments } from "./guest-post-comments";
 import { RequestSpotForm } from "../../[slug]/request-spot-form";
 import { guestPostMeta } from "@/lib/mgp-page-meta";
@@ -56,7 +56,8 @@ export default async function GuestPostDetailPage({ params }: Props) {
           level={post.level}
           positions={post.position}
           description={post.body}
-          photos={post.photos}
+          image={post.photos?.[0]}
+          photos={post.photos?.slice(1)}
           videoUrl={post.videoUrl}
           originalPostUrl={post.originalPostUrl}
           requestForm={<RequestSpotForm kind="post" slug={slug} teamName={post.title} tournament={post.eventName || post.title} />}
@@ -68,11 +69,6 @@ export default async function GuestPostDetailPage({ params }: Props) {
 
   const profile = post.playerProfileId ? await getPlayerProfileById(post.playerProfileId).catch(() => null) : null;
   const contactBlocked = profile ? !profile.contactAvailable : false;
-  const details = metaLine([
-    post.position && `Position: ${post.position}`,
-    post.eventName && `Event: ${post.eventName}`,
-    post.eventDates && `Dates: ${post.eventDates}`,
-  ]);
 
   return (
     <MgpPage>
@@ -83,8 +79,7 @@ export default async function GuestPostDetailPage({ params }: Props) {
       <h1 className="text-3xl sm:text-[34px] font-bold leading-tight text-primary">{post.title}</h1>
       <div className="mt-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-5 border-b border-gray-200">
         <div className="min-w-0">
-          {isListing && <p className="text-lg font-bold text-primary">{metaLine([ageGender(post.ageGroup, post.gender), post.level, post.location])}</p>}
-          {details && <p className="text-[15px] text-primary mt-0.5">{details}</p>}
+          {isListing && <p className="text-lg font-bold text-primary">{metaLine([ageGender(post.ageGroup, post.gender), post.location])}</p>}
           <p className="text-[17px] text-muted mt-0.5">
             {isPlayerPost ? "Posted by a parent/guardian" : `Posted by ${post.userName} · ${new Date(post.createdAt).toLocaleDateString()}`}
           </p>
@@ -97,9 +92,23 @@ export default async function GuestPostDetailPage({ params }: Props) {
         </div>
       </div>
 
+      {isListing && (
+        <DetailsWithImage
+          items={[
+            { label: "Position", value: post.position },
+            { label: "Event", value: post.eventName },
+            { label: "Dates", value: post.eventDates },
+            { label: "Playing level", value: post.level },
+          ]}
+          image={post.photos?.[0]}
+          fallbackImage={DEFAULT_PLAYER_LISTING_IMAGE}
+          alt={post.title}
+        />
+      )}
+
       <div className="py-5 space-y-6">
         <p className="text-lg sm:text-[21px] leading-relaxed text-primary whitespace-pre-line">{post.body}</p>
-        <PostPhotos photos={post.photos} alt={post.title} />
+        <PostPhotos photos={isListing ? post.photos?.slice(1) : post.photos} alt={post.title} />
         <MgpVideo url={post.videoUrl} />
       </div>
 

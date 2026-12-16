@@ -170,9 +170,6 @@ export function RequestSpotForm({ teamName, tournament, slug, kind }: Props) {
         {submitting ? "Sending..." : "Submit Request"}
       </button>
 
-      <p className="text-xs text-muted text-center">
-        Your information will be sent to the team and our admin. The team will reply directly to your email.
-      </p>
     </form>
   );
 }

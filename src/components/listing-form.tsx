@@ -4,6 +4,8 @@ import { useState } from "react";
 import type { ListingType } from "@/lib/types";
 import { ImageUpload } from "@/components/image-upload";
 import { RichTextEditor } from "@/components/rich-text-editor";
+import { CharCount } from "@/components/char-count";
+import { LISTING_DESCRIPTION_MAX, LISTING_TITLE_MAX, plainTextLength } from "@/lib/listing-text";
 
 // ── Constants ──────────────────────────────────────────────────
 
@@ -23,7 +25,8 @@ const TYPE_DEFAULT_IMAGES: Partial<Record<ListingType, { hero: string; sidebar: 
 
 function getDefaultImages(type: ListingType) {
   const td = TYPE_DEFAULT_IMAGES[type];
-  return { hero: td?.hero || DEFAULT_HERO_IMAGE, sidebar: td?.sidebar || DEFAULT_SIDEBAR_IMAGE };
+  // Guest play: the listing image starts empty; the page shows the standard MyGuestPlayers image.
+  return { hero: td?.hero || DEFAULT_HERO_IMAGE, sidebar: type === "guest" ? "" : td?.sidebar || DEFAULT_SIDEBAR_IMAGE };
 }
 
 const US_STATES = [
@@ -122,6 +125,8 @@ type FieldDef = {
   type?: string;
   options?: string[];
   max?: number;
+  /** Character limit with a live counter (visible text for rich text). */
+  maxChars?: number;
   editOnly?: boolean;
 };
 
@@ -362,7 +367,7 @@ const FIELDS: Record<ListingType, FieldDef[]> = {
     { name: "slug", label: "URL Slug (e.g. my-camp-name)", editOnly: true },
   ],
   guest: [
-    { name: "teamName", label: "Team Name", required: true },
+    { name: "teamName", label: "Team Name", required: true, maxChars: LISTING_TITLE_MAX },
     { name: "city", label: "City", required: true },
     { name: "country", label: "Country", required: true, type: "country" },
     { name: "state", label: "State", required: true, type: "state-select" },
@@ -373,7 +378,8 @@ const FIELDS: Record<ListingType, FieldDef[]> = {
     { name: "tournament", label: "Tournament Name", required: true },
     { name: "positionsNeeded", label: "Positions Needed", required: true, type: "positions" },
     { name: "contactEmail", label: "Contact Email", required: true, type: "email" },
-    { name: "description", label: "Description", type: "richtext" },
+    { name: "description", label: "Description", type: "richtext", maxChars: LISTING_DESCRIPTION_MAX },
+    { name: "teamPhoto", label: "Listing image (shown beside the details; a standard image is used if empty)", type: "image" },
     { name: "originalPostUrl", label: "Original post link (optional: a public Facebook or other post, https://...)" },
     { name: "phone", label: "Phone" },
     { name: "_socials", label: "Social Media", type: "heading" },
@@ -383,7 +389,6 @@ const FIELDS: Record<ListingType, FieldDef[]> = {
     { name: "_profile", label: "Images & Media", type: "heading" },
     { name: "_imgwarning", label: "Do not use Facebook or Imgur image links — they will expire.", type: "warning" },
     { name: "previewImage", label: "Preview Image (sidebar & sharing)", type: "image" },
-    { name: "teamPhoto", label: "Sidebar Image", type: "image" },
     { name: "logo", label: "Logo URL" },
     { name: "imageUrl", label: "Hero Banner Image", type: "hero-image-or-color" },
     { name: "photos", label: "Photos (up to 5 URLs)", type: "photos" },
@@ -1290,10 +1295,10 @@ function ImageField({ value, defaultImage, onChange }: { value: string; defaultI
       <div className="flex items-center gap-2">
         {value && value !== defaultImage && (
           <button type="button" onClick={() => onChange(defaultImage)} className="text-xs text-accent hover:underline">
-            Reset to Default
+            {defaultImage ? "Reset to Default" : "Remove image"}
           </button>
         )}
-        {!value && (
+        {!value && defaultImage && (
           <button type="button" onClick={() => onChange(defaultImage)} className="text-xs text-accent hover:underline">
             Use Default Image
           </button>
@@ -1519,6 +1524,17 @@ export function ListingForm({ onSuccess, onCancel, mode = "create", defaultType,
       }, 100);
       return;
     }
+    // Character limits. A field that was already longer and is left unchanged is kept as stored.
+    const tooLong = fields.find((f) => {
+      if (!f.maxChars) return false;
+      const v = formData[f.name] || "";
+      const n = f.type === "richtext" ? plainTextLength(v) : v.length;
+      return n > f.maxChars && v !== (initialData?.[f.name] ?? "");
+    });
+    if (tooLong) {
+      setError(`${tooLong.label} is too long. The limit is ${tooLong.maxChars} characters.`);
+      return;
+    }
     setSubmitting(true);
 
     try {
@@ -1739,7 +1755,7 @@ export function ListingForm({ onSuccess, onCancel, mode = "create", defaultType,
                         <div className="space-y-3">
                           <ImageField
                             value={formData[field.name] || ""}
-                            defaultImage={field.name === "teamPhoto" ? DEFAULT_SIDEBAR_IMAGE : DEFAULT_HERO_IMAGE}
+                            defaultImage={field.name === "teamPhoto" ? (type === "guest" ? "" : DEFAULT_SIDEBAR_IMAGE) : DEFAULT_HERO_IMAGE}
                             onChange={(v) => handleChange(field.name, v)}
                           />
                           {field.name === "teamPhoto" && formData.teamPhoto && formData.teamPhoto !== DEFAULT_SIDEBAR_IMAGE && (
@@ -2412,6 +2428,7 @@ export function ListingForm({ onSuccess, onCancel, mode = "create", defaultType,
             /* Rich Text Editor */
             ) : field.type === "richtext" ? (
               <RichTextEditor
+                maxChars={field.maxChars}
                 content={formData[field.name] || ""}
                 onChange={(html) => handleChange(field.name, html)}
                 placeholder={field.label}
@@ -2458,9 +2475,12 @@ export function ListingForm({ onSuccess, onCancel, mode = "create", defaultType,
                           type={field.type || "text"}
                           value={formData[field.name] || ""}
                           onChange={(e) => handleChange(field.name, e.target.value)}
-                          
+                          maxLength={field.maxChars}
                           className={inputClass}
                         />
+                      )}
+                      {field.maxChars && (
+                        <CharCount n={field.type === "richtext" ? plainTextLength(formData[field.name]) : (formData[field.name] || "").length} max={field.maxChars} />
                       )}
                     </div>
                   );

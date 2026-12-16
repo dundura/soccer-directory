@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { checkOptionalHttpUrl } from "@/lib/safe-url";
+import { listingTextError } from "@/lib/listing-text";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth";
 import { notifyNewListing } from "@/lib/notifications";
@@ -42,6 +43,7 @@ import {
   createFundraiser,
   getListingOwnerIdById,
   joinSeriesOfBook,
+  getGuestStoredText,
 } from "@/lib/db";
 
 export async function GET(req: Request) {
@@ -90,6 +92,10 @@ export async function POST(req: Request) {
     const { type, data, seriesBookId } = await req.json();
     if (data && !checkOptionalHttpUrl(data.originalPostUrl).ok) {
       return NextResponse.json({ error: "Original post link must be a full http:// or https:// URL" }, { status: 400 });
+    }
+    if (type === "guest" && data) {
+      const tooLong = listingTextError({ title: data.teamName, description: data.description }, { title: "Team name", description: "Description" });
+      if (tooLong) return NextResponse.json({ error: tooLong }, { status: 400 });
     }
     let slug: string;
 
@@ -270,6 +276,19 @@ export async function PUT(req: Request) {
     }
     if (!checkOptionalHttpUrl(data.originalPostUrl).ok) {
       return NextResponse.json({ error: "Original post link must be a full http:// or https:// URL" }, { status: 400 });
+    }
+
+    if (type === "guest") {
+      // Over-limit text that is unchanged from what is stored (older listings) is accepted as is.
+      const stored = await getGuestStoredText(id);
+      const tooLong = listingTextError(
+        {
+          title: stored && data.teamName === stored.teamName ? undefined : data.teamName,
+          description: stored && data.description === stored.description ? undefined : data.description,
+        },
+        { title: "Team name", description: "Description" },
+      );
+      if (tooLong) return NextResponse.json({ error: tooLong }, { status: 400 });
     }
 
     let updated = await updateListing(type, id, data, session.user.id);

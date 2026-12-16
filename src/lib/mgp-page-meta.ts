@@ -6,7 +6,8 @@ import type { Metadata } from "next";
 import { getGuestBySlug, getGuestPostBySlug, getPlayerProfileBySlug } from "@/lib/db";
 import { TEAM_SEEKING_PLAYERS } from "@/lib/types";
 import { MGP_TAGLINE, metaDescription, mgpMetadata, type MgpHost } from "@/lib/mgp-metadata";
-import { safeHttpUrl } from "@/lib/safe-url";
+import { listingImage } from "@/lib/safe-url";
+import { displayValue, joinParts } from "@/lib/listing-text";
 
 export function mgpHomeMeta(): Metadata {
   return mgpMetadata({ host: "mgp", path: "/", title: "Find a team. Find a guest player. | MyGuestPlayers", absoluteTitle: true, description: MGP_TAGLINE, image: "home" });
@@ -35,13 +36,13 @@ export async function mgpOpportunityMeta(slug: string): Promise<Metadata> {
   const meta = mgpMetadata({
     host: "mgp",
     path: `/guest-play/${slug}`,
-    title: opp.tagline?.trim() || `${opp.teamName}: ${opp.tournament}`,
-    description: metaDescription(opp.description, `${opp.level} guest player opportunity for ${opp.ageGroup} ${opp.gender} at ${opp.tournament} in ${opp.city}, ${opp.state}.`),
+    title: opp.tagline?.trim() || joinParts([opp.teamName, opp.tournament], ": "),
+    description: metaDescription(opp.description, `${joinParts([opp.level, "guest player opportunity for", joinParts([opp.ageGroup, opp.gender], " ")], " ")}${displayValue(opp.tournament) ? ` at ${displayValue(opp.tournament)}` : ""} in ${joinParts([opp.city, opp.state], ", ")}.`),
     image: "teamPost",
   });
   // A team's own public listing image, when it has one, instead of the default.
-  const own = safeHttpUrl(opp.imageUrl) || safeHttpUrl(opp.teamPhoto);
-  if (own && !own.includes("idf.webp")) {
+  const own = listingImage(opp.teamPhoto) || listingImage(opp.previewImage);
+  if (own) {
     const img = { url: own, alt: opp.teamName };
     meta.openGraph = { ...meta.openGraph, images: [img] };
     meta.twitter = { ...meta.twitter, images: [img] };

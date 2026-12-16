@@ -1,4 +1,5 @@
 import { pageMeta } from "@/lib/og";
+import { joinParts } from "@/lib/listing-text";
 import { Suspense } from "react";
 import { getGuestOpportunities, getGuestPosts } from "@/lib/db";
 import { MgpPage, metaLine } from "@/components/mgp/mgp-ui";
@@ -65,7 +66,7 @@ export default async function GuestPlayPage() {
       id: `opp-${opp.id}`,
       kind: "team",
       href: `/guest-play/${opp.slug}`,
-      title: opp.tagline?.trim() || `${opp.teamName}: ${opp.tournament}`,
+      title: opp.tagline?.trim() || joinParts([opp.teamName, opp.tournament], ": "),
       meta: metaLine([ageGender(opp.ageGroup, opp.gender), [opp.city, opp.state].filter(Boolean).join(", "), opp.dates]),
       ageGroup: opp.ageGroup || "",
       gender: opp.gender || "",

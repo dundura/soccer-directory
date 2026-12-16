@@ -29,3 +29,9 @@ export function safeHttpUrl(input: unknown): string | null {
   const r = checkOptionalHttpUrl(input);
   return r.ok ? r.value : null;
 }
+
+/** A listing's own image URL, ignoring empty values and the old site-wide default sidebar image. */
+export function listingImage(input: unknown): string | null {
+  const url = safeHttpUrl(input);
+  return url && !url.includes("idf.webp") ? url : null;
+}

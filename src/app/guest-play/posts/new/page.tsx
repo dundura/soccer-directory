@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { MgpPage } from "@/components/mgp/mgp-ui";
 import { ImageUpload } from "@/components/image-upload";
+import { CharCount } from "@/components/char-count";
 import { AGE_GROUPS, GENDERS, LEVELS, LIMITS, POSITIONS, type ListingKind } from "@/lib/guest-community";
 import { checkOptionalHttpUrl } from "@/lib/safe-url";
 
@@ -101,8 +102,9 @@ export default function NewGuestPostPage() {
 
         <div>
           <label htmlFor="title" className={labelCls}>Post title</label>
-          <input id="title" required maxLength={LIMITS.title} value={form.title} onChange={set("title")} className={field}
+          <input id="title" required maxLength={LIMITS.title} value={form.title} onChange={set("title")} className={field} aria-describedby="title-count"
             placeholder={kind === "player" ? "What are you looking for?" : "Who do you need, and for what?"} />
+          <CharCount id="title-count" n={form.title.length} max={LIMITS.title} />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1.1fr_1fr] gap-4">
@@ -137,7 +139,8 @@ export default function NewGuestPostPage() {
         <div>
           <label htmlFor="body" className={labelCls}>Description</label>
           <textarea id="body" required rows={3} maxLength={LIMITS.body} value={form.body} onChange={set("body")} className={field + " resize-y"}
-            placeholder="Describe the opportunity, dates, event or other details." />
+            placeholder="Describe the opportunity, dates, event or other details." aria-describedby="body-count" />
+          <CharCount id="body-count" n={form.body.length} max={LIMITS.body} />
         </div>
 
         {showMore ? (

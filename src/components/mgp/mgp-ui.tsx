@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { MgpAccountLink } from "./mgp-account-link";
 import { VideoEmbed } from "@/components/profile-ui";
 import { isEmbeddableVideo } from "@/lib/video-embed";
+import { isPlaceholderValue } from "@/lib/listing-text";
 
 export const MGP_POST_HREF = "/guest-play/posts/new";
 
@@ -82,7 +83,8 @@ export function MgpEyebrow({ children }: { children: ReactNode }) {
 
 /** Joins the present metadata values with " · " and drops empty ones. */
 export function metaLine(parts: (string | undefined | null | false)[]): string {
-  return parts.filter((p): p is string => typeof p === "string" && p.trim().length > 0).join(" · ");
+  // Skips empty parts and placeholders such as "None" or "N/A".
+  return parts.filter((p): p is string => typeof p === "string" && !isPlaceholderValue(p)).map((p) => p.trim()).join(" · ");
 }
 
 export function MgpButton({ href, children, disabled, disabledLabel }: { href: string; children: ReactNode; disabled?: boolean; disabledLabel?: string }) {

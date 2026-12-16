@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { createGuestPost, getGuestPosts, getUserPlayerProfiles, type GuestPostInput } from "@/lib/db";
 import { checkOptionalHttpUrl } from "@/lib/safe-url";
 import { AGE_GROUPS, GENDERS, LIMITS, LISTING_KINDS, type ListingKind } from "@/lib/guest-community";
+import { listingTextError } from "@/lib/listing-text";
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 const NOTIFY_EMAIL = "neil@anytime-soccer.com";
@@ -49,6 +50,8 @@ export async function POST(req: Request) {
   // Legacy forum post: { title, category, body } (still accepted).
   const kind = raw.listingType as ListingKind | undefined;
   const isListing = kind === "player" || kind === "team";
+  const tooLong = listingTextError({ title: raw.title, description: raw.body });
+  if (tooLong) return bad(tooLong);
   const title = text(raw.title, LIMITS.title);
   const body = text(raw.body, LIMITS.body);
   const category = isListing ? LISTING_KINDS[kind].category : text(raw.category, 60);

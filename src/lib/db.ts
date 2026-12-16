@@ -1,4 +1,5 @@
 import { neon } from "@neondatabase/serverless";
+import { joinParts } from "./listing-text";
 import { checkOptionalHttpUrl, safeHttpUrl } from "./safe-url";
 import type { Club, Team, TeamEvent, Trainer, Recruiter, Camp, Tryout, SpecialEvent, GuestOpportunity, BlogPost, Tournament, FutsalTeam, InternationalTrip, MarketplaceItem, PlayerProfile, Podcast, TopEpisode, FacebookGroup, InstagramPage, TikTokPage, Service, TrainingApp, Blog, FeaturedPost, YoutubeChannel, FeaturedVideo, ProfileFields, MediaLink, Sponsor, Review, ReviewerRole, ReviewStatus, ForumTopic, ForumCategory, ForumComment, GuestPost, GuestPostCategory, GuestPostComment, Scrimmage, SoccerBook, PhotoVideoService } from "./types";
 
@@ -421,6 +422,12 @@ function mapSpecialEvent(r: Record<string, unknown>): SpecialEvent {
 export async function getGuestOpportunities(): Promise<GuestOpportunity[]> {
   const rows = await sql`SELECT * FROM guest_opportunities WHERE status = 'approved' ORDER BY featured DESC, team_name ASC`;
   return rows.map(mapGuest);
+}
+
+/** Stored team name + description of a guest listing (for "unchanged long text is allowed" checks). */
+export async function getGuestStoredText(id: string): Promise<{ teamName: string; description: string } | null> {
+  const rows = await sql`SELECT team_name, description FROM guest_opportunities WHERE id = ${id} LIMIT 1`;
+  return rows[0] ? { teamName: String(rows[0].team_name ?? ""), description: String(rows[0].description ?? "") } : null;
 }
 
 export async function getGuestBySlug(slug: string): Promise<GuestOpportunity | null> {
@@ -1293,7 +1300,7 @@ export async function createSpecialEventListing(data: Record<string, string>, us
 
 export async function createGuestListing(data: Record<string, string>, userId: string) {
   const id = genId();
-  const slug = slugify(data.teamName + "-" + data.tournament);
+  const slug = slugify(joinParts([data.teamName, data.tournament], "-"));
   const sm = buildSocialMedia(data);
   const pf = profileFields(data);
   await sql`INSERT INTO guest_opportunities (id, slug, team_name, city, country, state, level, age_group, gender, dates, tournament, positions_needed, contact_email, description, phone, social_media, logo, image_url, team_photo, image_position, hero_image_position, photos, video_url, sponsors, featured, user_id, status) VALUES (${id}, ${slug}, ${data.teamName}, ${data.city}, ${data.country || 'United States'}, ${data.state}, ${data.level}, ${data.ageGroup}, ${data.gender}, ${data.dates}, ${data.tournament}, ${data.positionsNeeded}, ${data.contactEmail}, ${data.description || null}, ${data.phone || null}, ${sm}, ${data.logo || null}, ${data.imageUrl || null}, ${pf.teamPhoto}, ${pf.imagePosition}, ${pf.heroImagePosition}, ${pf.photos}, ${pf.videoUrl}, ${pf.sponsors}, false, ${userId}, 'approved')`;
