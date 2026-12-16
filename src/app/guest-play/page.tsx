@@ -77,7 +77,7 @@ export default async function GuestPlayPage() {
   }
   for (const post of posts) {
     const kind = post.category === TEAM_SEEKING_PLAYERS ? "team" : post.category === PLAYER_SEEKING_TEAM ? "player" : null;
-    if (!kind) continue; // other forum categories stay on /guest-play/posts
+    if (!kind) continue; // older forum categories are not listed on the board (individual post pages still open)
     const structured = metaLine([
       ageGender(post.ageGroup, post.gender),
       kind === "player" ? post.level : undefined,

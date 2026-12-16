@@ -439,7 +439,7 @@ export default async function HomePage() {
         <CategorySection title="Tryouts" viewAllHref="/tryouts" listings={tryoutRows} />
         <CategorySection title="Tournaments" viewAllHref="/tournaments" listings={tournamentRows} />
         <CategorySection title="Special Events" viewAllHref="/special-events" listings={specialEventRows} />
-        <CategorySection title="Players" viewAllHref="/players" listings={playerRows} />
+        <CategorySection title="Players" viewAllHref="/guest-play?view=players#listings" listings={playerRows} />
 
         {/* ── More Categories (expandable) ────────── */}
         <ExpandableCategories>

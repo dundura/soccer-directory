@@ -64,7 +64,7 @@ export function GuestPostComments({
     setDeletingPost(true);
     try {
       const res = await fetch(`/api/guest-play/posts/${postSlug}`, { method: "DELETE" });
-      if (res.ok) window.location.href = "/guest-play/posts";
+      if (res.ok) window.location.href = "/guest-play";
     } catch { /* ignore */ }
     setDeletingPost(false);
   }

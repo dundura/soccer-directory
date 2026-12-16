@@ -2,15 +2,18 @@
 // red primary actions. Shared by the board, post, team listing, profile and form.
 import type { ReactNode } from "react";
 import { MgpAccountLink } from "./mgp-account-link";
+import { VideoEmbed } from "@/components/profile-ui";
+import { isEmbeddableVideo } from "@/lib/video-embed";
 
 export const MGP_POST_HREF = "/guest-play/posts/new";
 
-export function MgpWordmark({ className = "" }: { className?: string }) {
-  return (
-    <span className={`font-[family-name:var(--font-display)] font-bold tracking-tight leading-none text-primary ${className}`}>
-      my<span className="text-accent">guest</span>players
-    </span>
-  );
+export const MGP_ASSETS = "/myguestplayers-assets";
+
+/** Logo wordmark (outlined SVG). Use variant="reverse" on navy/dark backgrounds. */
+export function MgpWordmark({ className = "", variant = "default" }: { className?: string; variant?: "default" | "reverse" }) {
+  const file = variant === "reverse" ? "logo-wordmark-reverse.svg" : "logo-wordmark.svg";
+  // 8606 x 1215 viewBox: keep the aspect ratio by fixing only the height via className.
+  return <img src={`${MGP_ASSETS}/brand/${file}`} alt="MyGuestPlayers" width={241} height={34} className={`w-auto ${className}`} />;
 }
 
 function MgpHeader() {
@@ -18,8 +21,8 @@ function MgpHeader() {
     <div className="border-b border-gray-200 bg-white">
       <div className="max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-10">
         <div className="flex items-center justify-between gap-4 h-16 sm:h-20">
-          <a href="/guest-play" aria-label="MyGuestPlayers home">
-            <MgpWordmark className="text-[22px] sm:text-[34px] whitespace-nowrap" />
+          <a href="/guest-play">
+            <MgpWordmark className="h-[24px] sm:h-[34px]" />
           </a>
           <nav aria-label="Guest play" className="flex items-center gap-3 sm:gap-8 shrink-0">
             <a href="/guest-play?view=players#listings" className="hidden md:inline text-[15px] font-bold text-primary hover:text-accent">Find players</a>
@@ -117,5 +120,18 @@ export function PostPhotos({ photos, alt }: { photos?: string[]; alt: string }) 
         </a>
       ))}
     </div>
+  );
+}
+
+/** A highlight video: the embedded player when the link can play here, otherwise a plain
+ *  outbound link. Never a play control without a real, playable video. */
+export function MgpVideo({ url }: { url?: string | null }) {
+  const safe = url && /^https?:\/\//i.test(url) ? url : null;
+  if (!safe) return null;
+  if (isEmbeddableVideo(safe)) return <VideoEmbed url={safe} />;
+  return (
+    <a href={safe} target="_blank" rel="noopener noreferrer nofollow ugc" className="inline-flex items-center gap-2 text-[17px] font-bold text-primary hover:text-accent">
+      Watch highlight video <span aria-hidden="true">↗</span>
+    </a>
   );
 }

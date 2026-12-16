@@ -41,9 +41,12 @@ function Column({ heading, items, emptyText }: { heading: string; items: BoardIt
       <h2 className="text-[28px] sm:text-[32px] font-bold text-primary">{heading}</h2>
       <div aria-hidden="true" className="mt-3 h-1 w-[60px] rounded bg-accent" />
       {items.length === 0 ? (
-        <div className="py-8 text-primary">
+        <div className="py-8 text-primary flex items-center gap-5">
+          <img src="/myguestplayers-assets/placeholders/empty-listings.png" alt="" width={72} height={72} className="w-[72px] h-[72px] shrink-0 opacity-90" />
+          <div>
           <p className="text-muted">{emptyText}</p>
           <a href="/guest-play/posts/new" className="mt-2 inline-block font-bold text-accent hover:underline">Post a listing</a>
+          </div>
         </div>
       ) : (
         <ul className="mt-4">
@@ -120,7 +123,6 @@ export function CommunityBoard({ items }: { items: BoardItem[] }) {
         {showPlayers && (
           <div className={showTeams ? "lg:pl-12" : ""}>
             <Column heading="Players seeking opportunities" items={players} emptyText={none} />
-            <a href="/players" className="mt-5 inline-block text-[15px] font-bold text-primary hover:text-accent">Browse player profiles →</a>
           </div>
         )}
       </div>

@@ -58,10 +58,3 @@ h1, h2, h3, h4, h5, h6 {
 .blog-article-body th { background: #1f4e79; color: white; padding: 12px; text-align: left; font-weight: 600; }
 .blog-article-body td { padding: 12px; border-bottom: 1px solid #e5e7eb; }
 .blog-article-body tr:nth-child(even) td { background: #f9fafb; }
-
-/* ── MyGuestPlayers (myguestplayers.com) ─────────────────────
-   The root layout tags <html data-site="mgp"> when served on the myguestplayers.com
-   host. There the Soccer Near Me header/footer are hidden and the MyGuestPlayers bar
-   becomes the site header. On soccer-near-me.com nothing below changes the page. */
-html[data-site="mgp"] .snm-chrome { display: none !important; }
-html:not([data-site="mgp"]) .mgp-only { display: none !important; }

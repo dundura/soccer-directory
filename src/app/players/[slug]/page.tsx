@@ -1,5 +1,6 @@
 import { getPlayerProfileBySlug, getPlayerProfileSlugs, getListingOwner } from "@/lib/db";
-import { MgpPage, MgpBackLink, MgpButton, metaLine } from "@/components/mgp/mgp-ui";
+import { MgpPage, MgpBackLink, MgpButton, MgpVideo, MGP_ASSETS, metaLine } from "@/components/mgp/mgp-ui";
+import { isEmbeddableVideo } from "@/lib/video-embed";
 import { InternalLinkBlock } from "@/components/internal-link-block";
 import { ManageListingButton, EditSectionLink } from "@/components/manage-listing-button";
 import { InlineEditField } from "@/components/inline-edit";
@@ -65,21 +66,26 @@ export default async function PlayerDetailPage({ params }: Props) {
     player.videoUrl2,
     player.videoUrl3,
   ].filter((v): v is string => !!v && !!v.trim());
-  const featuredVideo = allVideos[0];
-  const moreVideos = allVideos.slice(1);
+  // Feature the first link that can actually play here; others go under "More highlight videos".
+  const featuredVideo = allVideos.find((v) => isEmbeddableVideo(v)) || allVideos[0];
+  const moreVideos = allVideos.filter((v) => v !== featuredVideo);
   const videoTitles = new Map((Array.isArray(player.highlightVideos) ? player.highlightVideos : []).map((v) => [v.url, v.title]));
 
   return (
     <MgpPage>
       <div className="flex items-start justify-between gap-3">
-        <MgpBackLink href="/players">All players</MgpBackLink>
+        <MgpBackLink href="/guest-play?view=players#listings">All players</MgpBackLink>
         <ManageListingButton ownerId={ownerId} listingType="player" listingId={player.id} />
       </div>
 
       {/* ====== Header: photo, name, year/gender, location, contact ====== */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5 pb-6 border-b border-gray-200">
         <div className="flex items-center gap-5 sm:gap-8 min-w-0">
-          <PlayerAvatar src={playerPhoto} name={player.playerName} imagePosition={player.imagePosition} className="w-20 h-20 sm:w-24 sm:h-24 rounded-full object-cover shrink-0" />
+          {playerPhoto ? (
+            <PlayerAvatar src={playerPhoto} name={player.playerName} imagePosition={player.imagePosition} className="w-20 h-20 sm:w-24 sm:h-24 rounded-full object-cover shrink-0" />
+          ) : (
+            <img src={`${MGP_ASSETS}/placeholders/default-player-avatar.png`} alt="" width={96} height={96} className="w-20 h-20 sm:w-24 sm:h-24 rounded-full shrink-0" />
+          )}
           <div className="min-w-0">
             <InlineEditField ownerId={ownerId} listingType="player" listingId={player.id} field="playerName" value={player.playerName} tag="h1" className="text-3xl sm:text-[38px] font-bold leading-tight text-primary" />
             <p className="mt-1 text-lg sm:text-[21px] text-primary">
@@ -124,7 +130,7 @@ export default async function PlayerDetailPage({ params }: Props) {
         {featuredVideo && (
           <section className="md:pl-7 min-w-0">
             <h2 className="text-2xl sm:text-[27px] font-bold text-primary mb-4">Highlight video</h2>
-            <VideoEmbed url={featuredVideo} />
+            <MgpVideo url={featuredVideo} />
           </section>
         )}
       </div>
@@ -151,7 +157,7 @@ export default async function PlayerDetailPage({ params }: Props) {
                 {moreVideos.map((url, i) => (
                   <div key={url + i}>
                     {videoTitles.get(url) && <p className="text-sm font-bold text-primary mb-1.5">{videoTitles.get(url)}</p>}
-                    <VideoEmbed url={url} />
+                    <MgpVideo url={url} />
                   </div>
                 ))}
               </div>

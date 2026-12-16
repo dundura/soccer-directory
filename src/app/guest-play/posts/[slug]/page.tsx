@@ -2,11 +2,11 @@ import { getGuestPostBySlug, incrementGuestPostViewCount, getGuestPostComments, 
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { PLAYER_SEEKING_TEAM, TEAM_SEEKING_PLAYERS } from "@/lib/types";
-import { MgpPage, MgpBackLink, MgpButton, MgpEyebrow, OriginalPostLink, PostPhotos, metaLine } from "@/components/mgp/mgp-ui";
+import { MgpPage, MgpBackLink, MgpButton, MgpEyebrow, MgpVideo, OriginalPostLink, PostPhotos, metaLine } from "@/components/mgp/mgp-ui";
 import { TeamListingView } from "@/components/mgp/team-listing-view";
-import { VideoEmbed } from "@/components/profile-ui";
 import { GuestPostComments } from "./guest-post-comments";
 import { RequestSpotForm } from "../../[slug]/request-spot-form";
+import { guestPostMeta } from "@/lib/mgp-page-meta";
 
 export const revalidate = 3600;
 
@@ -14,12 +14,7 @@ type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const post = await getGuestPostBySlug(slug);
-  if (!post) return {};
-  return {
-    title: `${post.title} | Guest Player Posts | Soccer Near Me`,
-    description: post.body.substring(0, 160),
-  };
+  return guestPostMeta("snm", slug);
 }
 
 const ageGender = (a?: string, g?: string) => [a, g].filter(Boolean).join(" ");
@@ -81,8 +76,8 @@ export default async function GuestPostDetailPage({ params }: Props) {
 
   return (
     <MgpPage>
-      <MgpBackLink href={isPlayerPost ? "/guest-play?view=players#listings" : "/guest-play/posts"}>
-        {isPlayerPost ? "All player posts" : "All guest player posts"}
+      <MgpBackLink href={isPlayerPost ? "/guest-play?view=players#listings" : "/guest-play"}>
+        {isPlayerPost ? "All player posts" : "All guest play listings"}
       </MgpBackLink>
       <MgpEyebrow>{isPlayerPost ? "Player post" : post.category}</MgpEyebrow>
       <h1 className="text-3xl sm:text-[34px] font-bold leading-tight text-primary">{post.title}</h1>
@@ -105,7 +100,7 @@ export default async function GuestPostDetailPage({ params }: Props) {
       <div className="py-5 space-y-6">
         <p className="text-lg sm:text-[21px] leading-relaxed text-primary whitespace-pre-line">{post.body}</p>
         <PostPhotos photos={post.photos} alt={post.title} />
-        {post.videoUrl && <VideoEmbed url={post.videoUrl} />}
+        <MgpVideo url={post.videoUrl} />
       </div>
 
       {(post.originalPostUrl || profile) && (

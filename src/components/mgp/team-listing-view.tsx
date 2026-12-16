@@ -1,8 +1,7 @@
 // Screen 3 (team listing): used for guest opportunities (/guest-play/[slug]) and
 // for "team seeking players" community posts (/guest-play/posts/[slug]).
 import type { ReactNode } from "react";
-import { MgpBackLink, MgpButton, MgpEyebrow, OriginalPostLink, PostPhotos } from "./mgp-ui";
-import { VideoEmbed } from "@/components/profile-ui";
+import { MgpBackLink, MgpButton, MgpEyebrow, MgpVideo, OriginalPostLink, PostPhotos } from "./mgp-ui";
 
 export function TeamListingView(props: {
   eyebrow?: string;
@@ -73,7 +72,7 @@ export function TeamListingView(props: {
           </div>
         )}
         <PostPhotos photos={props.photos} alt={props.titleText} />
-        {props.videoUrl && <VideoEmbed url={props.videoUrl} />}
+        <MgpVideo url={props.videoUrl} />
         <OriginalPostLink url={props.originalPostUrl} />
       </section>
 

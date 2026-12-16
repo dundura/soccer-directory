@@ -32,7 +32,7 @@ const STATIC_PAGES: MetadataRoute.Sitemap = [
   { url: BASE, changeFrequency: "daily", priority: 1.0 },
   ...[
     "clubs", "teams", "futsal", "camps", "special-events", "scrimmages",
-    "tryouts", "guest-play", "guest-play/posts", "players", "international-trips",
+    "tryouts", "guest-play", "international-trips",
     "tournaments", "trainers", "consultants", "college-recruiting", "training-apps",
     "books-and-authors", "photo-video-services", "services", "rankings",
     "blog", "blogs", "podcasts", "youtube-channels", "facebook-groups",

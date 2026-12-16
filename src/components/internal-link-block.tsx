@@ -27,19 +27,19 @@ const CATEGORY_RESOURCES: Record<string, Resource[]> = {
     { emoji: "🏟️", label: "Soccer Clubs", href: "/clubs", desc: "Browse clubs holding tryouts" },
     { emoji: "👥", label: "Teams", href: "/teams", desc: "Teams looking for players" },
     { emoji: "🎯", label: "Private Trainers", href: "/trainers", desc: "Prepare with a trainer" },
-    { emoji: "👤", label: "Player Profiles", href: "/players", desc: "Players seeking opportunities" },
+    { emoji: "👤", label: "Guest Players", href: "/guest-play?view=players#listings", desc: "Players seeking opportunities" },
   ],
   team: [
     { emoji: "🏟️", label: "Soccer Clubs", href: "/clubs", desc: "Find the parent club" },
     { emoji: "📋", label: "Tryouts", href: "/tryouts", desc: "Open tryouts nearby" },
     { emoji: "🤝", label: "Scrimmages", href: "/scrimmages", desc: "Find scrimmage partners" },
-    { emoji: "👤", label: "Player Profiles", href: "/players", desc: "Players seeking teams" },
+    { emoji: "👤", label: "Guest Players", href: "/guest-play?view=players#listings", desc: "Players seeking teams" },
   ],
   tournament: [
     { emoji: "🏟️", label: "Soccer Clubs", href: "/clubs", desc: "Find participating clubs" },
     { emoji: "👥", label: "Teams", href: "/teams", desc: "Browse competing teams" },
     { emoji: "🤝", label: "Scrimmages", href: "/scrimmages", desc: "Warm up with a scrimmage" },
-    { emoji: "👤", label: "Player Profiles", href: "/players", desc: "Player profiles" },
+    { emoji: "👤", label: "Guest Players", href: "/guest-play?view=players#listings", desc: "Player profiles" },
   ],
   consultant: [
     { emoji: "🎓", label: "College Recruiting", href: "/college-recruiting", desc: "More recruiting resources" },
@@ -79,7 +79,7 @@ const CATEGORY_RESOURCES: Record<string, Resource[]> = {
   scrimmage: [
     { emoji: "👥", label: "Teams", href: "/teams", desc: "Find teams near you" },
     { emoji: "🏟️", label: "Soccer Clubs", href: "/clubs", desc: "Find clubs in your area" },
-    { emoji: "👤", label: "Player Profiles", href: "/players", desc: "Players seeking scrimmages" },
+    { emoji: "👤", label: "Guest Players", href: "/guest-play?view=players#listings", desc: "Players seeking scrimmages" },
   ],
   futsal: [
     { emoji: "🏟️", label: "Soccer Clubs", href: "/clubs", desc: "Find clubs near you" },
@@ -89,7 +89,7 @@ const CATEGORY_RESOURCES: Record<string, Resource[]> = {
   "guest-play": [
     { emoji: "🏟️", label: "Soccer Clubs", href: "/clubs", desc: "Find clubs in your area" },
     { emoji: "👥", label: "Teams", href: "/teams", desc: "Teams looking for players" },
-    { emoji: "👤", label: "Player Profiles", href: "/players", desc: "Browse player profiles" },
+    { emoji: "👤", label: "Guest Players", href: "/guest-play?view=players#listings", desc: "Browse player profiles" },
   ],
   ebook: [
     { emoji: "🎯", label: "Private Trainers", href: "/trainers", desc: "Work with a trainer" },

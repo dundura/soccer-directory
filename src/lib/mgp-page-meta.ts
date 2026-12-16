@@ -1,0 +1,64 @@
+// generateMetadata builders for the MyGuestPlayers screens, shared by app/mgp/* and
+// (for posts) the soccer-near-me.com routes. Listing pages use the listing's own
+// user-written title and description. Player pages never use a player's photo as the
+// share image (youth players): they use the neutral branded default.
+import type { Metadata } from "next";
+import { getGuestBySlug, getGuestPostBySlug, getPlayerProfileBySlug } from "@/lib/db";
+import { TEAM_SEEKING_PLAYERS } from "@/lib/types";
+import { MGP_TAGLINE, metaDescription, mgpMetadata, type MgpHost } from "@/lib/mgp-metadata";
+import { safeHttpUrl } from "@/lib/safe-url";
+
+export function mgpHomeMeta(): Metadata {
+  return mgpMetadata({ host: "mgp", path: "/", title: "Find a team. Find a guest player. | MyGuestPlayers", absoluteTitle: true, description: MGP_TAGLINE, image: "home" });
+}
+
+export function mgpNewPostMeta(): Metadata {
+  return mgpMetadata({ host: "mgp", path: "/guest-play/posts/new", title: "Post a listing", description: "Post a guest player or team listing on MyGuestPlayers.", image: "home", noindex: true });
+}
+
+export async function guestPostMeta(host: MgpHost, slug: string): Promise<Metadata> {
+  const post = await getGuestPostBySlug(slug);
+  if (!post) return {};
+  const isTeam = post.category === TEAM_SEEKING_PLAYERS;
+  return mgpMetadata({
+    host,
+    path: `/guest-play/posts/${slug}`,
+    title: post.title,
+    description: metaDescription(post.body),
+    image: isTeam ? "teamPost" : "playerPost",
+  });
+}
+
+export async function mgpOpportunityMeta(slug: string): Promise<Metadata> {
+  const opp = await getGuestBySlug(slug);
+  if (!opp) return {};
+  const meta = mgpMetadata({
+    host: "mgp",
+    path: `/guest-play/${slug}`,
+    title: opp.tagline?.trim() || `${opp.teamName}: ${opp.tournament}`,
+    description: metaDescription(opp.description, `${opp.level} guest player opportunity for ${opp.ageGroup} ${opp.gender} at ${opp.tournament} in ${opp.city}, ${opp.state}.`),
+    image: "teamPost",
+  });
+  // A team's own public listing image, when it has one, instead of the default.
+  const own = safeHttpUrl(opp.imageUrl) || safeHttpUrl(opp.teamPhoto);
+  if (own && !own.includes("idf.webp")) {
+    const img = { url: own, alt: opp.teamName };
+    meta.openGraph = { ...meta.openGraph, images: [img] };
+    meta.twitter = { ...meta.twitter, images: [img] };
+  }
+  return meta;
+}
+
+export async function mgpPlayerMeta(slug: string): Promise<Metadata> {
+  const player = await getPlayerProfileBySlug(slug);
+  if (!player) return {};
+  const line = [player.birthYear, player.gender, player.position].filter(Boolean).join(" ");
+  return mgpMetadata({
+    host: "mgp",
+    path: `/players/${slug}`,
+    title: player.playerName,
+    description: metaDescription(player.description, `${line} player profile on MyGuestPlayers.`),
+    image: "playerPost",
+  });
+}
+
