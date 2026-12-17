@@ -48,7 +48,7 @@ function FilterSelect({ label, value, onChange, options }: { label: string; valu
   );
 }
 
-export function Column({ heading, items, emptyText }: { heading: string; items: BoardItem[]; emptyText: string }) {
+export function Column({ heading, items, emptyText, striped = false }: { heading: string; items: BoardItem[]; emptyText: string; striped?: boolean }) {
   return (
     <section aria-label={heading}>
       <h2 className="text-[28px] sm:text-[32px] font-bold text-primary">{heading}</h2>
@@ -63,9 +63,10 @@ export function Column({ heading, items, emptyText }: { heading: string; items: 
         </div>
       ) : (
         <ul className="mt-4">
-          {items.map((item) => (
-            <li key={item.id} className="border-b border-gray-200 flex items-center gap-2">
-              <a href={item.href} className="group flex flex-1 min-w-0 items-center justify-between gap-4 py-4 pl-0.5 pr-2">
+          {items.map((item, idx) => (
+            // striped: light blue / white rows so a long list doesn't blend together (Tryouts page).
+            <li key={item.id} className={`border-b border-gray-200 flex items-center gap-2 ${striped ? (idx % 2 === 0 ? "bg-[#EAF1F8]" : "bg-white") : ""}`}>
+              <a href={item.href} className={`group flex flex-1 min-w-0 items-center justify-between gap-4 py-4 pr-2 ${striped ? "pl-3" : "pl-0.5"}`}>
                 <span className="flex min-w-0 items-start gap-4">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={item.image || "/myguestplayers-assets/brand/ring-mark.png"} alt="" width={64} height={64} loading="lazy" className="w-16 h-16 shrink-0 rounded-xl border border-gray-200 bg-white object-contain p-1" />

@@ -40,7 +40,7 @@ export default async function MgpTryoutsPage() {
       <div className="mx-auto max-w-[1180px]">
         <h1 className="text-3xl sm:text-[42px] font-extrabold tracking-tight text-primary">Tryouts</h1>
         <p className="mt-1 mb-6 text-lg text-primary">Clubs and teams offering permanent roster spots.</p>
-        <Column heading="Upcoming tryouts" items={items} emptyText="No tryouts listed yet." />
+        <Column heading="Upcoming tryouts" items={items} emptyText="No tryouts listed yet." striped />
       </div>
     </MgpPage>
   );
