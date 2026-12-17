@@ -54,7 +54,7 @@ export default async function GuestPostDetailPage({ params }: Props) {
   const status = post.filledAt ? "filled" as const : !isPlayerPost && hasEnded({ endsAt: post.endsAt, dates: post.eventDates }) ? "ended" as const : undefined;
   // Players: "Hide listing" instead of Mark as filled (Neil 2026-12-17).
   const markFilled = isListing ? <MarkFilledButton ownerId={post.userId} kind="post" id={post.id} slug={slug} filled={!!post.filledAt} labels={isPlayerPost ? ["Hide listing", "Show listing"] : undefined}
-    confirmText={isPlayerPost ? "Hide your listing? Teams won't see it or be able to message you. You'll still get email alerts, and you can show it again any time." : undefined} /> : null;
+    confirmText={isPlayerPost ? "Teams won't see it or be able to message you. You'll still get email alerts, and you can show it again any time." : undefined} /> : null;
 
   if (isTeamPost) {
     const requestCount = await getRequestCount("post", slug);
