@@ -184,3 +184,16 @@ export function TripPill({ tone = "dark" }: { tone?: "dark" | "light" }) {
     </span>
   );
 }
+
+/** Tryouts are created on Soccer Near Me (the directory) and shown on both sites (Neil 2026-12-17). */
+export const SNM_POST_TRYOUT_URL = "https://www.soccer-near-me.com/dashboard?type=tryout";
+export function TryoutNote({ className = "" }: { className?: string }) {
+  return (
+    <div className={`flex flex-col gap-3 rounded-xl border border-gray-200 bg-[#EAF1F8] p-4 sm:flex-row sm:items-center sm:justify-between ${className}`}>
+      <p className="text-[15px] text-primary">
+        <span className="font-bold">Holding tryouts?</span> Tryouts are created on Soccer Near Me, our club and team directory, and shown here on MyGuestPlayers too. Same account.
+      </p>
+      <a href={SNM_POST_TRYOUT_URL} className="shrink-0 rounded-md bg-primary px-4 py-2.5 text-center text-[15px] font-bold text-white hover:bg-primary/90">Post a tryout ›</a>
+    </div>
+  );
+}

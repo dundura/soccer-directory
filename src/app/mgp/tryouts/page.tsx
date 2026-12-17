@@ -3,7 +3,7 @@
 import type { Metadata } from "next";
 import { getGuestOpportunities, getGuestPosts, getTryouts } from "@/lib/db";
 import { buildBoardItems } from "@/lib/board-items";
-import { MgpPage, metaLine } from "@/components/mgp/mgp-ui";
+import { MgpPage, metaLine, TryoutNote } from "@/components/mgp/mgp-ui";
 import { Column, type BoardItem } from "@/app/guest-play/board";
 
 export const revalidate = 300;
@@ -39,7 +39,8 @@ export default async function MgpTryoutsPage() {
     <MgpPage width="wide">
       <div className="mx-auto max-w-[1180px]">
         <h1 className="text-3xl sm:text-[42px] font-extrabold tracking-tight text-primary">Tryouts</h1>
-        <p className="mt-1 mb-6 text-lg text-primary">Clubs and teams offering permanent roster spots.</p>
+        <p className="mt-1 text-lg text-primary">Clubs and teams offering permanent roster spots.</p>
+        <TryoutNote className="mt-4 mb-6" />
         <Column heading="Upcoming tryouts" items={items} emptyText="No tryouts listed yet." striped />
       </div>
     </MgpPage>

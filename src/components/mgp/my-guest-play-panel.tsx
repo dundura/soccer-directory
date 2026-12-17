@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { TryoutNote } from "@/components/mgp/mgp-ui";
 
 type Item = { kind: "opportunity" | "post"; id: string; slug: string; title: string; filled: boolean; href: string };
 
@@ -28,9 +29,10 @@ export function MyGuestPlayPanel() {
         </a>
         <a href="/guest-play/posts/new?kind=team" className="block rounded-xl border-2 border-accent p-5 hover:bg-red-50">
           <div className="text-lg font-bold text-accent">My team ›</div>
-          <div className="mt-1 text-[15px] text-muted">My team needs guest players or is holding tryouts.</div>
+          <div className="mt-1 text-[15px] text-muted">My team needs guest players.</div>
         </a>
       </div>
+      <TryoutNote className="mt-4" />
     </section>
   );
   return (
@@ -51,6 +53,7 @@ export function MyGuestPlayPanel() {
           </li>
         ))}
       </ul>
+      <TryoutNote className="mt-4" />
     </section>
   );
 }

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
-import { MgpPage } from "@/components/mgp/mgp-ui";
+import { MgpPage, TryoutNote } from "@/components/mgp/mgp-ui";
 import { ImageUpload } from "@/components/image-upload";
 import { CharCount } from "@/components/char-count";
 import { AGE_GROUPS, GENDERS, LEVELS, LIMITS, POSITIONS, US_STATE_NAMES, type ListingKind } from "@/lib/guest-community";
@@ -205,6 +205,7 @@ export function NewListingForm({ adminQuickAdd = false, editSlug = "" }: { admin
         )}
 
         {/* Players: no title to write; every player is looking for guest play, so it's built from their details (Neil 2026-12-17). */}
+        {kind === "team" && !adminQuickAdd && !editSlug && <TryoutNote />}
         {/* One form: the team name links the listing to its Soccer Near Me team page, or makes one (Neil 2026-12-17). */}
         {kind === "team" && !adminQuickAdd && !editSlug && (
           <TeamNamePicker value={form.teamName} teamId={form.teamId} inputClass={field} labelClass={labelCls}
