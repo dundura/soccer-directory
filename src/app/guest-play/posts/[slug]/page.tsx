@@ -123,7 +123,7 @@ export default async function GuestPostDetailPage({ params }: Props) {
         </div>
       </MgpHero>
     }>
-      {isListing && <Suspense fallback={null}><ListingLivePanel path={`/guest-play/posts/${slug}`} title={post.title} /></Suspense>}
+      {isListing && !isPlayerPost && <Suspense fallback={null}><ListingLivePanel path={`/guest-play/posts/${slug}`} title={post.title} /></Suspense>}
       {isListing && (
         <DetailsWithImage
           items={[
