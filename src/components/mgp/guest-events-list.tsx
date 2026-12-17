@@ -13,7 +13,7 @@ export function GuestEventsList({ events, listing, ownerId, requestCounts, follo
   follow?: ReactNode;
 }) {
   return (
-    <section id="events" aria-labelledby="events-h" className="scroll-mt-24 py-6 border-b border-gray-200">
+    <section id="events" aria-labelledby="events-h" className="scroll-mt-24 pb-7 mb-7 border-b border-gray-200">
       <h2 id="events-h" className="text-2xl sm:text-[27px] font-bold text-primary">Events</h2>
       <ul className="mt-4 space-y-3">
         {events.map((e) => {

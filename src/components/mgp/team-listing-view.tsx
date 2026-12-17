@@ -153,6 +153,8 @@ export function TeamListingView(props: {
   return (
     <MgpPage hero={hero}>
       <Suspense fallback={null}><ListingLivePanel path={props.sharePath} title={props.titleText} /></Suspense>
+      {/* Several events: the Events list comes first, right under the navy card. */}
+      {props.eventsList}
       <DetailsWithImage
         items={[
           { label: "Dates", value: props.dates },
@@ -165,7 +167,6 @@ export function TeamListingView(props: {
         fallbackImage={DEFAULT_TEAM_LISTING_IMAGE}
         alt={props.titleText}
       />
-      {props.eventsList}
 
       <section className="py-6 space-y-5">
         {props.description && (
