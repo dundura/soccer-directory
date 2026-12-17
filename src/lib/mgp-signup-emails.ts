@@ -6,8 +6,8 @@ const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KE
 const NOTIFY_EMAIL = "neil@anytime-soccer.com";
 const FROM = "MyGuestPlayers <notifications@soccer-near-me.com>";
 const SITE = "https://myguestplayers.com";
-// The welcome email goes to new users only once Neil has OK'd the sample (MGP_WELCOME_SEND=true).
-const welcomeOn = () => process.env.MGP_WELCOME_SEND === "true";
+// Welcome email approved by Neil 2026-12-17: on (MGP_WELCOME_SEND=false turns it off).
+const welcomeOn = () => process.env.MGP_WELCOME_SEND !== "false";
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 
