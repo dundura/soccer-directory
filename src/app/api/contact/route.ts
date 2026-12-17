@@ -82,13 +82,17 @@ export async function POST(req: Request) {
     }
 
     const label = TYPE_LABELS[type] || type;
-    const listingUrl = `https://www.soccer-near-me.com/${TYPE_PATHS[type] || type}/${slug}`;
+    // Guest play messages are MyGuestPlayers: its name, and links back to myguestplayers.com (Neil 2026-12-17).
+    const host = (req.headers.get("x-forwarded-host") || req.headers.get("host") || "").toLowerCase();
+    const isMgp = type === "guestpost" || ((type === "guest" || type === "player") && host.endsWith("myguestplayers.com"));
+    const siteName = isMgp ? "MyGuestPlayers" : "Soccer Near Me";
+    const listingUrl = `${isMgp ? "https://myguestplayers.com" : "https://www.soccer-near-me.com"}/${TYPE_PATHS[type] || type}/${slug}`;
 
     if (resend) {
       const to = listing.email || NOTIFY_EMAIL;
 
       await resend.emails.send({
-        from: "Soccer Near Me <notifications@soccer-near-me.com>",
+        from: `${siteName} <notifications@soccer-near-me.com>`,
         to: [to],
         bcc: to !== NOTIFY_EMAIL ? [NOTIFY_EMAIL] : undefined,
         replyTo: senderEmail,
@@ -96,7 +100,7 @@ export async function POST(req: Request) {
         html: `
           <div style="font-family: sans-serif; max-width: 600px;">
             <h2 style="color: #1a365d;">New Contact Inquiry</h2>
-            <p style="color: #666;">${type === "player" || type === "guestpost" ? "You are receiving this as the parent/guardian contact for this listing." : `Someone is interested in your ${label.toLowerCase()} listing on Soccer Near Me.`}</p>
+            <p style="color: #666;">${type === "player" || type === "guestpost" ? "You are receiving this as the parent/guardian contact for this listing." : `Someone is interested in your ${label.toLowerCase()} listing on ${siteName}.`}</p>
             <table style="width: 100%; border-collapse: collapse; margin: 16px 0;">
               <tr><td style="padding: 8px 0; color: #666; width: 120px;">Listing</td><td style="padding: 8px 0; font-weight: bold;">${listing.name}</td></tr>
               <tr><td style="padding: 8px 0; color: #666;">From</td><td style="padding: 8px 0; font-weight: bold;">${senderName}</td></tr>
