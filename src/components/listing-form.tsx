@@ -129,6 +129,8 @@ type FieldDef = {
   /** Character limit with a live counter (visible text for rich text). */
   maxChars?: number;
   editOnly?: boolean;
+  /** One-line help shown under the field. */
+  hint?: string;
 };
 
 const FIELDS: Record<ListingType, FieldDef[]> = {
@@ -379,9 +381,9 @@ const FIELDS: Record<ListingType, FieldDef[]> = {
     { name: "tournament", label: "Tournament Name", required: true },
     { name: "positionsNeeded", label: "Positions Needed", required: true, type: "positions" },
     { name: "contactEmail", label: "Contact Email", required: true, type: "email" },
+    { name: "originalPostUrl", label: "Facebook or original post link (optional, https://...)", type: "url", hint: "Posted this in a Facebook group? Paste the link so parents can see it." },
     { name: "description", label: "Description", type: "richtext", maxChars: LISTING_DESCRIPTION_MAX },
     { name: "teamPhoto", label: "Listing image (shown beside the details; a standard image is used if empty)", type: "image" },
-    { name: "originalPostUrl", label: "Facebook or original post link (optional, https://...)", type: "url" },
     { name: "phone", label: "Phone" },
     { name: "_socials", label: "Social Media", type: "heading" },
     { name: "facebook", label: "Facebook URL" },
@@ -2487,6 +2489,7 @@ export function ListingForm({ onSuccess, onCancel, mode = "create", defaultType,
                       {field.maxChars && (
                         <CharCount n={field.type === "richtext" ? plainTextLength(formData[field.name]) : (formData[field.name] || "").length} max={field.maxChars} />
                       )}
+                      {field.hint && <p className="mt-1 text-sm text-muted">{field.hint}</p>}
                     </div>
                   );
                 })}

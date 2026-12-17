@@ -20,6 +20,8 @@ const nextConfig: NextConfig = {
         { source: "/players/:slug((?!highlights$)[^/]+)", has: onMgp, destination: "/mgp/players/:slug" },
         { source: "/contact/:type/:slug", has: onMgp, destination: "/mgp/contact/:type/:slug" },
         { source: "/dashboard", has: onMgp, destination: "/mgp/dashboard" },
+        { source: "/quick-posts", has: onMgp, destination: "/mgp/quick-posts" },
+        { source: "/quick-posts/:path*", has: onMgp, destination: "/mgp/quick-posts/:path*" },
       ],
       afterFiles: [],
       fallback: [],

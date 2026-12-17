@@ -4,6 +4,8 @@
 export function parseEndDate(dateStr: string | null | undefined): Date | null {
   if (!dateStr) return null;
   if (!/(\d{4})/.test(dateStr)) return null;
+  // "January 14-18th, 2027" -> "January 14-18, 2027"
+  dateStr = dateStr.replace(/(\d+)(st|nd|rd|th)\b/gi, "$1");
   // Ranges like "June 15-18, 2026": the end of the range.
   const range = dateStr.match(/(\w+)\s+\d+\s*[-–]\s*(\d+),?\s*(\d{4})/);
   if (range) {

@@ -4,6 +4,8 @@ import { US_STATE_CODES, normalizeState } from "@/lib/guest-community";
 import { hasEnded } from "@/lib/listing-dates";
 import { getFilledThisMonth } from "@/lib/mgp-engagement";
 import { AlertSignup } from "@/components/mgp/alert-signup";
+import { QuickPostCard } from "@/components/mgp/quick-posts";
+import { getLiveQuickPosts } from "@/lib/mgp-quick-posts";
 import { Suspense } from "react";
 import { getGuestOpportunities, getGuestPosts } from "@/lib/db";
 import { MgpPage, metaLine } from "@/components/mgp/mgp-ui";
@@ -25,10 +27,11 @@ function ageGender(age?: string, gender?: string): string {
 }
 
 export default async function GuestPlayPage() {
-  const [all, allPosts, filledThisMonth] = await Promise.all([
+  const [all, allPosts, filledThisMonth, quickPosts] = await Promise.all([
     getGuestOpportunities(),
     getGuestPosts().catch(() => []),
     getFilledThisMonth(),
+    getLiveQuickPosts(3).catch(() => []),
   ]);
   // Ended (past their end date) and Filled listings leave the board; their pages stay reachable.
   const guestOpportunities = all.filter((opp) => !opp.filledAt && !hasEnded({ dates: opp.dates }));
@@ -90,6 +93,21 @@ export default async function GuestPlayPage() {
           </p>
         )}
       </section>
+      {quickPosts.length > 0 && (
+        <section aria-labelledby="qp-teaser" className="mb-12">
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <h2 id="qp-teaser" className="text-[28px] sm:text-[32px] font-bold text-primary">Quick Posts</h2>
+              <div aria-hidden="true" className="mt-3 h-1 w-[60px] rounded bg-accent" />
+            </div>
+            <a href="/quick-posts" className="text-[15px] sm:text-[17px] font-bold text-accent hover:underline whitespace-nowrap">See all Quick Posts</a>
+          </div>
+          <div className="mt-5 grid grid-cols-1 lg:grid-cols-3 gap-4">
+            {quickPosts.map((p) => <QuickPostCard key={p.id} post={p} compact />)}
+          </div>
+          <p className="mt-4 text-[15px] text-primary">Need a player or a team fast? <a href="/quick-posts/new" className="font-bold text-accent hover:underline">Write a Quick Post</a></p>
+        </section>
+      )}
       <Suspense>
         <CommunityBoard items={items} />
       </Suspense>

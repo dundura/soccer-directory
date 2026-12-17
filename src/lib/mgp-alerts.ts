@@ -69,8 +69,12 @@ export type AlertListing = {
   title: string;
   url: string; // absolute
   ageGroup?: string;
+  /** Several age groups / birth years (quick posts); matches if any one fits. */
+  ageGroups?: string[];
   gender?: string;
   state?: string;
+  /** Several states (quick posts); matches subscribers in any of them. */
+  states?: string[];
   city?: string;
 };
 
@@ -78,25 +82,29 @@ export type AlertMatch = { id: string; email: string; unsubscribeToken: string }
 
 /** Confirmed, active subscribers whose area / type / age group / gender fit the listing. */
 export async function findAlertMatches(listing: AlertListing): Promise<AlertMatch[]> {
-  const state = normalizeState(listing.state);
-  if (!state) return [];
-  let rows: Record<string, unknown>[];
+  const states = [...new Set([...(listing.states || []), listing.state || ""].map((s) => normalizeState(s)).filter(Boolean))];
+  if (states.length === 0) return [];
+  let rows: Record<string, unknown>[] = [];
   try {
-    rows = await sql`SELECT id, email, unsubscribe_token, listing_kind, age_groups, gender, city FROM mgp_alert_subscriptions
-      WHERE confirmed_at IS NOT NULL AND unsubscribed_at IS NULL AND lower(state) = lower(${state})`;
+    const seen = new Set<string>();
+    for (const state of states) {
+      const part = await sql`SELECT id, email, unsubscribe_token, listing_kind, age_groups, gender, city FROM mgp_alert_subscriptions
+        WHERE confirmed_at IS NOT NULL AND unsubscribed_at IS NULL AND lower(state) = lower(${state})`;
+      for (const r of part) if (!seen.has(String(r.id))) { seen.add(String(r.id)); rows.push(r); }
+    }
   } catch (err) {
     if (isMissingSchema(err)) return [];
     throw err;
   }
   const city = (listing.city || "").trim().toLowerCase();
-  const age = (listing.ageGroup || "").trim().toLowerCase();
+  const listingAges = [...(listing.ageGroups || []), listing.ageGroup || ""].map((a) => a.trim().toLowerCase()).filter(Boolean);
   const gender = (listing.gender || "").trim().toLowerCase();
   return rows
     .filter((r) => r.listing_kind === "both" || r.listing_kind === listing.kind)
     .filter((r) => !r.city || (city && String(r.city).trim().toLowerCase() === city))
     .filter((r) => {
       const ages = String(r.age_groups || "").split(",").map((a) => a.trim().toLowerCase()).filter(Boolean);
-      return ages.length === 0 || (!!age && ages.includes(age));
+      return ages.length === 0 || listingAges.some((a) => ages.includes(a));
     })
     .filter((r) => !r.gender || !gender || gender === "coed" || String(r.gender).toLowerCase() === gender)
     .map((r) => ({ id: String(r.id), email: String(r.email), unsubscribeToken: String(r.unsubscribe_token) }));

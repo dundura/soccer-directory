@@ -62,3 +62,26 @@ export async function mgpPlayerMeta(slug: string): Promise<Metadata> {
     image: "playerPost",
   });
 }
+
+
+const QUICK_POSTS_DESC = "Quick Posts: short notes from teams looking for guest players and from players and parents looking for a team.";
+
+export function quickPostsMeta(host: MgpHost): Metadata {
+  return mgpMetadata({ host, path: "/quick-posts", title: "Quick Posts", description: QUICK_POSTS_DESC, image: "home" });
+}
+
+export async function quickPostMeta(host: MgpHost, id: string): Promise<Metadata> {
+  const { getQuickPost } = await import("@/lib/mgp-quick-posts");
+  const post = await getQuickPost(id);
+  if (!post) return {};
+  return mgpMetadata({
+    host, path: `/quick-posts/${id}`, title: post.title, description: metaDescription(post.message),
+    image: post.kind === "team" ? "teamPost" : "playerPost",
+    // Short-lived want ads: keep them out of search results once filled or expired.
+    noindex: !!post.filledAt || new Date(post.expiresAt) <= new Date(),
+  });
+}
+
+export function quickPostFormMeta(host: MgpHost): Metadata {
+  return mgpMetadata({ host, path: "/quick-posts/new", title: "Write a Quick Post", description: QUICK_POSTS_DESC, image: "home", noindex: true });
+}
