@@ -170,12 +170,10 @@ export function TeamListingView(props: {
         {/* Right: the owner's image (optional; no default artwork here). Listings with a
             Guest Play Events list have Request to play on each event card; community team
             posts (no events list) keep the button here. */}
-        {(props.image || (open && !props.eventsList)) && (
-          <div className="shrink-0 grid w-full sm:w-[320px] gap-3 [&_a]:!w-full">
-            {props.image && (
-              <img src={props.image} alt={props.titleText} className="w-full h-[180px] sm:h-auto sm:aspect-[4/3] rounded-xl object-cover" />
-            )}
-            {open && !props.eventsList && <MgpButton href="#request-spot">Request to play</MgpButton>}
+        {/* The image sits under the banner, next to the details (Neil 2026-12-17). */}
+        {open && !props.eventsList && (
+          <div className="shrink-0 grid w-full sm:w-[260px] gap-3 [&_a]:!w-full">
+            <MgpButton href="#request-spot">Request to play</MgpButton>
           </div>
         )}
       </div>
@@ -187,6 +185,20 @@ export function TeamListingView(props: {
       <Suspense fallback={null}><ListingLivePanel path={props.sharePath} title={props.titleText} /></Suspense>
       {/* Guest Play Events first, right under the navy card. */}
       {props.eventsList}
+      {props.image ? (
+        <DetailsWithImage
+          items={[
+            { label: "Dates", value: props.dates },
+            { label: "Location", value: props.location },
+            ageLevelItem(props.ageGroup, props.level),
+            { label: "Positions needed", value: props.positions },
+          ]}
+          image={props.image}
+          fallbackImage={props.image}
+          alt={props.titleText}
+          originalPostUrl={props.originalPostUrl}
+        />
+      ) : (
       <DetailsGrid
         compact={!!props.eventsList && !props.dates}
         items={[
@@ -197,6 +209,7 @@ export function TeamListingView(props: {
         ]}
         originalPostUrl={props.originalPostUrl}
       />
+      )}
 
       <section className="py-6 space-y-5">
         {props.description && (
