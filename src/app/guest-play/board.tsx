@@ -128,12 +128,12 @@ export function CommunityBoard({ items, filters = true }: { items: BoardItem[]; 
       <div className={`mt-6 grid gap-10 ${showTeams && showPlayers ? "lg:grid-cols-2 lg:gap-0" : ""}`}>
         {showTeams && (
           <div className={showPlayers ? "lg:pr-12 lg:border-r lg:border-gray-200" : ""}>
-            <Column heading="Teams looking for players" items={teams} emptyText={none} />
+            <Column heading="Upcoming Opportunities" items={teams} emptyText={none} />
           </div>
         )}
         {showPlayers && (
           <div className={showTeams ? "lg:pl-12" : ""}>
-            <Column heading="Players seeking opportunities" items={players} emptyText={none} />
+            <Column heading="Featured Players" items={players} emptyText={none} />
           </div>
         )}
       </div>
