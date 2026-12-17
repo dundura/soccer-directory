@@ -5,11 +5,8 @@ import { Turnstile } from "@/components/turnstile";
 
 const inputClass = "w-full px-4 py-3 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent";
 
-const POSITIONS = [
-  "Goalkeeper", "Center Back", "Right Back", "Left Back",
-  "Defensive Midfielder", "Central Midfielder", "Attacking Midfielder",
-  "Right Wing", "Left Wing", "Striker", "Forward", "Any Position",
-];
+// General positions, same as the player form (Neil 2026-12-17).
+const POSITIONS = ["Goalkeeper", "Defender", "Midfielder", "Forward", "Any position except GK"];
 
 interface Props {
   teamName: string;
