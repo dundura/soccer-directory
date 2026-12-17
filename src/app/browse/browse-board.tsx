@@ -74,9 +74,6 @@ export function BrowseBoard({ items }: { items: BoardItem[] }) {
         ))}
       </div>
 
-      {/* Search fast, then drill down with the filters (Neil 2026-12-17). */}
-      <input type="search" aria-label="Search listings" placeholder="Search team, event, city or position" value={q} onChange={(e) => set({ q: e.target.value })}
-        className="mt-4 w-full max-w-xl rounded-lg border-2 border-gray-300 px-4 py-3 text-[17px] text-primary focus:border-primary focus:outline-none" />
       <div className="mt-4 grid grid-cols-2 sm:flex sm:flex-wrap gap-x-3 gap-y-2 [&>div]:sm:w-52">
         <div>
           <label htmlFor="b-state" className={lbl}>State</label>
@@ -98,6 +95,10 @@ export function BrowseBoard({ items }: { items: BoardItem[] }) {
             <option value="">Any</option>
             {GENDERS.map((g) => <option key={g} value={g}>{g}</option>)}
           </select>
+        </div>
+        {/* Search inline at the end of the filter row (Neil 2026-12-17). */}
+        <div className="col-span-2 sm:col-span-1 flex items-end">
+          <input type="search" aria-label="Search listings" placeholder="Search" value={q} onChange={(e) => set({ q: e.target.value })} className={select} />
         </div>
       </div>
 
