@@ -62,7 +62,6 @@ export default async function GuestPostDetailPage({ params }: Props) {
     const head = listingHeadline(post.eventName, post.title);
     return (
       <TeamListingView
-          eyebrow="Team listing"
           sharePath={`/guest-play/posts/${slug}`}
           status={status}
           requestCount={requestCount}
