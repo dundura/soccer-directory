@@ -651,7 +651,6 @@ const FIELDS: Record<ListingType, FieldDef[]> = {
     { name: "birthMonth", label: "Birth Month", options: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] },
     { name: "birthYear", label: "Birth Year", required: true, options: ["2006", "2007", "2008", "2009", "2010", "2011", "2012", "2013", "2014", "2015", "2016"] },
     { name: "gender", label: "Gender", required: true, options: ["Boys", "Girls"] },
-    { name: "preferredFoot", label: "Preferred Foot", options: ["Right", "Left", "Both"] },
     { name: "league", label: "Level", options: ["Rec", "Competitive", "Elite (ECNL, MLS NEXT, GA etc.)"] },
     { name: "_location", label: "Location & Details", type: "heading" },
     { name: "city", label: "City", required: true },
