@@ -269,11 +269,11 @@ export function NewListingForm({ adminQuickAdd = false }: { adminQuickAdd?: bool
           {fieldErrors.originalPostUrl && <p id="originalPostUrl-err" className="mt-1 text-sm text-accent">{fieldErrors.originalPostUrl}</p>}
         </div>}
 
-        <div className="sm:max-w-xs">
+        {kind === "team" && <div className="sm:max-w-xs">{/* players: no end date (Neil 2026-12-17) */}
           <label htmlFor="endsAt" className={labelCls}>Last day for this listing (optional)</label>
           <input id="endsAt" type="date" value={endsAt} onChange={(e) => setEndsAt(e.target.value)} className={field} />
           <p className="mt-1 text-sm text-muted">After this day it comes off the board. The page stays up.</p>
-        </div>
+        </div>}
 
         {adminQuickAdd && (
           <div>
