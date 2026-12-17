@@ -73,7 +73,7 @@ export function BrowseBoard({ items }: { items: BoardItem[] }) {
         ))}
       </div>
 
-      <div className="mt-4 grid grid-cols-2 lg:grid-cols-5 gap-x-3 gap-y-2">
+      <div className="mt-4 grid grid-cols-2 lg:grid-cols-3 gap-x-3 gap-y-2">
         <div>
           <label htmlFor="b-state" className={lbl}>State</label>
           <select id="b-state" value={state} onChange={(e) => set({ state: e.target.value })} className={select}>
@@ -94,14 +94,6 @@ export function BrowseBoard({ items }: { items: BoardItem[] }) {
             <option value="">Any</option>
             {GENDERS.map((g) => <option key={g} value={g}>{g}</option>)}
           </select>
-        </div>
-        <div>
-          <label htmlFor="b-from" className={lbl}>Dates from</label>
-          <input id="b-from" type="date" value={from} onChange={(e) => set({ from: e.target.value })} className={select} />
-        </div>
-        <div>
-          <label htmlFor="b-to" className={lbl}>to</label>
-          <input id="b-to" type="date" value={to} min={from || undefined} onChange={(e) => set({ to: e.target.value })} className={select} />
         </div>
       </div>
 
