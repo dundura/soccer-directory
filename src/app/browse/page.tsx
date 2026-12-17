@@ -12,13 +12,36 @@ export const metadata = mgpBrowseMeta();
 export default async function BrowsePage() {
   const [all, posts, players] = await Promise.all([getGuestOpportunities(), getGuestPosts().catch(() => []), getPlayerProfiles().catch(() => [])]);
   const items = await buildBoardItems(all, posts, players);
+  const latest = [...items].sort((a, b) => ((a.createdAt || "") < (b.createdAt || "") ? 1 : -1)).slice(0, 8);
   return (
     <MgpPage width="wide">
       <h1 className="text-3xl sm:text-[42px] font-extrabold tracking-tight text-primary">Search</h1>
       <p className="mt-1 mb-5 text-lg text-primary">Teams needing guest players and players looking for a team.</p>
-      <Suspense>
-        <BrowseBoard items={items} />
-      </Suspense>
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="min-w-0">
+          <Suspense>
+            <BrowseBoard items={items} />
+          </Suspense>
+        </div>
+        {/* Quick Posts as a feed: the newest listings, whatever kind (Neil 2026-12-17). */}
+        <aside aria-label="Latest posts" className="lg:border-l lg:border-gray-200 lg:pl-8">
+          <h2 className="text-xl font-bold text-primary">Latest posts</h2>
+          <div aria-hidden="true" className="mt-2 h-1 w-[48px] rounded bg-accent" />
+          {latest.length === 0 ? <p className="mt-4 text-muted">No posts yet.</p> : (
+            <ul className="mt-3">
+              {latest.map((i) => (
+                <li key={i.id} className="border-b border-gray-200">
+                  <a href={i.href} className="group block py-3">
+                    <span className="text-[12px] font-bold uppercase tracking-wide text-accent">{i.kind === "team" ? "Team" : "Player"}</span>
+                    <span className="block text-[16px] font-bold leading-snug text-primary group-hover:text-accent">{i.title}</span>
+                    {i.meta && <span className="block text-[14px] text-muted">{i.meta}</span>}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </aside>
+      </div>
     </MgpPage>
   );
 }
