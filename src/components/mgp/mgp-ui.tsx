@@ -1,6 +1,7 @@
 // MyGuestPlayers look for the guest-play screens: clean white page, navy text,
 // red primary actions. Shared by the board, post, team listing, profile and form.
 import type { ReactNode } from "react";
+import { HelpBubble } from "@/components/mgp/help-bubble";
 import { MgpAccountLink } from "./mgp-account-link";
 import { VideoEmbed } from "@/components/profile-ui";
 import { isEmbeddableVideo } from "@/lib/video-embed";
@@ -79,6 +80,7 @@ export function MgpPage({ children, width = "narrow", hero }: { children: ReactN
         </div>
       )}
       <MgpFooter />
+      <HelpBubble />
     </div>
   );
 }
