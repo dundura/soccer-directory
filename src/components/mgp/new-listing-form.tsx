@@ -21,7 +21,8 @@ export function NewListingForm({ adminQuickAdd = false }: { adminQuickAdd?: bool
   const isAdmin = (session?.user as { role?: string } | undefined)?.role === "admin";
   const [permission, setPermission] = useState(false);
   const [endsAt, setEndsAt] = useState("");
-  const [kind, setKind] = useState<ListingKind>("player");
+  // ?kind=team opens on Team seeking players (the dashboard's + Team Event Listing button).
+  const [kind, setKind] = useState<ListingKind>(() => (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("kind") === "team" ? "team" : "player"));
   const [form, setForm] = useState({
     title: "", ageGroup: "", gender: "", location: "", position: "", body: "",
     eventName: "", eventDates: "", level: "", videoUrl: "", originalPostUrl: "", playerProfileId: "",

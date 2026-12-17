@@ -48,7 +48,7 @@ function FilterSelect({ label, value, onChange, options }: { label: string; valu
   );
 }
 
-function Column({ heading, items, emptyText }: { heading: string; items: BoardItem[]; emptyText: string }) {
+export function Column({ heading, items, emptyText }: { heading: string; items: BoardItem[]; emptyText: string }) {
   return (
     <section aria-label={heading}>
       <h2 className="text-[28px] sm:text-[32px] font-bold text-primary">{heading}</h2>

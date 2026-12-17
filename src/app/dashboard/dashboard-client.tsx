@@ -586,9 +586,9 @@ function DashboardContent() {
       <div className="flex gap-3 flex-wrap mb-8">
         {tab === "guest" ? (
           <>
-            <button onClick={() => { setFormDefaultType("guest" as ListingType); setShowForm(true); }} className="px-6 py-2.5 rounded-xl bg-accent text-white font-semibold hover:bg-accent-hover transition-colors text-sm">+ Team Event Listing</button>
-            <button onClick={() => { setFormDefaultType("player"); setShowForm(true); }} className="px-6 py-2.5 rounded-xl bg-primary text-white font-semibold hover:bg-primary-light transition-colors text-sm">+ Guest Player Listing</button>
-            <a href="/quick-posts/new" className="px-6 py-2.5 rounded-xl border border-primary text-primary font-semibold hover:bg-surface transition-colors text-sm">+ Quick Post</a>
+            {/* Guest listings use the simple MyGuestPlayers form, not the Soccer Near Me listing form (Neil 2026-12-17). */}
+            <a href="/guest-play/posts/new?kind=team" className="px-6 py-2.5 rounded-xl bg-accent text-white font-semibold hover:bg-accent-hover transition-colors text-sm">+ Team Event Listing</a>
+            <a href="/guest-play/posts/new?kind=player" className="px-6 py-2.5 rounded-xl bg-primary text-white font-semibold hover:bg-primary-light transition-colors text-sm">+ Guest Player Listing</a>
           </>
         ) : (
           <button onClick={() => { setFormDefaultType(undefined); setShowForm(true); }} className="px-6 py-2.5 rounded-xl bg-accent text-white font-semibold hover:bg-accent-hover transition-colors text-sm">+ New Listing</button>
@@ -608,14 +608,14 @@ function DashboardContent() {
           <div className="bg-white rounded-2xl border border-border p-8 text-center">
             <h3 className="font-[family-name:var(--font-display)] text-xl font-bold mb-5">What would you like to post?</h3>
             <div className="grid sm:grid-cols-2 gap-4 text-left">
-              <button onClick={() => { setFormDefaultType("guest" as ListingType); setShowForm(true); }} className="rounded-xl border-2 border-accent p-5 hover:bg-surface transition-colors">
+              <a href="/guest-play/posts/new?kind=team" className="block rounded-xl border-2 border-accent p-5 hover:bg-surface transition-colors">
                 <div className="font-bold text-accent text-lg mb-1">+ Team Event Listing</div>
                 <div className="text-sm text-muted">Your team needs guest players for a tournament, showcase or trip.</div>
-              </button>
-              <button onClick={() => { setFormDefaultType("player"); setShowForm(true); }} className="rounded-xl border-2 border-primary p-5 hover:bg-surface transition-colors">
+              </a>
+              <a href="/guest-play/posts/new?kind=player" className="block rounded-xl border-2 border-primary p-5 hover:bg-surface transition-colors">
                 <div className="font-bold text-primary text-lg mb-1">+ Guest Player Listing</div>
                 <div className="text-sm text-muted">Your player wants to guest for a team.</div>
-              </button>
+              </a>
             </div>
           </div>
         ) : (
@@ -629,12 +629,6 @@ function DashboardContent() {
               className="px-8 py-3 rounded-xl bg-accent text-white font-semibold hover:bg-accent-hover transition-colors"
             >
               Create Your First Listing
-            </button>
-            <button
-              onClick={() => { setFormDefaultType("player"); setShowForm(true); }}
-              className="px-8 py-3 rounded-xl bg-primary text-white font-semibold hover:bg-primary-light transition-colors"
-            >
-              + Guest Player Profile
             </button>
           </div>
         </div>
