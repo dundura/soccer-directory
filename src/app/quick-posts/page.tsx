@@ -6,7 +6,7 @@ import { QuickPostAdminLink } from "@/components/mgp/quick-post-admin-link";
 import { getLiveQuickPosts } from "@/lib/mgp-quick-posts";
 import { quickPostsMeta } from "@/lib/mgp-page-meta";
 
-export const revalidate = 300;
+export const revalidate = 60; // new, filled or deleted listings and Quick Posts show within a minute
 export const metadata = quickPostsMeta("snm");
 
 export default async function QuickPostsPage() {

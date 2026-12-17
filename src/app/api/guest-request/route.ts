@@ -2,7 +2,9 @@ import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { getListingContact, getGuestPostContact, getGuestBySlug } from "@/lib/db";
 import { verifyCaptcha } from "@/lib/captcha";
-import { recordGuestPlayRequest } from "@/lib/mgp-engagement";
+import { MigrationPendingError, recordGuestPlayRequest } from "@/lib/mgp-engagement";
+import { auth } from "@/lib/auth";
+import { followListing } from "@/lib/mgp-follows";
 import { revalidatePath } from "next/cache";
 import { formatEventDates, getListingEvents, openEvents } from "@/lib/guest-events";
 
@@ -11,7 +13,7 @@ const NOTIFY_EMAIL = "neil@anytime-soccer.com";
 
 export async function POST(req: Request) {
   try {
-    const { slug, kind, eventId, teamName, tournament: rawTournament, parentName, playerName, position, email, phone, videoLink, message, website, _t, captchaToken } = await req.json();
+    const { slug, kind, eventId, notify, teamName, tournament: rawTournament, parentName, playerName, position, email, phone, videoLink, message, website, _t, captchaToken } = await req.json();
 
     if (website) return NextResponse.json({ success: true });
     if (_t && Date.now() - _t < 3000) return NextResponse.json({ success: true });
@@ -33,8 +35,9 @@ export async function POST(req: Request) {
     // Listings with several open events: the parent picks one ("Which event?").
     let tournament = rawTournament;
     let event: { id: string; name: string } | null = null;
+    let opp: Awaited<ReturnType<typeof getGuestBySlug>> = null;
     if (!isPost) {
-      const opp = await getGuestBySlug(slug);
+      opp = await getGuestBySlug(slug);
       if (opp) {
         const open = openEvents(await getListingEvents(opp), opp.filledAt);
         if (open.length >= 2) {
@@ -88,7 +91,22 @@ export async function POST(req: Request) {
     revalidatePath(isPost ? `/guest-play/posts/${slug}` : `/guest-play/${slug}`);
     revalidatePath(isPost ? `/mgp/guest-play/posts/${slug}` : `/mgp/guest-play/${slug}`);
 
-    return NextResponse.json({ success: true });
+    // "Notify me when this team adds future events" (ticked by default in the form).
+    let following: "confirmed" | "pending" | null = null;
+    let followingSignedIn = false;
+    if (notify && opp) {
+      try {
+        const session = await auth().catch(() => null);
+        // Confirmed at once only for a signed-in user whose account email matches the form's email.
+        const sameUser = !!session?.user?.id && (session.user.email || "").toLowerCase() === String(email).trim().toLowerCase();
+        const r = await followListing(opp.id, String(email), sameUser ? session!.user!.id! : null);
+        if (r) { following = r.confirmed ? "confirmed" : "pending"; followingSignedIn = sameUser; }
+      } catch (err) {
+        if (!(err instanceof MigrationPendingError)) console.error("[guest-request] follow failed", err);
+      }
+    }
+
+    return NextResponse.json({ success: true, following, followingSignedIn, listingId: opp?.id });
   } catch {
     return NextResponse.json({ error: "Failed to send request" }, { status: 500 });
   }

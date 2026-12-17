@@ -8,7 +8,7 @@ import { getQuickPost } from "@/lib/mgp-quick-posts";
 import { quickPostMeta } from "@/lib/mgp-page-meta";
 
 type Props = { params: Promise<{ id: string }> };
-export const revalidate = 300;
+export const revalidate = 60; // new, filled or deleted listings and Quick Posts show within a minute
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return quickPostMeta("snm", (await params).id);

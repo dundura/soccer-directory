@@ -52,6 +52,11 @@ export function RequestSpotForm({ teamName, tournament, slug, kind, events }: Pr
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
   const [captchaToken, setCaptchaToken] = useState("");
+  // Required Yes / No choice, nothing preselected (listings only, not community posts).
+  const [notify, setNotify] = useState<"" | "yes" | "no">("");
+  const [notifyError, setNotifyError] = useState(false);
+  const [follow, setFollow] = useState<{ state: "confirmed" | "pending"; signedIn: boolean; listingId: string } | null>(null);
+  const [unfollowed, setUnfollowed] = useState(false);
 
   function update(field: string, value: string) {
     setForm((f) => ({ ...f, [field]: value }));
@@ -59,6 +64,10 @@ export function RequestSpotForm({ teamName, tournament, slug, kind, events }: Pr
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (kind !== "post" && !notify) {
+      setNotifyError(true);
+      return;
+    }
     setSubmitting(true);
     setError("");
 
@@ -66,10 +75,11 @@ export function RequestSpotForm({ teamName, tournament, slug, kind, events }: Pr
       const res = await fetch("/api/guest-request", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ slug, kind, teamName, tournament, ...form, eventId: choose ? eventId : undefined, captchaToken }),
+        body: JSON.stringify({ slug, kind, teamName, tournament, ...form, eventId: choose ? eventId : undefined, notify: kind !== "post" && notify === "yes", captchaToken }),
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error);
+      if (json.following) setFollow({ state: json.following, signedIn: !!json.followingSignedIn, listingId: json.listingId });
       setSent(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to send request");
@@ -84,6 +94,19 @@ export function RequestSpotForm({ teamName, tournament, slug, kind, events }: Pr
         <div className="text-4xl mb-3">&#9989;</div>
         <h3 className="font-[family-name:var(--font-display)] text-lg font-bold mb-2">Request Sent!</h3>
         <p className="text-muted text-sm">Your guest player request has been sent to {teamName}. They will contact you at {form.email}.</p>
+        {follow && !unfollowed && (
+          <p className="mt-3 text-sm font-semibold text-primary" data-follow-state={follow.state}>
+            {follow.state === "confirmed" ? <>You&apos;re following {teamName}.</> : <>Check your email to confirm following {teamName}.</>}
+            {follow.state === "confirmed" && follow.signedIn && (
+              <>{" "}<button type="button" className="text-accent underline" onClick={async () => {
+                const r = await fetch("/api/guest-play/follow", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ listingId: follow.listingId }) });
+                if (r.ok) setUnfollowed(true);
+              }}>Unfollow</button></>
+            )}
+            {follow.state === "confirmed" && !follow.signedIn && <span className="block font-normal text-muted">Every email has an unsubscribe link.</span>}
+          </p>
+        )}
+        {unfollowed && <p className="mt-3 text-sm text-muted">You won&apos;t get emails about {teamName}&apos;s new events.</p>}
       </div>
     );
   }
@@ -185,6 +208,21 @@ export function RequestSpotForm({ teamName, tournament, slug, kind, events }: Pr
           placeholder="Tell the team about the player's experience, current club, etc."
         />
       </div>
+
+      {kind !== "post" && (
+        <fieldset aria-describedby={notifyError ? "notify-error" : undefined}>
+          <legend className="block text-sm font-medium mb-1.5">Notify me when this team adds future events? <span className="text-accent">*</span></legend>
+          <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-primary">
+            {([["yes", "Yes, notify me"], ["no", "No thanks"]] as const).map(([v, label]) => (
+              <label key={v} className="inline-flex items-center gap-2 cursor-pointer">
+                <input type="radio" name="notify-future" value={v} checked={notify === v} onChange={() => { setNotify(v); setNotifyError(false); }} className="h-4 w-4 accent-[#DC373E]" />
+                {label}
+              </label>
+            ))}
+          </div>
+          {notifyError && <p id="notify-error" role="alert" className="mt-1 text-sm font-semibold text-accent">Please choose Yes or No.</p>}
+        </fieldset>
+      )}
 
       <Turnstile onSuccess={setCaptchaToken} onError={() => setCaptchaToken("bypass")} />
 

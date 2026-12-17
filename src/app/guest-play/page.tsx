@@ -14,7 +14,7 @@ import { PLAYER_SEEKING_TEAM, TEAM_SEEKING_PLAYERS } from "@/lib/types";
 import { locationRegion } from "@/lib/guest-community";
 import { CommunityBoard, type BoardItem } from "./board";
 
-export const revalidate = 3600;
+export const revalidate = 60; // new, filled or deleted listings and Quick Posts show within a minute
 
 export const metadata = pageMeta("/guest-play", "Guest Player Opportunities | Soccer Near Me", "Find a team or find a guest player. Youth soccer guest playing opportunities in the USA and abroad.");
 
