@@ -58,6 +58,7 @@ export function DetailsWithImage({ items, image, fallbackImage, alt, originalPos
   const src = image || fallbackImage;
   return (
     <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] gap-6 md:gap-10 pt-2 pb-7 border-b border-gray-200 items-start">
+      <div>
       <dl className="divide-y divide-gray-200 md:border-t-0">
         {shown.map((s) => (
           <div key={s.label} className="py-3.5 first:pt-0 last:pb-0">
@@ -72,7 +73,8 @@ export function DetailsWithImage({ items, image, fallbackImage, alt, originalPos
           </div>
         )}
       </dl>
-      {action && <div className="mt-4">{action}</div>}
+      {action && <div className="mt-5">{action}</div>}
+      </div>
       <div className="overflow-hidden rounded-xl bg-gray-100">
         <img src={src} alt={image ? alt : ""} className="w-full aspect-[4/3] object-cover" />
       </div>
