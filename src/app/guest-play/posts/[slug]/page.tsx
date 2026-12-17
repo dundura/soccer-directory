@@ -126,7 +126,7 @@ export default async function GuestPostDetailPage({ params }: Props) {
       </MgpHero>
     }>
       {/* Players: the description sits right under the hero (Neil 2026-12-17). */}
-      {isPlayerPost && <p className="pb-6 text-lg sm:text-[21px] leading-relaxed text-primary whitespace-pre-line">{post.body}</p>}
+      {isPlayerPost && <p className="mb-6 rounded-r-xl border-l-4 border-accent bg-[#EAF1F8] px-5 py-4 text-lg sm:text-[20px] font-semibold leading-relaxed text-primary whitespace-pre-line">{post.body}</p>}
       {isListing && !isPlayerPost && <Suspense fallback={null}><ListingLivePanel path={`/guest-play/posts/${slug}`} title={post.title} /></Suspense>}
       {isListing && (
         <DetailsWithImage
