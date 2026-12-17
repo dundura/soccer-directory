@@ -200,7 +200,7 @@ export function NewListingForm({ adminQuickAdd = false }: { adminQuickAdd?: bool
           <CharCount id="body-count" n={form.body.length} max={LIMITS.body} />
         </div>
 
-        {showMore ? (
+        {kind === "player" ? null : showMore ? ( /* teams only (Neil 2026-12-17) */
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label htmlFor="eventName" className={labelCls}>Event or tournament (optional)</label>
