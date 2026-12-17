@@ -62,3 +62,18 @@ export function EditPostLink({ ownerId, slug, dark = false }: { ownerId: string 
   if (!session?.user?.id || (session.user.id !== ownerId && !isAdmin)) return null;
   return <a href={`/guest-play/posts/${slug}/edit`} className={`text-[15px] font-bold hover:underline ${dark ? "text-primary" : "text-white/80 hover:text-white"}`}>Edit</a>;
 }
+
+/** Owner-only "Delete account" (Neil 2026-12-17): removes the account and all its listings, after a confirm. */
+export function DeleteAccountButton({ ownerId }: { ownerId: string | null }) {
+  const { data: session } = useSession();
+  const [busy, setBusy] = useState(false);
+  if (!session?.user?.id || session.user.id !== ownerId) return null;
+  async function del() {
+    if (!window.confirm("Delete your account? This removes your account and all your listings for good. It can't be undone.")) return;
+    setBusy(true);
+    const r = await fetch("/api/user/profile", { method: "DELETE" });
+    if (r.ok) { const { signOut } = await import("next-auth/react"); await signOut({ callbackUrl: "/" }); return; }
+    setBusy(false); window.alert("Could not delete the account. Please try again.");
+  }
+  return <button type="button" onClick={del} disabled={busy} className="text-[15px] font-bold text-muted hover:text-accent">{busy ? "Deleting..." : "Delete account"}</button>;
+}

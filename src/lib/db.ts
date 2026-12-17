@@ -983,6 +983,11 @@ export async function deleteUserAccount(userId: string): Promise<void> {
   await sql`DELETE FROM trainers WHERE user_id = ${userId}`;
   await sql`DELETE FROM recruiters WHERE user_id = ${userId}`;
   await sql`DELETE FROM camps WHERE user_id = ${userId}`;
+  // MyGuestPlayers: events, posts (and replies on them), comments and alerts go too (Neil 2026-12-17).
+  await sql`DELETE FROM guest_opportunity_events WHERE opportunity_id IN (SELECT id FROM guest_opportunities WHERE user_id = ${userId})`.catch(() => {});
+  await sql`DELETE FROM guest_post_comments WHERE user_id = ${userId} OR post_id IN (SELECT id FROM guest_posts WHERE user_id = ${userId})`.catch(() => {});
+  await sql`DELETE FROM guest_posts WHERE user_id = ${userId}`.catch(() => {});
+  await sql`DELETE FROM mgp_alert_subscriptions WHERE user_id = ${userId}`.catch(() => {});
   await sql`DELETE FROM guest_opportunities WHERE user_id = ${userId}`;
   await sql`DELETE FROM tournaments WHERE user_id = ${userId}`;
   await sql`DELETE FROM futsal_teams WHERE user_id = ${userId}`;

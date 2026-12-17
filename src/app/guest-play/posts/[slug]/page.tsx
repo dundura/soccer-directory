@@ -7,7 +7,7 @@ import { TeamListingView, DetailsWithImage, DEFAULT_PLAYER_LISTING_IMAGE, Status
 import { hasEnded } from "@/lib/listing-dates";
 import { listingHeadline, listingHeadlineText } from "@/lib/listing-text";
 import { getRequestCount } from "@/lib/mgp-engagement";
-import { EditPostLink, MarkFilledButton } from "@/components/mgp/mark-filled";
+import { DeleteAccountButton, EditPostLink, MarkFilledButton } from "@/components/mgp/mark-filled";
 import { ListingLivePanel, ShareButton } from "@/components/mgp/share";
 import { AlertSignup } from "@/components/mgp/alert-signup";
 import { Suspense } from "react";
@@ -163,7 +163,7 @@ export default async function GuestPostDetailPage({ params }: Props) {
       )}
       {isListing && status && !isPlayerPost && <ClosedNotice status={status} />}
       {/* Players: Hide listing sits at the bottom of the page (Neil 2026-12-17). */}
-      {isPlayerPost && <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-gray-200 pt-5 [&_button]:!text-accent"><EditPostLink ownerId={post.userId} slug={slug} dark />{markFilled}</div>}
+      {isPlayerPost && <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-gray-200 pt-5 [&_button]:!text-accent"><EditPostLink ownerId={post.userId} slug={slug} dark /><span className="flex items-center gap-6">{markFilled}<DeleteAccountButton ownerId={post.userId} /></span></div>}
       {isListing && (
         <div className="mt-8">
           <Suspense fallback={null}><AlertSignup defaultKind="player" compact /></Suspense>
