@@ -1,5 +1,6 @@
-import { quickPostsMeta } from "@/lib/mgp-page-meta";
-export { default } from "../../quick-posts/page";
+// Quick Posts are now just listings, so Browse shows them (Neil 2026-12-17).
+import { redirect } from "next/navigation";
 
-export const revalidate = 60; // new, filled or deleted listings and Quick Posts show within a minute
-export const metadata = quickPostsMeta("mgp");
+export default function QuickPostsPage() {
+  redirect("/browse?tab=all");
+}

@@ -32,8 +32,7 @@ function MgpHeader() {
             <MgpLogo className="h-[34px] sm:h-[48px]" />
           </a>
           <nav aria-label="Guest play" className="flex items-center gap-3 sm:gap-8 shrink-0">
-            <a href="/browse" className="hidden md:inline text-[15px] font-bold text-primary hover:text-accent">Browse</a>
-            <a href="/quick-posts" className="hidden md:inline text-[15px] font-bold text-primary hover:text-accent">Quick Posts</a>
+            <a href="/browse" className="hidden md:inline text-[15px] font-bold text-primary hover:text-accent">Search</a>
             <MgpAccountLink />
             <a href={MGP_POST_HREF} className="inline-flex items-center rounded-lg bg-accent px-3.5 sm:px-9 py-2.5 sm:py-3 text-sm sm:text-base font-bold text-white hover:bg-accent-hover transition-colors whitespace-nowrap">
               Post a listing
@@ -41,8 +40,7 @@ function MgpHeader() {
           </nav>
         </div>
         <div className="md:hidden flex flex-wrap gap-x-5 gap-y-1 pb-3 -mt-1 text-sm font-bold">
-          <a href="/browse" className="text-primary">Browse</a>
-          <a href="/quick-posts" className="text-primary">Quick Posts</a>
+          <a href="/browse" className="text-primary">Search</a>
         </div>
       </div>
     </div>

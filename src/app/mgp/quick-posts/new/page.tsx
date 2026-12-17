@@ -1,4 +1,6 @@
-import { quickPostFormMeta } from "@/lib/mgp-page-meta";
-export { default } from "../../../quick-posts/new/page";
+// One workflow: a new post is a listing (Neil 2026-12-17).
+import { redirect } from "next/navigation";
 
-export const metadata = quickPostFormMeta("mgp");
+export default function NewQuickPostPage() {
+  redirect("/guest-play/posts/new");
+}
