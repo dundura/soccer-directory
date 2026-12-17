@@ -141,7 +141,7 @@ export function TeamListingView(props: {
           <HeroFacts requestCount={props.requestCount} addedByAdmin={props.addedByAdmin} followerCount={props.followerCount} />
         </div>
         {(open || props.follow) && (
-          <div className="shrink-0 flex flex-col sm:items-end gap-3">
+          <div className="shrink-0 grid w-full sm:w-[320px] gap-3 [&_a]:!w-full">
             {open && <MgpButton href="#request-spot">Request to play</MgpButton>}
             {props.follow}
           </div>

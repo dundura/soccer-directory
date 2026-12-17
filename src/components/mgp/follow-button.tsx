@@ -71,9 +71,10 @@ export function FollowButton({ listingId, clubName, size = "md", tone = "dark", 
   const sm = size === "sm";
   const btn = sm
     ? "rounded-full border border-primary/30 px-3 py-1 text-[13px] font-bold text-primary hover:border-accent hover:text-accent whitespace-nowrap"
+    // Same size as the red "Request to play" button (MgpButton): 2px border + py-[12px] = py-3.5.
     : light
-      ? "rounded-lg border-2 border-white/80 px-5 py-2.5 text-[16px] font-bold text-white hover:bg-white hover:text-primary transition-colors"
-      : "rounded-lg border-2 border-primary px-5 py-2.5 text-[16px] font-bold text-primary hover:bg-primary hover:text-white transition-colors";
+      ? "inline-flex w-full items-center justify-center rounded-lg border-2 border-white px-6 py-[12px] text-base sm:text-[17px] font-bold whitespace-nowrap text-white hover:bg-white hover:text-primary transition-colors"
+      : "inline-flex w-full sm:w-[320px] items-center justify-center rounded-lg border-2 border-primary px-6 py-[12px] text-base sm:text-[17px] font-bold whitespace-nowrap text-primary hover:bg-primary hover:text-white transition-colors";
   const textCls = light ? "text-white" : "text-primary";
   const label = sm ? "Follow" : "Notify me of future events";
 
@@ -94,7 +95,7 @@ export function FollowButton({ listingId, clubName, size = "md", tone = "dark", 
   }
 
   return (
-    <div className={sm ? "" : "w-full sm:w-auto"}>
+    <div className={sm ? "" : "w-full"}>
       {!boxOpen && (
         <button
           type="button"
@@ -111,7 +112,7 @@ export function FollowButton({ listingId, clubName, size = "md", tone = "dark", 
       )}
       {boxOpen && (
         <form
-          className="flex flex-col gap-2 sm:min-w-[320px]"
+          className="flex flex-col gap-2 w-full"
           onSubmit={async (e) => {
             e.preventDefault();
             const r = await call("POST", { email });
