@@ -172,7 +172,7 @@ export default async function GuestPostDetailPage({ params }: Props) {
       )}
       {isListing && status && !isPlayerPost && <ClosedNotice status={status} />}
       {/* Players: Hide listing sits at the bottom of the page (Neil 2026-12-17). */}
-      {isPlayerPost && <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-gray-200 pt-5 [&_button]:!text-accent"><EditPostLink ownerId={post.userId} slug={slug} dark /><span className="flex items-center gap-6">{markFilled}<DeleteAccountButton ownerId={post.userId} /></span></div>}
+      {isPlayerPost && <div className="mt-10 flex flex-wrap items-center gap-6 border-t border-gray-200 pt-5 [&_button]:!text-accent [&_div]:!text-left"><EditPostLink ownerId={post.userId} slug={slug} dark /><span className="flex items-center gap-6">{markFilled}<DeleteAccountButton ownerId={post.userId} /></span></div>}
       {commentsBlock}
     </MgpPage>
   );
