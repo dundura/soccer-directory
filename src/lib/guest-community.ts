@@ -9,7 +9,7 @@ export type ListingKind = keyof typeof LISTING_KINDS;
 
 export const AGE_GROUPS = [
   "U8", "U9", "U10", "U11", "U12", "U13", "U14", "U15", "U16", "U17", "U18", "U19",
-  "2019", "2018", "2017", "2016", "2015", "2014", "2013", "2012", "2011", "2010", "2009", "2008", "2007",
+  "2019", "2018", "2017", "2016", "2015", "2014", "2013", "2012", "2011", "2010", "2009", "2008", "2007", "2006",
 ];
 export const GENDERS = ["Boys", "Girls", "Coed"];
 export const POSITIONS = ["Goalkeeper", "Defender", "Midfielder", "Forward", "Any position"];

@@ -141,12 +141,20 @@ export function NewListingForm({ adminQuickAdd = false }: { adminQuickAdd?: bool
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1.1fr_1fr] gap-4">
           <div>
-            <label htmlFor="ageGroup" className={labelCls}>Age group</label>
+            <label htmlFor="ageGroup" className={labelCls}>{kind === "player" ? "Birth year" : "Age group"}</label>
+            {kind === "player" ? (
+              // Players: birth year only, 2006 to 2019 like the player profile (Neil 2026-12-17).
+              <select id="ageGroup" required value={form.ageGroup} onChange={set("ageGroup")} className={field}>
+                <option value="">Select birth year</option>
+                {Array.from({ length: 14 }, (_, k) => String(2019 - k)).map((y) => <option key={y}>{y}</option>)}
+              </select>
+            ) : (
             <select id="ageGroup" required value={form.ageGroup} onChange={set("ageGroup")} className={field}>
               <option value="">Select age group</option>
               <optgroup label="Age group">{AGE_GROUPS.filter((a) => a.startsWith("U")).map((a) => <option key={a}>{a}</option>)}</optgroup>
               <optgroup label="Birth year">{AGE_GROUPS.filter((a) => !a.startsWith("U")).map((a) => <option key={a}>{a}</option>)}</optgroup>
             </select>
+            )}
           </div>
           <div>
             <label htmlFor="gender" className={labelCls}>Gender</label>
