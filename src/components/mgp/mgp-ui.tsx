@@ -162,9 +162,16 @@ export function MgpVideo({ url }: { url?: string | null }) {
   const safe = url && /^https?:\/\//i.test(url) ? url : null;
   if (!safe) return null;
   if (isEmbeddableVideo(safe)) return <VideoEmbed url={safe} />;
+  // Say where the link goes (Neil 2026-12-17): "Watch highlight video on Instagram".
+  let site = "";
+  try {
+    const h = new URL(safe).hostname.replace(/^www\./, "").toLowerCase();
+    const names: Record<string, string> = { "instagram.com": "Instagram", "facebook.com": "Facebook", "fb.watch": "Facebook", "tiktok.com": "TikTok", "hudl.com": "Hudl", "veo.co": "Veo", "drive.google.com": "Google Drive", "x.com": "X", "twitter.com": "X" };
+    site = names[h] || Object.entries(names).find(([d]) => h.endsWith("." + d))?.[1] || "";
+  } catch { /* keep the plain label */ }
   return (
-    <a href={safe} target="_blank" rel="noopener noreferrer nofollow ugc" className="inline-flex items-center gap-2 text-[17px] font-bold text-primary hover:text-accent">
-      Watch highlight video <span aria-hidden="true">↗</span>
+    <a href={safe} target="_blank" rel="noopener noreferrer nofollow ugc" className="inline-flex items-center gap-2 rounded-xl border-2 border-primary px-5 py-3 text-[17px] font-bold text-primary hover:bg-[#EAF1F8]">
+      ▶ Watch highlight video{site ? ` on ${site}` : ""} <span aria-hidden="true">↗</span>
     </a>
   );
 }
