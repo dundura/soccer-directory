@@ -32,8 +32,8 @@ export async function guestPostMeta(host: MgpHost, slug: string): Promise<Metada
     description: metaDescription(post.body),
     image: isTeam ? "teamPost" : "playerPost",
   });
-  // Player posts: the player's photo is the link preview (Neil 2026-12-17).
-  const photo = !isTeam ? post.photos?.[0] : undefined;
+  // The listing's own image is the link preview: the player's photo or the team's image (Neil 2026-12-17).
+  const photo = post.photos?.[0];
   if (!photo) return meta;
   return {
     ...meta,
