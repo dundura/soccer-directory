@@ -158,7 +158,7 @@ export function TeamListingView(props: {
       </section>
 
       {open ? (
-        <section id="request-spot" className="scroll-mt-24 mt-2 rounded-xl border border-gray-200 p-5 sm:p-7">
+        <section id="request-spot" className="scroll-mt-24 mt-2 border-t border-gray-200 pt-6">
           <h2 className="text-2xl font-bold text-primary mb-1">Request to play</h2>
           <p className="text-muted text-[15px] mb-5">The team gets your details and replies by email.</p>
           {props.requestForm}

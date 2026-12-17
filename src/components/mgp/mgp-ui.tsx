@@ -10,11 +10,17 @@ export const MGP_POST_HREF = "/guest-play/posts/new";
 
 export const MGP_ASSETS = "/myguestplayers-assets";
 
-/** Logo wordmark (outlined SVG). Use variant="reverse" on navy/dark backgrounds. */
-export function MgpWordmark({ className = "", variant = "default" }: { className?: string; variant?: "default" | "reverse" }) {
-  const file = variant === "reverse" ? "logo-wordmark-reverse.svg" : "logo-wordmark.svg";
-  // 8606 x 1215 viewBox: keep the aspect ratio by fixing only the height via className.
-  return <img src={`${MGP_ASSETS}/brand/${file}`} alt="MyGuestPlayers" width={241} height={34} className={`w-auto ${className}`} />;
+/** Approved MyGuestPlayers logo (raster, never recreated). "ring" = the ring/community mark with the
+ *  lettering (primary, used in the header); "wordmark" = the exact lettering only, for tight spaces.
+ *  Fix the height via className; the width follows the aspect ratio (object-contain). */
+export function MgpLogo({ className = "", variant = "ring" }: { className?: string; variant?: "ring" | "wordmark" }) {
+  const img = variant === "wordmark"
+    ? { src: "wordmark-exact.png", w: 1635, h: 245 }
+    : { src: "homepage-ring-logo-header.png", w: 717, h: 144 };
+  return (
+    <img src={`${MGP_ASSETS}/brand/${img.src}`} alt="MyGuestPlayers" width={img.w} height={img.h}
+      className={`w-auto max-w-full object-contain ${className}`} />
+  );
 }
 
 function MgpHeader() {
@@ -22,8 +28,8 @@ function MgpHeader() {
     <div className="border-b border-gray-200 bg-white">
       <div className="max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-10">
         <div className="flex items-center justify-between gap-4 h-16 sm:h-20">
-          <a href="/guest-play">
-            <MgpWordmark className="h-[24px] sm:h-[34px]" />
+          <a href="/guest-play" className="min-w-0 shrink">
+            <MgpLogo className="h-[34px] sm:h-[48px]" />
           </a>
           <nav aria-label="Guest play" className="flex items-center gap-3 sm:gap-8 shrink-0">
             <a href="/guest-play?view=players#listings" className="hidden md:inline text-[15px] font-bold text-primary hover:text-accent">Find players</a>
@@ -60,24 +66,32 @@ function MgpFooter() {
 /** Page frame: MyGuestPlayers bar, white content area, "Powered by" footer. */
 export function MgpPage({ children, width = "narrow", hero }: { children: ReactNode; width?: "narrow" | "wide"; hero?: ReactNode }) {
   return (
-    <div className="bg-white min-h-screen flex flex-col">
+    <div className={`${hero ? "bg-[#F5F7FA]" : "bg-white"} min-h-screen flex flex-col`}>
       <MgpHeader />
       {hero}
-      <div className={`flex-1 w-full mx-auto px-4 sm:px-6 ${width === "wide" ? "max-w-[1480px] lg:px-10" : "max-w-[1000px]"} py-6 sm:py-8`}>
-        {children}
-      </div>
+      {hero ? (
+        // Listing, post and profile pages: grey page > navy card > one white outlined card.
+        <div className="flex-1 w-full max-w-[1000px] mx-auto px-4 sm:px-6 pt-4 pb-8 sm:pb-10">
+          <div className="mgp-body-card rounded-2xl border border-[#E2E8F0] bg-white p-4 sm:p-8">{children}</div>
+        </div>
+      ) : (
+        <div className={`flex-1 w-full mx-auto px-4 sm:px-6 ${width === "wide" ? "max-w-[1480px] lg:px-10" : "max-w-[1000px]"} py-6 sm:py-8`}>
+          {children}
+        </div>
+      )}
       <MgpFooter />
     </div>
   );
 }
 
-/** Full-width navy band at the top of listing, post and profile pages (back link, title,
- *  meta line, main action). Text on it: white title, white/80 secondary text. */
+/** Navy card at the top of listing, post and profile pages (back link, title, meta line,
+ *  main action). Same width as the content column below, rounded, white page on both sides.
+ *  Text on it: white title, white/80 secondary text. */
 export function MgpHero({ children }: { children: ReactNode }) {
   return (
-    <section className="mgp-hero w-full bg-primary text-white">
-      <div className="max-w-[1000px] mx-auto px-4 sm:px-6 pt-6 pb-8 sm:pt-8 sm:pb-11">{children}</div>
-    </section>
+    <div className="w-full max-w-[1000px] mx-auto px-4 sm:px-6 pt-4 sm:pt-6">
+      <section className="mgp-hero rounded-2xl bg-primary text-white px-5 sm:px-8 pt-6 pb-8 sm:pt-8 sm:pb-11">{children}</section>
+    </div>
   );
 }
 
