@@ -261,13 +261,13 @@ export function NewListingForm({ adminQuickAdd = false }: { adminQuickAdd?: bool
           </div>
         )}
 
-        <div>
+        {(kind === "team" || adminQuickAdd) && <div>{/* teams only (Neil 2026-12-17) */}
           <label htmlFor="originalPostUrl" className={labelCls}>{adminQuickAdd ? "Facebook or original post link" : "Facebook or original post link (optional)"}</label>
           <input id="originalPostUrl" type="url" value={form.originalPostUrl} onChange={set("originalPostUrl")} className={field}
             placeholder="Paste a Facebook or other public post link"
             aria-invalid={!!fieldErrors.originalPostUrl} aria-describedby={fieldErrors.originalPostUrl ? "originalPostUrl-err" : undefined} />
           {fieldErrors.originalPostUrl && <p id="originalPostUrl-err" className="mt-1 text-sm text-accent">{fieldErrors.originalPostUrl}</p>}
-        </div>
+        </div>}
 
         <div className="sm:max-w-xs">
           <label htmlFor="endsAt" className={labelCls}>Last day for this listing (optional)</label>
