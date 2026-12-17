@@ -125,6 +125,8 @@ export default async function GuestPostDetailPage({ params }: Props) {
         </div>
       </MgpHero>
     }>
+      {/* Players: the description sits right under the hero (Neil 2026-12-17). */}
+      {isPlayerPost && <p className="pb-6 text-lg sm:text-[21px] leading-relaxed text-primary whitespace-pre-line">{post.body}</p>}
       {isListing && !isPlayerPost && <Suspense fallback={null}><ListingLivePanel path={`/guest-play/posts/${slug}`} title={post.title} /></Suspense>}
       {isListing && (
         <DetailsWithImage
@@ -153,7 +155,7 @@ export default async function GuestPostDetailPage({ params }: Props) {
         </div>
       )}
       <div className="py-5 space-y-6">
-        <p className="text-lg sm:text-[21px] leading-relaxed text-primary whitespace-pre-line">{post.body}</p>
+        {!isPlayerPost && <p className="text-lg sm:text-[21px] leading-relaxed text-primary whitespace-pre-line">{post.body}</p>}
         <PostPhotos photos={isListing ? post.photos?.slice(1) : post.photos} alt={post.title} />
         <MgpVideo url={post.videoUrl} />
       </div>
