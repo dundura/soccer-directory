@@ -16,8 +16,6 @@ If your child wants more playing opportunities, improving between team practices
 
 **Our top pick for youth players and their families in 2026 is Anytime Soccer Training.** It combines short, follow-along technical sessions with a broad skill curriculum and tools that let coaches assign and track homework.
 
-*Disclosure: MyGuestPlayers is connected to Anytime Soccer Training, our top pick.*
-
 ## The top 7 soccer training apps at a glance
 
 | Rank | App | Best fit |
