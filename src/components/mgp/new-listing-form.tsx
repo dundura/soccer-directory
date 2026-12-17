@@ -221,8 +221,17 @@ export function NewListingForm({ adminQuickAdd = false }: { adminQuickAdd?: bool
             </select>
           </div>
           <div>
-            <label htmlFor="location" className={labelCls}>Location</label>
+            <label htmlFor="location" className={labelCls}>{kind === "player" ? "State" : "Location"}</label>
+            {kind === "player" ? (
+              // Players: pick a state, Abroad last (Neil 2026-12-17).
+              <select id="location" required value={form.location} onChange={set("location")} className={field}>
+                <option value="">Select state</option>
+                {US_STATE_NAMES.map((n) => <option key={n}>{n}</option>)}
+                <option>Abroad</option>
+              </select>
+            ) : (
             <input id="location" required maxLength={LIMITS.location} value={form.location} onChange={set("location")} className={field} placeholder="City, state or country" />
+            )}
           </div>
           <div>
             <label htmlFor="position" className={labelCls}>{kind === "team" ? "Positions needed (optional)" : "Position (optional)"}</label>
