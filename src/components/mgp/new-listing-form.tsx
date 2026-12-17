@@ -20,12 +20,12 @@ export function NewListingForm({ adminQuickAdd = false }: { adminQuickAdd?: bool
   const { status, data: session } = useSession();
   const isAdmin = (session?.user as { role?: string } | undefined)?.role === "admin";
   const [permission, setPermission] = useState(false);
-  const [endsAt, setEndsAt] = useState("");
+  const endsAt = ""; // automatic: a team post ends after its event dates (Neil 2026-12-17)
   // ?kind=team opens on Team seeking players (the dashboard's + Team Event Listing button).
   const [kind, setKind] = useState<ListingKind>(() => (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("kind") === "team" ? "team" : "player"));
   const [form, setForm] = useState({
     title: "", ageGroup: "", gender: "", location: "", position: "", body: "",
-    eventName: "", eventDates: "", level: "", birthMonth: "", videoUrl: "", originalPostUrl: "", playerProfileId: "",
+    eventName: "", eventDates: "", level: "", birthMonth: "", parentEmail: "", videoUrl: "", originalPostUrl: "", playerProfileId: "",
   });
   const [photos, setPhotos] = useState<string[]>([]);
   const [tryout, setTryout] = useState(false);
@@ -86,7 +86,7 @@ export function NewListingForm({ adminQuickAdd = false }: { adminQuickAdd?: bool
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          listingType: kind, tryout: kind === "team" && tryout, ...form, title: kind === "player" ? playerTitle() : form.title, playerProfileId: kind === "player" && !adminQuickAdd ? form.playerProfileId : "", photos, endsAt,
+          listingType: kind, tryout: kind === "team" && tryout, ...form, title: kind === "player" ? playerTitle() : form.title, parentEmail: kind === "player" ? (form.parentEmail || session?.user?.email || "") : "", playerProfileId: kind === "player" && !adminQuickAdd ? form.playerProfileId : "", photos, endsAt,
           ...(adminQuickAdd ? { addedByAdmin: true, permission } : {}),
         }),
       });
@@ -130,6 +130,14 @@ export function NewListingForm({ adminQuickAdd = false }: { adminQuickAdd?: bool
             </div>
           )}
         </fieldset>
+
+        {kind === "player" && !adminQuickAdd && (
+          <div>
+            <label htmlFor="parentEmail" className={labelCls}>Parent or guardian email</label>
+            <input id="parentEmail" type="email" required value={form.parentEmail || (session?.user?.email ?? "")} onChange={set("parentEmail")} className={field} placeholder="parent@email.com" />
+            <p className="mt-1 text-sm text-muted">Teams' messages about this player go here.</p>
+          </div>
+        )}
 
         {/* Players: no title to write; every player is looking for guest play, so it's built from their details (Neil 2026-12-17). */}
         {kind === "team" && <div>
@@ -269,11 +277,6 @@ export function NewListingForm({ adminQuickAdd = false }: { adminQuickAdd?: bool
           {fieldErrors.originalPostUrl && <p id="originalPostUrl-err" className="mt-1 text-sm text-accent">{fieldErrors.originalPostUrl}</p>}
         </div>}
 
-        {kind === "team" && <div className="sm:max-w-xs">{/* players: no end date (Neil 2026-12-17) */}
-          <label htmlFor="endsAt" className={labelCls}>Last day for this listing (optional)</label>
-          <input id="endsAt" type="date" value={endsAt} onChange={(e) => setEndsAt(e.target.value)} className={field} />
-          <p className="mt-1 text-sm text-muted">After this day it comes off the board. The page stays up.</p>
-        </div>}
 
         {adminQuickAdd && (
           <div>
@@ -285,7 +288,6 @@ export function NewListingForm({ adminQuickAdd = false }: { adminQuickAdd?: bool
           </div>
         )}
 
-        <p className="text-[15px] text-muted">Contact goes through MyGuestPlayers. Messages about youth players go to a parent or guardian.</p>
 
         {error && <p role="alert" className="text-accent text-[15px] font-medium">{error}</p>}
 

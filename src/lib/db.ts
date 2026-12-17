@@ -3625,6 +3625,8 @@ export interface GuestPostInput {
   tryout?: boolean;
   /** Player posts: birth month (with the birth year in ageGroup). */
   birthMonth?: string | null;
+  /** Player posts: the parent/guardian email that contact messages go to. */
+  parentEmail?: string | null;
 }
 
 export async function createGuestPost(input: GuestPostInput, userId: string): Promise<string> {
@@ -3643,6 +3645,9 @@ export async function createGuestPost(input: GuestPostInput, userId: string): Pr
   if (input.birthMonth) {
     // Column from migrations/add_guest_post_birth_month.sql; skipped (post still saved) until it runs.
     try { await sql`UPDATE guest_posts SET birth_month = ${input.birthMonth} WHERE id = ${id}`; } catch { console.warn("birth_month skipped: run migrations/add_guest_post_birth_month.sql"); }
+  }
+  if (input.parentEmail) {
+    try { await sql`UPDATE guest_posts SET contact_email = ${input.parentEmail} WHERE id = ${id}`; } catch { console.warn("contact_email skipped: run migrations/add_guest_post_birth_month.sql"); }
   }
   return slug;
 }
@@ -3777,7 +3782,8 @@ export async function getGuestPostContact(slug: string): Promise<{ name: string;
     const p = await sql`SELECT * FROM player_profiles WHERE id = ${r.player_profile_id as string} LIMIT 1`;
     if (p[0] && p[0].contact_available === false) available = false;
   }
-  return { name: r.title as string, email: (r.owner_email as string) || null, userId: r.user_id as string, available };
+  // Player posts: the parent/guardian email given on the post, else the poster's account email.
+  return { name: r.title as string, email: (r.contact_email as string) || (r.owner_email as string) || null, userId: r.user_id as string, available };
 }
 
 function mapGuestPostComment(r: Record<string, unknown>): GuestPostComment {

@@ -50,7 +50,8 @@ export default async function GuestPostDetailPage({ params }: Props) {
     </div>
   ) : null;
 
-  const status = post.filledAt ? "filled" as const : hasEnded({ endsAt: post.endsAt, dates: post.eventDates }) ? "ended" as const : undefined;
+  // Only team posts expire (after their event dates); player posts stay up (Neil 2026-12-17).
+  const status = post.filledAt ? "filled" as const : !isPlayerPost && hasEnded({ endsAt: post.endsAt, dates: post.eventDates }) ? "ended" as const : undefined;
   const markFilled = isListing ? <MarkFilledButton ownerId={post.userId} kind="post" id={post.id} slug={slug} filled={!!post.filledAt} /> : null;
 
   if (isTeamPost) {
@@ -109,12 +110,15 @@ export default async function GuestPostDetailPage({ params }: Props) {
               {post.addedByAdmin ? "Added by MyGuestPlayers with the poster's permission" : isPlayerPost ? "Posted by a parent/guardian" : `Posted by ${post.userName} · ${new Date(post.createdAt).toLocaleDateString()}`}
             </p>
           </div>
-          {!(isListing && status) && <div className="shrink-0">
-            <MgpButton href={`/contact/guestpost/${slug}`} disabled={contactBlocked} disabledLabel="This player is not accepting messages right now">
-              Contact parent/guardian
+          {/* Ended or filled: the Contact button stays, greyed out. */}
+          <div className="shrink-0">
+            <MgpButton href={`/contact/guestpost/${slug}`} disabled={contactBlocked || (isListing && !!status)}
+              disabledLabel={isListing && status ? (status === "filled" ? "This listing is filled" : "This listing has ended") : "This player is not accepting messages right now"}>
+              {isPlayerPost ? "Contact parent/guardian" : "Contact the team"}
             </MgpButton>
-            {contactBlocked && <p className="mt-1.5 text-sm text-white/80 sm:text-right">Not accepting messages right now</p>}
-          </div>}
+            {isListing && status ? <p className="mt-1.5 text-sm text-white/80 sm:text-right">{status === "filled" ? "Filled" : "This listing has ended"}</p>
+              : contactBlocked && <p className="mt-1.5 text-sm text-white/80 sm:text-right">Not accepting messages right now</p>}
+          </div>
         </div>
       </MgpHero>
     }>
