@@ -84,6 +84,7 @@ export default async function GuestPostDetailPage({ params }: Props) {
           photos={post.photos?.slice(1)}
           videoUrl={post.videoUrl}
           originalPostUrl={post.originalPostUrl}
+          websiteUrl={post.websiteUrl}
           requestForm={<RequestSpotForm kind="post" slug={slug} teamName={post.title} tournament={post.eventName || post.title} />}
         >
           {commentsBlock}

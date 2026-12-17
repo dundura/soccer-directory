@@ -73,6 +73,8 @@ export async function POST(req: Request) {
 
     const video = checkOptionalHttpUrl(raw.videoUrl);
     if (!video.ok) return bad("Highlight video link must be a full http:// or https:// URL.");
+    const site = checkOptionalHttpUrl(typeof raw.websiteUrl === "string" && raw.websiteUrl.trim() && !/^https?:\/\//i.test(raw.websiteUrl.trim()) ? `https://${raw.websiteUrl.trim()}` : raw.websiteUrl);
+    if (!site.ok) return bad("Website must be a web address, like www.yourteam.com.");
     const original = checkOptionalHttpUrl(raw.originalPostUrl);
     if (!original.ok) return bad("Original post link must be a full http:// or https:// URL.");
 
@@ -104,6 +106,7 @@ export async function POST(req: Request) {
       photos,
       videoUrl: video.value,
       originalPostUrl: original.value,
+      websiteUrl: kind === "team" ? site.value : null,
       playerProfileId,
       tryout: raw.tryout === true,
       parentName: typeof raw.parentName === "string" ? raw.parentName.trim().slice(0, 80) || null : null,

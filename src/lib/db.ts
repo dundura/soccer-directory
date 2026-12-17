@@ -3675,6 +3675,7 @@ export interface GuestPostInput {
   playerName?: string | null;
   /** Team posts: the Soccer Near Me team profile (Neil 2026-12-17). */
   teamId?: string | null;
+  websiteUrl?: string | null;
 }
 
 export async function createGuestPost(input: GuestPostInput, userId: string): Promise<string> {
@@ -3691,6 +3692,7 @@ export async function createGuestPost(input: GuestPostInput, userId: string): Pr
     VALUES (${id}, ${input.title}, ${slug}, ${input.category}, ${input.body}, ${userId}, ${input.ageGroup || null}, ${input.gender || null}, ${input.location || null}, ${input.position || null}, ${input.eventName || null}, ${input.eventDates || null}, ${input.level || null}, ${photos}, ${input.videoUrl || null}, ${input.originalPostUrl || null}, ${input.playerProfileId || null})`;
   if (input.tryout) await sql`UPDATE guest_posts SET is_tryout = true WHERE id = ${id}`;
   if (input.teamId) await sql`UPDATE guest_posts SET team_id = ${input.teamId} WHERE id = ${id}`;
+  if (input.websiteUrl) await sql`UPDATE guest_posts SET website_url = ${input.websiteUrl} WHERE id = ${id}`;
   if (input.birthMonth) {
     // Column from migrations/add_guest_post_birth_month.sql; skipped (post still saved) until it runs.
     try { await sql`UPDATE guest_posts SET birth_month = ${input.birthMonth} WHERE id = ${id}`; } catch { console.warn("birth_month skipped: run migrations/add_guest_post_birth_month.sql"); }
@@ -3771,6 +3773,7 @@ function mapGuestPost(r: Record<string, unknown>): GuestPost {
     endsAt: r.ends_at ? (r.ends_at instanceof Date ? r.ends_at.toISOString() : String(r.ends_at)).slice(0, 10) : undefined,
     addedByAdmin: r.added_by_admin === true,
     teamId: str(r.team_id),
+    websiteUrl: safeHttpUrl(r.website_url) || undefined,
   };
 }
 

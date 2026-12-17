@@ -33,7 +33,7 @@ export function NewListingForm({ adminQuickAdd = false, editSlug = "" }: { admin
       if (!d) { setError("You can only edit your own listing."); return; }
       setKind(d.kind);
       setForm((f) => ({ ...f, title: d.title, body: d.body, ageGroup: d.ageGroup, birthMonth: d.birthMonth, gender: d.gender, location: d.location, position: d.position,
-        eventName: d.eventName, eventDates: d.eventDates, level: d.level, videoUrl: d.videoUrl, originalPostUrl: d.originalPostUrl,
+        eventName: d.eventName, eventDates: d.eventDates, level: d.level, videoUrl: d.videoUrl, originalPostUrl: d.originalPostUrl, websiteUrl: d.websiteUrl || "",
         playerName: d.playerName, parentName: d.parentName, parentEmail: d.parentEmail }));
       setPhotos(d.photos || []);
     }).catch(() => setError("Could not load the listing."));
@@ -41,7 +41,7 @@ export function NewListingForm({ adminQuickAdd = false, editSlug = "" }: { admin
   const [form, setForm] = useState({
     title: "", ageGroup: "", gender: "", location: "", position: "", body: "",
     eventName: "", eventDates: "", level: "", birthMonth: "", parentEmail: "", parentName: "", playerName: "", videoUrl: "", originalPostUrl: "", playerProfileId: "",
-    teamName: "", teamId: "",
+    teamName: "", teamId: "", websiteUrl: "",
   });
   const [photos, setPhotos] = useState<string[]>([]);
   const tryout = false; // tryouts are set per event on the team listing, not on posts (Neil 2026-12-17)
@@ -368,6 +368,10 @@ export function NewListingForm({ adminQuickAdd = false, editSlug = "" }: { admin
             placeholder="Paste a Facebook or other public post link"
             aria-invalid={!!fieldErrors.originalPostUrl} aria-describedby={fieldErrors.originalPostUrl ? "originalPostUrl-err" : undefined} />
           {fieldErrors.originalPostUrl && <p id="originalPostUrl-err" className="mt-1 text-sm text-accent">{fieldErrors.originalPostUrl}</p>}
+        </div>}
+        {kind === "team" && <div>{/* shown under Original post (Neil 2026-12-17) */}
+          <label htmlFor="websiteUrl" className={labelCls}>Team or club website (optional)</label>
+          <input id="websiteUrl" value={form.websiteUrl} onChange={set("websiteUrl")} className={field} placeholder="www.yourteam.com" />
         </div>}
 
 

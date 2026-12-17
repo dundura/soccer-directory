@@ -495,6 +495,8 @@ export interface GuestPost {
   addedByAdmin?: boolean;
   /** Team posts: the Soccer Near Me team profile this listing belongs to (Neil 2026-12-17). */
   teamId?: string;
+  /** Team posts: the team's website, shown under Original post (Neil 2026-12-17). */
+  websiteUrl?: string;
 }
 
 /** The two listing kinds of the community board, stored in guest_posts.category. */

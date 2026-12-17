@@ -209,3 +209,15 @@ export function LinkedText({ text }: { text: string }) {
     </>
   );
 }
+
+/** A team's website link: shows the site name, opens in a new tab (Neil 2026-12-17). */
+export function WebsiteLink({ url }: { url?: string | null }) {
+  if (!url || !/^https?:\/\//i.test(url)) return null;
+  let host = "";
+  try { host = new URL(url).hostname.replace(/^www\./, ""); } catch { return null; }
+  return (
+    <a href={url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-2 text-accent hover:underline break-all">
+      {host} <span aria-hidden="true">↗</span>
+    </a>
+  );
+}

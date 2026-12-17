@@ -6,7 +6,7 @@ import { displayValue } from "@/lib/listing-text";
 import { Suspense } from "react";
 import { ListingLivePanel } from "./share";
 import { AlertSignup } from "./alert-signup";
-import { TripPill, LinkedText } from "./mgp-ui";
+import { TripPill, LinkedText, WebsiteLink } from "./mgp-ui";
 
 export type ListingStatus = "filled" | "ended" | undefined;
 
@@ -51,7 +51,7 @@ export type DetailItem = { label: string; value?: string | null };
 /** Details on the left, the listing's image (or the standard image) on the right.
  *  Stacks details first, then the image, on mobile. Empty / "None" values are not shown. */
 /** action: shown under the details (player posts put Contact here). */
-export function DetailsWithImage({ items, image, fallbackImage, alt, originalPostUrl, action }: { items: DetailItem[]; image?: string | null; fallbackImage: string; alt: string; originalPostUrl?: string | null; action?: ReactNode }) {
+export function DetailsWithImage({ items, image, fallbackImage, alt, originalPostUrl, websiteUrl, action }: { items: DetailItem[]; image?: string | null; fallbackImage: string; alt: string; originalPostUrl?: string | null; websiteUrl?: string | null; action?: ReactNode }) {
   const shown = items
     .map((i) => ({ label: i.label, value: displayValue(i.value) }))
     .filter((i): i is { label: string; value: string } => !!i.value);
@@ -72,6 +72,12 @@ export function DetailsWithImage({ items, image, fallbackImage, alt, originalPos
             <dd className="mt-1 text-xl sm:text-[23px] font-bold"><OriginalPostLink url={originalPostUrl} /></dd>
           </div>
         )}
+        {websiteUrl && (
+          <div className="py-3.5 first:pt-0 last:pb-0">
+            <dt className="text-[17px] text-muted">Website</dt>
+            <dd className="mt-1 text-xl sm:text-[23px] font-bold"><WebsiteLink url={websiteUrl} /></dd>
+          </div>
+        )}
       </dl>
       {action && <div className="mt-5">{action}</div>}
       </div>
@@ -90,11 +96,11 @@ export function ageLevelItem(age?: string | null, level?: string | null): Detail
 }
 
 /** Listing details, full width (the image is in About). Compact row for listings with several events. */
-export function DetailsGrid({ items, originalPostUrl, compact }: { items: DetailItem[]; originalPostUrl?: string | null; compact?: boolean }) {
+export function DetailsGrid({ items, originalPostUrl, websiteUrl, compact }: { items: DetailItem[]; originalPostUrl?: string | null; websiteUrl?: string | null; compact?: boolean }) {
   const shown = items
     .map((i) => ({ label: i.label, value: displayValue(i.value) }))
     .filter((i): i is { label: string; value: string } => !!i.value);
-  if (!shown.length && !originalPostUrl) return null;
+  if (!shown.length && !originalPostUrl && !websiteUrl) return null;
   const dt = compact ? "text-[14px] text-muted" : "text-[17px] text-muted";
   const dd = compact ? "mt-0.5 text-[17px] sm:text-[19px] font-bold text-primary break-words" : "mt-1 text-xl sm:text-[23px] font-bold text-primary break-words";
   return (
@@ -109,6 +115,12 @@ export function DetailsGrid({ items, originalPostUrl, compact }: { items: Detail
         <div>
           <dt className={dt}>Original post</dt>
           <dd className={dd.replace("text-primary", "")}><OriginalPostLink url={originalPostUrl} /></dd>
+        </div>
+      )}
+      {websiteUrl && (
+        <div>
+          <dt className={dt}>Website</dt>
+          <dd className={dd.replace("text-primary", "")}><WebsiteLink url={websiteUrl} /></dd>
         </div>
       )}
     </dl>
@@ -134,6 +146,7 @@ export function TeamListingView(props: {
   photos?: string[];
   videoUrl?: string;
   originalPostUrl?: string;
+  websiteUrl?: string;
   ownerControls?: ReactNode;
   requestForm: ReactNode;
   /** Path of this page, for sharing. */
@@ -207,6 +220,7 @@ export function TeamListingView(props: {
           fallbackImage={props.image}
           alt={props.titleText}
           originalPostUrl={props.originalPostUrl}
+          websiteUrl={props.websiteUrl}
         />
       ) : (
       <DetailsGrid
@@ -218,6 +232,7 @@ export function TeamListingView(props: {
           { label: "Positions needed", value: props.positions },
         ]}
         originalPostUrl={props.originalPostUrl}
+          websiteUrl={props.websiteUrl}
       />
       )}
 
