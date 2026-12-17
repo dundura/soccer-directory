@@ -175,3 +175,12 @@ export function MgpVideo({ url }: { url?: string | null }) {
     </a>
   );
 }
+
+/** "International Trip" pill for listings abroad (Neil 2026-12-17). */
+export function TripPill({ tone = "dark" }: { tone?: "dark" | "light" }) {
+  return (
+    <span className={`mb-1 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[12px] font-bold uppercase tracking-wide ${tone === "light" ? "bg-white/15 text-white" : "bg-[#EAF1F8] text-primary"}`}>
+      <span aria-hidden="true">✈</span> International Trip
+    </span>
+  );
+}

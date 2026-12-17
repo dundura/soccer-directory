@@ -3,8 +3,11 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { AGE_GROUPS, GENDERS, POSITIONS, matchesPosition } from "@/lib/guest-community";
+import { TripPill } from "@/components/mgp/mgp-ui";
 
 export interface BoardItem {
+  /** International trip (location "Abroad"): shows the International Trip pill (Neil 2026-12-17). */
+  trip?: boolean;
   id: string;
   kind: "team" | "player";
   href: string;
@@ -71,6 +74,7 @@ export function Column({ heading, items, emptyText, striped = false }: { heading
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={item.image || "/myguestplayers-assets/brand/ring-mark.png"} alt="" width={64} height={64} loading="lazy" className="w-16 h-16 shrink-0 rounded-xl border border-gray-200 bg-white object-contain p-1" />
                   <span className="min-w-0">
+                    {item.trip && <TripPill />}
                     <span className="block text-lg sm:text-[21px] font-bold leading-snug text-primary group-hover:text-accent">{item.title}</span>
                     {item.meta && <span className="mt-0.5 block text-[15px] sm:text-[16px] text-muted">{item.meta}</span>}
                     {item.blurb && <span className="mt-1.5 block text-[14px] sm:text-[15px] text-gray-600 line-clamp-2">{item.blurb}</span>}

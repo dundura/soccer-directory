@@ -77,6 +77,7 @@ export async function buildBoardItems(all: GuestOpportunity[], allPosts: GuestPo
       location: post.location || "",
       region: locationRegion(post.location),
       position: post.position || "",
+      trip: /^abroad$/i.test((post.location || "").trim()),
       featured: !!post.isPinned,
       image: post.photos?.[0] || undefined,
       blurb: short(post.body),

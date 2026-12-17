@@ -6,6 +6,7 @@ import { displayValue } from "@/lib/listing-text";
 import { Suspense } from "react";
 import { ListingLivePanel } from "./share";
 import { AlertSignup } from "./alert-signup";
+import { TripPill } from "./mgp-ui";
 
 export type ListingStatus = "filled" | "ended" | undefined;
 
@@ -148,6 +149,7 @@ export function TeamListingView(props: {
   eventsList?: ReactNode;
   /** Extra sections below the request form. */
   children?: ReactNode;
+  trip?: boolean;
 }) {
   const open = !props.status;
   const hero = (
@@ -162,6 +164,7 @@ export function TeamListingView(props: {
         <div className="min-w-0">
           {props.eyebrow && <MgpEyebrow tone="light">{props.eyebrow}</MgpEyebrow>}
           {props.status && <StatusPill status={props.status} />}
+          {props.trip && <div><TripPill tone="light" /></div>}
           {props.title}
           {props.subtitle && <p className="text-lg sm:text-[21px] text-white/80 mt-1.5">{props.subtitle}</p>}
           <HeroFacts requestCount={props.requestCount} addedByAdmin={props.addedByAdmin} followerCount={props.followerCount} />

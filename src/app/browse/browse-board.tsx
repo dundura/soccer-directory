@@ -6,6 +6,7 @@ import { useMemo } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AGE_GROUPS, GENDERS } from "@/lib/guest-community";
 import type { BoardItem } from "@/app/guest-play/board";
+import { TripPill } from "@/components/mgp/mgp-ui";
 
 export const BROWSE_TABS = [
   { id: "teams", label: "Teams" },
@@ -125,6 +126,7 @@ export function BrowseBoard({ items }: { items: BoardItem[] }) {
                       {item.kind === "team" ? "Team" : "Player"}
                     </span>
                   )}
+                  {item.trip && <TripPill />}
                   <span className="block text-lg sm:text-[21px] font-bold leading-snug text-primary group-hover:text-accent">{item.title}</span>
                   {item.meta && <span className="mt-1 block text-[15px] sm:text-[17px] text-muted">{item.meta}</span>}
                 </span>
