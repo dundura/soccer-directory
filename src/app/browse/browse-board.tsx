@@ -79,12 +79,12 @@ export function BrowseBoard({ items }: { items: BoardItem[] }) {
       </div>
 
       <div className="mt-4 flex gap-2 sm:hidden">
-        <input type="search" aria-label="Search listings" placeholder="Search" value={q} onChange={(e) => set({ q: e.target.value })} className={select} />
         <button type="button" aria-expanded={filtersOpen} aria-controls="b-filters" onClick={() => setFiltersOpen((o) => !o)}
           className={`shrink-0 inline-flex items-center gap-1.5 rounded-md border-2 px-4 text-[15px] font-bold ${filtersOpen || activeFilters ? "border-primary bg-primary text-white" : "border-gray-200 bg-white text-primary"}`}>
           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M3 6h18M7 12h10M10 18h4" /></svg>
           Filter{activeFilters ? ` (${activeFilters})` : ""}
         </button>
+        <input type="search" aria-label="Search listings" placeholder="Search" value={q} onChange={(e) => set({ q: e.target.value })} className={select} />
       </div>
 
       <div id="b-filters" className={`mt-3 sm:mt-4 ${filtersOpen ? "grid" : "hidden"} grid-cols-2 rounded-lg border border-gray-200 bg-gray-50 p-3 sm:flex sm:flex-wrap sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 gap-x-3 gap-y-2 [&>div]:sm:w-52`}>
