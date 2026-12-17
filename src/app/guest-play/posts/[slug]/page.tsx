@@ -64,7 +64,8 @@ export default async function GuestPostDetailPage({ params }: Props) {
           ownerControls={markFilled}
           titleText={post.title}
           title={<h1 className="text-3xl sm:text-[42px] font-bold leading-tight text-white">{post.title}</h1>}
-          subtitle={metaLine([ageGender(post.ageGroup, post.gender), post.location])}
+          subtitle={metaLine([post.location])}
+          ageGroup={metaLine([ageGender(post.ageGroup, post.gender)])}
           event={post.eventName}
           dates={post.eventDates}
           level={post.level}
@@ -101,7 +102,7 @@ export default async function GuestPostDetailPage({ params }: Props) {
           <div className="min-w-0">
             {isListing && status && <StatusPill status={status} />}
             <h1 className="text-3xl sm:text-[38px] font-bold leading-tight text-white">{post.title}</h1>
-            {isListing && <p className="mt-1.5 text-lg sm:text-[21px] text-white/80">{metaLine([ageGender(post.ageGroup, post.gender), post.location])}</p>}
+            {isListing && metaLine([post.location]) && <p className="mt-1.5 text-lg sm:text-[21px] text-white/80">{metaLine([post.location])}</p>}
             <p className="text-[15px] text-white/80 mt-1">
               {post.addedByAdmin ? "Added by MyGuestPlayers with the poster's permission" : isPlayerPost ? "Posted by a parent/guardian" : `Posted by ${post.userName} · ${new Date(post.createdAt).toLocaleDateString()}`}
             </p>
@@ -122,6 +123,7 @@ export default async function GuestPostDetailPage({ params }: Props) {
             { label: "Position", value: post.position },
             { label: "Event", value: post.eventName },
             { label: "Dates", value: post.eventDates },
+            { label: "Age group", value: metaLine([ageGender(post.ageGroup, post.gender)]) },
             { label: "Playing level", value: post.level },
           ]}
           image={post.photos?.[0]}

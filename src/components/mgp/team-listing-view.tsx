@@ -83,6 +83,8 @@ export function TeamListingView(props: {
   subtitle: string;
   event?: string;
   dates?: string;
+  /** Age group + gender, e.g. "U11 Girls" (shown under Dates; the navy card shows only the location). */
+  ageGroup?: string;
   level?: string;
   positions?: string;
   description?: ReactNode;
@@ -137,6 +139,7 @@ export function TeamListingView(props: {
         items={[
           { label: "Event", value: props.event },
           { label: "Dates", value: props.dates },
+          { label: "Age group", value: props.ageGroup },
           { label: "Playing level", value: props.level },
           { label: "Positions needed", value: props.positions },
         ]}

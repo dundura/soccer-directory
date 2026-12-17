@@ -59,7 +59,8 @@ export default async function GuestDetailPage({ params }: Props) {
     <TeamListingView
         titleText={opp.teamName}
         title={<InlineEditField ownerId={ownerId} listingType="guest" listingId={opp.id} field="teamName" value={opp.teamName} maxChars={LISTING_TITLE_MAX} tag="h1" className="text-3xl sm:text-[42px] font-bold leading-tight text-white" />}
-        subtitle={metaLine([[opp.ageGroup, opp.gender].filter(Boolean).join(" "), location])}
+        subtitle={metaLine([location])}
+        ageGroup={metaLine([[opp.ageGroup, opp.gender].filter(Boolean).join(" ")])}
         event={opp.tournament}
         dates={opp.dates}
         level={opp.level}
