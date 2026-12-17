@@ -189,16 +189,16 @@ export function NewListingForm({ adminQuickAdd = false }: { adminQuickAdd?: bool
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1.1fr_1fr] gap-4">
           <div>
-            <label htmlFor="ageGroup" className={labelCls}>{kind === "player" ? "Birth year" : "Age group"}</label>
-            {kind === "player" ? (
+            <label htmlFor="ageGroup" className={labelCls}>Birth year</label>
+            {true ? ( /* teams too (Neil 2026-12-17) */
               // Players: birth year only, 2006 to 2019 like the player profile (Neil 2026-12-17).
               <div className="flex gap-2">
                 <select id="ageGroup" required value={form.ageGroup} onChange={set("ageGroup")} className={field}>
                   <option value="">Select birth year</option>
                   {Array.from({ length: 14 }, (_, k) => String(2019 - k)).map((y) => <option key={y}>{y}</option>)}
                 </select>
-                {/* Month shows once a year is picked, in the same box row. */}
-                {form.ageGroup && (
+                {/* Month shows once a year is picked, in the same box row (players only). */}
+                {kind === "player" && form.ageGroup && (
                   <select id="birthMonth" aria-label="Birth month" value={form.birthMonth} onChange={set("birthMonth")} className={field}>
                     <option value="">Month</option>
                     {["January","February","March","April","May","June","July","August","September","October","November","December"].map((m) => <option key={m}>{m}</option>)}
@@ -221,8 +221,8 @@ export function NewListingForm({ adminQuickAdd = false }: { adminQuickAdd?: bool
             </select>
           </div>
           <div>
-            <label htmlFor="location" className={labelCls}>{kind === "player" ? "State" : "Location"}</label>
-            {kind === "player" ? (
+            <label htmlFor="location" className={labelCls}>State</label>
+            {true ? ( /* teams too (Neil 2026-12-17) */
               // Players: pick a state, Abroad last (Neil 2026-12-17).
               <select id="location" required value={form.location} onChange={set("location")} className={field}>
                 <option value="">Select state</option>
