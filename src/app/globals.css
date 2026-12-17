@@ -93,3 +93,20 @@ h1, h2, h3, h4, h5, h6 {
   .mgp-article .mgp-table-wrap td[data-label="Rank"]::before, .mgp-article .mgp-table-wrap td[data-label="Rank"] + td::before, .mgp-article .mgp-table-wrap td[data-label="Best fit"]::before { display: none; }
   .mgp-article .mgp-table-wrap td[data-label="Best fit"] { font-size: 15px; line-height: 1.4; color: #334155; }
 }
+/* MyGuestPlayers articles: section cards for easier reading (2026-12-17) */
+.mgp-article { background: #EEF2F7; border-radius: 18px; padding: 18px; }
+.mgp-article .mgp-intro { background: #0F3154; color: #fff; border-radius: 14px; padding: 20px 22px; margin-bottom: 16px; font-size: 1.05rem; line-height: 1.65; }
+.mgp-article .mgp-intro p, .mgp-article .mgp-intro strong, .mgp-article .mgp-intro em { color: #fff; }
+.mgp-article .mgp-intro a { color: #FFB4B8; }
+.mgp-article .mgp-intro blockquote { border-left-color: #DC373E; color: #fff; }
+.mgp-article .mgp-sec { background: #fff; border-radius: 14px; padding: 6px 24px 14px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(15,49,84,.08); border-top: 4px solid #DC373E; }
+.mgp-article .mgp-sec > h2:first-child { margin-top: 18px; }
+.mgp-article .mgp-sec ul:not(:has(.mgp-check)) { list-style: none; padding-left: 0; }
+.mgp-article .mgp-sec ul:not(:has(.mgp-check)) > li { position: relative; padding: 8px 12px 8px 34px; margin: 6px 0; background: #F5F8FC; border-radius: 10px; }
+.mgp-article .mgp-sec ul:not(:has(.mgp-check)) > li::before { content: "✓"; position: absolute; left: 12px; top: 8px; color: #DC373E; font-weight: 800; }
+.mgp-article .mgp-callout { margin-left: 0; margin-right: 0; }
+@media (max-width: 640px) {
+  .mgp-article { padding: 10px; border-radius: 12px; }
+  .mgp-article .mgp-sec { padding: 4px 16px 10px; }
+  .mgp-article .mgp-intro { padding: 16px; }
+}
