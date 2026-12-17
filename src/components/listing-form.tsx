@@ -669,8 +669,6 @@ const FIELDS: Record<ListingType, FieldDef[]> = {
     { name: "_imgwarning", label: "Do not use Facebook or Imgur image links — they will expire.", type: "warning" },
     { name: "previewImage", label: "Preview Image (sidebar & sharing)", type: "image" },
     { name: "teamPhoto", label: "Player Photo", type: "image" },
-    { name: "_highlights", label: "Highlight Videos", type: "heading" },
-    { name: "highlightVideos", label: "Highlight Videos (up to 5 — shown on profile and highlight reels page)", type: "highlight-videos", max: 5 },
     { name: "_urlslug", label: "URL Slug", type: "heading", editOnly: true },
     { name: "slug", label: "URL Slug (e.g. my-player-name)", editOnly: true },
   ],
