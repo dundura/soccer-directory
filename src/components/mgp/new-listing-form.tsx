@@ -16,14 +16,27 @@ type Profile = { id: string; slug: string; playerName: string };
 
 /** The post form. adminQuickAdd: "Add listing for someone" (admins only; typed by the admin
  *  with the poster's permission, attributed to MyGuestPlayers, original post link required). */
-export function NewListingForm({ adminQuickAdd = false }: { adminQuickAdd?: boolean }) {
+/** editSlug: the owner edits their post (same form, filled in). */
+export function NewListingForm({ adminQuickAdd = false, editSlug = "" }: { adminQuickAdd?: boolean; editSlug?: string }) {
   const { status, data: session } = useSession();
   const isAdmin = (session?.user as { role?: string } | undefined)?.role === "admin";
   const [permission, setPermission] = useState(false);
   const endsAt = ""; // automatic: a team post ends after its event dates (Neil 2026-12-17)
   // ?kind=team opens on Team seeking players (the dashboard's + Team Event Listing button).
   const [kind, setKind] = useState<ListingKind>("player");
-  useEffect(() => { if (new URLSearchParams(window.location.search).get("kind") === "team") setKind("team"); }, []);
+  useEffect(() => { if (!editSlug && new URLSearchParams(window.location.search).get("kind") === "team") setKind("team"); }, [editSlug]);
+  // Edit: load the owner's copy (with the private parent fields) and fill the form.
+  useEffect(() => {
+    if (!editSlug) return;
+    fetch(`/api/guest-play/posts/${editSlug}?edit=1`).then((r) => (r.ok ? r.json() : null)).then((d) => {
+      if (!d) { setError("You can only edit your own listing."); return; }
+      setKind(d.kind);
+      setForm((f) => ({ ...f, title: d.title, body: d.body, ageGroup: d.ageGroup, birthMonth: d.birthMonth, gender: d.gender, location: d.location, position: d.position,
+        eventName: d.eventName, eventDates: d.eventDates, level: d.level, videoUrl: d.videoUrl, originalPostUrl: d.originalPostUrl,
+        playerName: d.playerName, parentName: d.parentName, parentEmail: d.parentEmail }));
+      setPhotos(d.photos || []);
+    }).catch(() => setError("Could not load the listing."));
+  }, [editSlug]);
   const [form, setForm] = useState({
     title: "", ageGroup: "", gender: "", location: "", position: "", body: "",
     eventName: "", eventDates: "", level: "", birthMonth: "", parentEmail: "", parentName: "", playerName: "", videoUrl: "", originalPostUrl: "", playerProfileId: "",
@@ -94,6 +107,14 @@ export function NewListingForm({ adminQuickAdd = false }: { adminQuickAdd?: bool
 
     setSubmitting(true);
     try {
+      if (editSlug) {
+        const r = await fetch(`/api/guest-play/posts/${editSlug}`, { method: "PATCH", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...form, parentEmail: form.parentEmail || session?.user?.email || "", photos }) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.error || "Could not save.");
+        window.location.href = `/guest-play/posts/${editSlug}`;
+        return;
+      }
       const res = await fetch("/api/guest-play/posts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -131,18 +152,18 @@ export function NewListingForm({ adminQuickAdd = false }: { adminQuickAdd?: bool
 
   return (
     <MgpPage>
-      <h1 className="text-4xl sm:text-[44px] font-bold text-primary">{adminQuickAdd ? "Add listing for someone" : "Post a listing"}</h1>
+      <h1 className="text-4xl sm:text-[44px] font-bold text-primary">{editSlug ? "Edit your listing" : adminQuickAdd ? "Add listing for someone" : "Post a listing"}</h1>
       {adminQuickAdd && (
         <p className="mt-2 text-[16px] text-primary">Type the listing in from the poster&apos;s post, with their permission. It is published as &quot;Added by MyGuestPlayers&quot; with a link to the original post. Nothing is imported from Facebook.</p>
       )}
       <form onSubmit={handleSubmit} className="mt-5 space-y-4">
-        <fieldset>
+        {!editSlug && <fieldset>
           <legend className="text-lg font-bold text-primary mb-3">What are you posting?</legend>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {kindBtn("player", "Player seeking a team")}
             {kindBtn("team", "Team seeking players")}
           </div>
-        </fieldset>
+        </fieldset>}
 
         {kind === "player" && !adminQuickAdd && (
           <>
@@ -160,7 +181,7 @@ export function NewListingForm({ adminQuickAdd = false }: { adminQuickAdd?: bool
             <label htmlFor="parentEmail" className={labelCls}>Parent or guardian email</label>
             <input id="parentEmail" type="email" required value={form.parentEmail || (session?.user?.email ?? "")} onChange={set("parentEmail")} className={field} placeholder="parent@email.com" />
           </div>
-          <fieldset>
+          {!editSlug && <fieldset>
             <legend className={labelCls}>Email me new team opportunities</legend>
             <div className="flex gap-6 text-[16px] font-semibold text-primary">
               <label className="inline-flex items-center gap-2"><input type="radio" name="alerts" checked={alerts} onChange={() => setAlerts(true)} /> Yes</label>
@@ -177,7 +198,7 @@ export function NewListingForm({ adminQuickAdd = false }: { adminQuickAdd?: bool
                 </select>
               </div>
             )}
-          </fieldset>
+          </fieldset>}
           </>
         )}
 

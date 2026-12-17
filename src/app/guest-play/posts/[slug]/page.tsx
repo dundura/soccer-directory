@@ -7,7 +7,7 @@ import { TeamListingView, DetailsWithImage, DEFAULT_PLAYER_LISTING_IMAGE, Status
 import { hasEnded } from "@/lib/listing-dates";
 import { listingHeadline, listingHeadlineText } from "@/lib/listing-text";
 import { getRequestCount } from "@/lib/mgp-engagement";
-import { MarkFilledButton } from "@/components/mgp/mark-filled";
+import { EditPostLink, MarkFilledButton } from "@/components/mgp/mark-filled";
 import { ListingLivePanel, ShareButton } from "@/components/mgp/share";
 import { AlertSignup } from "@/components/mgp/alert-signup";
 import { Suspense } from "react";
@@ -99,6 +99,7 @@ export default async function GuestPostDetailPage({ params }: Props) {
           </MgpBackLink>
           <div className="flex items-start gap-4">
             <ShareButton path={`/guest-play/posts/${slug}`} title={post.title} />
+            {isListing && <EditPostLink ownerId={post.userId} slug={slug} />}
             {markFilled}
           </div>
         </div>

@@ -53,3 +53,11 @@ export function EventFilledButton({ ownerId, eventId, filled, eventName }: { own
     </span>
   );
 }
+
+/** Owner-only "Edit" link on a post page (Neil 2026-12-17). */
+export function EditPostLink({ ownerId, slug }: { ownerId: string | null; slug: string }) {
+  const { data: session } = useSession();
+  const isAdmin = (session?.user as { role?: string } | undefined)?.role === "admin";
+  if (!session?.user?.id || (session.user.id !== ownerId && !isAdmin)) return null;
+  return <a href={`/guest-play/posts/${slug}/edit`} className="text-[15px] font-bold text-white/80 hover:text-white hover:underline">Edit</a>;
+}
