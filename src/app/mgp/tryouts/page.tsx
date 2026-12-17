@@ -55,7 +55,6 @@ export default async function MgpTryoutsPage() {
         <Column heading="Upcoming tryouts" items={items} emptyText="No upcoming tryouts right now." striped pageSize={10} />
         {previous.length > 0 && (
           <div className="mt-10 border-t-2 border-gray-200 pt-8">
-            <p className="-mb-2 text-[15px] text-muted">These dates have passed. You can still contact the club about future tryouts.</p>
             <Column heading="Previous tryouts" items={previous} emptyText="" striped pageSize={10} />
           </div>
         )}
