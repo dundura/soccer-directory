@@ -1473,7 +1473,7 @@ export function ListingForm({ onSuccess, onCancel, mode = "create", defaultType,
   const [openSections, setOpenSections] = useState<Set<number>>(new Set());
 
   const baseFields = FIELDS[type];
-  const allFields = type === "player"
+  const allFields = type === "player" || type === "guest" // no Tagline on guest play listings (Neil 2026-12-17)
     ? baseFields
     : [baseFields[0], { name: "tagline", label: "Tagline (short subtitle shown on listing page)" } as FieldDef, ...baseFields.slice(1)];
   const fields = isEdit ? allFields : allFields.filter((f) => !f.editOnly);
