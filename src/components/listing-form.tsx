@@ -388,12 +388,8 @@ const FIELDS: Record<ListingType, FieldDef[]> = {
     { name: "facebook", label: "Facebook URL" },
     { name: "instagram", label: "Instagram URL" },
     { name: "youtube", label: "YouTube URL" },
-    { name: "_profile", label: "Images & Media", type: "heading" },
-    { name: "_imgwarning", label: "Do not use Facebook or Imgur image links — they will expire.", type: "warning" },
-    { name: "previewImage", label: "Preview Image (sidebar & sharing)", type: "image" },
-    { name: "logo", label: "Logo URL" },
-    { name: "imageUrl", label: "Hero Banner Image", type: "hero-image-or-color" },
-    { name: "photos", label: "Photos (up to 5 URLs)", type: "photos" },
+    { name: "_profile", label: "Logo", type: "heading" },
+    { name: "logo", label: "Team or club logo (optional)", type: "image" },
     { name: "videoUrl", label: "Video URL (YouTube/Vimeo)" },
     { name: "_urlslug", label: "URL Slug", type: "heading", editOnly: true },
     { name: "slug", label: "URL Slug (e.g. my-team-name)", editOnly: true },
@@ -1510,6 +1506,7 @@ export function ListingForm({ onSuccess, onCancel, mode = "create", defaultType,
     // Validate required fields (native required won't work for hidden sections)
     // A guest player profile has one photo; it is also the sharing / sidebar preview (Neil 2026-12-17: keep it simple).
     if (type === "player" && formData.teamPhoto) formData.previewImage = formData.teamPhoto;
+    if (type === "guest" && !formData.previewImage && (formData.teamPhoto || formData.logo)) formData.previewImage = formData.teamPhoto || formData.logo;
     const missing = fields.filter((f) => f.required && f.type !== "heading" && !formData[f.name]);
     if (missing.length > 0) {
       setOpenSections(new Set(sections.map((_, i) => i)));

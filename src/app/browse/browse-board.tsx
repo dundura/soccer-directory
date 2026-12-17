@@ -73,7 +73,7 @@ export function BrowseBoard({ items }: { items: BoardItem[] }) {
         ))}
       </div>
 
-      <div className="mt-4 grid grid-cols-2 lg:grid-cols-3 gap-x-3 gap-y-2">
+      <div className="mt-4 grid grid-cols-2 sm:flex sm:flex-wrap gap-x-3 gap-y-2 [&>div]:sm:w-52">
         <div>
           <label htmlFor="b-state" className={lbl}>State</label>
           <select id="b-state" value={state} onChange={(e) => set({ state: e.target.value })} className={select}>
