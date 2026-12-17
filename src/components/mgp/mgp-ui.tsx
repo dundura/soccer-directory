@@ -1,7 +1,7 @@
 // MyGuestPlayers look for the guest-play screens: clean white page, navy text,
 // red primary actions. Shared by the board, post, team listing, profile and form.
 import type { ReactNode } from "react";
-import { MgpAccountLink } from "./mgp-account-link";
+import { MgpAccountLink, MgpAdminLink } from "./mgp-account-link";
 import { VideoEmbed } from "@/components/profile-ui";
 import { isEmbeddableVideo } from "@/lib/video-embed";
 import { isPlaceholderValue } from "@/lib/listing-text";
@@ -28,6 +28,7 @@ function MgpHeader() {
           <nav aria-label="Guest play" className="flex items-center gap-3 sm:gap-8 shrink-0">
             <a href="/guest-play?view=players#listings" className="hidden md:inline text-[15px] font-bold text-primary hover:text-accent">Find players</a>
             <a href="/guest-play?view=teams#listings" className="hidden md:inline text-[15px] font-bold text-primary hover:text-accent">Find opportunities</a>
+            <MgpAdminLink />
             <MgpAccountLink />
             <a href={MGP_POST_HREF} className="inline-flex items-center rounded-lg bg-accent px-3.5 sm:px-9 py-2.5 sm:py-3 text-sm sm:text-base font-bold text-white hover:bg-accent-hover transition-colors whitespace-nowrap">
               Post a listing

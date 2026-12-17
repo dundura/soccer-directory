@@ -15,3 +15,12 @@ export function MgpAccountLink() {
     </a>
   );
 }
+
+/** "Quick add" for admins (Add listing for someone), on both hosts. */
+export function MgpAdminLink() {
+  const { data: session } = useSession();
+  if ((session?.user as { role?: string } | undefined)?.role !== "admin") return null;
+  return (
+    <a href="/guest-play/admin/quick-add" className="whitespace-nowrap text-sm sm:text-[15px] font-bold text-primary hover:text-accent">Quick add</a>
+  );
+}
