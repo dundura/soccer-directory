@@ -665,9 +665,7 @@ const FIELDS: Record<ListingType, FieldDef[]> = {
     { name: "_socials", label: "Social Media", type: "heading" },
     { name: "instagram", label: "Instagram URL" },
     { name: "youtube", label: "YouTube / Highlight Reel URL" },
-    { name: "_profile", label: "Images", type: "heading" },
-    { name: "_imgwarning", label: "Do not use Facebook or Imgur image links — they will expire.", type: "warning" },
-    { name: "previewImage", label: "Preview Image (sidebar & sharing)", type: "image" },
+    { name: "_profile", label: "Player Photo", type: "heading" },
     { name: "teamPhoto", label: "Player Photo", type: "image" },
     { name: "_urlslug", label: "URL Slug", type: "heading", editOnly: true },
     { name: "slug", label: "URL Slug (e.g. my-player-name)", editOnly: true },
@@ -1513,6 +1511,8 @@ export function ListingForm({ onSuccess, onCancel, mode = "create", defaultType,
     setError("");
     setMissingFields(new Set());
     // Validate required fields (native required won't work for hidden sections)
+    // A guest player profile has one photo; it is also the sharing / sidebar preview (Neil 2026-12-17: keep it simple).
+    if (type === "player" && formData.teamPhoto) formData.previewImage = formData.teamPhoto;
     const missing = fields.filter((f) => f.required && f.type !== "heading" && !formData[f.name]);
     if (missing.length > 0) {
       setOpenSections(new Set(sections.map((_, i) => i)));
