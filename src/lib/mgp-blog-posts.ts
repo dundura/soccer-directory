@@ -39,6 +39,13 @@ function parse(file: string): MgpArticle {
   const body = raw.slice(m[0].length);
   const words = body.split(/\s+/).filter(Boolean).length;
   let html = marked.parse(body, { async: false }) as string;
+  // Headings get ids so a table or list can link to a section: "## 2. Techne Futbol — Best for ..."
+  // becomes id="techne-futbol"; other headings use their whole text.
+  const slugify = (t: string) => t.toLowerCase().replace(/<[^>]+>/g, "").replace(/&[a-z#0-9]+;/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  html = html.replace(/<h([23])>([\s\S]*?)<\/h\1>/g, (_m, lvl: string, inner: string) => {
+    const named = inner.match(/^\d+\.\s+(.+?)\s+(?:—|&mdash;|-)\s/);
+    return `<h${lvl} id="${slugify(named ? named[1] : inner)}">${inner}</h${lvl}>`;
+  });
   // Tables scroll sideways on narrow phones instead of squeezing.
   html = html.replace(/<table>/g, '<div class="mgp-table-wrap"><table>').replace(/<\/table>/g, "</table></div>");
   // Outside links open in a new tab; links between our own pages stay in the tab.

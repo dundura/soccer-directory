@@ -73,3 +73,6 @@ h1, h2, h3, h4, h5, h6 {
 .mgp-article li.mgp-check { position: relative; padding-left: 34px; }
 .mgp-article li.mgp-check::before { content: ""; position: absolute; left: 0; top: 0.42em; width: 20px; height: 20px; border: 2px solid #0F3154; border-radius: 5px; background: #fff; }
 @media (max-width: 640px) { .mgp-article.blog-article-body { font-size: 17px; line-height: 1.75; } .mgp-article.blog-article-body h2 { font-size: 1.5em; margin-top: 36px; } }
+.mgp-article h2[id], .mgp-article h3[id] { scroll-margin-top: 90px; }
+.mgp-article .mgp-callout { background: #EAF1F8; border-left: 5px solid #DC373E; border-radius: 12px; padding: 20px 22px 4px; margin: 10px 0 24px; }
+.mgp-article .mgp-callout ul { margin-bottom: 14px; }

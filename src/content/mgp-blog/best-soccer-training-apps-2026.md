@@ -16,19 +16,19 @@ If your child wants more playing opportunities, improving between team practices
 
 **Our top pick for youth players and their families in 2026 is Anytime Soccer Training.** It combines short, follow-along technical sessions with a broad skill curriculum and tools that let coaches assign and track homework.
 
-*Editorial disclosure: MyGuestPlayers is run by Neil Crawford, the founder of Anytime Soccer Training. This is our editorial ranking, not an independently tested or sponsored awards list. We prioritized practical home training for youth players and the support families and coaches can provide. Product descriptions are based on publicly available provider information reviewed December 17, 2026. The best choice for a particular player may differ.*
+*Disclosure: MyGuestPlayers is connected to Anytime Soccer Training, our top pick.*
 
 ## The top 7 soccer training apps at a glance
 
 | Rank | App | Best fit |
 | --- | --- | --- |
-| 1 | Anytime Soccer Training | All-around youth home training and coach-assigned homework |
-| 2 | Techne Futbol | New weekly guided sessions and individual goals |
-| 3 | Train Effective | Ambitious teens looking for academy-style development |
-| 4 | Dribbleup | Interactive ball-control training with camera feedback |
-| 5 | FPRO | Structured ball mastery using a training mat |
-| 6 | box-to-box | Personalized individual drill plans |
-| 7 | Coerver Soccer | Technique-focused video instruction |
+| 1 | [Anytime Soccer Training](#anytime-soccer-training) | All-around youth home training and coach-assigned homework |
+| 2 | [Techne Futbol](#techne-futbol) | New weekly guided sessions and individual goals |
+| 3 | [Train Effective](#train-effective) | Ambitious teens looking for academy-style development |
+| 4 | [Dribbleup](#dribbleup) | Interactive ball-control training with camera feedback |
+| 5 | [FPRO](#fpro) | Structured ball mastery using a training mat |
+| 6 | [box-to-box](#box-to-box) | Personalized individual drill plans |
+| 7 | [Coerver Soccer](#coerver-soccer) | Technique-focused video instruction |
 
 ## 1. Anytime Soccer Training — Best overall for youth players, parents and coaches
 
@@ -96,6 +96,8 @@ The [Coerver Soccer app](https://apps.apple.com/us/app/coerver-soccer/id67377221
 
 ## How we chose this list
 
+<div class="mgp-callout">
+
 We prioritized practical criteria for youth players:
 
 - Clear instructions a player can follow without a parent having to coach every repetition.
@@ -106,7 +108,11 @@ We prioritized practical criteria for youth players:
 
 This is a qualitative editorial comparison, not a controlled performance study or verified scoring system. We ranked Anytime Soccer Training first because those priorities align closely with the reasons it was built.
 
+</div>
+
 ## What should a youth player work on before guest playing?
+
+<div class="mgp-callout">
 
 A guest player may be joining teammates and a coach they have never worked with before. A solid technical foundation can help them adjust:
 
@@ -117,6 +123,8 @@ A guest player may be joining teammates and a coach they have never worked with 
 - Scanning and making decisions in real game situations with teammates.
 
 An app can help organize technical repetitions, but it cannot replace game experience, rest, a coach's feedback or playing with other people. Avoid cramming extra workouts before a tournament; build a routine that fits the player's normal schedule.
+
+</div>
 
 ## Frequently asked questions
 
