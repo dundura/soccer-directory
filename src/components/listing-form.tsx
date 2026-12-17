@@ -652,8 +652,6 @@ const FIELDS: Record<ListingType, FieldDef[]> = {
     { name: "birthYear", label: "Birth Year", required: true, options: ["2006", "2007", "2008", "2009", "2010", "2011", "2012", "2013", "2014", "2015", "2016"] },
     { name: "gender", label: "Gender", required: true, options: ["Boys", "Girls"] },
     { name: "preferredFoot", label: "Preferred Foot", options: ["Right", "Left", "Both"] },
-    { name: "_team", label: "Team & Club", type: "heading" },
-    { name: "currentClub", label: "Club or Team Name" },
     { name: "league", label: "League (e.g. ECNL, MLS NEXT, GA)" },
     { name: "_location", label: "Location & Details", type: "heading" },
     { name: "city", label: "City", required: true },
@@ -1605,8 +1603,8 @@ export function ListingForm({ onSuccess, onCancel, mode = "create", defaultType,
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
-      {/* Listing type selector */}
-      {(true) && (
+      {/* Listing type selector: not shown when the guest player dashboard opened the form for a profile or guest play listing (Neil 2026-12-17) */}
+      {!(!isEdit && (defaultType === "player" || defaultType === "guest")) && (
         <div>
           <label className="block text-sm font-medium mb-2">Listing Type</label>
           {isEdit && type !== editType && (

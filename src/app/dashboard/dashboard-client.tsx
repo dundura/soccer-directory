@@ -5,6 +5,7 @@ import { signIn, signOut, useSession } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ListingForm } from "@/components/listing-form";
 import { MyGuestPlayPanel } from "@/components/mgp/my-guest-play-panel";
+import { useIsMgpHost } from "@/components/mgp/mgp-host";
 import type { ListingType } from "@/lib/types";
 
 const TYPE_PATHS: Record<string, string> = {
@@ -381,6 +382,12 @@ function DashboardContent() {
   const editIdParam = searchParams.get("editId");
   const seriesBookParam = searchParams.get("seriesBook");
   const [listings, setListings] = useState<Listing[]>([]);
+  // Two pills: Guest Player (guest play listings, guest player profiles, quick posts) and Soccer Near Me (everything else).
+  // myguestplayers.com opens on Guest Player (Neil 2026-12-17: the full dashboard was too much for guest players).
+  const isMgp = useIsMgpHost();
+  const [tab, setTab] = useState<"guest" | "snm">(isMgp ? "guest" : "snm");
+  const isGuestType = (t: string) => t === "guest" || t === "player";
+  const shown = listings.filter((l) => (tab === "guest") === isGuestType(String(l.type)));
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(!!typeParam);
   const [formDefaultType, setFormDefaultType] = useState<ListingType | undefined>(typeParam || undefined);
@@ -557,44 +564,46 @@ function DashboardContent() {
   return (
     <div className="max-w-4xl mx-auto">
       {/* Welcome + Actions */}
-      <div className="flex items-center justify-between mb-8">
+      <div className="flex items-center justify-between gap-3 mb-5">
         <div>
           <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold">
             Welcome, {session?.user?.name || "User"}
           </h2>
           <p className="text-muted mt-1">Manage your listings below</p>
         </div>
-        <div className="flex gap-3 flex-wrap">
-          <button
-            onClick={() => { setFormDefaultType(undefined); setShowForm(true); }}
-            className="px-6 py-2.5 rounded-xl bg-accent text-white font-semibold hover:bg-accent-hover transition-colors text-sm"
-          >
-            + New Listing
-          </button>
-          <button
-            onClick={() => { setFormDefaultType("player"); setShowForm(true); }}
-            className="px-6 py-2.5 rounded-xl bg-primary text-white font-semibold hover:bg-primary-light transition-colors text-sm"
-          >
-            + Guest Player Profile
-          </button>
-          <button
-            onClick={() => signOut({ callbackUrl: "/" })}
-            className="px-6 py-2.5 rounded-xl border border-border font-semibold text-muted hover:bg-surface transition-colors text-sm"
-          >
-            Sign Out
-          </button>
-        </div>
+        <button
+          onClick={() => signOut({ callbackUrl: "/" })}
+          className="px-6 py-2.5 rounded-xl border border-border font-semibold text-muted hover:bg-surface transition-colors text-sm"
+        >
+          Sign Out
+        </button>
+      </div>
+
+      <div className="flex gap-2 mb-4 flex-wrap">
+        <button type="button" onClick={() => setTab("guest")} className={`px-5 py-2 rounded-full text-sm font-semibold border transition-colors ${tab === "guest" ? "bg-primary text-white border-primary" : "bg-white text-primary border-border hover:bg-surface"}`}>Guest Player</button>
+        <button type="button" onClick={() => setTab("snm")} className={`px-5 py-2 rounded-full text-sm font-semibold border transition-colors ${tab === "snm" ? "bg-primary text-white border-primary" : "bg-white text-primary border-border hover:bg-surface"}`}>Soccer Near Me</button>
+      </div>
+      <div className="flex gap-3 flex-wrap mb-8">
+        {tab === "guest" ? (
+          <>
+            <button onClick={() => { setFormDefaultType("guest" as ListingType); setShowForm(true); }} className="px-6 py-2.5 rounded-xl bg-accent text-white font-semibold hover:bg-accent-hover transition-colors text-sm">+ Guest Play Listing</button>
+            <button onClick={() => { setFormDefaultType("player"); setShowForm(true); }} className="px-6 py-2.5 rounded-xl bg-primary text-white font-semibold hover:bg-primary-light transition-colors text-sm">+ Guest Player Profile</button>
+            <a href="/quick-posts/new" className="px-6 py-2.5 rounded-xl border border-primary text-primary font-semibold hover:bg-surface transition-colors text-sm">+ Quick Post</a>
+          </>
+        ) : (
+          <button onClick={() => { setFormDefaultType(undefined); setShowForm(true); }} className="px-6 py-2.5 rounded-xl bg-accent text-white font-semibold hover:bg-accent-hover transition-colors text-sm">+ New Listing</button>
+        )}
       </div>
 
       {/* Guest play listings and posts: Mark filled (renders nothing when there are none) */}
-      <MyGuestPlayPanel />
+      {tab === "guest" && <MyGuestPlayPanel />}
 
       {/* Listings */}
       {loading ? (
         <div className="bg-white rounded-2xl border border-border p-12 text-center">
           <p className="text-muted">Loading your listings...</p>
         </div>
-      ) : listings.length === 0 ? (
+      ) : shown.length === 0 ? (
         <div className="bg-white rounded-2xl border border-border p-12 text-center">
           <div className="text-5xl mb-4">📋</div>
           <h3 className="font-[family-name:var(--font-display)] text-xl font-bold mb-2">No listings yet</h3>
@@ -616,7 +625,7 @@ function DashboardContent() {
         </div>
       ) : (
         <div className="space-y-4">
-          {listings.map((listing) => (
+          {shown.map((listing) => (
             <div
               key={listing.id}
               className="bg-white rounded-2xl border border-border p-6 flex items-center justify-between"
