@@ -25,7 +25,7 @@ export function NewListingForm({ adminQuickAdd = false }: { adminQuickAdd?: bool
   const [kind, setKind] = useState<ListingKind>(() => (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("kind") === "team" ? "team" : "player"));
   const [form, setForm] = useState({
     title: "", ageGroup: "", gender: "", location: "", position: "", body: "",
-    eventName: "", eventDates: "", level: "", birthMonth: "", parentEmail: "", videoUrl: "", originalPostUrl: "", playerProfileId: "",
+    eventName: "", eventDates: "", level: "", birthMonth: "", parentEmail: "", parentName: "", playerName: "", videoUrl: "", originalPostUrl: "", playerProfileId: "",
   });
   const [photos, setPhotos] = useState<string[]>([]);
   const [tryout, setTryout] = useState(false);
@@ -132,11 +132,23 @@ export function NewListingForm({ adminQuickAdd = false }: { adminQuickAdd?: bool
         </fieldset>
 
         {kind === "player" && !adminQuickAdd && (
+          <>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label htmlFor="playerName" className={labelCls}>Player name</label>
+              <input id="playerName" required maxLength={80} value={form.playerName} onChange={set("playerName")} className={field} />
+            </div>
+            <div>
+              <label htmlFor="parentName" className={labelCls}>Parent or guardian name</label>
+              <input id="parentName" required maxLength={80} value={form.parentName} onChange={set("parentName")} className={field} />
+            </div>
+          </div>
           <div>
             <label htmlFor="parentEmail" className={labelCls}>Parent or guardian email</label>
             <input id="parentEmail" type="email" required value={form.parentEmail || (session?.user?.email ?? "")} onChange={set("parentEmail")} className={field} placeholder="parent@email.com" />
             <p className="mt-1 text-sm text-muted">Teams' messages about this player go here.</p>
           </div>
+          </>
         )}
 
         {/* Players: no title to write; every player is looking for guest play, so it's built from their details (Neil 2026-12-17). */}

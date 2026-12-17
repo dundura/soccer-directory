@@ -3627,6 +3627,8 @@ export interface GuestPostInput {
   birthMonth?: string | null;
   /** Player posts: the parent/guardian email that contact messages go to. */
   parentEmail?: string | null;
+  parentName?: string | null;
+  playerName?: string | null;
 }
 
 export async function createGuestPost(input: GuestPostInput, userId: string): Promise<string> {
@@ -3647,7 +3649,7 @@ export async function createGuestPost(input: GuestPostInput, userId: string): Pr
     try { await sql`UPDATE guest_posts SET birth_month = ${input.birthMonth} WHERE id = ${id}`; } catch { console.warn("birth_month skipped: run migrations/add_guest_post_birth_month.sql"); }
   }
   if (input.parentEmail) {
-    try { await sql`UPDATE guest_posts SET contact_email = ${input.parentEmail} WHERE id = ${id}`; } catch { console.warn("contact_email skipped: run migrations/add_guest_post_birth_month.sql"); }
+    try { await sql`UPDATE guest_posts SET contact_email = ${input.parentEmail}, parent_name = ${input.parentName || null}, player_name = ${input.playerName || null} WHERE id = ${id}`; } catch { console.warn("contact_email skipped: run migrations/add_guest_post_birth_month.sql"); }
   }
   return slug;
 }
