@@ -54,8 +54,9 @@ export function mgpShareListingHtml(first: string, listingUrl: string) {
         <h1 style="margin:0;font-size:26px;font-weight:800;color:#ffffff;line-height:1.25;">Thanks for your listing, ${esc(first)}!</h1>
       </td></tr>
       <tr><td style="padding:36px 40px 32px;font-size:16px;line-height:1.7;color:#374151;">
-        <p style="margin:0 0 18px;">One favor: please share your listing in the guest player group. It helps people find you, and it gets more teams to sign up.</p>
-        <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>${btn(listingUrl, "View your listing", "#F97316")}<td style="width:10px;"></td>${btn(MGP_GROUP_URL, "Go to the group", "#2563eb")}</tr></table>
+        <p style="margin:0 0 14px;">Add a photo to your listing and we'll share it in our guest player group on Facebook. We share listings in the order they come in, working our way down the list.</p>
+        <p style="margin:0 0 18px;">Want it out sooner? Share it in the group yourself.</p>
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>${btn(`${listingUrl}/edit`, "Add a photo", "#F97316")}<td style="width:10px;"></td>${btn(MGP_GROUP_URL, "Go to the group", "#2563eb")}</tr></table>
       </td></tr>
       <tr><td style="background-color:#f8fafc;padding:18px 40px;text-align:center;border-top:1px solid #e2e8f0;">
         <p style="margin:0;font-size:12px;color:#94a3b8;">&copy; ${new Date().getFullYear()} MyGuestPlayers</p>
