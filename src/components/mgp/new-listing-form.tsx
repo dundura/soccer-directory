@@ -140,9 +140,10 @@ export function NewListingForm({ adminQuickAdd = false }: { adminQuickAdd?: bool
             {kindBtn("team", "Team seeking players")}
           </div>
           {kind === "team" && (
-            <div role="radiogroup" aria-label="Team post type" className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-[16px] font-semibold text-primary">
-              <label className="inline-flex items-center gap-2"><input type="radio" name="team-post-type" checked={!tryout} onChange={() => setTryout(false)} /> Guest players needed</label>
-              <label className="inline-flex items-center gap-2"><input type="radio" name="team-post-type" checked={tryout} onChange={() => setTryout(true)} /> We offer tryouts (permanent spots)</label>
+            // Tick both if they want guest players and also hold tryouts (Neil 2026-12-17).
+            <div className="mt-3 flex flex-col gap-1.5 text-[16px] font-semibold text-primary">
+              <label className="inline-flex items-center gap-2"><input type="checkbox" checked disabled /> Guest players needed</label>
+              <label className="inline-flex items-center gap-2 pl-6"><input type="checkbox" checked={tryout} onChange={(e) => setTryout(e.target.checked)} /> We also offer tryouts (permanent spots)</label>
             </div>
           )}
         </fieldset>
