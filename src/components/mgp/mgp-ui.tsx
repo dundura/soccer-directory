@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { HelpBubble } from "@/components/mgp/help-bubble";
 import { MgpAccountLink } from "./mgp-account-link";
+import { MgpMobileMenu } from "./mgp-mobile-menu";
 import { VideoEmbed } from "@/components/profile-ui";
 import { isEmbeddableVideo } from "@/lib/video-embed";
 import { isPlaceholderValue } from "@/lib/listing-text";
@@ -26,7 +27,7 @@ export function MgpLogo({ className = "", variant = "ring" }: { className?: stri
 
 function MgpHeader() {
   return (
-    <div className="border-b border-gray-200 bg-white">
+    <div className="relative border-b border-gray-200 bg-white">
       <div className="max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-10">
         <div className="flex items-center justify-between gap-4 h-16 sm:h-20">
           <a href="/guest-play" className="min-w-0 shrink">
@@ -35,15 +36,12 @@ function MgpHeader() {
           <nav aria-label="Guest play" className="flex items-center gap-3 sm:gap-8 shrink-0">
             <a href="/browse" className="hidden md:inline text-[15px] font-bold text-primary hover:text-accent">Search</a>
             <a href="/tryouts" className="hidden md:inline text-[15px] font-bold text-primary hover:text-accent">Tryouts</a>
-            <MgpAccountLink />
+            <span className="hidden md:inline"><MgpAccountLink /></span>
             <a href={MGP_POST_HREF} className="inline-flex items-center rounded-lg bg-accent px-3.5 sm:px-9 py-2.5 sm:py-3 text-sm sm:text-base font-bold text-white hover:bg-accent-hover transition-colors whitespace-nowrap">
               Post a listing
             </a>
+            <MgpMobileMenu />
           </nav>
-        </div>
-        <div className="md:hidden flex flex-wrap gap-x-5 gap-y-1 pb-3 -mt-1 text-sm font-bold">
-          <a href="/browse" className="text-primary">Search</a>
-          <a href="/tryouts" className="text-primary">Tryouts</a>
         </div>
       </div>
     </div>
