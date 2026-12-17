@@ -6,7 +6,7 @@ import { MigrationPendingError, recordGuestPlayRequest } from "@/lib/mgp-engagem
 import { auth } from "@/lib/auth";
 import { followListing } from "@/lib/mgp-follows";
 import { revalidatePath } from "next/cache";
-import { formatEventDates, getListingEvents, openEvents } from "@/lib/guest-events";
+import { LEGACY_EVENT_ID, formatEventDates, getListingEvents, openEvents } from "@/lib/guest-events";
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 const NOTIFY_EMAIL = "neil@anytime-soccer.com";
@@ -40,7 +40,9 @@ export async function POST(req: Request) {
       opp = await getGuestBySlug(slug);
       if (opp) {
         const open = openEvents(await getListingEvents(opp), opp.filledAt);
-        if (open.length >= 2) {
+        if (open.length === 1 && open[0].id !== LEGACY_EVENT_ID) {
+          event = { id: open[0].id, name: open[0].name };
+        } else if (open.length >= 2) {
           const picked = open.find((e) => e.id === eventId);
           if (!picked) return NextResponse.json({ error: "Please choose which event." }, { status: 400 });
           event = { id: picked.id, name: picked.name };

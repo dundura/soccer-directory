@@ -1,10 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import type { ListingType } from "@/lib/types";
 import { ImageUpload } from "@/components/image-upload";
 import { RichTextEditor } from "@/components/rich-text-editor";
 import { CharCount } from "@/components/char-count";
+import { GuestEventsEditor } from "@/components/mgp/guest-events-editor";
+import { validateEvents } from "@/lib/guest-events-shared";
 import { checkOptionalHttpUrl } from "@/lib/safe-url";
 import { LISTING_DESCRIPTION_MAX, LISTING_TITLE_MAX, plainTextLength } from "@/lib/listing-text";
 
@@ -375,15 +377,12 @@ const FIELDS: Record<ListingType, FieldDef[]> = {
     { name: "country", label: "Country", required: true, type: "country" },
     { name: "state", label: "State", required: true, type: "state-select" },
     { name: "level", label: "Level", required: true, options: ["MLS Next Pro Pathway", "MLS NEXT", "MLS NEXT 2", "Girls Academy", "ECNL", "ECNL Regional League (ECRL)", "Elite 64", "USL Academy", "Aspire", "NPL", "USYS National League", "DPL", "EDP", "SCCL", "State League", "Regional League", "Club Travel", "Rec Select", "Recreational / Grassroots", "Other"] },
-    { name: "ageGroup", label: "Age Group", required: true, type: "age-select" },
-    { name: "gender", label: "Gender", required: true, options: ["Boys", "Girls", "Coed"] },
-    { name: "dates", label: "Dates", required: true },
-    { name: "tournament", label: "Tournament Name", required: true },
-    { name: "positionsNeeded", label: "Positions Needed", required: true, type: "positions" },
+    // Event name, dates, age group, gender and positions live on each row of Events.
+    { name: "events", label: "Guest Play Events", type: "guest-events" },
     { name: "contactEmail", label: "Contact Email", required: true, type: "email" },
     { name: "originalPostUrl", label: "Facebook or original post link (optional, https://...)", type: "url", hint: "Posted this in a Facebook group? Paste the link so parents can see it." },
     { name: "description", label: "Description", type: "richtext", maxChars: LISTING_DESCRIPTION_MAX },
-    { name: "teamPhoto", label: "Listing image (shown beside the details; a standard image is used if empty)", type: "image" },
+    { name: "teamPhoto", label: "Listing image (optional)", type: "image", hint: "Shown in the header of your listing. Leave empty for no image." },
     { name: "phone", label: "Phone" },
     { name: "_socials", label: "Social Media", type: "heading" },
     { name: "facebook", label: "Facebook URL" },
@@ -1477,6 +1476,7 @@ export function ListingForm({ onSuccess, onCancel, mode = "create", defaultType,
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [missingFields, setMissingFields] = useState<Set<string>>(new Set());
+  const [eventsTried, setEventsTried] = useState(false);
   const [openSections, setOpenSections] = useState<Set<number>>(new Set());
 
   const baseFields = FIELDS[type];
@@ -1484,6 +1484,8 @@ export function ListingForm({ onSuccess, onCancel, mode = "create", defaultType,
     ? baseFields
     : [baseFields[0], { name: "tagline", label: "Tagline (short subtitle shown on listing page)" } as FieldDef, ...baseFields.slice(1)];
   const fields = isEdit ? allFields : allFields.filter((f) => !f.editOnly);
+
+  const setEventsJson = useCallback((json: string) => setFormData((prev) => ({ ...prev, events: json })), []);
 
   function handleChange(name: string, value: string) {
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -1526,6 +1528,18 @@ export function ListingForm({ onSuccess, onCancel, mode = "create", defaultType,
         el?.scrollIntoView({ behavior: "smooth", block: "center" });
       }, 100);
       return;
+    }
+    if (fields.some((f) => f.type === "guest-events")) {
+      let rows: unknown = [];
+      try { rows = JSON.parse(formData.events || "[]"); } catch { /* empty */ }
+      const firstBad = Object.keys(validateEvents(rows).errors)[0];
+      if (firstBad !== undefined) {
+        setEventsTried(true);
+        setOpenSections(new Set(sections.map((_, i) => i)));
+        setError("Please fix the events marked in red.");
+        setTimeout(() => document.getElementById(`event-row-${firstBad}`)?.scrollIntoView({ behavior: "smooth", block: "center" }), 100);
+        return;
+      }
     }
     if (formData.originalPostUrl && !checkOptionalHttpUrl(formData.originalPostUrl).ok) {
       setError("Facebook or original post link must be a full link starting with https://");
@@ -1696,6 +1710,16 @@ export function ListingForm({ onSuccess, onCancel, mode = "create", defaultType,
                             className={inputClass}
                           />
                         )
+
+                      /* Several events on one guest-play listing */
+                      ) : field.type === "guest-events" ? (
+                        <GuestEventsEditor
+                          value={formData.events}
+                          onChange={setEventsJson}
+                          showErrors={eventsTried}
+                          listingCity={formData.city}
+                          listingState={formData.state}
+                        />
 
                       /* Single age select */
                       ) : field.type === "age-select" ? (

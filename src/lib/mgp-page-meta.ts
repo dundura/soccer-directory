@@ -13,6 +13,10 @@ export function mgpHomeMeta(): Metadata {
   return mgpMetadata({ host: "mgp", path: "/", title: "Find a team. Find a guest player. | MyGuestPlayers", absoluteTitle: true, description: MGP_TAGLINE, image: "home" });
 }
 
+export function mgpBrowseMeta(): Metadata {
+  return mgpMetadata({ host: "mgp", path: "/browse", title: "Browse guest play: teams and players", description: "Teams needing guest players and players looking for a team. Filter by state, age, gender and dates.", image: "home" });
+}
+
 export function mgpNewPostMeta(): Metadata {
   return mgpMetadata({ host: "mgp", path: "/guest-play/posts/new", title: "Post a listing", description: "Post a guest player or team listing on MyGuestPlayers.", image: "home", noindex: true });
 }

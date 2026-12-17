@@ -115,7 +115,7 @@ export function RequestSpotForm({ teamName, tournament, slug, kind, events }: Pr
     <form onSubmit={handleSubmit} className="space-y-4">
       {choose && (
         <div>
-          <label htmlFor="request-event" className="block text-sm font-medium mb-1">Which event? <span className="text-accent">*</span></label>
+          <label htmlFor="request-event" className="block text-sm font-medium mb-1">Which guest play event? <span className="text-accent">*</span></label>
           <select id="request-event" required value={eventId} onChange={(e) => setEventId(e.target.value)} className={inputClass + " bg-white"}>
             <option value="">Select the event...</option>
             {events!.map((e) => <option key={e.id} value={e.id}>{e.label}</option>)}

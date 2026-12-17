@@ -32,8 +32,7 @@ function MgpHeader() {
             <MgpLogo className="h-[34px] sm:h-[48px]" />
           </a>
           <nav aria-label="Guest play" className="flex items-center gap-3 sm:gap-8 shrink-0">
-            <a href="/guest-play?view=players#listings" className="hidden md:inline text-[15px] font-bold text-primary hover:text-accent">Find players</a>
-            <a href="/guest-play?view=teams#listings" className="hidden md:inline text-[15px] font-bold text-primary hover:text-accent">Find opportunities</a>
+            <a href="/browse" className="hidden md:inline text-[15px] font-bold text-primary hover:text-accent">Browse</a>
             <a href="/quick-posts" className="hidden md:inline text-[15px] font-bold text-primary hover:text-accent">Quick Posts</a>
             <MgpAdminLink />
             <MgpAccountLink />
@@ -43,8 +42,7 @@ function MgpHeader() {
           </nav>
         </div>
         <div className="md:hidden flex flex-wrap gap-x-5 gap-y-1 pb-3 -mt-1 text-sm font-bold">
-          <a href="/guest-play?view=players#listings" className="text-primary">Find players</a>
-          <a href="/guest-play?view=teams#listings" className="text-primary">Find opportunities</a>
+          <a href="/browse" className="text-primary">Browse</a>
           <a href="/quick-posts" className="text-primary">Quick Posts</a>
         </div>
       </div>

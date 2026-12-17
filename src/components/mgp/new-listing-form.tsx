@@ -186,6 +186,7 @@ export function NewListingForm({ adminQuickAdd = false }: { adminQuickAdd?: bool
 
         <div>
           <p className={labelCls}>Photos or highlight video (optional)</p>
+          {kind === "team" && <p className="-mt-1 mb-2 text-[15px] text-muted">Your first photo is the listing image in the header. No photo, no image.</p>}
           <div className="flex flex-wrap gap-3">
             <button type="button" onClick={() => setShowPhotos(true)} className={outlineBtn}>+ Add photos</button>
             <button type="button" onClick={() => setShowVideo(true)} className={outlineBtn}>+ Add video link</button>

@@ -21,6 +21,7 @@ const nextConfig: NextConfig = {
         { source: "/contact/:type/:slug", has: onMgp, destination: "/mgp/contact/:type/:slug" },
         { source: "/dashboard", has: onMgp, destination: "/mgp/dashboard" },
         { source: "/quick-posts", has: onMgp, destination: "/mgp/quick-posts" },
+        { source: "/browse", has: onMgp, destination: "/mgp/browse" },
         { source: "/quick-posts/:path*", has: onMgp, destination: "/mgp/quick-posts/:path*" },
       ],
       afterFiles: [],
@@ -35,6 +36,14 @@ const nextConfig: NextConfig = {
       { source: "/guest-play/posts", destination: "/guest-play", permanent: true },
       { source: "/players", destination: "/guest-play", permanent: true },
       // app/mgp is internal (the rewrite target for myguestplayers.com); never a public URL.
+      // MyGuestPlayers "Find players" / "Find opportunities" board views moved to /browse
+      // (2026-12-16). Next keeps the rest of the query (state, age, gender ...) on redirect.
+      { source: "/guest-play", has: [{ type: "host", value: MGP_HOST }, { type: "query", key: "view", value: "players" }], destination: "/browse?tab=players", permanent: true },
+      { source: "/guest-play", has: [{ type: "host", value: MGP_HOST }, { type: "query", key: "view", value: "teams" }], destination: "/browse?tab=teams", permanent: true },
+      { source: "/", has: [{ type: "host", value: MGP_HOST }, { type: "query", key: "view", value: "players" }], destination: "/browse?tab=players", permanent: true },
+      { source: "/", has: [{ type: "host", value: MGP_HOST }, { type: "query", key: "view", value: "teams" }], destination: "/browse?tab=teams", permanent: true },
+      // /browse only exists on myguestplayers.com.
+      { source: "/browse", missing: [{ type: "host", value: MGP_HOST }], destination: "https://myguestplayers.com/browse", permanent: true },
       { source: "/mgp", destination: "https://myguestplayers.com/", permanent: true },
       { source: "/mgp/:path*", destination: "https://myguestplayers.com/:path*", permanent: true },
     ];

@@ -60,17 +60,22 @@ export default async function GuestDetailPage({ params }: Props) {
     getFollowerCount(opp.id),
   ]);
   const open = openEvents(allEvents, opp.filledAt);
-  const multi = open.length >= 2;
+  const multi = allEvents.length >= 2;
+  // Open events in the owner's order, then ended / filled ones (greyed) at the bottom.
+  const listed = [...open, ...allEvents.filter((e) => !open.includes(e))];
   // One open event (or none left): that event drives the header and the details column.
   const ev = open[0] || allEvents[0];
   const status = opp.filledAt ? "filled" as const
     : open.length ? undefined
     : allEvents.every((e) => e.status === "filled") ? "filled" as const : "ended" as const;
-  const image = listingImage(opp.teamPhoto) || listingImage(opp.previewImage) || undefined;
+  const image = listingImage(opp.teamPhoto) || undefined; // owner's own image only; none = no image
   const photos = (opp.photos || []).filter((p) => p && p !== image);
 
-  // 2+ events: the club/team name is the title. One event: event name leads, team name is the sub-line.
+  // 2+ events: the club/team name is the title. One event: event name leads.
+  // Sub-line always: "Team · Location", or just "Location" when the title is the team.
   const head = multi ? { title: opp.teamName, subtitle: "" } : listingHeadline(ev.name, opp.teamName);
+  const heroPlace = multi ? [opp.city, opp.state].filter(Boolean).join(", ") : eventLocation(ev, { city: opp.city, state: opp.state });
+  const subLine = metaLine([head.subtitle, heroPlace]);
   const titleCls = "text-3xl sm:text-[42px] font-bold leading-tight text-white";
   const listingPlace = { city: opp.city, state: opp.state };
   const follow = (tone: "light" | "dark") => <FollowButton listingId={opp.id} clubName={opp.teamName} tone={tone} />;
@@ -80,17 +85,16 @@ export default async function GuestDetailPage({ params }: Props) {
         title={head.subtitle
           ? <h1 className={titleCls}>{head.title}</h1>
           : <InlineEditField ownerId={ownerId} listingType="guest" listingId={opp.id} field="teamName" value={opp.teamName} maxChars={LISTING_TITLE_MAX} tag="h1" className={titleCls} />}
-        subtitle={head.subtitle}
+        subtitle={subLine}
         location={multi ? [opp.city, opp.state].filter(Boolean).join(", ") : eventLocation(ev, listingPlace)}
         ageGroup={multi ? undefined : metaLine([eventAgeGender(ev)])}
         dates={multi ? undefined : formatEventDates(ev)}
         level={multi ? opp.level : ev.level || opp.level}
         positions={multi ? undefined : ev.positions}
         followerCount={followerCount}
-        follow={multi ? follow("light") : <div id="follow" className="scroll-mt-24">{follow("light")}</div>}
-        eventsList={multi ? (
-          <GuestEventsList events={open} listing={{ ...listingPlace, level: opp.level }} ownerId={ownerId} requestCounts={requestCounts} follow={follow("dark")} />
-        ) : undefined}
+        eventsList={
+          <GuestEventsList events={listed} openIds={open.map((e) => e.id)} listing={{ ...listingPlace, level: opp.level }} ownerId={ownerId} requestCounts={requestCounts} follow={follow("dark")} />
+        }
         description={opp.description ? (
           <InlineEditField ownerId={ownerId} listingType="guest" listingId={opp.id} field="description" value={opp.description} maxChars={LISTING_DESCRIPTION_MAX} tag="div" className="[&>p]:mb-2 [&>p:last-child]:mb-0" multiline />
         ) : undefined}
@@ -108,7 +112,7 @@ export default async function GuestDetailPage({ params }: Props) {
           </div>
         }
         requestForm={<RequestSpotForm teamName={opp.teamName} tournament={ev.name || opp.tournament} slug={slug}
-          events={multi ? open.map((e) => ({ id: e.id, label: metaLine([e.name, formatEventDates(e), eventAgeGender(e)]) })) : undefined} />}
+          events={open.length >= 2 ? open.map((e) => ({ id: e.id, label: metaLine([e.name, formatEventDates(e), eventAgeGender(e)]) })) : undefined} />}
       >
 
       {/* Existing listing extras (owner-managed); each renders nothing when empty.

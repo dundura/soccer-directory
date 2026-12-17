@@ -3,6 +3,20 @@ import { checkOptionalHttpUrl } from "@/lib/safe-url";
 import { joinParts, listingTextError } from "@/lib/listing-text";
 import { alertSubscribersAboutListing } from "@/lib/mgp-alerts";
 import { MGP_ORIGIN } from "@/lib/mgp-metadata";
+import { MigrationPendingError } from "@/lib/mgp-engagement";
+import { applyFirstEventToListingData, revalidateListing, validateEvents } from "@/lib/guest-events";
+
+/** Events rows sent with a guest listing: 400 with per-row errors, else fill the single-event columns. */
+function checkGuestEvents(data: Record<string, string>): NextResponse | null {
+  if (!data?.events) return null;
+  let parsed: unknown;
+  try { parsed = JSON.parse(data.events); } catch { return NextResponse.json({ error: "Invalid events" }, { status: 400 }); }
+  const { errors } = validateEvents(parsed);
+  const first = Object.entries(errors)[0];
+  if (first) return NextResponse.json({ error: `Event ${Number(first[0]) + 1}: ${first[1]}`, eventErrors: errors }, { status: 400 });
+  applyFirstEventToListingData(data);
+  return null;
+}
 import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth";
 import { notifyNewListing } from "@/lib/notifications";
@@ -96,6 +110,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Original post link must be a full http:// or https:// URL" }, { status: 400 });
     }
     if (type === "guest" && data) {
+      const evErr = checkGuestEvents(data);
+      if (evErr) return evErr;
       const tooLong = listingTextError({ title: data.teamName, description: data.description }, { title: "Team name", description: "Description" });
       if (tooLong) return NextResponse.json({ error: tooLong }, { status: 400 });
     }
@@ -116,7 +132,8 @@ export async function POST(req: Request) {
         break;
       case "guest":
         slug = await createGuestListing(data, session.user.id);
-        await alertSubscribersAboutListing({
+        // With Events rows, each event runs the matcher as it is saved (lib/guest-events).
+        if (!data.events) await alertSubscribersAboutListing({
           kind: "team", title: joinParts([data.teamName, data.tournament], ": "), url: `${MGP_ORIGIN}/guest-play/${slug}`,
           ageGroup: data.ageGroup, gender: data.gender, state: data.state, city: data.city,
         });
@@ -285,6 +302,8 @@ export async function PUT(req: Request) {
     }
 
     if (type === "guest") {
+      const evErr = checkGuestEvents(data);
+      if (evErr) return evErr;
       // Over-limit text that is unchanged from what is stored (older listings) is accepted as is.
       const stored = await getGuestStoredText(id);
       const tooLong = listingTextError(
@@ -311,8 +330,15 @@ export async function PUT(req: Request) {
     const { getListingSlugById } = await import("@/lib/db");
     const slug = await getListingSlugById(type, id) || id;
     revalidatePath(getListingPath(type, slug));
+    if (type === "guest") revalidateListing(slug);
     return NextResponse.json({ success: true, slug, type });
   } catch (err) {
+    if (err instanceof MigrationPendingError) {
+      return NextResponse.json({ error: "Several events per listing are not switched on yet. Save one event for now." }, { status: 503 });
+    }
+    if (err instanceof Error && /^Event \d+: /.test(err.message)) {
+      return NextResponse.json({ error: err.message }, { status: 400 });
+    }
     if (err instanceof Error && err.message === "SLUG_TAKEN") {
       return NextResponse.json({ error: "That URL slug is already taken. Please choose a different one." }, { status: 409 });
     }

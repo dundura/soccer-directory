@@ -85,6 +85,32 @@ export function ageLevelItem(age?: string | null, level?: string | null): Detail
   return a ? { label: "Age", value: a } : { label: "Level", value: l };
 }
 
+/** Listing details, full width (the image is in About). Compact row for listings with several events. */
+export function DetailsGrid({ items, originalPostUrl, compact }: { items: DetailItem[]; originalPostUrl?: string | null; compact?: boolean }) {
+  const shown = items
+    .map((i) => ({ label: i.label, value: displayValue(i.value) }))
+    .filter((i): i is { label: string; value: string } => !!i.value);
+  if (!shown.length && !originalPostUrl) return null;
+  const dt = compact ? "text-[14px] text-muted" : "text-[17px] text-muted";
+  const dd = compact ? "mt-0.5 text-[17px] sm:text-[19px] font-bold text-primary break-words" : "mt-1 text-xl sm:text-[23px] font-bold text-primary break-words";
+  return (
+    <dl className={`grid grid-cols-1 sm:grid-cols-2 ${compact ? "lg:grid-cols-4 gap-y-3" : "lg:grid-cols-3 gap-y-5"} gap-x-8 pt-2 pb-7 border-b border-gray-200`}>
+      {shown.map((s) => (
+        <div key={s.label}>
+          <dt className={dt}>{s.label}</dt>
+          <dd className={dd}>{s.value}</dd>
+        </div>
+      ))}
+      {originalPostUrl && (
+        <div>
+          <dt className={dt}>Original post</dt>
+          <dd className={dd.replace("text-primary", "")}><OriginalPostLink url={originalPostUrl} /></dd>
+        </div>
+      )}
+    </dl>
+  );
+}
+
 export function TeamListingView(props: {
   eyebrow?: string;
   title: ReactNode;
@@ -99,7 +125,7 @@ export function TeamListingView(props: {
   level?: string;
   positions?: string;
   description?: ReactNode;
-  /** The listing's own image; the standard team image is shown when absent. */
+  /** The owner's own image, shown in the navy card; nothing is shown when absent. */
   image?: string;
   photos?: string[];
   videoUrl?: string;
@@ -115,8 +141,6 @@ export function TeamListingView(props: {
   addedByAdmin?: boolean;
   /** Followers of this team/club (hidden when 0). */
   followerCount?: number;
-  /** "Notify me of future events" (navy card, next to Request to play). */
-  follow?: ReactNode;
   /** Events list (listings with two or more open events), shown under the details. */
   eventsList?: ReactNode;
   /** Extra sections below the request form. */
@@ -140,10 +164,15 @@ export function TeamListingView(props: {
           {props.subtitle && <p className="text-lg sm:text-[21px] text-white/80 mt-1.5">{props.subtitle}</p>}
           <HeroFacts requestCount={props.requestCount} addedByAdmin={props.addedByAdmin} followerCount={props.followerCount} />
         </div>
-        {(open || props.follow) && (
+        {/* Right: the owner's image (optional; no default artwork here). Listings with a
+            Guest Play Events list have Request to play on each event card; community team
+            posts (no events list) keep the button here. */}
+        {(props.image || (open && !props.eventsList)) && (
           <div className="shrink-0 grid w-full sm:w-[320px] gap-3 [&_a]:!w-full">
-            {open && <MgpButton href="#request-spot">Request to play</MgpButton>}
-            {props.follow}
+            {props.image && (
+              <img src={props.image} alt={props.titleText} className="w-full h-[180px] sm:h-auto sm:aspect-[4/3] rounded-xl object-cover" />
+            )}
+            {open && !props.eventsList && <MgpButton href="#request-spot">Request to play</MgpButton>}
           </div>
         )}
       </div>
@@ -153,19 +182,17 @@ export function TeamListingView(props: {
   return (
     <MgpPage hero={hero}>
       <Suspense fallback={null}><ListingLivePanel path={props.sharePath} title={props.titleText} /></Suspense>
-      {/* Several events: the Events list comes first, right under the navy card. */}
+      {/* Guest Play Events first, right under the navy card. */}
       {props.eventsList}
-      <DetailsWithImage
+      <DetailsGrid
+        compact={!!props.eventsList && !props.dates}
         items={[
           { label: "Dates", value: props.dates },
           { label: "Location", value: props.location },
           ageLevelItem(props.ageGroup, props.level),
           { label: "Positions needed", value: props.positions },
         ]}
-        image={props.image}
         originalPostUrl={props.originalPostUrl}
-        fallbackImage={DEFAULT_TEAM_LISTING_IMAGE}
-        alt={props.titleText}
       />
 
       <section className="py-6 space-y-5">

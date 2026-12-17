@@ -1,12 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import { useSearchParams } from "next/navigation";
 import { AGE_GROUPS, GENDERS, US_STATE_NAMES } from "@/lib/guest-community";
 
-const field = "w-full rounded-md border-2 border-gray-200 bg-white px-3.5 py-2.5 text-[16px] text-primary focus:outline-none focus:border-primary";
-const label = "block text-[15px] font-bold text-primary mb-1.5";
+const field = "w-full rounded-md border-2 border-gray-200 bg-white px-3 py-2 text-[15px] text-primary focus:outline-none focus:border-primary";
+const label = "block text-[13px] font-bold text-primary mb-1";
 
 const STATUS_TEXT: Record<string, string> = {
   confirmed: "Your alerts are confirmed.",
@@ -14,7 +14,50 @@ const STATUS_TEXT: Record<string, string> = {
   invalid: "That link didn't work. It may already have been used.",
 };
 
-/** "Get alerts for new listings near you". Sign-in is optional. */
+/** Compact multi-select for age groups and birth years: one dropdown with checkboxes. */
+function AgesPicker({ ages, setAges }: { ages: string[]; setAges: (a: string[]) => void }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener("mousedown", close);
+    return () => document.removeEventListener("mousedown", close);
+  }, [open]);
+  const toggle = (a: string) => setAges(ages.includes(a) ? ages.filter((x) => x !== a) : [...ages, a]);
+  const summary = ages.length === 0 ? "All ages" : ages.length <= 3 ? ages.join(", ") : `${ages.slice(0, 2).join(", ")} +${ages.length - 2}`;
+  const box = (list: readonly string[]) => (
+    <div className="grid grid-cols-4 gap-1">
+      {list.map((a) => (
+        <label key={a} className={`flex items-center justify-center rounded border px-1 py-1 text-[13px] font-bold cursor-pointer ${ages.includes(a) ? "border-primary bg-primary text-white" : "border-gray-200 text-primary hover:border-primary"}`}>
+          <input type="checkbox" className="sr-only" checked={ages.includes(a)} onChange={() => toggle(a)} />{a}
+        </label>
+      ))}
+    </div>
+  );
+  return (
+    <div ref={ref} className="relative">
+      <button type="button" id="alert-ages" aria-haspopup="true" aria-expanded={open} onClick={() => setOpen(!open)} className={`${field} flex items-center justify-between text-left`}>
+        <span className="truncate">{summary}</span>
+        <svg aria-hidden="true" className="w-4 h-4 shrink-0" viewBox="0 0 20 20" fill="currentColor"><path d="M5 7l5 6 5-6H5z" /></svg>
+      </button>
+      {open && (
+        <div className="absolute z-20 mt-1 w-[280px] max-w-[85vw] rounded-lg border border-gray-200 bg-white p-2.5 shadow-lg space-y-2">
+          <p className="text-[12px] font-bold text-muted">Age groups</p>
+          {box(AGE_GROUPS.filter((a) => a.startsWith("U")))}
+          <p className="text-[12px] font-bold text-muted">Birth years</p>
+          {box(AGE_GROUPS.filter((a) => !a.startsWith("U")))}
+          <div className="flex justify-between pt-1">
+            <button type="button" className="text-[13px] font-bold text-accent" onClick={() => setAges([])}>Clear (all ages)</button>
+            <button type="button" className="text-[13px] font-bold text-primary" onClick={() => setOpen(false)}>Done</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** "Get alerts for new listings near you". Sign-in is optional. One compact card. */
 export function AlertSignup({ defaultKind = "both", compact = false }: { defaultKind?: "team" | "player" | "both"; compact?: boolean }) {
   const { data: session } = useSession();
   const params = useSearchParams();
@@ -31,12 +74,6 @@ export function AlertSignup({ defaultKind = "both", compact = false }: { default
   const [error, setError] = useState("");
   const [open, setOpen] = useState(!compact);
 
-  const toggleAge = (a: string) => setAges((cur) => (cur.includes(a) ? cur.filter((x) => x !== a) : [...cur, a]));
-  const chip = (a: string) => (
-    <button key={a} type="button" aria-pressed={ages.includes(a)} onClick={() => toggleAge(a)}
-      className={`rounded-full border-2 px-3 py-1 text-sm font-bold ${ages.includes(a) ? "border-primary bg-primary text-white" : "border-gray-200 bg-white text-primary hover:border-primary"}`}>{a}</button>
-  );
-
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
@@ -51,16 +88,19 @@ export function AlertSignup({ defaultKind = "both", compact = false }: { default
   }
 
   return (
-    <section id="alerts" aria-labelledby="alerts-heading" className="scroll-mt-24 rounded-xl border border-gray-200 bg-[#F5F6F8] p-5 sm:p-7">
-      <h2 id="alerts-heading" className="text-xl sm:text-2xl font-bold text-primary">Get alerts for new listings near you</h2>
-      {status && STATUS_TEXT[status] && <p className="mt-2 text-[15px] font-bold text-primary">{STATUS_TEXT[status]}</p>}
+    <section id="alerts" aria-labelledby="alerts-heading" className="scroll-mt-24 rounded-xl border border-gray-200 bg-[#F5F6F8] px-4 py-3.5 sm:px-5 sm:py-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h2 id="alerts-heading" className="text-lg sm:text-xl font-bold text-primary">Get alerts for new listings near you</h2>
+        {!done && open && <p className="text-[13px] text-muted">We&apos;ll email you when new listings match. Confirm by email, unsubscribe any time.</p>}
+      </div>
+      {status && STATUS_TEXT[status] && <p className="mt-1 text-[14px] font-bold text-primary">{STATUS_TEXT[status]}</p>}
       {done ? (
-        <p className="mt-3 text-[16px] text-primary" role="status">You&apos;re signed up. Before we send any alerts, we&apos;ll email you a link to confirm.</p>
+        <p className="mt-2 text-[15px] text-primary" role="status">You&apos;re signed up. Before we send any alerts, we&apos;ll email you a link to confirm.</p>
       ) : !open ? (
-        <button type="button" onClick={() => setOpen(true)} className="mt-3 rounded-lg bg-primary px-5 py-2.5 text-[15px] font-bold text-white hover:bg-primary/90">Set up alerts</button>
+        <button type="button" onClick={() => setOpen(true)} className="mt-2 rounded-lg bg-primary px-4 py-2 text-[14px] font-bold text-white hover:bg-primary/90">Set up alerts</button>
       ) : (
-        <form onSubmit={submit} className="mt-4 space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <form onSubmit={submit} className="mt-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.4fr_1.2fr_1fr] gap-x-3 gap-y-2">
             <div>
               <label htmlFor="alert-email" className={label}>Email</label>
               <input id="alert-email" type="email" required={!session?.user?.email} value={email} onChange={(e) => setEmail(e.target.value)}
@@ -83,32 +123,29 @@ export function AlertSignup({ defaultKind = "both", compact = false }: { default
             </div>
             <div>
               <label htmlFor="alert-city" className={label}>City (optional)</label>
-              <input id="alert-city" value={city} onChange={(e) => setCity(e.target.value)} maxLength={80} className={field} placeholder="Leave empty for the whole state" />
+              <input id="alert-city" value={city} onChange={(e) => setCity(e.target.value)} maxLength={80} className={field} placeholder="Whole state" />
             </div>
-            <div>
-              <label htmlFor="alert-gender" className={label}>Gender</label>
-              <select id="alert-gender" value={gender} onChange={(e) => setGender(e.target.value)} className={field}>
-                <option value="">Any</option>
-                {GENDERS.map((g) => <option key={g}>{g}</option>)}
-              </select>
+            <div className="grid grid-cols-2 gap-x-3">
+              <div>
+                <label htmlFor="alert-gender" className={label}>Gender</label>
+                <select id="alert-gender" value={gender} onChange={(e) => setGender(e.target.value)} className={field}>
+                  <option value="">Any</option>
+                  {GENDERS.map((g) => <option key={g}>{g}</option>)}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="alert-ages" className={label}>Ages (all if none)</label>
+                <AgesPicker ages={ages} setAges={setAges} />
+              </div>
+            </div>
+            <div className="flex items-end">
+              <button type="submit" disabled={busy} className="w-full rounded-lg bg-accent px-5 py-[9px] text-[15px] font-bold text-white hover:bg-accent-hover disabled:opacity-60">
+                {busy ? "Saving..." : "Get alerts"}
+              </button>
             </div>
           </div>
-          <fieldset>
-            <legend className={label}>Age groups <span className="font-normal text-muted">(none selected = all)</span></legend>
-            <div className="flex flex-wrap gap-2">{AGE_GROUPS.filter((a) => a.startsWith("U")).map(chip)}</div>
-            <details className="mt-2">
-              <summary className="cursor-pointer text-sm font-bold text-primary">Birth years</summary>
-              <div className="mt-2 flex flex-wrap gap-2">{AGE_GROUPS.filter((a) => !a.startsWith("U")).map(chip)}</div>
-            </details>
-          </fieldset>
           <input type="text" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} className="hidden" aria-hidden="true" />
-          {error && <p className="text-sm font-bold text-accent" role="alert">{error}</p>}
-          <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-            <button type="submit" disabled={busy} className="rounded-lg bg-accent px-6 py-3 text-[16px] font-bold text-white hover:bg-accent-hover disabled:opacity-60">
-              {busy ? "Saving..." : "Get alerts"}
-            </button>
-            <p className="text-sm text-muted">We&apos;ll ask you to confirm by email first. Unsubscribe any time.</p>
-          </div>
+          {error && <p className="mt-2 text-sm font-bold text-accent" role="alert">{error}</p>}
         </form>
       )}
     </section>

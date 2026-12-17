@@ -21,6 +21,10 @@ export interface BoardItem {
   region: string;
   position: string;
   sortKey: string;
+  /** For /browse: posted time (newest first in "All") and the event's dates (YYYY-MM-DD, may be empty). */
+  createdAt?: string;
+  startDate?: string;
+  endDate?: string;
 }
 
 function FilterSelect({ label, value, onChange, options }: { label: string; value: string; onChange: (v: string) => void; options: string[] }) {

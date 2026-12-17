@@ -1305,7 +1305,7 @@ export async function createGuestListing(data: Record<string, string>, userId: s
   const sm = buildSocialMedia(data);
   const pf = profileFields(data);
   await sql`INSERT INTO guest_opportunities (id, slug, team_name, city, country, state, level, age_group, gender, dates, tournament, positions_needed, contact_email, description, phone, social_media, logo, image_url, team_photo, image_position, hero_image_position, photos, video_url, sponsors, featured, user_id, status) VALUES (${id}, ${slug}, ${data.teamName}, ${data.city}, ${data.country || 'United States'}, ${data.state}, ${data.level}, ${data.ageGroup}, ${data.gender}, ${data.dates}, ${data.tournament}, ${data.positionsNeeded}, ${data.contactEmail}, ${data.description || null}, ${data.phone || null}, ${sm}, ${data.logo || null}, ${data.imageUrl || null}, ${pf.teamPhoto}, ${pf.imagePosition}, ${pf.heroImagePosition}, ${pf.photos}, ${pf.videoUrl}, ${pf.sponsors}, false, ${userId}, 'approved')`;
-  await applyCommunityFields("guest", id, data);
+  await applyCommunityFields("guest", id, { ...data, __created: "1" });
   return slug;
 }
 
@@ -2000,7 +2000,7 @@ export async function getListingData(type: string, id: string, userId: string): 
     case "guest":
       rows = await sql`SELECT * FROM guest_opportunities WHERE id = ${id} AND user_id = ${userId} LIMIT 1`;
       if (!rows[0]) return null;
-      return mapGuestToForm(rows[0]);
+      return guestFormWithEvents(rows[0]);
     case "tournament":
       rows = await sql`SELECT * FROM tournaments WHERE id = ${id} AND user_id = ${userId} LIMIT 1`;
       if (!rows[0]) return null;
@@ -2123,7 +2123,7 @@ export async function getListingDataAdmin(type: string, id: string): Promise<Rec
     case "consultant": return mapConsultantToForm(rows[0]);
     case "recruiter": return mapRecruiterToForm(rows[0]);
     case "camp": return mapCampToForm(rows[0]);
-    case "guest": return mapGuestToForm(rows[0]);
+    case "guest": return guestFormWithEvents(rows[0]);
     case "tournament": return mapTournamentToForm(rows[0]);
     case "futsal": return mapFutsalToForm(rows[0]);
     case "scrimmage": return mapScrimmageToForm(rows[0]);
@@ -2240,6 +2240,13 @@ function mapTryoutToForm(r: Record<string, unknown>): Record<string, string> {
 function mapSpecialEventToForm(r: Record<string, unknown>): Record<string, string> {
   const sm = parseSocial(r.social_media);
   return { slug: s(r.slug), name: s(r.name), organizerName: s(r.organizer_name), clubName: s(r.club_name), city: s(r.city), country: s(r.country) || "United States", state: s(r.state), eventType: s(r.event_type), ageGroup: s(r.age_group), gender: s(r.gender), dates: s(r.dates), time: s(r.time), location: s(r.location), cost: s(r.cost), description: s(r.description), registrationUrl: s(r.registration_url), website: s(r.website), email: s(r.email), phone: s(r.phone), facebook: sm.facebook, instagram: sm.instagram, youtube: sm.youtube, logo: s(r.logo), imageUrl: s(r.image_url), ...profileFormFields(r) };
+}
+/** Guest listing form data plus its Events rows (JSON), one row built from the columns for older listings. */
+async function guestFormWithEvents(r: Record<string, unknown>): Promise<Record<string, string>> {
+  const form = mapGuestToForm(r);
+  const { getListingEvents } = await import("./guest-events");
+  const events = await getListingEvents(mapGuest(r)).catch(() => []);
+  return { ...form, events: JSON.stringify(events) };
 }
 function mapGuestToForm(r: Record<string, unknown>): Record<string, string> {
   const sm = parseSocial(r.social_media);
@@ -3712,6 +3719,10 @@ async function applyCommunityFields(type: string, id: string, data: Record<strin
     if (type === "guest" && "originalPostUrl" in data) {
       const url = checkOptionalHttpUrl(data.originalPostUrl);
       await sql`UPDATE guest_opportunities SET original_post_url = ${url.ok ? url.value : null} WHERE id = ${id}`;
+    }
+    if (type === "guest" && data.events) {
+      const { saveListingEvents } = await import("./guest-events");
+      await saveListingEvents(id, JSON.parse(data.events), { created: data.__created === "1" });
     }
     if (type === "player" && "contactAvailable" in data) {
       await sql`UPDATE player_profiles SET contact_available = ${data.contactAvailable !== "false"} WHERE id = ${id}`;
