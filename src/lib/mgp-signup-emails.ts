@@ -56,7 +56,6 @@ export function mgpShareListingHtml(first: string, listingUrl: string) {
       <tr><td style="padding:36px 40px 32px;font-size:16px;line-height:1.7;color:#374151;">
         <p style="margin:0 0 18px;">One favor: please share your listing in the guest player group. It helps people find you, and it gets more teams to sign up.</p>
         <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>${btn(listingUrl, "View your listing", "#F97316")}<td style="width:10px;"></td>${btn(MGP_GROUP_URL, "Go to the group", "#2563eb")}</tr></table>
-        <p style="margin:22px 0 0;">Thanks!<br/>Neil</p>
       </td></tr>
       <tr><td style="background-color:#f8fafc;padding:18px 40px;text-align:center;border-top:1px solid #e2e8f0;">
         <p style="margin:0;font-size:12px;color:#94a3b8;">&copy; ${new Date().getFullYear()} MyGuestPlayers</p>

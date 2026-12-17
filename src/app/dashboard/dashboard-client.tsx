@@ -87,6 +87,7 @@ function goToNext() {
 }
 
 function AuthForm() {
+  const isMgp = useIsMgpHost();
   const [mode, setMode] = useState<"login" | "signup" | "forgot">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -246,8 +247,8 @@ function AuthForm() {
         </p>
       </div>
 
-      {/* What you can do */}
-      <div className="bg-surface rounded-2xl p-6 md:p-8">
+      {/* What you can do: Soccer Near Me only (Neil 2026-12-17) */}
+      {!isMgp && <div className="bg-surface rounded-2xl p-6 md:p-8">
         <h3 className="font-[family-name:var(--font-display)] font-bold mb-4">With a free account you can:</h3>
         <div className="space-y-3 text-sm text-muted">
           {[
@@ -263,7 +264,7 @@ function AuthForm() {
             </div>
           ))}
         </div>
-      </div>
+      </div>}
     </div>
   );
 }
