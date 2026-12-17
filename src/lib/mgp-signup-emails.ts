@@ -81,3 +81,34 @@ export async function sendMgpSignupEmails(user: { name: string; email: string })
     }),
   ]).then((r) => r.forEach((x) => { if (x.status === "rejected") console.error("MGP signup email failed:", x.reason); }));
 }
+
+/** After a tryout is created on Soccer Near Me: it is shared on myguestplayers.com/tryouts too (approved by Neil 2026-12-17). */
+export function tryoutOnMgpHtml(first: string, tryoutName: string) {
+  return `
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f0f4f8;margin:0;">
+  <tr><td style="padding:32px 16px;">
+    <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" align="center" style="max-width:600px;width:100%;background-color:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.08);font-family:Arial,Helvetica,sans-serif;">
+      <tr><td bgcolor="#1e3a8a" style="background-color:#1e3a8a;background-image:linear-gradient(135deg,#1e3a8a 0%,#2563eb 100%);padding:32px 40px;border-bottom:5px solid #F97316;">
+        <p style="margin:0 0 6px;font-size:12px;font-weight:700;color:#bfdbfe;letter-spacing:2px;text-transform:uppercase;">MyGuestPlayers</p>
+        <h1 style="margin:0;font-size:26px;font-weight:800;color:#ffffff;line-height:1.25;">Your tryout is on MyGuestPlayers too!</h1>
+      </td></tr>
+      <tr><td style="padding:36px 40px 32px;font-size:16px;line-height:1.7;color:#374151;">
+        <p style="margin:0 0 14px;">Hi ${esc(first)},</p>
+        <p style="margin:0 0 18px;">Your tryout <b>${esc(tryoutName)}</b> is live on Soccer Near Me. It's also shared on MyGuestPlayers, our guest player site, where soccer families look for teams.</p>
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#F97316" style="background:#F97316;border-radius:28px;"><a href="https://myguestplayers.com/tryouts" target="_blank" style="display:inline-block;padding:12px 26px;color:#ffffff;font-size:15px;font-weight:800;text-decoration:none;border-radius:28px;">See it on MyGuestPlayers</a></td></tr></table>
+      </td></tr>
+      <tr><td style="background-color:#f8fafc;padding:18px 40px;text-align:center;border-top:1px solid #e2e8f0;">
+        <p style="margin:0;font-size:12px;color:#94a3b8;">&copy; ${new Date().getFullYear()} MyGuestPlayers</p>
+      </td></tr>
+    </table>
+  </td></tr>
+</table>`;
+}
+
+export async function sendTryoutOnMgpEmail(user: { name?: string | null; email?: string | null }, tryoutName: string) {
+  if (!resend || !user.email) return;
+  const first = (user.name || "").trim().split(/\s+/)[0] || "there";
+  try {
+    await resend.emails.send({ from: FROM, to: [user.email], bcc: [NOTIFY_EMAIL], replyTo: NOTIFY_EMAIL, subject: "Your tryout is on MyGuestPlayers too", html: tryoutOnMgpHtml(first, tryoutName) });
+  } catch (e) { console.error("tryout MGP email failed", e); }
+}

@@ -23,6 +23,7 @@ import { notifyNewListing } from "@/lib/notifications";
 import { sendWelcomeForNewListing } from "@/lib/listing-welcome";
 import { getListingPath } from "@/lib/utils";
 import {
+import { sendTryoutOnMgpEmail } from "@/lib/mgp-signup-emails";
   getListingsByUserId,
   getListingData,
   getListingDataAdmin,
@@ -278,6 +279,8 @@ export async function POST(req: Request) {
     notifyNewListing(type, data, slug).catch(() => {});
     // The owner's welcome goes out on its own now; awaited so the function is not frozen before it sends.
     await sendWelcomeForNewListing(type, slug);
+    // Tryouts also show on myguestplayers.com/tryouts: tell the owner (Neil 2026-12-17).
+    if (type === "tryout") await sendTryoutOnMgpEmail(session.user, String(data.name || "Your tryout"));
 
     return NextResponse.json({ success: true, slug });
   } catch (err) {
