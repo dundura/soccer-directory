@@ -47,7 +47,15 @@ function parse(file: string): MgpArticle {
     return `<h${lvl} id="${slugify(named ? named[1] : inner)}">${inner}</h${lvl}>`;
   });
   // Tables scroll sideways on narrow phones instead of squeezing.
-  html = html.replace(/<table>/g, '<div class="mgp-table-wrap"><table>').replace(/<\/table>/g, "</table></div>");
+  // On phones each table row becomes a small card, so every cell carries its column name.
+  html = html.replace(/<table>([\s\S]*?)<\/table>/g, (_m, inner: string) => {
+    const heads = [...(inner.match(/<thead>[\s\S]*?<\/thead>/)?.[0] ?? "").matchAll(/<th[^>]*>([\s\S]*?)<\/th>/g)].map((h) => h[1].replace(/<[^>]+>/g, "").replace(/"/g, "&quot;").trim());
+    const body = inner.replace(/<tr>([\s\S]*?)<\/tr>/g, (_r, row: string) => {
+      let i = 0;
+      return "<tr>" + row.replace(/<td([^>]*)>/g, (_t, attrs: string) => `<td${attrs} data-label="${heads[i++] ?? ""}">`) + "</tr>";
+    });
+    return `<div class="mgp-table-wrap"><table>${body}</table></div>`;
+  });
   // Outside links open in a new tab; links between our own pages stay in the tab.
   html = html.replace(/<a href="(https?:\/\/[^"]+)"/g, '<a href="$1" target="_blank" rel="noopener"');
   // GFM task list: a printable checklist, not clickable boxes.

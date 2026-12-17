@@ -76,3 +76,12 @@ h1, h2, h3, h4, h5, h6 {
 .mgp-article h2[id], .mgp-article h3[id] { scroll-margin-top: 90px; }
 .mgp-article .mgp-callout { background: #EAF1F8; border-left: 5px solid #DC373E; border-radius: 12px; padding: 20px 22px 4px; margin: 10px 0 24px; }
 .mgp-article .mgp-callout ul { margin-bottom: 14px; }
+@media (max-width: 640px) {
+  .mgp-article .mgp-table-wrap { overflow: visible; }
+  .mgp-article .mgp-table-wrap table { min-width: 0; width: 100%; border: 0; }
+  .mgp-article .mgp-table-wrap thead { display: none; }
+  .mgp-article .mgp-table-wrap tr { display: block; background: #fff; border: 1px solid #dbe3ec; border-left: 4px solid #0F3154; border-radius: 10px; padding: 10px 14px; margin-bottom: 10px; }
+  .mgp-article .mgp-table-wrap td { display: block; border: 0; padding: 3px 0; text-align: left; }
+  .mgp-article .mgp-table-wrap td::before { content: attr(data-label); display: block; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #DC373E; }
+  .mgp-article .mgp-table-wrap td[data-label=""]::before { display: none; }
+}
