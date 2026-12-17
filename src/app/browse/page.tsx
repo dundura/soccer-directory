@@ -15,8 +15,7 @@ export default async function BrowsePage() {
   const latest = [...items].sort((a, b) => ((a.createdAt || "") < (b.createdAt || "") ? 1 : -1)).slice(0, 8);
   return (
     <MgpPage width="wide">
-      <h1 className="text-3xl sm:text-[42px] font-extrabold tracking-tight text-primary">Search</h1>
-      <p className="mt-1 mb-5 text-lg text-primary">Teams needing guest players and players looking for a team.</p>
+      <h1 className="text-3xl sm:text-[42px] font-extrabold tracking-tight text-primary mb-5">Search</h1>
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px] max-w-[1240px]">
         <div className="min-w-0">
           <Suspense>
