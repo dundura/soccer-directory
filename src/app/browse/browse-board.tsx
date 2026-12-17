@@ -114,8 +114,11 @@ export function BrowseBoard({ items }: { items: BoardItem[] }) {
         <ul className="mt-2">
           {shown.map((item) => (
             <li key={item.id} className="border-b border-gray-200 flex items-center gap-2">
-              <a href={item.href} className="group flex flex-1 min-w-0 items-center justify-between gap-4 py-4 pl-0.5 pr-2">
-                <span className="min-w-0">
+              <a href={item.href} className="group flex flex-1 min-w-0 items-center gap-4 py-4 pl-0.5 pr-2">
+                {/* Same logo area as the home cards: their logo/photo, else the MyGuestPlayers mark. */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={item.image || "/myguestplayers-assets/brand/ring-mark.png"} alt="" width={64} height={64} loading="lazy" className="w-16 h-16 shrink-0 rounded-xl border border-gray-200 bg-white object-contain p-1" />
+                <span className="min-w-0 flex-1">
                   {tab === "all" && (
                     <span className={`mb-1 inline-block rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white ${item.kind === "team" ? "bg-primary" : "bg-accent"}`}>
                       {item.kind === "team" ? "Team" : "Player"}
