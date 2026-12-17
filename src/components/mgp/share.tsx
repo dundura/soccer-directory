@@ -35,26 +35,21 @@ export function ShareOptions({ path, title }: { path: string; title: string }) {
 }
 
 /** Small "Share" button for the listing header; opens the share options. */
-export function ShareButton({ path, title, tone = "light" }: { path: string; title: string; tone?: "light" | "dark" }) {
-  const [open, setOpen] = useState(false);
+// Just "Copy link" (Neil 2026-12-17): the share menu was more than people need.
+export function ShareButton({ path, tone = "light" }: { path: string; title?: string; tone?: "light" | "dark" }) {
+  const [copied, setCopied] = useState(false);
+  async function copy() {
+    const url = `${window.location.origin}${path}`;
+    try { await navigator.clipboard.writeText(url); } catch { window.prompt("Copy this link:", url); return; }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  }
   return (
-    <div className="relative">
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        aria-expanded={open}
-        className={`inline-flex items-center gap-1.5 text-[15px] font-bold hover:underline ${tone === "light" ? "text-white/80 hover:text-white" : "text-primary"}`}
-      >
-        <svg aria-hidden="true" viewBox="0 0 20 20" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2}><path d="M10 13V3m0 0L6.5 6.5M10 3l3.5 3.5M4 11v5h12v-5" strokeLinecap="round" strokeLinejoin="round" /></svg>
-        Share
-      </button>
-      {open && (
-        <div className="absolute right-0 z-20 mt-2 w-[min(92vw,360px)] rounded-xl border border-gray-200 bg-white p-4 shadow-lg">
-          <p className="mb-3 text-[15px] font-bold text-primary">Share this listing</p>
-          <ShareOptions path={path} title={title} />
-        </div>
-      )}
-    </div>
+    <button type="button" onClick={copy}
+      className={`inline-flex items-center gap-1.5 text-[15px] font-bold hover:underline ${tone === "light" ? "text-white/80 hover:text-white" : "text-primary"}`}>
+      <svg aria-hidden="true" viewBox="0 0 20 20" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2}><path d="M8 12l4-4M7 9l-2 2a3 3 0 004 4l2-2M13 11l2-2a3 3 0 00-4-4L9 7" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      <span aria-live="polite">{copied ? "Link copied" : "Copy link"}</span>
+    </button>
   );
 }
 
