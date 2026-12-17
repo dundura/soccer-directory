@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { FollowButton } from "@/components/mgp/follow-button";
 import { AGE_GROUPS, GENDERS, POSITIONS, matchesPosition } from "@/lib/guest-community";
 
 export interface BoardItem {
@@ -78,7 +77,6 @@ function Column({ heading, items, emptyText }: { heading: string; items: BoardIt
                 </span>
                 <svg aria-hidden="true" className="w-5 h-5 shrink-0 text-accent" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={3}><path d="M7 4l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" /></svg>
               </a>
-              {item.follow && <FollowButton size="sm" listingId={item.follow.listingId} clubName={item.follow.name} signedOutHref={item.follow.href} />}
             </li>
           ))}
         </ul>

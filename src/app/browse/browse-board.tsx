@@ -5,12 +5,11 @@
 import { useMemo } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AGE_GROUPS, GENDERS } from "@/lib/guest-community";
-import { FollowButton } from "@/components/mgp/follow-button";
 import type { BoardItem } from "@/app/guest-play/board";
 
 export const BROWSE_TABS = [
-  { id: "teams", label: "Teams needing players" },
-  { id: "players", label: "Players looking for teams" },
+  { id: "teams", label: "Teams" },
+  { id: "players", label: "Players" },
   { id: "all", label: "All" },
 ] as const;
 type Tab = (typeof BROWSE_TABS)[number]["id"];
@@ -98,8 +97,7 @@ export function BrowseBoard({ items }: { items: BoardItem[] }) {
       </div>
 
       <p className="mt-4 text-[15px] text-muted" aria-live="polite">
-        {shown.length === 1 ? "1 listing" : `${shown.length} listings`}
-        {filtering && <> · <button type="button" className="font-bold text-accent hover:underline" onClick={() => set({ state: "", age: "", gender: "", from: "", to: "" })}>Clear filters</button></>}
+        {filtering && <><button type="button" className="font-bold text-accent hover:underline" onClick={() => set({ state: "", age: "", gender: "", from: "", to: "" })}>Clear filters</button></>}
       </p>
 
       {shown.length === 0 ? (
@@ -123,7 +121,6 @@ export function BrowseBoard({ items }: { items: BoardItem[] }) {
                 </span>
                 <svg aria-hidden="true" className="w-5 h-5 shrink-0 text-accent" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={3}><path d="M7 4l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" /></svg>
               </a>
-              {item.follow && <FollowButton size="sm" listingId={item.follow.listingId} clubName={item.follow.name} signedOutHref={item.follow.href} />}
             </li>
           ))}
         </ul>
