@@ -21,6 +21,8 @@ export interface BoardItem {
   region: string;
   position: string;
   sortKey: string;
+  /** Featured by admin (listing Feature button / pinned post): shown first on the home page. */
+  featured?: boolean;
   /** For /browse: posted time (newest first in "All") and the event's dates (YYYY-MM-DD, may be empty). */
   createdAt?: string;
   startDate?: string;

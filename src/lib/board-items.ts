@@ -5,7 +5,7 @@ import { locationRegion, normalizeState } from "@/lib/guest-community";
 import { eventAgeGender, eventLocation, getEventsByListing, openEvents } from "@/lib/guest-events";
 import { hasEnded, parseEndDate } from "@/lib/listing-dates";
 import { metaLine } from "@/components/mgp/mgp-ui";
-import { PLAYER_SEEKING_TEAM, TEAM_SEEKING_PLAYERS, type GuestOpportunity, type GuestPost } from "@/lib/types";
+import { PLAYER_SEEKING_TEAM, TEAM_SEEKING_PLAYERS, type GuestOpportunity, type GuestPost, type PlayerProfile } from "@/lib/types";
 import type { BoardItem } from "@/app/guest-play/board";
 
 function shortDate(iso: string): string {
@@ -19,7 +19,7 @@ function ageGender(age?: string, gender?: string): string {
 
 const iso = (d: Date | null) => (d ? d.toISOString().slice(0, 10) : "");
 
-export async function buildBoardItems(all: GuestOpportunity[], allPosts: GuestPost[]): Promise<BoardItem[]> {
+export async function buildBoardItems(all: GuestOpportunity[], allPosts: GuestPost[], players: PlayerProfile[] = []): Promise<BoardItem[]> {
   // One card per OPEN event; ended and filled events (and Filled listings) leave the board.
   const eventsByListing = await getEventsByListing(all);
   const posts = allPosts.filter((p) => !p.filledAt && !hasEnded({ endsAt: p.endsAt, dates: p.eventDates }));
@@ -44,6 +44,7 @@ export async function buildBoardItems(all: GuestOpportunity[], allPosts: GuestPo
         location: [ev.city || (ev.state ? "" : opp.city), state, opp.country].filter(Boolean).join(", "),
         region: normalizeState(state) || state || "",
         position: ev.positions || "",
+        featured: !!opp.featured,
         sortKey: (opp.featured ? "1" : "0") + (opp.createdAt ? new Date(opp.createdAt).toISOString() : "") + String(99 - open.indexOf(ev)).padStart(2, "0"),
         follow: { listingId: opp.id, name: opp.teamName, href: `/guest-play/${opp.slug}#follow` },
         createdAt: opp.createdAt ? new Date(opp.createdAt).toISOString() : "",
@@ -69,11 +70,44 @@ export async function buildBoardItems(all: GuestOpportunity[], allPosts: GuestPo
       location: post.location || "",
       region: locationRegion(post.location),
       position: post.position || "",
+      featured: !!post.isPinned,
       sortKey: (post.isPinned ? "1" : "0") + new Date(post.createdAt).toISOString(),
       createdAt: new Date(post.createdAt).toISOString(),
       endDate: post.endsAt ? String(post.endsAt).slice(0, 10) : iso(parseEndDate(post.eventDates)),
     });
   }
+  // Guest Player Listings (player profiles open to guest play) are players on the board too (Neil 2026-12-17).
+  for (const pl of players) {
+    if (!pl.availableForGuestPlay) continue;
+    const loc = [pl.city, pl.state].filter(Boolean).join(", ");
+    const created = pl.createdAt ? new Date(pl.createdAt).toISOString() : "";
+    items.push({
+      id: `player-${pl.id}`,
+      kind: "player",
+      href: `/players/${pl.slug}`,
+      title: pl.playerName,
+      meta: metaLine([ageGender(pl.birthYear, pl.gender), [pl.position, pl.secondaryPosition].filter(Boolean).join(" / "), pl.league, loc]),
+      ageGroup: pl.birthYear || "",
+      gender: pl.gender || "",
+      location: loc,
+      region: locationRegion(loc),
+      position: pl.position || "",
+      featured: !!pl.featured,
+      sortKey: (pl.featured ? "1" : "0") + created,
+      createdAt: created,
+    });
+  }
   items.sort((a, b) => (a.sortKey < b.sortKey ? 1 : -1));
   return items;
+}
+
+/** The home page shows three of each kind: featured first, then a daily-changing random pick of the rest (Neil 2026-12-17). */
+export function homePicks(items: BoardItem[], per = 3, day = new Date().toISOString().slice(0, 10)): BoardItem[] {
+  const hash = (t: string) => { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+  const shuffle = (arr: BoardItem[]) => [...arr].sort((a, b) => hash(day + a.id) - hash(day + b.id));
+  const pick = (kind: "team" | "player") => {
+    const all = items.filter((i) => i.kind === kind);
+    return [...shuffle(all.filter((i) => i.featured)), ...shuffle(all.filter((i) => !i.featured))].slice(0, per);
+  };
+  return [...pick("team"), ...pick("player")];
 }

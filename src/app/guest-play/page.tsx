@@ -2,9 +2,9 @@ import { pageMeta } from "@/lib/og";
 import { getFilledThisMonth } from "@/lib/mgp-engagement";
 import { AlertSignup } from "@/components/mgp/alert-signup";
 import { Suspense } from "react";
-import { getGuestOpportunities, getGuestPosts } from "@/lib/db";
+import { getGuestOpportunities, getGuestPosts, getPlayerProfiles } from "@/lib/db";
 import { MgpPage } from "@/components/mgp/mgp-ui";
-import { buildBoardItems } from "@/lib/board-items";
+import { buildBoardItems, homePicks } from "@/lib/board-items";
 import { CommunityBoard } from "./board";
 
 export const revalidate = 60; // new, filled or deleted listings and Quick Posts show within a minute
@@ -12,12 +12,13 @@ export const revalidate = 60; // new, filled or deleted listings and Quick Posts
 export const metadata = pageMeta("/guest-play", "Guest Player Opportunities | Soccer Near Me", "Find a team or find a guest player. Guest player spots for youth tournaments, showcases and trips.");
 
 export default async function GuestPlayPage() {
-  const [all, allPosts, filledThisMonth] = await Promise.all([
+  const [all, allPosts, filledThisMonth, players] = await Promise.all([
     getGuestOpportunities(),
     getGuestPosts().catch(() => []),
     getFilledThisMonth(),
+    getPlayerProfiles().catch(() => []),
   ]);
-  const items = await buildBoardItems(all, allPosts);
+  const items = homePicks(await buildBoardItems(all, allPosts, players));
 
   return (
     <MgpPage width="wide">
