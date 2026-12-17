@@ -117,5 +117,5 @@ export function homePicks(items: BoardItem[], per = 3, day = new Date().toISOStr
     const all = items.filter((i) => i.kind === kind);
     return [...shuffle(all.filter((i) => i.featured)), ...shuffle(all.filter((i) => !i.featured))].slice(0, per);
   };
-  return [...pick("team"), ...pick("player")];
+  return [...pick("team"), ...pick("player")].map((i) => ({ ...i, blurb: undefined })); // home: title and sub line only (Neil 2026-12-17)
 }
