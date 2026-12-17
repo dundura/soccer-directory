@@ -113,15 +113,15 @@ export default async function GuestPostDetailPage({ params }: Props) {
               {post.addedByAdmin ? "Added by MyGuestPlayers with the poster's permission" : isPlayerPost ? [post.ageGroup, post.gender === "Boys" ? "Male" : post.gender === "Girls" ? "Female" : post.gender, post.position].filter(Boolean).join(" ") : `Posted by ${post.userName} · ${new Date(post.createdAt).toLocaleDateString()}`}
             </p>
           </div>
-          {/* Ended or filled: the Contact button stays, greyed out. */}
-          <div className="shrink-0">
+          {/* Ended or filled: the Contact button stays, greyed out. Players: Contact sits under the details. */}
+          {!isPlayerPost && <div className="shrink-0">
             <MgpButton href={`/contact/guestpost/${slug}`} disabled={contactBlocked || (isListing && !!status)}
               disabledLabel={isListing && status ? (isPlayerPost ? "Not looking right now" : status === "filled" ? "This listing is filled" : "This listing has ended") : "This player is not accepting messages right now"}>
               Contact
             </MgpButton>
             {isListing && status ? <p className="mt-1.5 text-sm text-white/80 sm:text-right">{isPlayerPost ? "Not looking right now" : status === "filled" ? "Filled" : "This listing has ended"}</p>
               : contactBlocked && <p className="mt-1.5 text-sm text-white/80 sm:text-right">Not accepting messages right now</p>}
-          </div>
+          </div>}
         </div>
       </MgpHero>
     }>
@@ -133,13 +133,16 @@ export default async function GuestPostDetailPage({ params }: Props) {
             { label: "Event", value: post.eventName },
             { label: "Dates", value: post.eventDates },
             { label: "Location", value: metaLine([post.location]) },
-            { label: "Age group", value: metaLine([ageGender(post.ageGroup, post.gender)]) },
+            { label: isPlayerPost ? "Birth year" : "Age group", value: metaLine([ageGender(post.ageGroup, isPlayerPost ? (post.gender === "Boys" ? "Male" : post.gender === "Girls" ? "Female" : post.gender) : post.gender)]) },
             { label: "Playing level", value: post.level },
           ]}
           image={post.photos?.[0]}
           originalPostUrl={post.originalPostUrl}
           fallbackImage={DEFAULT_PLAYER_LISTING_IMAGE}
           alt={post.title}
+          action={isPlayerPost ? (
+            <MgpButton href={`/contact/guestpost/${slug}`} disabled={contactBlocked || !!status} disabledLabel={status ? "Not looking right now" : "Not accepting messages right now"}>Contact</MgpButton>
+          ) : undefined}
         />
       )}
 

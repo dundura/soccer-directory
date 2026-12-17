@@ -50,7 +50,8 @@ export type DetailItem = { label: string; value?: string | null };
 
 /** Details on the left, the listing's image (or the standard image) on the right.
  *  Stacks details first, then the image, on mobile. Empty / "None" values are not shown. */
-export function DetailsWithImage({ items, image, fallbackImage, alt, originalPostUrl }: { items: DetailItem[]; image?: string | null; fallbackImage: string; alt: string; originalPostUrl?: string | null }) {
+/** action: shown under the details (player posts put Contact here). */
+export function DetailsWithImage({ items, image, fallbackImage, alt, originalPostUrl, action }: { items: DetailItem[]; image?: string | null; fallbackImage: string; alt: string; originalPostUrl?: string | null; action?: ReactNode }) {
   const shown = items
     .map((i) => ({ label: i.label, value: displayValue(i.value) }))
     .filter((i): i is { label: string; value: string } => !!i.value);
@@ -71,6 +72,7 @@ export function DetailsWithImage({ items, image, fallbackImage, alt, originalPos
           </div>
         )}
       </dl>
+      {action && <div className="mt-4">{action}</div>}
       <div className="overflow-hidden rounded-xl bg-gray-100">
         <img src={src} alt={image ? alt : ""} className="w-full aspect-[4/3] object-cover" />
       </div>
