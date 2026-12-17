@@ -30,12 +30,14 @@ export function ClosedNotice({ status }: { status: "filled" | "ended" }) {
 }
 
 /** Real numbers only; nothing is shown when the count is 0. */
-export function HeroFacts({ requestCount, addedByAdmin }: { requestCount?: number; addedByAdmin?: boolean }) {
+export function HeroFacts({ requestCount, addedByAdmin, followerCount }: { requestCount?: number; addedByAdmin?: boolean; followerCount?: number }) {
   const n = requestCount || 0;
-  if (!n && !addedByAdmin) return null;
+  const f = followerCount || 0;
+  if (!n && !addedByAdmin && !f) return null;
   return (
     <div className="mt-2 space-y-0.5 text-[15px] text-white/80">
       {n > 0 && <p>{n === 1 ? "1 player has requested to play" : `${n} players have requested to play`}</p>}
+      {f > 0 && <p>{f === 1 ? "1 family follows this club" : `${f} families follow this club`}</p>}
       {addedByAdmin && <p>Added by MyGuestPlayers with the poster&apos;s permission</p>}
     </div>
   );
@@ -76,6 +78,13 @@ export function DetailsWithImage({ items, image, fallbackImage, alt, originalPos
   );
 }
 
+/** One details entry for age group and level: "Age | Level" = "U11 Girls | Club Travel", or just the one given. */
+export function ageLevelItem(age?: string | null, level?: string | null): DetailItem {
+  const a = displayValue(age), l = displayValue(level);
+  if (a && l) return { label: "Age | Level", value: `${a} | ${l}` };
+  return a ? { label: "Age", value: a } : { label: "Level", value: l };
+}
+
 export function TeamListingView(props: {
   eyebrow?: string;
   title: ReactNode;
@@ -104,6 +113,12 @@ export function TeamListingView(props: {
   /** Number of Request to play messages sent (hidden when 0). */
   requestCount?: number;
   addedByAdmin?: boolean;
+  /** Followers of this team/club (hidden when 0). */
+  followerCount?: number;
+  /** "Notify me of future events" (navy card, next to Request to play). */
+  follow?: ReactNode;
+  /** Events list (listings with two or more open events), shown under the details. */
+  eventsList?: ReactNode;
   /** Extra sections below the request form. */
   children?: ReactNode;
 }) {
@@ -123,11 +138,12 @@ export function TeamListingView(props: {
           {props.status && <StatusPill status={props.status} />}
           {props.title}
           {props.subtitle && <p className="text-lg sm:text-[21px] text-white/80 mt-1.5">{props.subtitle}</p>}
-          <HeroFacts requestCount={props.requestCount} addedByAdmin={props.addedByAdmin} />
+          <HeroFacts requestCount={props.requestCount} addedByAdmin={props.addedByAdmin} followerCount={props.followerCount} />
         </div>
-        {open && (
-          <div className="shrink-0">
-            <MgpButton href="#request-spot">Request to play</MgpButton>
+        {(open || props.follow) && (
+          <div className="shrink-0 flex flex-col sm:items-end gap-3">
+            {open && <MgpButton href="#request-spot">Request to play</MgpButton>}
+            {props.follow}
           </div>
         )}
       </div>
@@ -141,8 +157,7 @@ export function TeamListingView(props: {
         items={[
           { label: "Dates", value: props.dates },
           { label: "Location", value: props.location },
-          { label: "Age group", value: props.ageGroup },
-          { label: "Playing level", value: props.level },
+          ageLevelItem(props.ageGroup, props.level),
           { label: "Positions needed", value: props.positions },
         ]}
         image={props.image}
@@ -150,6 +165,7 @@ export function TeamListingView(props: {
         fallbackImage={DEFAULT_TEAM_LISTING_IMAGE}
         alt={props.titleText}
       />
+      {props.eventsList}
 
       <section className="py-6 space-y-5">
         {props.description && (

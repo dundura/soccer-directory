@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { FollowButton } from "@/components/mgp/follow-button";
 import { AGE_GROUPS, GENDERS, POSITIONS, matchesPosition } from "@/lib/guest-community";
 
 export interface BoardItem {
@@ -11,7 +12,11 @@ export interface BoardItem {
   title: string;
   meta: string;
   ageGroup: string;
+  /** Several age groups / birth years (one event can have more than one). */
+  ageGroups?: string[];
   gender: string;
+  /** Team/club listing this card belongs to: shows a small Follow button. */
+  follow?: { listingId: string; name: string; href: string };
   location: string;
   region: string;
   position: string;
@@ -51,14 +56,15 @@ function Column({ heading, items, emptyText }: { heading: string; items: BoardIt
       ) : (
         <ul className="mt-4">
           {items.map((item) => (
-            <li key={item.id} className="border-b border-gray-200">
-              <a href={item.href} className="group flex items-center justify-between gap-4 py-4 pl-0.5 pr-2">
+            <li key={item.id} className="border-b border-gray-200 flex items-center gap-2">
+              <a href={item.href} className="group flex flex-1 min-w-0 items-center justify-between gap-4 py-4 pl-0.5 pr-2">
                 <span className="min-w-0">
                   <span className="block text-lg sm:text-[21px] font-bold leading-snug text-primary group-hover:text-accent">{item.title}</span>
                   {item.meta && <span className="mt-1 block text-[15px] sm:text-[17px] text-muted">{item.meta}</span>}
                 </span>
                 <svg aria-hidden="true" className="w-5 h-5 shrink-0 text-accent" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={3}><path d="M7 4l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" /></svg>
               </a>
+              {item.follow && <FollowButton size="sm" listingId={item.follow.listingId} clubName={item.follow.name} signedOutHref={item.follow.href} />}
             </li>
           ))}
         </ul>
@@ -77,7 +83,7 @@ export function CommunityBoard({ items }: { items: BoardItem[] }) {
 
   const locations = useMemo(() => [...new Set(items.map((i) => i.region).filter(Boolean))].sort(), [items]);
   const ages = useMemo(() => {
-    const present = new Set(items.map((i) => i.ageGroup).filter(Boolean));
+    const present = new Set(items.flatMap((i) => (i.ageGroups?.length ? i.ageGroups : [i.ageGroup])).filter(Boolean));
     const known = AGE_GROUPS.filter((a) => present.has(a));
     const other = [...present].filter((a) => !AGE_GROUPS.includes(a)).sort();
     return [...known, ...other];
@@ -85,7 +91,7 @@ export function CommunityBoard({ items }: { items: BoardItem[] }) {
 
   const filtered = items.filter((i) => {
     if (location && !`${i.region}, ${i.location}`.toLowerCase().includes(location.toLowerCase())) return false;
-    if (ageGroup && i.ageGroup !== ageGroup) return false;
+    if (ageGroup && !(i.ageGroups?.length ? i.ageGroups.includes(ageGroup) : i.ageGroup === ageGroup)) return false;
     if (gender && i.gender !== gender && i.gender !== "Coed") return false;
     if (position && !matchesPosition(i.position, position)) return false;
     return true;

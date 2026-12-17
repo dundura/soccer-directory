@@ -8,9 +8,12 @@ import { TeamListingView } from "@/components/mgp/team-listing-view";
 import { ListingPostsSidebar } from "@/components/listing-posts";
 import { RequestSpotForm } from "./request-spot-form";
 import { notFound } from "next/navigation";
-import { hasEnded } from "@/lib/listing-dates";
 import { getRequestCount } from "@/lib/mgp-engagement";
 import { MarkFilledButton } from "@/components/mgp/mark-filled";
+import { FollowButton } from "@/components/mgp/follow-button";
+import { GuestEventsList } from "@/components/mgp/guest-events-list";
+import { eventAgeGender, eventLocation, formatEventDates, getListingEvents, getRequestCountsByEvent, openEvents } from "@/lib/guest-events";
+import { getFollowerCount } from "@/lib/mgp-follows";
 import { LISTING_DESCRIPTION_MAX, LISTING_TITLE_MAX, displayValue, joinParts, listingHeadline, listingHeadlineText, plainText } from "@/lib/listing-text";
 import { listingImage } from "@/lib/safe-url";
 import type { Metadata } from "next";
@@ -36,8 +39,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!opp) return {};
   const { ogMeta } = await import("@/lib/og");
   const event = displayValue(opp.tournament);
+  const multi = openEvents(await getListingEvents(opp), opp.filledAt).length >= 2;
   return ogMeta(
-    `${listingHeadlineText(opp.tournament, opp.teamName)} | Guest Player Opportunity`,
+    multi ? `${opp.teamName} | Guest Player Opportunities` : `${listingHeadlineText(opp.tournament, opp.teamName)} | Guest Player Opportunity`,
     plainText(opp.description) || `${joinParts([opp.level, "guest player opportunity for", joinParts([opp.ageGroup, opp.gender], " ")], " ")}${event ? ` at ${event}` : ""} in ${joinParts([opp.city, opp.state], ", ")}`,
     opp.imageUrl || opp.teamPhoto || opp.logo,
     `/guest-play/${slug}`,
@@ -49,34 +53,51 @@ export default async function GuestDetailPage({ params }: Props) {
   const opp = await getGuestBySlug(slug);
   if (!opp) notFound();
   const ownerId = await getListingOwner("guest", slug);
-  const location = [opp.city, opp.state].filter(Boolean).join(", ");
-  const status = opp.filledAt ? "filled" as const : hasEnded({ dates: opp.dates }) ? "ended" as const : undefined;
-  const requestCount = await getRequestCount("opportunity", slug);
+  const [allEvents, requestCount, requestCounts, followerCount] = await Promise.all([
+    getListingEvents(opp),
+    getRequestCount("opportunity", slug),
+    getRequestCountsByEvent(slug),
+    getFollowerCount(opp.id),
+  ]);
+  const open = openEvents(allEvents, opp.filledAt);
+  const multi = open.length >= 2;
+  // One open event (or none left): that event drives the header and the details column.
+  const ev = open[0] || allEvents[0];
+  const status = opp.filledAt ? "filled" as const
+    : open.length ? undefined
+    : allEvents.every((e) => e.status === "filled") ? "filled" as const : "ended" as const;
   const image = listingImage(opp.teamPhoto) || listingImage(opp.previewImage) || undefined;
   const photos = (opp.photos || []).filter((p) => p && p !== image);
 
-  // Event name leads; team name is the sub-line (or the title when there's no event).
-  const head = listingHeadline(opp.tournament, opp.teamName);
+  // 2+ events: the club/team name is the title. One event: event name leads, team name is the sub-line.
+  const head = multi ? { title: opp.teamName, subtitle: "" } : listingHeadline(ev.name, opp.teamName);
   const titleCls = "text-3xl sm:text-[42px] font-bold leading-tight text-white";
+  const listingPlace = { city: opp.city, state: opp.state };
+  const follow = (tone: "light" | "dark") => <FollowButton listingId={opp.id} clubName={opp.teamName} tone={tone} />;
   return (
     <TeamListingView
-        titleText={listingHeadlineText(opp.tournament, opp.teamName)}
+        titleText={multi ? opp.teamName : listingHeadlineText(ev.name, opp.teamName)}
         title={head.subtitle
           ? <h1 className={titleCls}>{head.title}</h1>
           : <InlineEditField ownerId={ownerId} listingType="guest" listingId={opp.id} field="teamName" value={opp.teamName} maxChars={LISTING_TITLE_MAX} tag="h1" className={titleCls} />}
         subtitle={head.subtitle}
-        location={location}
-        ageGroup={metaLine([[opp.ageGroup, opp.gender].filter(Boolean).join(" ")])}
-        dates={opp.dates}
-        level={opp.level}
-        positions={opp.positionsNeeded}
+        location={multi ? [opp.city, opp.state].filter(Boolean).join(", ") : eventLocation(ev, listingPlace)}
+        ageGroup={multi ? undefined : metaLine([eventAgeGender(ev)])}
+        dates={multi ? undefined : formatEventDates(ev)}
+        level={multi ? opp.level : ev.level || opp.level}
+        positions={multi ? undefined : ev.positions}
+        followerCount={followerCount}
+        follow={multi ? follow("light") : <div id="follow" className="scroll-mt-24">{follow("light")}</div>}
+        eventsList={multi ? (
+          <GuestEventsList events={open} listing={{ ...listingPlace, level: opp.level }} ownerId={ownerId} requestCounts={requestCounts} follow={follow("dark")} />
+        ) : undefined}
         description={opp.description ? (
           <InlineEditField ownerId={ownerId} listingType="guest" listingId={opp.id} field="description" value={opp.description} maxChars={LISTING_DESCRIPTION_MAX} tag="div" className="[&>p]:mb-2 [&>p:last-child]:mb-0" multiline />
         ) : undefined}
         image={image}
         photos={photos.slice(0, 6)}
         videoUrl={opp.videoUrl}
-        originalPostUrl={opp.originalPostUrl}
+        originalPostUrl={multi ? opp.originalPostUrl : ev.originalPostUrl || opp.originalPostUrl}
         sharePath={`/guest-play/${slug}`}
         status={status}
         requestCount={requestCount}
@@ -86,7 +107,8 @@ export default async function GuestDetailPage({ params }: Props) {
             <ManageListingButton ownerId={ownerId} listingType="guest" listingId={opp.id} />
           </div>
         }
-        requestForm={<RequestSpotForm teamName={opp.teamName} tournament={opp.tournament} slug={slug} />}
+        requestForm={<RequestSpotForm teamName={opp.teamName} tournament={ev.name || opp.tournament} slug={slug}
+          events={multi ? open.map((e) => ({ id: e.id, label: metaLine([e.name, formatEventDates(e), eventAgeGender(e)]) })) : undefined} />}
       >
 
       {/* Existing listing extras (owner-managed); each renders nothing when empty.

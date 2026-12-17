@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Turnstile } from "@/components/turnstile";
 
 const inputClass = "w-full px-4 py-3 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent";
@@ -17,9 +17,28 @@ interface Props {
   slug: string;
   /** "post" when requesting a spot on a "team seeking players" community post. */
   kind?: "post";
+  /** Open events of a listing with several; when 2+, "Which event?" is required. */
+  events?: { id: string; label: string }[];
 }
 
-export function RequestSpotForm({ teamName, tournament, slug, kind }: Props) {
+export function RequestSpotForm({ teamName, tournament, slug, kind, events }: Props) {
+  const choose = (events?.length || 0) >= 2;
+  const [eventId, setEventId] = useState("");
+  // "Request to play" on one event of the Events list links to #request:<event id>.
+  useEffect(() => {
+    if (!choose) return;
+    const pick = () => {
+      const m = /^#request:(.+)$/.exec(window.location.hash);
+      if (!m) return;
+      const id = decodeURIComponent(m[1]);
+      if (events!.some((e) => e.id === id)) setEventId(id);
+      document.getElementById("request-spot")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      setTimeout(() => document.getElementById("request-event")?.focus(), 400);
+    };
+    pick();
+    window.addEventListener("hashchange", pick);
+    return () => window.removeEventListener("hashchange", pick);
+  }, [choose, events]);
   const [form, setForm] = useState({
     parentName: "",
     playerName: "",
@@ -47,7 +66,7 @@ export function RequestSpotForm({ teamName, tournament, slug, kind }: Props) {
       const res = await fetch("/api/guest-request", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ slug, kind, teamName, tournament, ...form, captchaToken }),
+        body: JSON.stringify({ slug, kind, teamName, tournament, ...form, eventId: choose ? eventId : undefined, captchaToken }),
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error);
@@ -71,6 +90,15 @@ export function RequestSpotForm({ teamName, tournament, slug, kind }: Props) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
+      {choose && (
+        <div>
+          <label htmlFor="request-event" className="block text-sm font-medium mb-1">Which event? <span className="text-accent">*</span></label>
+          <select id="request-event" required value={eventId} onChange={(e) => setEventId(e.target.value)} className={inputClass + " bg-white"}>
+            <option value="">Select the event...</option>
+            {events!.map((e) => <option key={e.id} value={e.id}>{e.label}</option>)}
+          </select>
+        </div>
+      )}
       <div className="grid sm:grid-cols-2 gap-4">
         <div>
           <label className="block text-sm font-medium mb-1">Parent / Guardian Name <span className="text-accent">*</span></label>

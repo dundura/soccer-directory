@@ -33,10 +33,12 @@ export async function guestPostMeta(host: MgpHost, slug: string): Promise<Metada
 export async function mgpOpportunityMeta(slug: string): Promise<Metadata> {
   const opp = await getGuestBySlug(slug);
   if (!opp) return {};
+  const { getListingEvents, openEvents } = await import("@/lib/guest-events");
+  const multi = openEvents(await getListingEvents(opp), opp.filledAt).length >= 2;
   const meta = mgpMetadata({
     host: "mgp",
     path: `/guest-play/${slug}`,
-    title: listingHeadlineText(opp.tournament, opp.teamName),
+    title: multi ? `${opp.teamName}: guest player events` : listingHeadlineText(opp.tournament, opp.teamName),
     description: metaDescription(opp.description, `${joinParts([opp.level, "guest player opportunity for", joinParts([opp.ageGroup, opp.gender], " ")], " ")}${displayValue(opp.tournament) ? ` at ${displayValue(opp.tournament)}` : ""} in ${joinParts([opp.city, opp.state], ", ")}.`),
     image: "teamPost",
   });

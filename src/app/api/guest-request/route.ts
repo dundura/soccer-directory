@@ -1,16 +1,17 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
-import { getListingContact, getGuestPostContact } from "@/lib/db";
+import { getListingContact, getGuestPostContact, getGuestBySlug } from "@/lib/db";
 import { verifyCaptcha } from "@/lib/captcha";
 import { recordGuestPlayRequest } from "@/lib/mgp-engagement";
 import { revalidatePath } from "next/cache";
+import { formatEventDates, getListingEvents, openEvents } from "@/lib/guest-events";
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 const NOTIFY_EMAIL = "neil@anytime-soccer.com";
 
 export async function POST(req: Request) {
   try {
-    const { slug, kind, teamName, tournament, parentName, playerName, position, email, phone, videoLink, message, website, _t, captchaToken } = await req.json();
+    const { slug, kind, eventId, teamName, tournament: rawTournament, parentName, playerName, position, email, phone, videoLink, message, website, _t, captchaToken } = await req.json();
 
     if (website) return NextResponse.json({ success: true });
     if (_t && Date.now() - _t < 3000) return NextResponse.json({ success: true });
@@ -29,9 +30,25 @@ export async function POST(req: Request) {
     if (isPost && !listing) {
       return NextResponse.json({ error: "Listing not found" }, { status: 404 });
     }
+    // Listings with several open events: the parent picks one ("Which event?").
+    let tournament = rawTournament;
+    let event: { id: string; name: string } | null = null;
+    if (!isPost) {
+      const opp = await getGuestBySlug(slug);
+      if (opp) {
+        const open = openEvents(await getListingEvents(opp), opp.filledAt);
+        if (open.length >= 2) {
+          const picked = open.find((e) => e.id === eventId);
+          if (!picked) return NextResponse.json({ error: "Please choose which event." }, { status: 400 });
+          event = { id: picked.id, name: picked.name };
+          tournament = `${picked.name} (${formatEventDates(picked)})`;
+        }
+      }
+    }
     const listingUrl = isPost
       ? `https://www.soccer-near-me.com/guest-play/posts/${slug}`
-      : `https://www.soccer-near-me.com/guest-play/${slug}`;
+      : `https://www.soccer-near-me.com/guest-play/${slug}${event ? `#event-${event.id}` : ""}`;
+    const h = (v: unknown) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
     if (resend) {
       const to = listing?.email || NOTIFY_EMAIL;
@@ -45,20 +62,20 @@ export async function POST(req: Request) {
         html: `
           <div style="font-family: sans-serif; max-width: 600px;">
             <h2 style="color: #1a365d;">Guest Player Spot Request</h2>
-            <p style="color: #666;">A player has requested a spot on your team for <strong>${tournament}</strong>.</p>
+            <p style="color: #666;">A player has requested a spot on your team for <strong>${h(tournament)}</strong>.</p>
 
             <table style="width: 100%; border-collapse: collapse; margin: 16px 0;">
-              <tr><td style="padding: 8px 0; color: #666; width: 140px;">Team</td><td style="padding: 8px 0; font-weight: bold;">${teamName}</td></tr>
-              <tr><td style="padding: 8px 0; color: #666;">Tournament</td><td style="padding: 8px 0;">${tournament}</td></tr>
-              <tr style="border-top: 1px solid #eee;"><td style="padding: 8px 0; color: #666;">Parent / Guardian</td><td style="padding: 8px 0; font-weight: bold;">${parentName}</td></tr>
-              <tr><td style="padding: 8px 0; color: #666;">Player Name</td><td style="padding: 8px 0; font-weight: bold;">${playerName}</td></tr>
-              <tr><td style="padding: 8px 0; color: #666;">Position</td><td style="padding: 8px 0;">${position}</td></tr>
-              <tr><td style="padding: 8px 0; color: #666;">Email</td><td style="padding: 8px 0;"><a href="mailto:${email}">${email}</a></td></tr>
-              ${phone ? `<tr><td style="padding: 8px 0; color: #666;">Phone</td><td style="padding: 8px 0;">${phone}</td></tr>` : ""}
-              ${videoLink ? `<tr><td style="padding: 8px 0; color: #666;">Video / Highlights</td><td style="padding: 8px 0;"><a href="${videoLink}">${videoLink}</a></td></tr>` : ""}
+              <tr><td style="padding: 8px 0; color: #666; width: 140px;">Team</td><td style="padding: 8px 0; font-weight: bold;">${h(teamName)}</td></tr>
+              <tr><td style="padding: 8px 0; color: #666;">Tournament</td><td style="padding: 8px 0;">${h(tournament)}</td></tr>
+              <tr style="border-top: 1px solid #eee;"><td style="padding: 8px 0; color: #666;">Parent / Guardian</td><td style="padding: 8px 0; font-weight: bold;">${h(parentName)}</td></tr>
+              <tr><td style="padding: 8px 0; color: #666;">Player Name</td><td style="padding: 8px 0; font-weight: bold;">${h(playerName)}</td></tr>
+              <tr><td style="padding: 8px 0; color: #666;">Position</td><td style="padding: 8px 0;">${h(position)}</td></tr>
+              <tr><td style="padding: 8px 0; color: #666;">Email</td><td style="padding: 8px 0;"><a href="mailto:${h(email)}">${h(email)}</a></td></tr>
+              ${phone ? `<tr><td style="padding: 8px 0; color: #666;">Phone</td><td style="padding: 8px 0;">${h(phone)}</td></tr>` : ""}
+              ${videoLink ? `<tr><td style="padding: 8px 0; color: #666;">Video / Highlights</td><td style="padding: 8px 0;"><a href="${h(videoLink)}">${h(videoLink)}</a></td></tr>` : ""}
             </table>
 
-            ${message ? `<div style="background: #f7f7f7; padding: 16px; border-radius: 8px; margin: 16px 0;"><p style="color: #333; line-height: 1.6; margin: 0; white-space: pre-wrap;">${message}</p></div>` : ""}
+            ${message ? `<div style="background: #f7f7f7; padding: 16px; border-radius: 8px; margin: 16px 0;"><p style="color: #333; line-height: 1.6; margin: 0; white-space: pre-wrap;">${h(message)}</p></div>` : ""}
 
             <a href="${listingUrl}" style="display: inline-block; padding: 12px 24px; background: #DC373E; color: white; text-decoration: none; border-radius: 8px; margin-top: 16px;">View Listing</a>
           </div>
@@ -67,7 +84,7 @@ export async function POST(req: Request) {
     }
 
     // Count it for "N players have requested to play" (no personal data stored).
-    await recordGuestPlayRequest(isPost ? "post" : "opportunity", slug);
+    await recordGuestPlayRequest(isPost ? "post" : "opportunity", slug, event?.id);
     revalidatePath(isPost ? `/guest-play/posts/${slug}` : `/guest-play/${slug}`);
     revalidatePath(isPost ? `/mgp/guest-play/posts/${slug}` : `/mgp/guest-play/${slug}`);
 

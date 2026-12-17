@@ -37,8 +37,16 @@ export async function setListingFilled(kind: GuestListingKind, id: string, userI
 }
 
 /** One row per Request to play sent. Never blocks the request itself. */
-export async function recordGuestPlayRequest(kind: GuestListingKind, slug: string): Promise<void> {
+export async function recordGuestPlayRequest(kind: GuestListingKind, slug: string, eventId?: string): Promise<void> {
   try {
+    if (eventId) {
+      try {
+        await sql`INSERT INTO guest_play_requests (id, listing_kind, listing_slug, event_id) VALUES (${randomUUID()}, ${kind}, ${slug}, ${eventId})`;
+        return;
+      } catch (err) {
+        if (!isMissingSchema(err)) throw err; // events migration not run: count it for the listing only
+      }
+    }
     await sql`INSERT INTO guest_play_requests (id, listing_kind, listing_slug) VALUES (${randomUUID()}, ${kind}, ${slug})`;
   } catch (err) {
     if (!isMissingSchema(err)) console.error("[guest-play] could not record request", err);

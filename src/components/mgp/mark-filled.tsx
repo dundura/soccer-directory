@@ -27,3 +27,28 @@ export function MarkFilledButton({ ownerId, kind, id, slug, filled }: { ownerId:
     </div>
   );
 }
+
+/** Owner-only "Mark filled" / "Reopen" on one event of a listing with several events. */
+export function EventFilledButton({ ownerId, eventId, filled, eventName }: { ownerId: string | null; eventId: string; filled: boolean; eventName: string }) {
+  const { data: session } = useSession();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const isAdmin = (session?.user as { role?: string } | undefined)?.role === "admin";
+  if (!session?.user?.id || (session.user.id !== ownerId && !isAdmin)) return null;
+  async function toggle() {
+    setBusy(true); setError("");
+    const res = await fetch(`/api/guest-play/events/${encodeURIComponent(eventId)}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ filled: !filled }) });
+    if (res.ok) { window.location.reload(); return; }
+    setError((await res.json().catch(() => ({}))).error || "Could not update the event.");
+    setBusy(false);
+  }
+  return (
+    <span className="inline-flex flex-col items-start">
+      <button type="button" onClick={toggle} disabled={busy} aria-label={`${filled ? "Reopen" : "Mark filled"}: ${eventName}`}
+        className="rounded-lg border border-primary/40 px-3 py-1 text-[13px] font-bold text-primary hover:border-accent hover:text-accent disabled:opacity-60">
+        {busy ? "Saving..." : filled ? "Reopen" : "Mark filled"}
+      </button>
+      {error && <span className="mt-1 text-xs text-accent">{error}</span>}
+    </span>
+  );
+}

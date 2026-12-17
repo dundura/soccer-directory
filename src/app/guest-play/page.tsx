@@ -1,6 +1,7 @@
 import { pageMeta } from "@/lib/og";
 import { joinParts, listingHeadline } from "@/lib/listing-text";
-import { US_STATE_CODES, normalizeState } from "@/lib/guest-community";
+import { normalizeState } from "@/lib/guest-community";
+import { eventAgeGender, eventLocation, getEventsByListing, openEvents } from "@/lib/guest-events";
 import { hasEnded } from "@/lib/listing-dates";
 import { getFilledThisMonth } from "@/lib/mgp-engagement";
 import { AlertSignup } from "@/components/mgp/alert-signup";
@@ -33,26 +34,34 @@ export default async function GuestPlayPage() {
     getFilledThisMonth(),
     getLiveQuickPosts(3).catch(() => []),
   ]);
-  // Ended (past their end date) and Filled listings leave the board; their pages stay reachable.
-  const guestOpportunities = all.filter((opp) => !opp.filledAt && !hasEnded({ dates: opp.dates }));
+  // One card per OPEN event; ended and filled events (and Filled listings) leave the board.
+  const eventsByListing = await getEventsByListing(all);
   const posts = allPosts.filter((p) => !p.filledAt && !hasEnded({ endsAt: p.endsAt, dates: p.eventDates }));
 
   const items: BoardItem[] = [];
-  for (const opp of guestOpportunities) {
-    items.push({
-      id: `opp-${opp.id}`,
-      kind: "team",
-      href: `/guest-play/${opp.slug}`,
-      // Heading = event name (or team name); one line under it: team · age · location.
-      title: listingHeadline(opp.tournament, opp.teamName).title,
-      meta: metaLine([listingHeadline(opp.tournament, opp.teamName).subtitle, ageGender(opp.ageGroup, opp.gender), [opp.city, US_STATE_CODES[normalizeState(opp.state)] || opp.state].filter(Boolean).join(", ")]),
-      ageGroup: opp.ageGroup || "",
-      gender: opp.gender || "",
-      location: [opp.city, opp.state, opp.country].filter(Boolean).join(", "),
-      region: opp.state || "",
-      position: opp.positionsNeeded || "",
-      sortKey: (opp.featured ? "1" : "0") + (opp.createdAt ? new Date(opp.createdAt).toISOString() : ""),
-    });
+  for (const opp of all) {
+    const open = openEvents(eventsByListing.get(opp.id) || [], opp.filledAt);
+    for (const ev of open) {
+      const head = listingHeadline(ev.name, opp.teamName);
+      const state = ev.state || opp.state;
+      items.push({
+        id: `opp-${opp.id}-${ev.id}`,
+        kind: "team",
+        // Several events: link to that event on the listing page.
+        href: open.length > 1 ? `/guest-play/${opp.slug}#event-${ev.id}` : `/guest-play/${opp.slug}`,
+        // Heading = event name (or team name); one line under it: team · age · location.
+        title: head.title,
+        meta: metaLine([head.subtitle, eventAgeGender(ev), eventLocation(ev, { city: opp.city, state: opp.state }, true)]),
+        ageGroup: ev.ageGroups[0] || "",
+        ageGroups: ev.ageGroups,
+        gender: ev.gender || "",
+        location: [ev.city || (ev.state ? "" : opp.city), state, opp.country].filter(Boolean).join(", "),
+        region: normalizeState(state) || state || "",
+        position: ev.positions || "",
+        sortKey: (opp.featured ? "1" : "0") + (opp.createdAt ? new Date(opp.createdAt).toISOString() : "") + String(99 - open.indexOf(ev)).padStart(2, "0"),
+        follow: { listingId: opp.id, name: opp.teamName, href: `/guest-play/${opp.slug}#follow` },
+      });
+    }
   }
   for (const post of posts) {
     const kind = post.category === TEAM_SEEKING_PLAYERS ? "team" : post.category === PLAYER_SEEKING_TEAM ? "player" : null;
