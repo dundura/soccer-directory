@@ -6,6 +6,8 @@ import { AGE_GROUPS, GENDERS, POSITIONS, matchesPosition } from "@/lib/guest-com
 import { TripPill } from "@/components/mgp/mgp-ui";
 
 export interface BoardItem {
+  /** A past tryout: still listed (people can contact them) but clearly old (Neil 2026-12-17). */
+  past?: boolean;
   /** International trip (location "Abroad"): shows the International Trip pill (Neil 2026-12-17). */
   trip?: boolean;
   id: string;
@@ -51,7 +53,12 @@ function FilterSelect({ label, value, onChange, options }: { label: string; valu
   );
 }
 
-export function Column({ heading, items, emptyText, striped = false }: { heading: string; items: BoardItem[]; emptyText: string; striped?: boolean }) {
+export function Column({ heading, items: all, emptyText, striped = false, pageSize = 0 }: { heading: string; items: BoardItem[]; emptyText: string; striped?: boolean; pageSize?: number }) {
+  // Optional pages (Tryouts page; Neil 2026-12-17).
+  const [page, setPage] = useState(0);
+  const pages = pageSize ? Math.max(1, Math.ceil(all.length / pageSize)) : 1;
+  const items = pageSize ? all.slice(page * pageSize, page * pageSize + pageSize) : all;
+  const go = (n: number) => { setPage(n); document.querySelector(`[aria-label="${heading}"]`)?.scrollIntoView({ behavior: "smooth", block: "start" }); };
   return (
     <section aria-label={heading}>
       <h2 className="text-[28px] sm:text-[32px] font-bold text-primary">{heading}</h2>
@@ -75,6 +82,7 @@ export function Column({ heading, items, emptyText, striped = false }: { heading
                   <img src={item.image || "/myguestplayers-assets/brand/ring-mark.png"} alt="" width={64} height={64} loading="lazy" className="w-16 h-16 shrink-0 rounded-xl border border-gray-200 bg-white object-contain p-1" />
                   <span className="min-w-0">
                     {item.trip && <TripPill />}
+                    {item.past && <span className="mb-1 inline-block rounded-full bg-gray-200 px-2.5 py-0.5 text-[12px] font-bold uppercase tracking-wide text-gray-600">Past tryout</span>}
                     <span className="block text-lg sm:text-[21px] font-bold leading-snug text-primary group-hover:text-accent">{item.title}</span>
                     {item.meta && <span className="mt-0.5 block text-[15px] sm:text-[16px] text-muted">{item.meta}</span>}
                     {item.blurb && <span className="mt-1.5 block text-[14px] sm:text-[15px] text-gray-600 line-clamp-2">{item.blurb}</span>}
@@ -85,6 +93,16 @@ export function Column({ heading, items, emptyText, striped = false }: { heading
             </li>
           ))}
         </ul>
+      )}
+      {pages > 1 && (
+        <nav aria-label={`${heading} pages`} className="mt-5 flex flex-wrap items-center justify-center gap-2">
+          <button type="button" disabled={page === 0} onClick={() => go(page - 1)} className="rounded-md border-2 border-gray-300 px-3 py-1.5 text-[15px] font-bold text-primary disabled:opacity-40">‹ Prev</button>
+          {Array.from({ length: pages }, (_, n) => (
+            <button key={n} type="button" aria-current={n === page ? "page" : undefined} onClick={() => go(n)}
+              className={`min-w-[38px] rounded-md px-3 py-1.5 text-[15px] font-bold ${n === page ? "bg-primary text-white" : "border-2 border-gray-300 text-primary"}`}>{n + 1}</button>
+          ))}
+          <button type="button" disabled={page === pages - 1} onClick={() => go(page + 1)} className="rounded-md border-2 border-gray-300 px-3 py-1.5 text-[15px] font-bold text-primary disabled:opacity-40">Next ›</button>
+        </nav>
       )}
     </section>
   );
