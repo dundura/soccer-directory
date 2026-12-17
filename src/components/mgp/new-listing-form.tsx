@@ -80,7 +80,7 @@ export function NewListingForm({ adminQuickAdd = false, editSlug = "" }: { admin
       <MgpPage>
         <h1 className="text-4xl sm:text-[44px] font-bold text-primary">Post a listing</h1>
         <p className="mt-3 text-lg text-primary">Sign in to post a listing. It only takes a minute to create an account.</p>
-        <a href="/dashboard" className="mt-6 inline-flex rounded-lg bg-accent px-8 py-3.5 text-[17px] font-bold text-white hover:bg-accent-hover">Sign in / Sign up</a>
+        <a href={`/dashboard?next=${encodeURIComponent(`/guest-play/posts/new?kind=${kind}`)}`} className="mt-6 inline-flex rounded-lg bg-accent px-8 py-3.5 text-[17px] font-bold text-white hover:bg-accent-hover">Sign in / Sign up</a>
       </MgpPage>
     );
   }

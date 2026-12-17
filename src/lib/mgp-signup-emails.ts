@@ -41,6 +41,31 @@ export function mgpWelcomeHtml(first: string) {
 </table>`;
 }
 
+// Email #2 (Neil 2026-12-17): a note from Neil asking them to share their listing in the Facebook group.
+export const MGP_GROUP_URL = "https://www.facebook.com/groups/guestplayers";
+export function mgpShareListingHtml(first: string, listingUrl: string) {
+  const btn = (href: string, text: string, bg: string) => `<td bgcolor="${bg}" style="background:${bg};border-radius:28px;"><a href="${href}" target="_blank" style="display:inline-block;padding:12px 26px;color:#ffffff;font-size:15px;font-weight:800;text-decoration:none;border-radius:28px;">${text}</a></td>`;
+  return `
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f0f4f8;margin:0;">
+  <tr><td style="padding:32px 16px;">
+    <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" align="center" style="max-width:600px;width:100%;background-color:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.08);font-family:Arial,Helvetica,sans-serif;">
+      <tr><td bgcolor="#1e3a8a" style="background-color:#1e3a8a;background-image:linear-gradient(135deg,#1e3a8a 0%,#2563eb 100%);padding:32px 40px;border-bottom:5px solid #F97316;">
+        <p style="margin:0 0 6px;font-size:12px;font-weight:700;color:#bfdbfe;letter-spacing:2px;text-transform:uppercase;">MyGuestPlayers</p>
+        <h1 style="margin:0;font-size:26px;font-weight:800;color:#ffffff;line-height:1.25;">Thanks for your listing, ${esc(first)}!</h1>
+      </td></tr>
+      <tr><td style="padding:36px 40px 32px;font-size:16px;line-height:1.7;color:#374151;">
+        <p style="margin:0 0 18px;">One favor: please share your listing in the guest player group. It helps people find you, and it gets more teams to sign up.</p>
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>${btn(listingUrl, "View your listing", "#F97316")}<td style="width:10px;"></td>${btn(MGP_GROUP_URL, "Go to the group", "#2563eb")}</tr></table>
+        <p style="margin:22px 0 0;">Thanks!<br/>Neil</p>
+      </td></tr>
+      <tr><td style="background-color:#f8fafc;padding:18px 40px;text-align:center;border-top:1px solid #e2e8f0;">
+        <p style="margin:0;font-size:12px;color:#94a3b8;">&copy; ${new Date().getFullYear()} MyGuestPlayers</p>
+      </td></tr>
+    </table>
+  </td></tr>
+</table>`;
+}
+
 export async function sendMgpSignupEmails(user: { name: string; email: string }) {
   if (!resend) return;
   const first = (user.name || "").trim().split(/\s+/)[0] || "there";

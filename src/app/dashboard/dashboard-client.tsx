@@ -77,6 +77,15 @@ const TYPE_LABELS: Record<string, string> = {
 
 type Listing = { id: string; slug: string; name: string; status: string; type: string };
 
+
+// After sign-in or sign-up, go back to where they came from (Neil 2026-12-17: people signing up from
+// "Post a listing" landed on My account and never posted). Only same-site paths are followed.
+function goToNext() {
+  if (typeof window === "undefined") return;
+  const next = new URLSearchParams(window.location.search).get("next") || "";
+  if (next.startsWith("/") && !next.startsWith("//")) window.location.href = next;
+}
+
 function AuthForm() {
   const [mode, setMode] = useState<"login" | "signup" | "forgot">("login");
   const [email, setEmail] = useState("");
@@ -93,7 +102,7 @@ function AuthForm() {
     const res = await signIn("credentials", { email, password, redirect: false });
     if (res?.error) {
       setError("Invalid email or password");
-    }
+    } else goToNext();
     setLoading(false);
   }
 
@@ -113,6 +122,7 @@ function AuthForm() {
 
       // Auto-login after signup
       await signIn("credentials", { email, password, redirect: false });
+      goToNext();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Signup failed");
     }
