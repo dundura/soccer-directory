@@ -114,7 +114,7 @@ export default async function GuestPostDetailPage({ params }: Props) {
           <div className="shrink-0">
             <MgpButton href={`/contact/guestpost/${slug}`} disabled={contactBlocked || (isListing && !!status)}
               disabledLabel={isListing && status ? (status === "filled" ? "This listing is filled" : "This listing has ended") : "This player is not accepting messages right now"}>
-              {isPlayerPost ? "Contact parent/guardian" : "Contact the team"}
+              Contact
             </MgpButton>
             {isListing && status ? <p className="mt-1.5 text-sm text-white/80 sm:text-right">{status === "filled" ? "Filled" : "This listing has ended"}</p>
               : contactBlocked && <p className="mt-1.5 text-sm text-white/80 sm:text-right">Not accepting messages right now</p>}
