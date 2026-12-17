@@ -40,6 +40,7 @@ export default async function BrowsePage() {
               ))}
             </ul>
           )}
+          <a href="/browse?tab=all#listings" className="mt-3 inline-block text-[15px] font-bold text-accent hover:underline">View all ›</a>
         </aside>
       </div>
     </MgpPage>
