@@ -2,7 +2,7 @@
 
 // /browse: one board with tabs (Teams needing players / Players looking for teams / All)
 // and shared filters. Tab and filters live in the URL so links are shareable.
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AGE_GROUPS, GENDERS } from "@/lib/guest-community";
 import type { BoardItem } from "@/app/guest-play/board";
@@ -63,6 +63,9 @@ export function BrowseBoard({ items }: { items: BoardItem[] }) {
     .filter((i) => !q || `${i.title} ${i.meta} ${i.location} ${i.blurb || ""}`.toLowerCase().includes(q.toLowerCase()));
   if (tab === "all") shown.sort((a, b) => ((a.createdAt || "") < (b.createdAt || "") ? 1 : -1));
   const filtering = !!(state || age || gender || from || to || q);
+  // Phones: State / Age / Gender fold into a "Filter" button so the list starts higher (Neil 2026-12-17).
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const activeFilters = [state, age, gender].filter(Boolean).length;
 
   return (
     <div>
@@ -75,8 +78,17 @@ export function BrowseBoard({ items }: { items: BoardItem[] }) {
         ))}
       </div>
 
-      <div className="mt-4 grid grid-cols-2 sm:flex sm:flex-wrap gap-x-3 gap-y-2 [&>div]:sm:w-52">
-        <div>
+      <div className="mt-4 flex gap-2 sm:hidden">
+        <input type="search" aria-label="Search listings" placeholder="Search" value={q} onChange={(e) => set({ q: e.target.value })} className={select} />
+        <button type="button" aria-expanded={filtersOpen} aria-controls="b-filters" onClick={() => setFiltersOpen((o) => !o)}
+          className={`shrink-0 inline-flex items-center gap-1.5 rounded-md border-2 px-4 text-[15px] font-bold ${filtersOpen || activeFilters ? "border-primary bg-primary text-white" : "border-gray-200 bg-white text-primary"}`}>
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M3 6h18M7 12h10M10 18h4" /></svg>
+          Filter{activeFilters ? ` (${activeFilters})` : ""}
+        </button>
+      </div>
+
+      <div id="b-filters" className={`mt-3 sm:mt-4 ${filtersOpen ? "grid" : "hidden"} grid-cols-2 rounded-lg border border-gray-200 bg-gray-50 p-3 sm:flex sm:flex-wrap sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 gap-x-3 gap-y-2 [&>div]:sm:w-52`}>
+        <div className="col-span-2">
           <label htmlFor="b-state" className={lbl}>State</label>
           <select id="b-state" value={state} onChange={(e) => set({ state: e.target.value })} className={select}>
             <option value="">All states</option>
@@ -98,7 +110,7 @@ export function BrowseBoard({ items }: { items: BoardItem[] }) {
           </select>
         </div>
         {/* Search inline at the end of the filter row (Neil 2026-12-17). */}
-        <div className="col-span-2 sm:col-span-1 flex items-end">
+        <div className="hidden sm:flex items-end">
           <input type="search" aria-label="Search listings" placeholder="Search" value={q} onChange={(e) => set({ q: e.target.value })} className={select} />
         </div>
       </div>

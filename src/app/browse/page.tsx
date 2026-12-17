@@ -34,8 +34,9 @@ export default async function BrowsePage() {
               {latest.map((i) => (
                 <li key={i.id} className="border-b border-gray-200">
                   <a href={i.href} className="group block py-3">
-                    <span className="text-[12px] font-bold uppercase tracking-wide text-accent">{i.kind === "team" ? "Team" : "Player"}</span>
-                    <span className="block text-[16px] font-bold leading-snug text-primary group-hover:text-accent">{i.title}</span>
+                    {/* Pill: navy for teams needing players, red for players looking for a team. */}
+                    <span className={`inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white ${i.kind === "team" ? "bg-primary" : "bg-accent"}`}>{i.kind === "team" ? "Team" : "Player"}</span>
+                    <span className="mt-1 block text-[16px] font-bold leading-snug text-primary group-hover:text-accent">{i.title}</span>
                     {i.meta && <span className="block text-[14px] text-muted">{i.meta}</span>}
                   </a>
                 </li>
