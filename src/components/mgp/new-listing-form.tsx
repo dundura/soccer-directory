@@ -75,6 +75,8 @@ export function NewListingForm({ adminQuickAdd = false }: { adminQuickAdd?: bool
   // e.g. "Guest player: U12 Boys Midfielder"
   function playerTitle() {
     const bits = [[form.ageGroup, form.gender].filter(Boolean).join(" "), form.position].filter(Boolean).join(" ");
+    // The player's name is the title (Neil 2026-12-17); the details stay as the fallback.
+    if (form.playerName.trim()) return form.playerName.trim().slice(0, LIMITS.title);
     return (bits ? `Guest player: ${bits}` : "Guest player available").slice(0, LIMITS.title);
   }
 
