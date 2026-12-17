@@ -80,9 +80,9 @@ type Listing = { id: string; slug: string; name: string; status: string; type: s
 
 // After sign-in or sign-up, go back to where they came from (Neil 2026-12-17: people signing up from
 // "Post a listing" landed on My account and never posted). Only same-site paths are followed.
-function goToNext() {
+function goToNext(fallback = "") {
   if (typeof window === "undefined") return;
-  const next = new URLSearchParams(window.location.search).get("next") || "";
+  const next = new URLSearchParams(window.location.search).get("next") || fallback;
   if (next.startsWith("/") && !next.startsWith("//")) window.location.href = next;
 }
 
@@ -123,7 +123,8 @@ function AuthForm() {
 
       // Auto-login after signup
       await signIn("credentials", { email, password, redirect: false });
-      goToNext();
+      // myguestplayers.com: a new account goes straight to Post a listing (Neil 2026-12-17).
+      goToNext(isMgp ? "/guest-play/posts/new" : "");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Signup failed");
     }
