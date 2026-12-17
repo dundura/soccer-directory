@@ -7,7 +7,7 @@ import type { Metadata } from "next";
 
 export const MGP_ORIGIN = "https://myguestplayers.com";
 const SNM_ORIGIN = "https://www.soccer-near-me.com";
-export const MGP_TAGLINE = "Youth soccer guest playing opportunities in the USA and abroad.";
+export const MGP_TAGLINE = "Guest player spots for youth tournaments, showcases and trips.";
 
 export type MgpHost = "mgp" | "snm";
 

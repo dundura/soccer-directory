@@ -9,7 +9,7 @@ import { CommunityBoard } from "./board";
 
 export const revalidate = 60; // new, filled or deleted listings and Quick Posts show within a minute
 
-export const metadata = pageMeta("/guest-play", "Guest Player Opportunities | Soccer Near Me", "Find a team or find a guest player. Youth soccer guest playing opportunities in the USA and abroad.");
+export const metadata = pageMeta("/guest-play", "Guest Player Opportunities | Soccer Near Me", "Find a team or find a guest player. Guest player spots for youth tournaments, showcases and trips.");
 
 export default async function GuestPlayPage() {
   const [all, allPosts, filledThisMonth] = await Promise.all([
@@ -25,7 +25,7 @@ export default async function GuestPlayPage() {
         <h1 className="text-4xl sm:text-[56px] font-extrabold tracking-tight text-primary leading-tight">
           Find a team. Find a guest player.
         </h1>
-        <p className="mt-3 text-lg sm:text-2xl text-primary">Youth soccer guest playing opportunities in the USA and abroad.</p>
+        <p className="mt-3 text-lg sm:text-2xl text-primary">Guest player spots for youth tournaments, showcases and trips.</p>
         <div className="mt-7 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-7">
           <a href="?view=teams#listings" className="sm:w-[324px] rounded-lg bg-accent px-6 py-4 text-xl font-bold text-white hover:bg-accent-hover transition-colors">Find a team</a>
           <a href="?view=players#listings" className="sm:w-[324px] rounded-lg border-2 border-primary px-6 py-[14px] text-xl font-bold text-primary hover:bg-primary hover:text-white transition-colors">Find guest players</a>
