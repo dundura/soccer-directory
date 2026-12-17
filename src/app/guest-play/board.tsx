@@ -117,7 +117,7 @@ export function CommunityBoard({ items, filters = true }: { items: BoardItem[]; 
   const showPlayers = view !== "teams";
 
   return (
-    <div id="listings" className="scroll-mt-4">
+    <div id="listings" className="scroll-mt-4 mx-auto max-w-[1180px]">
       {/* The home page keeps it simple: no filter bar there; Browse has the full search (Neil 2026-12-17). */}
       {filters && <div className="border-y border-gray-200 py-6 sm:px-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
         <FilterSelect label="Location" value={location} onChange={setLocation} options={locations} />
