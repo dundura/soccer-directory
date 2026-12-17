@@ -29,6 +29,11 @@ export function NewListingForm({ adminQuickAdd = false }: { adminQuickAdd?: bool
   });
   const [photos, setPhotos] = useState<string[]>([]);
   const [tryout, setTryout] = useState(false);
+  // Players: Description starts filled in with a general note they can edit (Neil 2026-12-17).
+  const PLAYER_BODY = "My player is looking for guest player spots at tournaments, showcases and trips. Please reach out if your team needs a player.";
+  useEffect(() => {
+    setForm((f) => (kind === "player" && !f.body ? { ...f, body: PLAYER_BODY } : kind === "team" && f.body === PLAYER_BODY ? { ...f, body: "" } : f));
+  }, [kind]); // eslint-disable-line react-hooks/exhaustive-deps
   // Players: email alerts for new team opportunities in the states they pick (Neil 2026-12-17).
   const [alerts, setAlerts] = useState(true);
   const [alertStates, setAlertStates] = useState<string[]>([]);
