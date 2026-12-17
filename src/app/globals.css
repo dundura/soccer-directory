@@ -85,3 +85,11 @@ h1, h2, h3, h4, h5, h6 {
   .mgp-article .mgp-table-wrap td::before { content: attr(data-label); display: block; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #DC373E; }
   .mgp-article .mgp-table-wrap td[data-label=""]::before { display: none; }
 }
+@media (max-width: 640px) {
+  .mgp-article .mgp-table-wrap tr, .mgp-article .mgp-table-wrap tr:nth-child(even) td { background: #fff; }
+  .mgp-article .mgp-table-wrap td[data-label="Rank"] { display: inline-block; font-weight: 800; color: #0F3154; padding-right: 8px; }
+  .mgp-article .mgp-table-wrap td[data-label="Rank"]::after { content: "."; }
+  .mgp-article .mgp-table-wrap td[data-label="Rank"] + td { display: inline-block; font-weight: 700; }
+  .mgp-article .mgp-table-wrap td[data-label="Rank"]::before, .mgp-article .mgp-table-wrap td[data-label="Rank"] + td::before, .mgp-article .mgp-table-wrap td[data-label="Best fit"]::before { display: none; }
+  .mgp-article .mgp-table-wrap td[data-label="Best fit"] { font-size: 15px; line-height: 1.4; color: #334155; }
+}
