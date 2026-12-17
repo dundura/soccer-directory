@@ -143,6 +143,12 @@ export default async function GuestPostDetailPage({ params }: Props) {
         />
       )}
 
+      {/* Alerts banner sits above the description (Neil 2026-12-17). */}
+      {isListing && (
+        <div className="mt-6">
+          <Suspense fallback={null}><AlertSignup defaultKind="player" compact /></Suspense>
+        </div>
+      )}
       <div className="py-5 space-y-6">
         <p className="text-lg sm:text-[21px] leading-relaxed text-primary whitespace-pre-line">{post.body}</p>
         <PostPhotos photos={isListing ? post.photos?.slice(1) : post.photos} alt={post.title} />
@@ -164,11 +170,6 @@ export default async function GuestPostDetailPage({ params }: Props) {
       {isListing && status && !isPlayerPost && <ClosedNotice status={status} />}
       {/* Players: Hide listing sits at the bottom of the page (Neil 2026-12-17). */}
       {isPlayerPost && <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-gray-200 pt-5 [&_button]:!text-accent"><EditPostLink ownerId={post.userId} slug={slug} dark /><span className="flex items-center gap-6">{markFilled}<DeleteAccountButton ownerId={post.userId} /></span></div>}
-      {isListing && (
-        <div className="mt-8">
-          <Suspense fallback={null}><AlertSignup defaultKind="player" compact /></Suspense>
-        </div>
-      )}
       {commentsBlock}
     </MgpPage>
   );
