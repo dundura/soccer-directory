@@ -135,7 +135,7 @@ export function NewListingForm({ adminQuickAdd = false }: { adminQuickAdd?: bool
         {kind === "team" && <div>
           <label htmlFor="title" className={labelCls}>Post title</label>
           <input id="title" required maxLength={LIMITS.title} value={form.title} onChange={set("title")} className={field} aria-describedby="title-count"
-            placeholder={kind === "player" ? "What are you looking for?" : "Who do you need, and for what?"} />
+            placeholder="Who do you need, and for what?" />
           <CharCount id="title-count" n={form.title.length} max={LIMITS.title} />
         </div>}
 
