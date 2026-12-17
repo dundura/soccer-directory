@@ -80,6 +80,7 @@ export function NewListingForm({ adminQuickAdd = false }: { adminQuickAdd?: bool
     if (!checkOptionalHttpUrl(form.originalPostUrl).ok) errs.originalPostUrl = "Enter a full link starting with https://";
     if (adminQuickAdd && !form.originalPostUrl.trim()) errs.originalPostUrl = "Add the link to the original post.";
     if (adminQuickAdd && !permission) errs.permission = "Confirm you have the poster's permission.";
+    if (kind === "player" && !form.position) errs.position = "Pick at least one position.";
     setFieldErrors(errs);
     if (Object.keys(errs).length) return;
 
@@ -234,11 +235,30 @@ export function NewListingForm({ adminQuickAdd = false }: { adminQuickAdd?: bool
             )}
           </div>
           <div>
-            <label htmlFor="position" className={labelCls}>{kind === "team" ? "Positions needed (optional)" : "Position (optional)"}</label>
+            {kind === "player" ? (
+              // Players: required, tick one or more (saved as "Midfielder, Defender") (Neil 2026-12-17).
+              <fieldset>
+                <legend className={labelCls}>Positions</legend>
+                <div className="flex flex-wrap gap-x-5 gap-y-2 pt-1 text-[16px] text-primary">
+                  {[...POSITIONS.filter((p) => p !== "Any position"), "Any position except GK"].map((p) => {
+                    const picked = form.position ? form.position.split(", ") : [];
+                    const on = picked.includes(p);
+                    return (
+                      <label key={p} className="inline-flex items-center gap-2">
+                        <input type="checkbox" checked={on} onChange={() => setForm({ ...form, position: (on ? picked.filter((x) => x !== p) : [...picked, p]).join(", ") })} /> {p}
+                      </label>
+                    );
+                  })}
+                </div>
+                {fieldErrors.position && <p className="mt-1 text-sm text-accent">{fieldErrors.position}</p>}
+              </fieldset>
+            ) : (<>
+            <label htmlFor="position" className={labelCls}>Positions needed (optional)</label>
             <select id="position" value={form.position} onChange={set("position")} className={field}>
               <option value="">Select position</option>
               {POSITIONS.map((p) => <option key={p}>{p}</option>)}
             </select>
+            </>)}
           </div>
         </div>
 
