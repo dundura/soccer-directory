@@ -179,7 +179,7 @@ export async function POST(req: Request) {
             <div style="background:#f7f7f7;padding:16px;border-radius:8px;margin:16px 0;">
               <p style="color:#333;line-height:1.6;margin:0;">${esc(body.substring(0, 500))}</p>
             </div>
-            <a href="https://www.soccer-near-me.com/guest-play/posts/${slug}" style="display:inline-block;padding:12px 24px;background:#DC373E;color:white;text-decoration:none;border-radius:8px;">View Post</a>
+            <a href="${MGP_ORIGIN}/guest-play/posts/${slug}" style="display:inline-block;padding:12px 24px;background:#DC373E;color:white;text-decoration:none;border-radius:8px;">View Post</a>
           </div>
         `,
       }).catch(() => {});
