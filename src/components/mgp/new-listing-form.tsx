@@ -28,7 +28,7 @@ export function NewListingForm({ adminQuickAdd = false }: { adminQuickAdd?: bool
     eventName: "", eventDates: "", level: "", birthMonth: "", parentEmail: "", parentName: "", playerName: "", videoUrl: "", originalPostUrl: "", playerProfileId: "",
   });
   const [photos, setPhotos] = useState<string[]>([]);
-  const [tryout, setTryout] = useState(false);
+  const tryout = false; // tryouts are set per event on the team listing, not on posts (Neil 2026-12-17)
   // Players: Description starts filled in with a general note they can edit (Neil 2026-12-17).
   const PLAYER_BODY = "My player is looking for guest player spots at tournaments, showcases and trips. Please reach out if your team needs a player.";
   useEffect(() => {
@@ -139,13 +139,6 @@ export function NewListingForm({ adminQuickAdd = false }: { adminQuickAdd?: bool
             {kindBtn("player", "Player seeking a team")}
             {kindBtn("team", "Team seeking players")}
           </div>
-          {kind === "team" && (
-            // Tick both if they want guest players and also hold tryouts (Neil 2026-12-17).
-            <div className="mt-3 flex flex-col gap-1.5 text-[16px] font-semibold text-primary">
-              <label className="inline-flex items-center gap-2"><input type="checkbox" checked disabled /> Guest players needed</label>
-              <label className="inline-flex items-center gap-2 pl-6"><input type="checkbox" checked={tryout} onChange={(e) => setTryout(e.target.checked)} /> We also offer tryouts (permanent spots)</label>
-            </div>
-          )}
         </fieldset>
 
         {kind === "player" && !adminQuickAdd && (
