@@ -15,7 +15,7 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 // orange-edged callouts with pill buttons, light footer.
 const pill = (href: string, text: string) => `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:12px 0 0;"><tr><td bgcolor="#F97316" style="background:#F97316;border-radius:28px;"><a href="${href}" target="_blank" style="display:inline-block;padding:12px 30px;color:#ffffff;font-size:15px;font-weight:800;text-decoration:none;border-radius:28px;">${text}</a></td></tr></table>`;
 
-const callout = (title: string, text: string, href: string, label: string) => `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background:#FFF7ED;border-left:5px solid #F97316;border-radius:8px;margin:0 0 16px;"><tr><td style="padding:16px 20px;font-size:16px;line-height:1.55;color:#0F3154;"><strong>${title}</strong><br/>${text}${pill(href, label)}</td></tr></table>`;
+const callout = (title: string, text: string, href: string, label: string) => `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background:#FFF7ED;border-left:5px solid #F97316;border-radius:8px;margin:0 0 16px;"><tr><td style="padding:16px 20px;font-size:16px;line-height:1.55;color:#0F3154;"><strong>${title}</strong>${text ? `<br/>${text}` : ""}${pill(href, label)}</td></tr></table>`;
 
 export function mgpWelcomeHtml(first: string) {
   return `
@@ -28,7 +28,7 @@ export function mgpWelcomeHtml(first: string) {
       </td></tr>
       <tr><td style="padding:36px 40px 32px;font-size:16px;line-height:1.7;color:#374151;">
         <p style="margin:0 0 20px;">Thanks for creating your free account. MyGuestPlayers connects teams that need players with players looking for guest spots at tournaments, showcases and trips.</p>
-        ${callout("Player looking for guest play?", "Post your player so teams can find them.", `${SITE}/guest-play/posts/new?kind=player`, "Post your player")}
+        ${callout("Player looking for guest play?", "", `${SITE}/guest-play/posts/new?kind=player`, "Post your player")}
         ${callout("Team that needs players?", "Post your event and find guest players fast.", `${SITE}/guest-play/posts/new?kind=team`, "Post your team event")}
         <p style="margin:6px 0 0;">See all your listings any time in <a href="${SITE}/dashboard" style="color:#2563eb;font-weight:bold;">My account</a>. Questions? Just reply to this email.</p>
         <p style="margin:22px 0 0;">The MyGuestPlayers Team</p>
