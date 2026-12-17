@@ -101,13 +101,13 @@ export default async function GuestPostDetailPage({ params }: Props) {
             {markFilled}
           </div>
         </div>
-        <MgpEyebrow tone="light">{isPlayerPost ? "Player post" : post.category}</MgpEyebrow>
+        {!isPlayerPost && <MgpEyebrow tone="light">{post.category}</MgpEyebrow>}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
           <div className="min-w-0">
             {isListing && status && <StatusPill status={status} />}
             <h1 className="text-3xl sm:text-[38px] font-bold leading-tight text-white">{post.title}</h1>
             <p className="text-[15px] text-white/80 mt-1">
-              {post.addedByAdmin ? "Added by MyGuestPlayers with the poster's permission" : isPlayerPost ? "Posted by a parent/guardian" : `Posted by ${post.userName} · ${new Date(post.createdAt).toLocaleDateString()}`}
+              {post.addedByAdmin ? "Added by MyGuestPlayers with the poster's permission" : isPlayerPost ? "" : `Posted by ${post.userName} · ${new Date(post.createdAt).toLocaleDateString()}`}
             </p>
           </div>
           {/* Ended or filled: the Contact button stays, greyed out. */}

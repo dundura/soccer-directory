@@ -67,6 +67,14 @@ export function ImageUpload({ onUploaded }: { onUploaded: (url: string) => void 
     setUploading(true);
     try {
       const file = await compressImage(rawFile);
+      // myguestplayers.com: send the file through our own server (the bucket only accepts soccer-near-me.com).
+      if (/myguestplayers\.com$/i.test(window.location.hostname)) {
+        const r = await fetch("/api/upload/direct", { method: "POST", headers: { "Content-Type": file.type }, body: file });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(r.status === 401 ? "Your session expired — sign in again and retry." : j.error || "Upload failed");
+        onUploaded(j.cdnUrl);
+        return;
+      }
       const res = await fetch("/api/upload", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
