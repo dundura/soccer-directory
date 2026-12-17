@@ -6,7 +6,7 @@ import { displayValue } from "@/lib/listing-text";
 import { Suspense } from "react";
 import { ListingLivePanel } from "./share";
 import { AlertSignup } from "./alert-signup";
-import { TripPill } from "./mgp-ui";
+import { TripPill, LinkedText } from "./mgp-ui";
 
 export type ListingStatus = "filled" | "ended" | undefined;
 
@@ -225,7 +225,7 @@ export function TeamListingView(props: {
         {props.description && (
           <div>
             <h2 className="text-2xl sm:text-[27px] font-bold text-primary">About this opportunity</h2>
-            <div className="mt-2 text-lg sm:text-[21px] leading-relaxed text-primary whitespace-pre-line">{props.description}</div>
+            <div className="mt-2 text-lg sm:text-[21px] leading-relaxed text-primary whitespace-pre-line">{typeof props.description === "string" ? <LinkedText text={props.description} /> : props.description}</div>
           </div>
         )}
         <PostPhotos photos={props.photos} alt={props.titleText} />

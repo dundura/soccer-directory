@@ -197,3 +197,15 @@ export function TryoutNote({ className = "" }: { className?: string }) {
     </div>
   );
 }
+
+/** Listing text with web addresses made clickable (www.x.com or https://...), opened in a new tab (Neil 2026-12-17). */
+export function LinkedText({ text }: { text: string }) {
+  const parts = text.split(/((?:https?:\/\/|www\.)[^\s<>()]+[^\s<>().,!?;:'"])/gi);
+  return (
+    <>
+      {parts.map((p, i) => i % 2 === 1
+        ? <a key={i} href={/^https?:\/\//i.test(p) ? p : `https://${p}`} target="_blank" rel="noopener noreferrer nofollow" className="font-semibold text-accent underline underline-offset-2 hover:text-primary break-words">{p.replace(/^https?:\/\//i, "")}</a>
+        : p)}
+    </>
+  );
+}
