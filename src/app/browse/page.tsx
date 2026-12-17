@@ -24,7 +24,10 @@ export default async function BrowsePage() {
         </div>
         {/* Quick Posts as a feed: the newest listings, whatever kind (Neil 2026-12-17). */}
         <aside aria-label="Latest posts" className="lg:border-l lg:border-gray-200 lg:pl-6">
-          <h2 className="text-xl font-bold text-primary">Latest posts</h2>
+          <div className="flex items-baseline gap-4">
+            <a href="/browse?tab=all#listings" className="text-[15px] font-bold text-accent hover:underline">View all ›</a>
+            <h2 className="text-xl font-bold text-primary">Latest posts</h2>
+          </div>
           <div aria-hidden="true" className="mt-2 h-1 w-[48px] rounded bg-accent" />
           {latest.length === 0 ? <p className="mt-4 text-muted">No posts yet.</p> : (
             <ul className="mt-3">
@@ -39,7 +42,6 @@ export default async function BrowsePage() {
               ))}
             </ul>
           )}
-          <a href="/browse?tab=all#listings" className="mt-3 inline-block text-[15px] font-bold text-accent hover:underline">View all ›</a>
         </aside>
       </div>
     </MgpPage>
