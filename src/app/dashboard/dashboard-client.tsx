@@ -395,7 +395,7 @@ function DashboardContent() {
   // Two pills: Guest Player (guest play listings, guest player profiles, quick posts) and Soccer Near Me (everything else).
   // myguestplayers.com opens on Guest Player (Neil 2026-12-17: the full dashboard was too much for guest players).
   const isMgp = useIsMgpHost();
-  const [tab, setTab] = useState<"guest" | "snm">(isMgp ? "guest" : "snm");
+  const tab: "guest" | "snm" = isMgp ? "guest" : "snm";
   const isGuestType = (t: string) => t === "guest" || t === "player";
   const shown = listings.filter((l) => (tab === "guest") === isGuestType(String(l.type)));
   const [loading, setLoading] = useState(true);
@@ -590,18 +590,10 @@ function DashboardContent() {
       </div>
 
       {/* The pills are a MyGuestPlayers thing; soccer-near-me.com shows only its own listings (Neil 2026-12-17). */}
-      {isMgp && <div className="flex gap-2 mb-4 flex-wrap">
-        <button type="button" onClick={() => setTab("guest")} className={`px-5 py-2 rounded-full text-sm font-semibold border transition-colors ${tab === "guest" ? "bg-primary text-white border-primary" : "bg-white text-primary border-border hover:bg-surface"}`}>Guest Player</button>
-        <button type="button" onClick={() => setTab("snm")} className={`px-5 py-2 rounded-full text-sm font-semibold border transition-colors ${tab === "snm" ? "bg-primary text-white border-primary" : "bg-white text-primary border-border hover:bg-surface"}`}>Soccer Near Me</button>
-      </div>}
+      {/* myguestplayers.com is guest play only: no Soccer Near Me tab (Neil 2026-12-17). */}
       <div className="flex gap-3 flex-wrap mb-8">
-        {tab === "guest" ? (
-          <>
-            {/* Guest listings use the simple MyGuestPlayers form, not the Soccer Near Me listing form (Neil 2026-12-17). */}
-            <a href="/guest-play/posts/new?kind=team" className="px-6 py-2.5 rounded-xl bg-accent text-white font-semibold hover:bg-accent-hover transition-colors text-sm">+ Team Event Listing</a>
-            <a href="/guest-play/posts/new?kind=player" className="px-6 py-2.5 rounded-xl bg-primary text-white font-semibold hover:bg-primary-light transition-colors text-sm">+ Guest Player Listing</a>
-          </>
-        ) : (
+        {/* myguestplayers.com: no add buttons here, "Post a listing" is in the menu (Neil 2026-12-17). */}
+        {tab === "guest" ? null : (
           <button onClick={() => { setFormDefaultType(undefined); setShowForm(true); }} className="px-6 py-2.5 rounded-xl bg-accent text-white font-semibold hover:bg-accent-hover transition-colors text-sm">+ New Listing</button>
         )}
       </div>
@@ -615,21 +607,7 @@ function DashboardContent() {
           <p className="text-muted">Loading your listings...</p>
         </div>
       ) : shown.length === 0 ? (
-        tab === "guest" ? (
-          <div className="bg-white rounded-2xl border border-border p-8 text-center">
-            <h3 className="font-[family-name:var(--font-display)] text-xl font-bold mb-5">What would you like to post?</h3>
-            <div className="grid sm:grid-cols-2 gap-4 text-left">
-              <a href="/guest-play/posts/new?kind=team" className="block rounded-xl border-2 border-accent p-5 hover:bg-surface transition-colors">
-                <div className="font-bold text-accent text-lg mb-1">+ Team Event Listing</div>
-                <div className="text-sm text-muted">Your team needs guest players for a tournament, showcase or trip.</div>
-              </a>
-              <a href="/guest-play/posts/new?kind=player" className="block rounded-xl border-2 border-primary p-5 hover:bg-surface transition-colors">
-                <div className="font-bold text-primary text-lg mb-1">+ Guest Player Listing</div>
-                <div className="text-sm text-muted">Your player wants to guest for a team.</div>
-              </a>
-            </div>
-          </div>
-        ) : (
+        tab === "guest" ? null : (
         <div className="bg-white rounded-2xl border border-border p-12 text-center">
           <div className="text-5xl mb-4">📋</div>
           <h3 className="font-[family-name:var(--font-display)] text-xl font-bold mb-2">No listings yet</h3>
