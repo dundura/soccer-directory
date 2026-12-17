@@ -539,7 +539,7 @@ function DashboardContent() {
         </button>
         <div className="bg-white rounded-2xl border border-border p-6 md:p-8">
           <h2 className="font-[family-name:var(--font-display)] text-xl font-bold mb-6">
-            {formDefaultType === "player" ? "Create Guest Player Profile" : formDefaultType === "soccerbook" && seriesBookParam ? "Create New Book" : "Create New Listing"}
+            {formDefaultType === "player" ? "Create Guest Player Listing" : formDefaultType === "guest" ? "Create Team Event Listing" : formDefaultType === "soccerbook" && seriesBookParam ? "Create New Book" : "Create New Listing"}
           </h2>
           <ListingForm
             defaultType={formDefaultType}
@@ -586,8 +586,8 @@ function DashboardContent() {
       <div className="flex gap-3 flex-wrap mb-8">
         {tab === "guest" ? (
           <>
-            <button onClick={() => { setFormDefaultType("guest" as ListingType); setShowForm(true); }} className="px-6 py-2.5 rounded-xl bg-accent text-white font-semibold hover:bg-accent-hover transition-colors text-sm">+ Guest Play Listing</button>
-            <button onClick={() => { setFormDefaultType("player"); setShowForm(true); }} className="px-6 py-2.5 rounded-xl bg-primary text-white font-semibold hover:bg-primary-light transition-colors text-sm">+ Guest Player Profile</button>
+            <button onClick={() => { setFormDefaultType("guest" as ListingType); setShowForm(true); }} className="px-6 py-2.5 rounded-xl bg-accent text-white font-semibold hover:bg-accent-hover transition-colors text-sm">+ Team Event Listing</button>
+            <button onClick={() => { setFormDefaultType("player"); setShowForm(true); }} className="px-6 py-2.5 rounded-xl bg-primary text-white font-semibold hover:bg-primary-light transition-colors text-sm">+ Guest Player Listing</button>
             <a href="/quick-posts/new" className="px-6 py-2.5 rounded-xl border border-primary text-primary font-semibold hover:bg-surface transition-colors text-sm">+ Quick Post</a>
           </>
         ) : (
@@ -604,6 +604,21 @@ function DashboardContent() {
           <p className="text-muted">Loading your listings...</p>
         </div>
       ) : shown.length === 0 ? (
+        tab === "guest" ? (
+          <div className="bg-white rounded-2xl border border-border p-8 text-center">
+            <h3 className="font-[family-name:var(--font-display)] text-xl font-bold mb-5">What would you like to post?</h3>
+            <div className="grid sm:grid-cols-2 gap-4 text-left">
+              <button onClick={() => { setFormDefaultType("guest" as ListingType); setShowForm(true); }} className="rounded-xl border-2 border-accent p-5 hover:bg-surface transition-colors">
+                <div className="font-bold text-accent text-lg mb-1">+ Team Event Listing</div>
+                <div className="text-sm text-muted">Your team needs guest players for a tournament, showcase or trip.</div>
+              </button>
+              <button onClick={() => { setFormDefaultType("player"); setShowForm(true); }} className="rounded-xl border-2 border-primary p-5 hover:bg-surface transition-colors">
+                <div className="font-bold text-primary text-lg mb-1">+ Guest Player Listing</div>
+                <div className="text-sm text-muted">Your player wants to guest for a team.</div>
+              </button>
+            </div>
+          </div>
+        ) : (
         <div className="bg-white rounded-2xl border border-border p-12 text-center">
           <div className="text-5xl mb-4">📋</div>
           <h3 className="font-[family-name:var(--font-display)] text-xl font-bold mb-2">No listings yet</h3>
@@ -623,6 +638,7 @@ function DashboardContent() {
             </button>
           </div>
         </div>
+        )
       ) : (
         <div className="space-y-4">
           {shown.map((listing) => (
