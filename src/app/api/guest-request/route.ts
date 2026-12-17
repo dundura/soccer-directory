@@ -51,15 +51,15 @@ export async function POST(req: Request) {
       }
     }
     const listingUrl = isPost
-      ? `https://www.soccer-near-me.com/guest-play/posts/${slug}`
-      : `https://www.soccer-near-me.com/guest-play/${slug}${event ? `#event-${event.id}` : ""}`;
+      ? `https://myguestplayers.com/guest-play/posts/${slug}`
+      : `https://myguestplayers.com/guest-play/${slug}${event ? `#event-${event.id}` : ""}`;
     const h = (v: unknown) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
     if (resend) {
       const to = listing?.email || NOTIFY_EMAIL;
 
       await resend.emails.send({
-        from: "Soccer Near Me <notifications@soccer-near-me.com>",
+        from: "MyGuestPlayers <notifications@soccer-near-me.com>", // guest play is MyGuestPlayers (Neil 2026-12-17)
         to: [to],
         bcc: to !== NOTIFY_EMAIL ? [NOTIFY_EMAIL] : undefined,
         replyTo: email,
