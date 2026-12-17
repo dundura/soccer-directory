@@ -52,7 +52,8 @@ export default async function GuestPostDetailPage({ params }: Props) {
 
   // Only team posts expire (after their event dates); player posts stay up (Neil 2026-12-17).
   const status = post.filledAt ? "filled" as const : !isPlayerPost && hasEnded({ endsAt: post.endsAt, dates: post.eventDates }) ? "ended" as const : undefined;
-  const markFilled = isListing ? <MarkFilledButton ownerId={post.userId} kind="post" id={post.id} slug={slug} filled={!!post.filledAt} /> : null;
+  // Players: no Mark as filled (Neil 2026-12-17).
+  const markFilled = isListing && !isPlayerPost ? <MarkFilledButton ownerId={post.userId} kind="post" id={post.id} slug={slug} filled={!!post.filledAt} /> : null;
 
   if (isTeamPost) {
     const requestCount = await getRequestCount("post", slug);
