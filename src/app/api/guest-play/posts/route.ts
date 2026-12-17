@@ -165,6 +165,7 @@ export async function POST(req: Request) {
         from: "Soccer Near Me <notifications@soccer-near-me.com>",
         to: NOTIFY_EMAIL,
         subject: `New Guest Player Post: ${title}`,
+        replyTo: session.user.email || undefined, // reply goes to the poster (Neil 2026-12-17)
         html: `
           <div style="font-family:sans-serif;max-width:600px;">
             <h2 style="color:#1a365d;">New Guest Player Post</h2>
@@ -173,6 +174,7 @@ export async function POST(req: Request) {
               <tr><td style="padding:8px 0;color:#666;">Category</td><td style="padding:8px 0;">${esc(category)}</td></tr>
               ${input.ageGroup ? `<tr><td style="padding:8px 0;color:#666;">Details</td><td style="padding:8px 0;">${esc([input.ageGroup, input.gender, input.location].join(" · "))}</td></tr>` : ""}
               <tr><td style="padding:8px 0;color:#666;">Author</td><td style="padding:8px 0;">${esc(session.user.name)}</td></tr>
+              <tr><td style="padding:8px 0;color:#666;">Email</td><td style="padding:8px 0;">${esc(session.user.email || "")}${input.parentEmail && input.parentEmail !== session.user.email ? ` (listing contact: ${esc(input.parentEmail)})` : ""}</td></tr>
             </table>
             <div style="background:#f7f7f7;padding:16px;border-radius:8px;margin:16px 0;">
               <p style="color:#333;line-height:1.6;margin:0;">${esc(body.substring(0, 500))}</p>
