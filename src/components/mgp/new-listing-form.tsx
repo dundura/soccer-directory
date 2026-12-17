@@ -234,10 +234,9 @@ export function NewListingForm({ adminQuickAdd = false }: { adminQuickAdd?: bool
             )}
           </div>
           <div>
-            {kind === "player" ? (
-              // Players: required, tick one or more (saved as "Midfielder, Defender") (Neil 2026-12-17).
+            {/* Tick one or more; required for players, optional for teams (Neil 2026-12-17). */}
               <fieldset>
-                <legend className={labelCls}>Positions</legend>
+                <legend className={labelCls}>{kind === "team" ? "Positions needed (optional)" : "Positions"}</legend>
                 <div className="flex flex-wrap gap-x-5 gap-y-2 pt-1 text-[16px] text-primary">
                   {[...POSITIONS.filter((p) => p !== "Any position"), "Any position except GK"].map((p) => {
                     const picked = form.position ? form.position.split(", ") : [];
@@ -251,13 +250,6 @@ export function NewListingForm({ adminQuickAdd = false }: { adminQuickAdd?: bool
                 </div>
                 {fieldErrors.position && <p className="mt-1 text-sm text-accent">{fieldErrors.position}</p>}
               </fieldset>
-            ) : (<>
-            <label htmlFor="position" className={labelCls}>Positions needed (optional)</label>
-            <select id="position" value={form.position} onChange={set("position")} className={field}>
-              <option value="">Select position</option>
-              {POSITIONS.map((p) => <option key={p}>{p}</option>)}
-            </select>
-            </>)}
           </div>
         </div>
 
