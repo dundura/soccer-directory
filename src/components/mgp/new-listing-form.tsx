@@ -196,7 +196,7 @@ export function NewListingForm({ adminQuickAdd = false }: { adminQuickAdd?: bool
         <div>
           <label htmlFor="body" className={labelCls}>Description</label>
           <textarea id="body" required rows={3} maxLength={LIMITS.body} value={form.body} onChange={set("body")} className={field + " resize-y"}
-            placeholder={kind === "player" ? "e.g. Strong left-footed midfielder, plays competitive (ECNL) in Charlotte. Free for tournaments and showcases on weekends." : "Describe the opportunity, dates, event or other details."} aria-describedby="body-count" />
+            placeholder={kind === "player" ? "Tell teams about your player" : "Describe the opportunity, dates, event or other details."} aria-describedby="body-count" />
           <CharCount id="body-count" n={form.body.length} max={LIMITS.body} />
         </div>
 
