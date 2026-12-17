@@ -32,12 +32,11 @@ export function ClosedNotice({ status }: { status: "filled" | "ended" }) {
 
 /** Real numbers only; nothing is shown when the count is 0. */
 export function HeroFacts({ requestCount, addedByAdmin, followerCount }: { requestCount?: number; addedByAdmin?: boolean; followerCount?: number }) {
-  const n = requestCount || 0;
+  void requestCount; // request counts are not shown (Neil 2026-12-17)
   const f = followerCount || 0;
-  if (!n && !f) return null; // no "Added by MyGuestPlayers" line (Neil 2026-12-17)
+  if (!f) return null; // no "Added by MyGuestPlayers" line (Neil 2026-12-17)
   return (
     <div className="mt-2 space-y-0.5 text-[15px] text-white/80">
-      {n > 0 && <p>{n === 1 ? "1 player has requested to play" : `${n} players have requested to play`}</p>}
       {f > 0 && <p>{f === 1 ? "1 family follows this club" : `${f} families follow this club`}</p>}
     </div>
   );

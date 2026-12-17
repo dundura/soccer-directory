@@ -19,7 +19,7 @@ export function GuestEventsList({ events, openIds, listing, ownerId, requestCoun
       <h2 id="events-h" className="text-2xl sm:text-[27px] font-bold text-primary">Guest Play Events</h2>
       <ul className="mt-4 space-y-3">
         {events.map((e) => {
-          const n = requestCounts[e.id] || 0;
+          void requestCounts; // request counts are not shown (Neil 2026-12-17)
           const closed = !openIds.includes(e.id);
           const closedLabel = e.status === "filled" ? "Filled" : "Event ended";
           return (
@@ -29,7 +29,6 @@ export function GuestEventsList({ events, openIds, listing, ownerId, requestCoun
                   <h3 className="text-lg sm:text-[21px] font-bold leading-snug text-primary">{e.name}</h3>
                   <p className="mt-1 text-[15px] sm:text-[17px] font-semibold text-primary">{metaLine([formatEventDates(e), eventLocation(e, listing)])}</p>
                   <p className="mt-0.5 text-[15px] sm:text-[17px] text-muted">{metaLine([[eventAgeGender(e), e.level || listing.level].filter((x) => displayValue(x)).join(" | "), e.positions && `Positions: ${e.positions}`])}</p>
-                  {n > 0 && <p className="mt-1 text-[14px] text-muted">{n === 1 ? "1 player has requested to play" : `${n} players have requested to play`}</p>}
                   {e.originalPostUrl && <p className="mt-1.5 text-[15px] font-bold"><OriginalPostLink url={e.originalPostUrl} /></p>}
                 </div>
                 <div className="flex sm:flex-col items-center sm:items-end gap-3 shrink-0">
