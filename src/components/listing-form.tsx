@@ -644,7 +644,7 @@ const FIELDS: Record<ListingType, FieldDef[]> = {
   ],
   player: [
     { name: "playerName", label: "Player Name", required: true },
-    { name: "position", label: "Positions (pick up to 2)", required: true, type: "player-positions" },
+    { name: "position", label: "Positions (up to 2)", required: true, type: "player-positions" },
     { name: "birthMonth", label: "Birth Month", options: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] },
     { name: "birthYear", label: "Birth Year", required: true, options: ["2006", "2007", "2008", "2009", "2010", "2011", "2012", "2013", "2014", "2015", "2016"] },
     { name: "gender", label: "Gender", required: true, options: ["Boys", "Girls"] },
@@ -2337,25 +2337,24 @@ export function ListingForm({ onSuccess, onCancel, mode = "create", defaultType,
 
             /* Guest player: up to two positions; the first is saved as position, the second as secondaryPosition (Neil 2026-12-17) */
             ) : field.type === "player-positions" ? (
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-x-5 gap-y-2">
                 {["GK", "CB", "FB/WB", "CDM", "CM", "CAM", "Winger", "ST"].map((pos) => {
                   const picked = [formData.position, formData.secondaryPosition].filter(Boolean) as string[];
                   const selected = picked.includes(pos);
                   return (
-                    <button
-                      key={pos}
-                      type="button"
-                      onClick={() => {
-                        const next = selected ? picked.filter((p) => p !== pos) : picked.length >= 2 ? [picked[1], pos] : [...picked, pos];
-                        handleChange("position", next[0] || "");
-                        handleChange("secondaryPosition", next[1] || "");
-                      }}
-                      className={`px-3 py-1.5 rounded-lg text-sm font-medium border transition-colors ${
-                        selected ? "bg-accent text-white border-accent" : "bg-white border-border text-muted hover:border-accent/30"
-                      }`}
-                    >
+                    <label key={pos} className="inline-flex items-center gap-2 text-sm cursor-pointer">
+                      <input
+                        type="checkbox"
+                        className="w-4 h-4 accent-[var(--color-accent,#DC373E)] rounded-full"
+                        checked={selected}
+                        onChange={() => {
+                          const next = selected ? picked.filter((p) => p !== pos) : picked.length >= 2 ? [picked[1], pos] : [...picked, pos];
+                          handleChange("position", next[0] || "");
+                          handleChange("secondaryPosition", next[1] || "");
+                        }}
+                      />
                       {pos}
-                    </button>
+                    </label>
                   );
                 })}
               </div>
