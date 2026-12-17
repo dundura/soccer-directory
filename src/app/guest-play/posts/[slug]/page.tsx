@@ -99,7 +99,7 @@ export default async function GuestPostDetailPage({ params }: Props) {
             {isPlayerPost ? "All player posts" : "All guest play listings"}
           </MgpBackLink>
           <div className="flex items-start gap-4">
-            <ShareButton path={`/guest-play/posts/${slug}`} title={post.title} />
+            {!isPlayerPost && <ShareButton path={`/guest-play/posts/${slug}`} title={post.title} />}
             {isListing && !isPlayerPost && <EditPostLink ownerId={post.userId} slug={slug} />}
             {!isPlayerPost && markFilled}
           </div>
@@ -172,7 +172,7 @@ export default async function GuestPostDetailPage({ params }: Props) {
       )}
       {isListing && status && !isPlayerPost && <ClosedNotice status={status} />}
       {/* Players: Hide listing sits at the bottom of the page (Neil 2026-12-17). */}
-      {isPlayerPost && <div className="mt-10 flex flex-wrap items-center gap-6 border-t border-gray-200 pt-5 [&_button]:!text-accent [&_div]:!text-left"><EditPostLink ownerId={post.userId} slug={slug} dark /><span className="flex items-center gap-6">{markFilled}<DeleteAccountButton ownerId={post.userId} /></span></div>}
+      {isPlayerPost && <div className="mt-10 flex flex-wrap items-center gap-6 border-t border-gray-200 pt-5 [&_button]:!text-accent [&_div]:!text-left"><EditPostLink ownerId={post.userId} slug={slug} dark /><ShareButton path={`/guest-play/posts/${slug}`} title={post.title} tone="dark" /><span className="flex items-center gap-6">{markFilled}<DeleteAccountButton ownerId={post.userId} /></span></div>}
       {commentsBlock}
     </MgpPage>
   );
