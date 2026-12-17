@@ -23,6 +23,9 @@ export interface BoardItem {
   sortKey: string;
   /** Featured by admin (listing Feature button / pinned post): shown first on the home page. */
   featured?: boolean;
+  /** Card picture: team logo / player photo (MyGuestPlayers mark when none) and a short description. */
+  image?: string;
+  blurb?: string;
   /** For /browse: posted time (newest first in "All") and the event's dates (YYYY-MM-DD, may be empty). */
   createdAt?: string;
   startDate?: string;
@@ -64,9 +67,14 @@ function Column({ heading, items, emptyText }: { heading: string; items: BoardIt
           {items.map((item) => (
             <li key={item.id} className="border-b border-gray-200 flex items-center gap-2">
               <a href={item.href} className="group flex flex-1 min-w-0 items-center justify-between gap-4 py-4 pl-0.5 pr-2">
-                <span className="min-w-0">
-                  <span className="block text-lg sm:text-[21px] font-bold leading-snug text-primary group-hover:text-accent">{item.title}</span>
-                  {item.meta && <span className="mt-1 block text-[15px] sm:text-[17px] text-muted">{item.meta}</span>}
+                <span className="flex min-w-0 items-start gap-4">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={item.image || "/myguestplayers-assets/brand/ring-mark.png"} alt="" width={64} height={64} loading="lazy" className="w-16 h-16 shrink-0 rounded-xl border border-gray-200 bg-white object-contain p-1" />
+                  <span className="min-w-0">
+                    <span className="block text-lg sm:text-[21px] font-bold leading-snug text-primary group-hover:text-accent">{item.title}</span>
+                    {item.meta && <span className="mt-0.5 block text-[15px] sm:text-[16px] text-muted">{item.meta}</span>}
+                    {item.blurb && <span className="mt-1.5 block text-[14px] sm:text-[15px] text-gray-600 line-clamp-2">{item.blurb}</span>}
+                  </span>
                 </span>
                 <svg aria-hidden="true" className="w-5 h-5 shrink-0 text-accent" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={3}><path d="M7 4l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" /></svg>
               </a>

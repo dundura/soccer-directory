@@ -1,6 +1,6 @@
 // Board items (one card per open event, plus community posts), shared by the guest-play
 // board and /browse. Server only.
-import { listingHeadline } from "@/lib/listing-text";
+import { listingHeadline, plainText } from "@/lib/listing-text";
 import { locationRegion, normalizeState } from "@/lib/guest-community";
 import { eventAgeGender, eventLocation, getEventsByListing, openEvents } from "@/lib/guest-events";
 import { hasEnded, parseEndDate } from "@/lib/listing-dates";
@@ -16,6 +16,8 @@ function shortDate(iso: string): string {
 function ageGender(age?: string, gender?: string): string {
   return [age, gender].filter(Boolean).join(" ");
 }
+
+const short = (t?: string | null) => { const x = plainText(t || ""); return x ? (x.length > 160 ? x.slice(0, 157).trimEnd() + "..." : x) : undefined; };
 
 const iso = (d: Date | null) => (d ? d.toISOString().slice(0, 10) : "");
 
@@ -45,6 +47,8 @@ export async function buildBoardItems(all: GuestOpportunity[], allPosts: GuestPo
         region: normalizeState(state) || state || "",
         position: ev.positions || "",
         featured: !!opp.featured,
+        image: opp.logo || opp.teamPhoto || undefined,
+        blurb: short(opp.description),
         sortKey: (opp.featured ? "1" : "0") + (opp.createdAt ? new Date(opp.createdAt).toISOString() : "") + String(99 - open.indexOf(ev)).padStart(2, "0"),
         follow: { listingId: opp.id, name: opp.teamName, href: `/guest-play/${opp.slug}#follow` },
         createdAt: opp.createdAt ? new Date(opp.createdAt).toISOString() : "",
@@ -71,6 +75,8 @@ export async function buildBoardItems(all: GuestOpportunity[], allPosts: GuestPo
       region: locationRegion(post.location),
       position: post.position || "",
       featured: !!post.isPinned,
+      image: post.photos?.[0] || undefined,
+      blurb: short(post.body),
       sortKey: (post.isPinned ? "1" : "0") + new Date(post.createdAt).toISOString(),
       createdAt: new Date(post.createdAt).toISOString(),
       endDate: post.endsAt ? String(post.endsAt).slice(0, 10) : iso(parseEndDate(post.eventDates)),
@@ -93,6 +99,8 @@ export async function buildBoardItems(all: GuestOpportunity[], allPosts: GuestPo
       region: locationRegion(loc),
       position: pl.position || "",
       featured: !!pl.featured,
+      image: pl.teamPhoto || pl.previewImage || undefined,
+      blurb: short(pl.description),
       sortKey: (pl.featured ? "1" : "0") + created,
       createdAt: created,
     });
