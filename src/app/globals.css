@@ -63,3 +63,13 @@ h1, h2, h3, h4, h5, h6 {
 .mgp-hero input,
 .mgp-hero textarea { color: #0F3154; }
 .mgp-hero .group\/inline > button { color: rgb(255 255 255 / 0.9); background: transparent; }
+
+/* MyGuestPlayers articles (src/content/mgp-blog): wide tables scroll on phones; checklists. */
+.mgp-article .mgp-table-wrap { overflow-x: auto; margin: 20px 0; -webkit-overflow-scrolling: touch; }
+.mgp-article .mgp-table-wrap table { margin: 0; min-width: 520px; }
+.mgp-article th { background: #0F3154; }
+.mgp-article h2, .mgp-article h3 { color: #0F3154; }
+.mgp-article ul:has(> li.mgp-check) { list-style: none; padding-left: 4px; }
+.mgp-article li.mgp-check { position: relative; padding-left: 34px; }
+.mgp-article li.mgp-check::before { content: ""; position: absolute; left: 0; top: 0.42em; width: 20px; height: 20px; border: 2px solid #0F3154; border-radius: 5px; background: #fff; }
+@media (max-width: 640px) { .mgp-article.blog-article-body { font-size: 17px; line-height: 1.75; } .mgp-article.blog-article-body h2 { font-size: 1.5em; margin-top: 36px; } }

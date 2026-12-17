@@ -6,6 +6,9 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/rankings/teams/[id]": ["./src/data/rankings/**/*"],
     "/api/rankings/national": ["./src/data/rankings/national/**/*"],
+    "/mgp/blog": ["./src/content/mgp-blog/**/*"],
+    "/mgp/blog/[slug]": ["./src/content/mgp-blog/**/*"],
+    "/mgp/sitemap.xml": ["./src/content/mgp-blog/**/*"],
   },
   // myguestplayers.com: its MyGuestPlayers routes are rewritten into app/mgp/*, which has
   // its own metadata (title, canonical, favicon, OG) and no Soccer Near Me header/footer.
@@ -25,6 +28,8 @@ const nextConfig: NextConfig = {
         { source: "/tryouts", has: onMgp, destination: "/mgp/tryouts" },
         { source: "/blog", has: onMgp, destination: "/mgp/blog" },
         { source: "/blog/:slug", has: onMgp, destination: "/mgp/blog/:slug" },
+        { source: "/sitemap.xml", has: onMgp, destination: "/mgp/sitemap.xml" },
+        { source: "/robots.txt", has: onMgp, destination: "/mgp/robots.txt" },
         { source: "/quick-posts/:path*", has: onMgp, destination: "/mgp/quick-posts/:path*" },
       ],
       afterFiles: [],
