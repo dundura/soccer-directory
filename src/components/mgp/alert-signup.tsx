@@ -68,6 +68,7 @@ export function AlertSignup({ defaultKind = "both", compact = false }: { default
   const [gender, setGender] = useState("");
   const [state, setState] = useState("");
   const [city, setCity] = useState("");
+  const [open, setOpen] = useState(false);
   const [website, setWebsite] = useState("");
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
@@ -85,6 +86,16 @@ export function AlertSignup({ defaultKind = "both", compact = false }: { default
     setBusy(false);
     if (res.ok) { setDone(true); return; }
     setError((await res.json().catch(() => ({}))).error || "Could not save your sign-up.");
+  }
+
+  // Banner first; the form opens on "Set up alerts" (Neil 2026-12-17).
+  if (!open && !status) {
+    return (
+      <section id="alerts" className="scroll-mt-24 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-xl bg-primary px-5 py-4 sm:px-6 sm:py-5">
+        <h2 className="text-lg sm:text-xl font-bold text-white">Get alerts for new listings near you</h2>
+        <button type="button" onClick={() => setOpen(true)} className="shrink-0 rounded-lg bg-accent px-6 py-2.5 text-[16px] font-bold text-white hover:bg-accent-hover">Set up alerts</button>
+      </section>
+    );
   }
 
   return (
