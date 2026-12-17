@@ -157,7 +157,6 @@ export function NewListingForm({ adminQuickAdd = false }: { adminQuickAdd?: bool
           <div>
             <label htmlFor="parentEmail" className={labelCls}>Parent or guardian email</label>
             <input id="parentEmail" type="email" required value={form.parentEmail || (session?.user?.email ?? "")} onChange={set("parentEmail")} className={field} placeholder="parent@email.com" />
-            <p className="mt-1 text-sm text-muted">Teams' messages about this player go here.</p>
           </div>
           <fieldset>
             <legend className={labelCls}>Email me new team opportunities</legend>
