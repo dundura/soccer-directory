@@ -7,7 +7,7 @@ import { getGuestBySlug, getGuestPostBySlug, getPlayerProfileBySlug } from "@/li
 import { TEAM_SEEKING_PLAYERS } from "@/lib/types";
 import { MGP_TAGLINE, metaDescription, mgpMetadata, type MgpHost } from "@/lib/mgp-metadata";
 import { listingImage } from "@/lib/safe-url";
-import { displayValue, joinParts } from "@/lib/listing-text";
+import { displayValue, joinParts, listingHeadlineText } from "@/lib/listing-text";
 
 export function mgpHomeMeta(): Metadata {
   return mgpMetadata({ host: "mgp", path: "/", title: "Find a team. Find a guest player. | MyGuestPlayers", absoluteTitle: true, description: MGP_TAGLINE, image: "home" });
@@ -24,7 +24,7 @@ export async function guestPostMeta(host: MgpHost, slug: string): Promise<Metada
   return mgpMetadata({
     host,
     path: `/guest-play/posts/${slug}`,
-    title: post.title,
+    title: isTeam ? listingHeadlineText(post.eventName, post.title) : post.title,
     description: metaDescription(post.body),
     image: isTeam ? "teamPost" : "playerPost",
   });
@@ -36,7 +36,7 @@ export async function mgpOpportunityMeta(slug: string): Promise<Metadata> {
   const meta = mgpMetadata({
     host: "mgp",
     path: `/guest-play/${slug}`,
-    title: opp.tagline?.trim() || joinParts([opp.teamName, opp.tournament], ": "),
+    title: listingHeadlineText(opp.tournament, opp.teamName),
     description: metaDescription(opp.description, `${joinParts([opp.level, "guest player opportunity for", joinParts([opp.ageGroup, opp.gender], " ")], " ")}${displayValue(opp.tournament) ? ` at ${displayValue(opp.tournament)}` : ""} in ${joinParts([opp.city, opp.state], ", ")}.`),
     image: "teamPost",
   });
@@ -62,4 +62,3 @@ export async function mgpPlayerMeta(slug: string): Promise<Metadata> {
     image: "playerPost",
   });
 }
-

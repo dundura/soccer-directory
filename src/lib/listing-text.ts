@@ -52,3 +52,18 @@ export function displayValue(value: string | null | undefined): string | undefin
 export function joinParts(parts: (string | null | undefined)[], sep: string): string {
   return parts.map(displayValue).filter((p): p is string => !!p).join(sep);
 }
+
+/** Listing header: the event name leads; the team/club name is the sub-line.
+ *  No real event (empty / "None") or event equal to the name: title = name, no sub-line. */
+export function listingHeadline(event: string | null | undefined, name: string | null | undefined): { title: string; subtitle: string } {
+  const ev = displayValue(event);
+  const n = displayValue(name) || String(name || "").trim();
+  if (ev && ev.toLowerCase() !== n.toLowerCase()) return { title: ev, subtitle: n };
+  return { title: n || ev || "", subtitle: "" };
+}
+
+/** "Event · Team" (or just the name) for page titles, share titles and board cards. */
+export function listingHeadlineText(event: string | null | undefined, name: string | null | undefined): string {
+  const h = listingHeadline(event, name);
+  return joinParts([h.title, h.subtitle], " · ");
+}

@@ -11,7 +11,7 @@ import { notFound } from "next/navigation";
 import { hasEnded } from "@/lib/listing-dates";
 import { getRequestCount } from "@/lib/mgp-engagement";
 import { MarkFilledButton } from "@/components/mgp/mark-filled";
-import { LISTING_DESCRIPTION_MAX, LISTING_TITLE_MAX, displayValue, joinParts, plainText } from "@/lib/listing-text";
+import { LISTING_DESCRIPTION_MAX, LISTING_TITLE_MAX, displayValue, joinParts, listingHeadline, listingHeadlineText, plainText } from "@/lib/listing-text";
 import { listingImage } from "@/lib/safe-url";
 import type { Metadata } from "next";
 import { SponsorsSection } from "@/components/sponsors-section";
@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { ogMeta } = await import("@/lib/og");
   const event = displayValue(opp.tournament);
   return ogMeta(
-    joinParts([`${opp.teamName} — Guest Player Opportunity`, event], " | "),
+    `${listingHeadlineText(opp.tournament, opp.teamName)} | Guest Player Opportunity`,
     plainText(opp.description) || `${joinParts([opp.level, "guest player opportunity for", joinParts([opp.ageGroup, opp.gender], " ")], " ")}${event ? ` at ${event}` : ""} in ${joinParts([opp.city, opp.state], ", ")}`,
     opp.imageUrl || opp.teamPhoto || opp.logo,
     `/guest-play/${slug}`,
@@ -55,13 +55,18 @@ export default async function GuestDetailPage({ params }: Props) {
   const image = listingImage(opp.teamPhoto) || listingImage(opp.previewImage) || undefined;
   const photos = (opp.photos || []).filter((p) => p && p !== image);
 
+  // Event name leads; team name is the sub-line (or the title when there's no event).
+  const head = listingHeadline(opp.tournament, opp.teamName);
+  const titleCls = "text-3xl sm:text-[42px] font-bold leading-tight text-white";
   return (
     <TeamListingView
-        titleText={opp.teamName}
-        title={<InlineEditField ownerId={ownerId} listingType="guest" listingId={opp.id} field="teamName" value={opp.teamName} maxChars={LISTING_TITLE_MAX} tag="h1" className="text-3xl sm:text-[42px] font-bold leading-tight text-white" />}
-        subtitle={metaLine([location])}
+        titleText={listingHeadlineText(opp.tournament, opp.teamName)}
+        title={head.subtitle
+          ? <h1 className={titleCls}>{head.title}</h1>
+          : <InlineEditField ownerId={ownerId} listingType="guest" listingId={opp.id} field="teamName" value={opp.teamName} maxChars={LISTING_TITLE_MAX} tag="h1" className={titleCls} />}
+        subtitle={head.subtitle}
+        location={location}
         ageGroup={metaLine([[opp.ageGroup, opp.gender].filter(Boolean).join(" ")])}
-        event={opp.tournament}
         dates={opp.dates}
         level={opp.level}
         positions={opp.positionsNeeded}

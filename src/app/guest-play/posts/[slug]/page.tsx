@@ -5,6 +5,7 @@ import { PLAYER_SEEKING_TEAM, TEAM_SEEKING_PLAYERS } from "@/lib/types";
 import { MgpPage, MgpHero, MgpBackLink, MgpButton, MgpEyebrow, MgpVideo, OriginalPostLink, PostPhotos, metaLine } from "@/components/mgp/mgp-ui";
 import { TeamListingView, DetailsWithImage, DEFAULT_PLAYER_LISTING_IMAGE, StatusPill, ClosedNotice } from "@/components/mgp/team-listing-view";
 import { hasEnded } from "@/lib/listing-dates";
+import { listingHeadline, listingHeadlineText } from "@/lib/listing-text";
 import { getRequestCount } from "@/lib/mgp-engagement";
 import { MarkFilledButton } from "@/components/mgp/mark-filled";
 import { ListingLivePanel, ShareButton } from "@/components/mgp/share";
@@ -54,6 +55,8 @@ export default async function GuestPostDetailPage({ params }: Props) {
 
   if (isTeamPost) {
     const requestCount = await getRequestCount("post", slug);
+    // Event name leads; the post's own title is the sub-line (or the title when there's no event).
+    const head = listingHeadline(post.eventName, post.title);
     return (
       <TeamListingView
           eyebrow="Team listing"
@@ -62,11 +65,11 @@ export default async function GuestPostDetailPage({ params }: Props) {
           requestCount={requestCount}
           addedByAdmin={post.addedByAdmin}
           ownerControls={markFilled}
-          titleText={post.title}
-          title={<h1 className="text-3xl sm:text-[42px] font-bold leading-tight text-white">{post.title}</h1>}
-          subtitle={metaLine([post.location])}
+          titleText={listingHeadlineText(post.eventName, post.title)}
+          title={<h1 className="text-3xl sm:text-[42px] font-bold leading-tight text-white">{head.title}</h1>}
+          subtitle={head.subtitle}
+          location={metaLine([post.location])}
           ageGroup={metaLine([ageGender(post.ageGroup, post.gender)])}
-          event={post.eventName}
           dates={post.eventDates}
           level={post.level}
           positions={post.position}
@@ -102,7 +105,6 @@ export default async function GuestPostDetailPage({ params }: Props) {
           <div className="min-w-0">
             {isListing && status && <StatusPill status={status} />}
             <h1 className="text-3xl sm:text-[38px] font-bold leading-tight text-white">{post.title}</h1>
-            {isListing && metaLine([post.location]) && <p className="mt-1.5 text-lg sm:text-[21px] text-white/80">{metaLine([post.location])}</p>}
             <p className="text-[15px] text-white/80 mt-1">
               {post.addedByAdmin ? "Added by MyGuestPlayers with the poster's permission" : isPlayerPost ? "Posted by a parent/guardian" : `Posted by ${post.userName} · ${new Date(post.createdAt).toLocaleDateString()}`}
             </p>
@@ -123,6 +125,7 @@ export default async function GuestPostDetailPage({ params }: Props) {
             { label: "Position", value: post.position },
             { label: "Event", value: post.eventName },
             { label: "Dates", value: post.eventDates },
+            { label: "Location", value: metaLine([post.location]) },
             { label: "Age group", value: metaLine([ageGender(post.ageGroup, post.gender)]) },
             { label: "Playing level", value: post.level },
           ]}

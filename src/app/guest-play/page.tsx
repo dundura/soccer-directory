@@ -1,5 +1,6 @@
 import { pageMeta } from "@/lib/og";
-import { joinParts } from "@/lib/listing-text";
+import { joinParts, listingHeadline } from "@/lib/listing-text";
+import { US_STATE_CODES, normalizeState } from "@/lib/guest-community";
 import { hasEnded } from "@/lib/listing-dates";
 import { getFilledThisMonth } from "@/lib/mgp-engagement";
 import { AlertSignup } from "@/components/mgp/alert-signup";
@@ -39,8 +40,9 @@ export default async function GuestPlayPage() {
       id: `opp-${opp.id}`,
       kind: "team",
       href: `/guest-play/${opp.slug}`,
-      title: opp.tagline?.trim() || joinParts([opp.teamName, opp.tournament], ": "),
-      meta: metaLine([ageGender(opp.ageGroup, opp.gender), [opp.city, opp.state].filter(Boolean).join(", "), opp.dates]),
+      // Heading = event name (or team name); one line under it: team · age · location.
+      title: listingHeadline(opp.tournament, opp.teamName).title,
+      meta: metaLine([listingHeadline(opp.tournament, opp.teamName).subtitle, ageGender(opp.ageGroup, opp.gender), [opp.city, US_STATE_CODES[normalizeState(opp.state)] || opp.state].filter(Boolean).join(", ")]),
       ageGroup: opp.ageGroup || "",
       gender: opp.gender || "",
       location: [opp.city, opp.state, opp.country].filter(Boolean).join(", "),
@@ -52,17 +54,14 @@ export default async function GuestPlayPage() {
   for (const post of posts) {
     const kind = post.category === TEAM_SEEKING_PLAYERS ? "team" : post.category === PLAYER_SEEKING_TEAM ? "player" : null;
     if (!kind) continue; // older forum categories are not listed on the board (individual post pages still open)
-    const structured = metaLine([
-      ageGender(post.ageGroup, post.gender),
-      kind === "player" ? post.level : undefined,
-      post.location,
-      kind === "team" ? post.eventDates || post.eventName : post.eventName,
-    ]);
+    const structured = kind === "team"
+      ? metaLine([listingHeadline(post.eventName, post.title).subtitle, ageGender(post.ageGroup, post.gender), post.location])
+      : metaLine([ageGender(post.ageGroup, post.gender), post.level, post.location, post.eventName]);
     items.push({
       id: `post-${post.id}`,
       kind,
       href: `/guest-play/posts/${post.slug}`,
-      title: post.title,
+      title: kind === "team" ? listingHeadline(post.eventName, post.title).title : post.title,
       meta: structured || shortDate(post.createdAt),
       ageGroup: post.ageGroup || "",
       gender: post.gender || "",

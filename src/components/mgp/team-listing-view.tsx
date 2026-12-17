@@ -83,6 +83,8 @@ export function TeamListingView(props: {
   subtitle: string;
   event?: string;
   dates?: string;
+  /** City, state: shown in the details column (the navy card has only the event and team name). */
+  location?: string;
   /** Age group + gender, e.g. "U11 Girls" (shown under Dates; the navy card shows only the location). */
   ageGroup?: string;
   level?: string;
@@ -137,8 +139,8 @@ export function TeamListingView(props: {
       <Suspense fallback={null}><ListingLivePanel path={props.sharePath} title={props.titleText} /></Suspense>
       <DetailsWithImage
         items={[
-          { label: "Event", value: props.event },
           { label: "Dates", value: props.dates },
+          { label: "Location", value: props.location },
           { label: "Age group", value: props.ageGroup },
           { label: "Playing level", value: props.level },
           { label: "Positions needed", value: props.positions },
