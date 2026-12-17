@@ -579,10 +579,11 @@ function DashboardContent() {
         </button>
       </div>
 
-      <div className="flex gap-2 mb-4 flex-wrap">
+      {/* The pills are a MyGuestPlayers thing; soccer-near-me.com shows only its own listings (Neil 2026-12-17). */}
+      {isMgp && <div className="flex gap-2 mb-4 flex-wrap">
         <button type="button" onClick={() => setTab("guest")} className={`px-5 py-2 rounded-full text-sm font-semibold border transition-colors ${tab === "guest" ? "bg-primary text-white border-primary" : "bg-white text-primary border-border hover:bg-surface"}`}>Guest Player</button>
         <button type="button" onClick={() => setTab("snm")} className={`px-5 py-2 rounded-full text-sm font-semibold border transition-colors ${tab === "snm" ? "bg-primary text-white border-primary" : "bg-white text-primary border-border hover:bg-surface"}`}>Soccer Near Me</button>
-      </div>
+      </div>}
       <div className="flex gap-3 flex-wrap mb-8">
         {tab === "guest" ? (
           <>
