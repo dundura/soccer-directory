@@ -17,14 +17,14 @@ export default async function BrowsePage() {
     <MgpPage width="wide">
       <h1 className="text-3xl sm:text-[42px] font-extrabold tracking-tight text-primary">Search</h1>
       <p className="mt-1 mb-5 text-lg text-primary">Teams needing guest players and players looking for a team.</p>
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px] max-w-[1240px]">
         <div className="min-w-0">
           <Suspense>
             <BrowseBoard items={items} />
           </Suspense>
         </div>
         {/* Quick Posts as a feed: the newest listings, whatever kind (Neil 2026-12-17). */}
-        <aside aria-label="Latest posts" className="lg:border-l lg:border-gray-200 lg:pl-8">
+        <aside aria-label="Latest posts" className="lg:border-l lg:border-gray-200 lg:pl-6">
           <h2 className="text-xl font-bold text-primary">Latest posts</h2>
           <div aria-hidden="true" className="mt-2 h-1 w-[48px] rounded bg-accent" />
           {latest.length === 0 ? <p className="mt-4 text-muted">No posts yet.</p> : (
