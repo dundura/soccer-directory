@@ -47,7 +47,7 @@ export async function buildBoardItems(all: GuestOpportunity[], allPosts: GuestPo
         region: normalizeState(state) || state || "",
         position: ev.positions || "",
         featured: !!opp.featured,
-        image: opp.logo || opp.teamPhoto || undefined,
+        image: opp.logo || undefined, // team logo only; the MyGuestPlayers mark when none (Neil 2026-12-17)
         blurb: short(opp.description),
         sortKey: (opp.featured ? "1" : "0") + (opp.createdAt ? new Date(opp.createdAt).toISOString() : "") + String(99 - open.indexOf(ev)).padStart(2, "0"),
         follow: { listingId: opp.id, name: opp.teamName, href: `/guest-play/${opp.slug}#follow` },
