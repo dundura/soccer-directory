@@ -19,10 +19,18 @@ export function MyGuestPlayPanel() {
   if (!items) return null;
   // No listing yet: one clear next step (Neil 2026-12-17).
   if (items.length === 0) return (
-    <section className="mb-6 rounded-2xl border-2 border-accent bg-white p-6 text-center">
-      <h2 className="font-[family-name:var(--font-display)] text-xl font-bold text-primary">Next step: post your listing</h2>
-      <p className="mt-1 text-[15px] text-muted">Post your player or your team so others can find you.</p>
-      <a href="/guest-play/posts/new" className="mt-4 inline-flex rounded-xl bg-accent px-8 py-3 text-[16px] font-bold text-white hover:bg-accent-hover">Post a listing</a>
+    <section className="mb-6 rounded-2xl border-2 border-accent bg-white p-6">
+      <h2 className="font-[family-name:var(--font-display)] text-xl font-bold text-primary">Next step: who are you posting for?</h2>
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        <a href="/guest-play/posts/new?kind=player" className="block rounded-xl border-2 border-primary p-5 hover:bg-[#EAF1F8]">
+          <div className="text-lg font-bold text-primary">My player ›</div>
+          <div className="mt-1 text-[15px] text-muted">My player is looking for guest spots.</div>
+        </a>
+        <a href="/guest-play/posts/new?kind=team" className="block rounded-xl border-2 border-accent p-5 hover:bg-red-50">
+          <div className="text-lg font-bold text-accent">My team ›</div>
+          <div className="mt-1 text-[15px] text-muted">My team needs guest players or is holding tryouts.</div>
+        </a>
+      </div>
     </section>
   );
   return (
