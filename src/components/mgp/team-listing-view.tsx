@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { MgpBackLink, MgpButton, MgpEyebrow, MgpHero, MgpPage, MgpVideo, OriginalPostLink, PostPhotos } from "./mgp-ui";
 import { displayValue } from "@/lib/listing-text";
 import { Suspense } from "react";
-import { ListingLivePanel, ShareButton } from "./share";
+import { ListingLivePanel } from "./share";
 import { AlertSignup } from "./alert-signup";
 
 export type ListingStatus = "filled" | "ended" | undefined;
@@ -155,7 +155,6 @@ export function TeamListingView(props: {
       <div className="flex items-start justify-between gap-3">
         <MgpBackLink tone="light" href="/guest-play?view=teams#listings">All guest opportunities</MgpBackLink>
         <div className="flex items-start gap-4">
-          <ShareButton path={props.sharePath} title={props.titleText} />
           {props.ownerControls}
         </div>
       </div>
