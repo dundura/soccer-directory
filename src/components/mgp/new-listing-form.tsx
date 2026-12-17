@@ -7,6 +7,7 @@ import { ImageUpload } from "@/components/image-upload";
 import { CharCount } from "@/components/char-count";
 import { AGE_GROUPS, GENDERS, LEVELS, LIMITS, POSITIONS, US_STATE_NAMES, type ListingKind } from "@/lib/guest-community";
 import { checkOptionalHttpUrl } from "@/lib/safe-url";
+import { TeamNamePicker } from "@/components/mgp/team-name-picker";
 
 const field = "w-full rounded-md border border-gray-300 bg-white px-3 py-2.5 text-[15px] text-primary placeholder:text-gray-500 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15";
 const labelCls = "block text-[15px] font-bold text-primary mb-1.5";
@@ -40,6 +41,7 @@ export function NewListingForm({ adminQuickAdd = false, editSlug = "" }: { admin
   const [form, setForm] = useState({
     title: "", ageGroup: "", gender: "", location: "", position: "", body: "",
     eventName: "", eventDates: "", level: "", birthMonth: "", parentEmail: "", parentName: "", playerName: "", videoUrl: "", originalPostUrl: "", playerProfileId: "",
+    teamName: "", teamId: "",
   });
   const [photos, setPhotos] = useState<string[]>([]);
   const tryout = false; // tryouts are set per event on the team listing, not on posts (Neil 2026-12-17)
@@ -203,6 +205,11 @@ export function NewListingForm({ adminQuickAdd = false, editSlug = "" }: { admin
         )}
 
         {/* Players: no title to write; every player is looking for guest play, so it's built from their details (Neil 2026-12-17). */}
+        {/* One form: the team name links the listing to its Soccer Near Me team page, or makes one (Neil 2026-12-17). */}
+        {kind === "team" && !adminQuickAdd && !editSlug && (
+          <TeamNamePicker value={form.teamName} teamId={form.teamId} inputClass={field} labelClass={labelCls}
+            onChange={(teamName, teamId) => setForm((f) => ({ ...f, teamName, teamId }))} />
+        )}
         {kind === "team" && <div>
           <label htmlFor="title" className={labelCls}>Post title</label>
           <input id="title" required maxLength={LIMITS.title} value={form.title} onChange={set("title")} className={field} aria-describedby="title-count"

@@ -138,6 +138,45 @@ export async function getTeamBySlug(slug: string): Promise<Team | null> {
   return rows[0] ? mapTeam(rows[0]) : null;
 }
 
+// ── One team, two sites (Neil 2026-12-17) ─────────────────────
+// Soccer Near Me holds the team's profile; a MyGuestPlayers team listing is a "job" linked to it
+// by guest_posts.team_id, and shows on both sites. The team picks or types its name in the one form.
+export type TeamPick = { id: string; slug: string; name: string; city: string; state: string; logo?: string; mine: boolean };
+
+/** Teams for the listing form's name box: the user's own first, then name matches. */
+export async function searchTeamsForListing(q: string, userId: string): Promise<TeamPick[]> {
+  const t = q.trim().replace(/[%_]/g, "");
+  const rows = t.length < 2
+    ? await sql`SELECT id, slug, name, city, state, logo, user_id FROM teams WHERE user_id = ${userId} AND status = 'approved' ORDER BY updated_at DESC LIMIT 8`
+    : await sql`SELECT id, slug, name, city, state, logo, user_id FROM teams WHERE status = 'approved' AND (name ILIKE ${"%" + t + "%"} OR club_name ILIKE ${"%" + t + "%"})
+        ORDER BY (user_id = ${userId}) DESC, (name ILIKE ${t + "%"}) DESC, name ASC LIMIT 8`;
+  return rows.map((r) => ({ id: r.id as string, slug: r.slug as string, name: r.name as string, city: (r.city as string) || "", state: (r.state as string) || "", logo: (r.logo as string) || undefined, mine: r.user_id === userId }));
+}
+
+export async function getTeamById(id: string): Promise<Team | null> {
+  const rows = await sql`SELECT * FROM teams WHERE id = ${id} AND status = 'approved' LIMIT 1`;
+  return rows[0] ? mapTeam(rows[0]) : null;
+}
+
+/** A team typed into the listing form that is not on Soccer Near Me yet: its profile is made from
+ *  what the form already has, so the team is on both sites without a second form. */
+export async function createTeamFromListing(d: { name: string; state: string; ageGroup: string; gender: string; logo?: string | null }, userId: string): Promise<{ id: string; slug: string }> {
+  const id = genId();
+  let slug = slugify(d.name) || "team";
+  const taken = await sql`SELECT 1 FROM teams WHERE slug = ${slug} LIMIT 1`;
+  if (taken.length) slug = `${slug}-${id.slice(-4)}`;
+  await sql`INSERT INTO teams (id, slug, name, city, country, state, level, age_group, gender, coach, looking_for_players, season, logo, featured, user_id, status)
+    VALUES (${id}, ${slug}, ${d.name}, '', 'United States', ${d.state}, '', ${d.ageGroup}, ${d.gender}, '', true, '', ${d.logo || null}, false, ${userId}, 'approved')`;
+  return { id, slug };
+}
+
+/** Open MyGuestPlayers listings for a team (its "Looking for guest players" box on Soccer Near Me). */
+export async function getOpenGuestPostsForTeam(teamId: string): Promise<GuestPost[]> {
+  const rows = await sql`SELECT t.*, u.name as user_name, 0 as comment_count FROM guest_posts t JOIN users u ON u.id = t.user_id
+    WHERE t.team_id = ${teamId} AND t.filled_at IS NULL AND (t.ends_at IS NULL OR t.ends_at >= CURRENT_DATE) ORDER BY t.created_at DESC LIMIT 10`;
+  return rows.map(mapGuestPost);
+}
+
 export async function getTeamSlugs(): Promise<string[]> {
   const rows = await sql`SELECT slug FROM teams WHERE status = 'approved'`;
   return rows.map((r) => r.slug as string);
@@ -3634,6 +3673,8 @@ export interface GuestPostInput {
   parentEmail?: string | null;
   parentName?: string | null;
   playerName?: string | null;
+  /** Team posts: the Soccer Near Me team profile (Neil 2026-12-17). */
+  teamId?: string | null;
 }
 
 export async function createGuestPost(input: GuestPostInput, userId: string): Promise<string> {
@@ -3649,6 +3690,7 @@ export async function createGuestPost(input: GuestPostInput, userId: string): Pr
   await sql`INSERT INTO guest_posts (id, title, slug, category, body, user_id, age_group, gender, location, position, event_name, event_dates, level, photos, video_url, original_post_url, player_profile_id)
     VALUES (${id}, ${input.title}, ${slug}, ${input.category}, ${input.body}, ${userId}, ${input.ageGroup || null}, ${input.gender || null}, ${input.location || null}, ${input.position || null}, ${input.eventName || null}, ${input.eventDates || null}, ${input.level || null}, ${photos}, ${input.videoUrl || null}, ${input.originalPostUrl || null}, ${input.playerProfileId || null})`;
   if (input.tryout) await sql`UPDATE guest_posts SET is_tryout = true WHERE id = ${id}`;
+  if (input.teamId) await sql`UPDATE guest_posts SET team_id = ${input.teamId} WHERE id = ${id}`;
   if (input.birthMonth) {
     // Column from migrations/add_guest_post_birth_month.sql; skipped (post still saved) until it runs.
     try { await sql`UPDATE guest_posts SET birth_month = ${input.birthMonth} WHERE id = ${id}`; } catch { console.warn("birth_month skipped: run migrations/add_guest_post_birth_month.sql"); }
@@ -3728,6 +3770,7 @@ function mapGuestPost(r: Record<string, unknown>): GuestPost {
     filledAt: r.filled_at ? String(r.filled_at) : undefined,
     endsAt: r.ends_at ? (r.ends_at instanceof Date ? r.ends_at.toISOString() : String(r.ends_at)).slice(0, 10) : undefined,
     addedByAdmin: r.added_by_admin === true,
+    teamId: str(r.team_id),
   };
 }
 

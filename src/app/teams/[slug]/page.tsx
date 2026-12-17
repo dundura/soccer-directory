@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { getTeamBySlug, getTeamSlugs, getClubById, getListingOwner, getSimilarTeams } from "@/lib/db";
+import { getTeamBySlug, getTeamSlugs, getClubById, getListingOwner, getSimilarTeams, getOpenGuestPostsForTeam } from "@/lib/db";
 import { AnytimeInlineCTA } from "@/components/ui";
 import { InternalLinkBlock } from "@/components/internal-link-block";
 import { ManageListingButton, EditSectionLink } from "@/components/manage-listing-button";
@@ -86,6 +86,7 @@ export default async function TeamDetailPage({ params }: Props) {
     throw new Error("Failed to load team details. Please try again later.");
   }
   if (!team) notFound();
+  const guestSpots = await getOpenGuestPostsForTeam(team.id).catch(() => []);
 
   let club: import("@/lib/types").Club | null = null, ownerId: string | null = null, similarTeams: import("@/lib/types").Team[] = [];
   try {
@@ -309,6 +310,26 @@ export default async function TeamDetailPage({ params }: Props) {
               </div>
               </div>
           </div>
+
+          {/* ====== Guest spots from MyGuestPlayers (one team, two sites; Neil 2026-12-17) ====== */}
+          {guestSpots.length > 0 && (
+            <div className="order-2 lg:order-none lg:col-start-2 rounded-2xl border-2 border-accent/30 bg-white p-5 sm:p-6">
+              <h2 className="text-xl font-bold text-primary">Looking for guest players</h2>
+              <ul className="mt-3 divide-y divide-gray-100">
+                {guestSpots.map((g) => (
+                  <li key={g.id}>
+                    <a href={`https://myguestplayers.com/guest-play/posts/${g.slug}`} className="group flex items-center justify-between gap-3 py-3">
+                      <span className="min-w-0">
+                        <span className="block font-bold text-primary group-hover:text-accent">{g.eventName || g.title}</span>
+                        <span className="block text-sm text-muted">{[g.eventDates, g.ageGroup, g.position].filter(Boolean).join(" · ")}</span>
+                      </span>
+                      <span className="shrink-0 rounded-full bg-accent px-3 py-1.5 text-sm font-bold text-white">Request to play ›</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           {/* ====== Special Announcements ====== */}
           {(team.announcementHeading || team.announcementText || team.announcementImage || team.announcementHeading2 || team.announcementText2 || team.announcementImage2 || team.announcementHeading3 || team.announcementText3 || team.announcementImage3) && (

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { auth } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
-import { createGuestPost, getGuestPosts, getUserPlayerProfiles, getUserByEmail, type GuestPostInput } from "@/lib/db";
+import { createGuestPost, getGuestPosts, getUserPlayerProfiles, getUserByEmail, getTeamById, createTeamFromListing, type GuestPostInput } from "@/lib/db";
 import { checkOptionalHttpUrl } from "@/lib/safe-url";
 import { AGE_GROUPS, GENDERS, LIMITS, LISTING_KINDS, type ListingKind } from "@/lib/guest-community";
 import { listingTextError } from "@/lib/listing-text";
@@ -125,6 +125,21 @@ export async function POST(req: Request) {
     if (!isListing || !input.originalPostUrl) return bad("Add the link to the original post.");
     if (raw.permission !== true) return bad("Confirm you have the poster's permission.");
     if (!(await engagementSchemaReady())) return bad("Quick add is not switched on yet (database update pending).");
+  }
+
+  // One team, two sites (Neil 2026-12-17): a team listing links to the team's Soccer Near Me page.
+  // Picked from the list -> that team; typed new -> its page is made now from the same form.
+  if (isListing && kind === "team" && !addedByAdmin) {
+    const pickedId = typeof raw.teamId === "string" ? raw.teamId : "";
+    const teamName = text(raw.teamName, 120);
+    const picked = pickedId ? await getTeamById(pickedId) : null;
+    if (picked) input.teamId = picked.id;
+    else if (teamName) {
+      try {
+        const made = await createTeamFromListing({ name: teamName, state: input.location || "", ageGroup: input.ageGroup || "", gender: input.gender || "", logo: input.photos?.[0] || null }, session.user.id);
+        input.teamId = made.id;
+      } catch (e) { console.error("team page from listing failed", e); }
+    }
   }
 
   try {

@@ -493,6 +493,8 @@ export interface GuestPost {
   endsAt?: string;
   /** Added by an admin on the poster's behalf (shown as "Added by MyGuestPlayers"). */
   addedByAdmin?: boolean;
+  /** Team posts: the Soccer Near Me team profile this listing belongs to (Neil 2026-12-17). */
+  teamId?: string;
 }
 
 /** The two listing kinds of the community board, stored in guest_posts.category. */

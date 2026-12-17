@@ -150,6 +150,8 @@ export function TeamListingView(props: {
   /** Extra sections below the request form. */
   children?: ReactNode;
   trip?: boolean;
+  /** The team's Soccer Near Me page (Neil 2026-12-17). */
+  teamProfile?: { name: string; href: string; logo?: string };
 }) {
   const open = !props.status;
   const hero = (
@@ -167,6 +169,12 @@ export function TeamListingView(props: {
           {props.trip && <div><TripPill tone="light" /></div>}
           {props.title}
           {props.subtitle && <p className="text-lg sm:text-[21px] text-white/80 mt-1.5">{props.subtitle}</p>}
+          {props.teamProfile && (
+            <a href={props.teamProfile.href} className="mt-3 inline-flex items-center gap-2 rounded-full bg-white/10 py-1 pl-1 pr-3 text-[15px] font-semibold text-white hover:bg-white/20">
+              {props.teamProfile.logo ? <img src={props.teamProfile.logo} alt="" className="h-7 w-7 rounded-full object-cover" /> : <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/20 text-[13px] font-bold">{props.teamProfile.name.slice(0, 1)}</span>}
+              {props.teamProfile.name} · View team page ›
+            </a>
+          )}
           <HeroFacts requestCount={props.requestCount} addedByAdmin={props.addedByAdmin} followerCount={props.followerCount} />
         </div>
         {/* Right: the owner's image (optional; no default artwork here). Listings with a

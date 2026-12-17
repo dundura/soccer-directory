@@ -1,4 +1,4 @@
-import { getGuestPostBySlug, incrementGuestPostViewCount, getGuestPostComments, getPlayerProfileById } from "@/lib/db";
+import { getGuestPostBySlug, incrementGuestPostViewCount, getGuestPostComments, getPlayerProfileById, getTeamById } from "@/lib/db";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { PLAYER_SEEKING_TEAM, TEAM_SEEKING_PLAYERS } from "@/lib/types";
@@ -58,6 +58,8 @@ export default async function GuestPostDetailPage({ params }: Props) {
 
   if (isTeamPost) {
     const requestCount = await getRequestCount("post", slug);
+    // The team's Soccer Near Me page (one team, two sites; Neil 2026-12-17).
+    const team = post.teamId ? await getTeamById(post.teamId).catch(() => null) : null;
     // Event name leads; the post's own title is the sub-line (or the title when there's no event).
     const head = listingHeadline(post.eventName, post.title);
     return (
@@ -71,6 +73,7 @@ export default async function GuestPostDetailPage({ params }: Props) {
           titleText={listingHeadlineText(post.eventName, post.title)}
           title={<h1 className="text-3xl sm:text-[42px] font-bold leading-tight text-white">{head.title}</h1>}
           subtitle={head.subtitle}
+          teamProfile={team ? { name: team.name, href: `https://www.soccer-near-me.com/teams/${team.slug}`, logo: team.logo } : undefined}
           location={metaLine([post.location])}
           ageGroup={metaLine([ageGender(post.ageGroup, post.gender)])}
           dates={post.eventDates}
