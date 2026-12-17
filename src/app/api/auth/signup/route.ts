@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { getUserByEmail, createUser } from "@/lib/db";
 import { sendSignupEmails } from "@/lib/signup-emails";
+import { sendMgpSignupEmails } from "@/lib/mgp-signup-emails";
 
 // New accounts join the Anytime Soccer Training newsletter (Neil, 2026-12-01): the
 // "Soccer Near Me accounts" list, which also adds them to the evergreen newsletter.
@@ -51,7 +52,10 @@ export async function POST(req: Request) {
     const id = "u" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     const passwordHash = await bcrypt.hash(password, 10);
     await createUser(id, email, name, passwordHash);
-    await sendSignupEmails({ name, email }, typeof from === "string" ? from : undefined);
+    // Sign-ups on myguestplayers.com get the MyGuestPlayers emails instead.
+    const onMgp = /myguestplayers\.com/i.test(req.headers.get("host") || "");
+    if (onMgp) await sendMgpSignupEmails({ name, email });
+    else await sendSignupEmails({ name, email }, typeof from === "string" ? from : undefined);
     await addToNewsletter(req, { name, email }, typeof from === "string" ? from : undefined);
 
     return NextResponse.json({ success: true });
