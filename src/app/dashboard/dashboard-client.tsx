@@ -314,10 +314,10 @@ function AccountSettings() {
   }
 
   return (
-    <div className="mt-12 pt-8 border-t border-border">
-      <h3 className="font-[family-name:var(--font-display)] text-xl font-bold mb-6">Account Settings</h3>
-      <div className="bg-white rounded-2xl border border-border p-6 md:p-8">
-        <form onSubmit={handleSave} className="space-y-4 mb-6">
+    <div className="mt-6 pt-5 border-t border-border">
+      <h3 className="font-[family-name:var(--font-display)] text-xl font-bold mb-3">Account Settings</h3>
+      <div className="bg-white rounded-2xl border border-border p-5 md:p-6">
+        <form onSubmit={handleSave} className="space-y-3 mb-4">
           <div>
             <label className="block text-sm font-medium mb-1">Screen Name</label>
             <input
@@ -349,7 +349,7 @@ function AccountSettings() {
           </button>
         </form>
 
-        <hr className="border-border my-6" />
+        <hr className="border-border my-4" />
 
         <div>
           <h4 className="text-sm font-bold text-[#DC373E] mb-2">Danger Zone</h4>
@@ -592,7 +592,7 @@ function DashboardContent() {
 
       {/* The pills are a MyGuestPlayers thing; soccer-near-me.com shows only its own listings (Neil 2026-12-17). */}
       {/* myguestplayers.com is guest play only: no Soccer Near Me tab (Neil 2026-12-17). */}
-      <div className="flex gap-3 flex-wrap mb-8">
+      <div className={tab === "guest" ? "hidden" : "flex gap-3 flex-wrap mb-8"}>
         {/* myguestplayers.com: no add buttons here, "Post a listing" is in the menu (Neil 2026-12-17). */}
         {tab === "guest" ? null : (
           <button onClick={() => { setFormDefaultType(undefined); setShowForm(true); }} className="px-6 py-2.5 rounded-xl bg-accent text-white font-semibold hover:bg-accent-hover transition-colors text-sm">+ New Listing</button>
