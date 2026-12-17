@@ -75,10 +75,12 @@ export async function PATCH(req: Request, { params }: Props) {
   if (!AGE_GROUPS.includes(ageGroup)) return NextResponse.json({ error: "Please choose a birth year from the list." }, { status: 400 });
   const email = t(raw.parentEmail, 200);
   if (isPlayer && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return NextResponse.json({ error: "Add the parent or guardian email." }, { status: 400 });
+  const video = t(raw.videoUrl, 500);
+  if (video && !/^https?:\/\//i.test(video)) return NextResponse.json({ error: "Enter a full video link starting with https://" }, { status: 400 });
   const photos = Array.isArray(raw.photos) ? raw.photos.filter((x: unknown) => typeof x === "string" && /^https:\/\//.test(x)).slice(0, LIMITS.photos) : [];
   await sql`UPDATE guest_posts SET title = ${title}, body = ${body}, age_group = ${ageGroup}, gender = ${gender}, location = ${location},
     position = ${t(raw.position, LIMITS.short) || null}, photos = ${photos.length ? JSON.stringify(photos) : null},
-    birth_month = ${t(raw.birthMonth, 20) || null}, player_name = ${isPlayer ? t(raw.playerName, 80) || null : r.player_name},
+    video_url = ${video || null}, birth_month = ${t(raw.birthMonth, 20) || null}, player_name = ${isPlayer ? t(raw.playerName, 80) || null : r.player_name},
     parent_name = ${isPlayer ? t(raw.parentName, 80) || null : r.parent_name}, contact_email = ${isPlayer ? email : r.contact_email},
     updated_at = NOW() WHERE id = ${r.id as string}`;
   revalidatePath(`/guest-play/posts/${slug}`);
