@@ -395,8 +395,6 @@ const FIELDS: Record<ListingType, FieldDef[]> = {
     { name: "imageUrl", label: "Hero Banner Image", type: "hero-image-or-color" },
     { name: "photos", label: "Photos (up to 5 URLs)", type: "photos" },
     { name: "videoUrl", label: "Video URL (YouTube/Vimeo)" },
-    { name: "_sponsors", label: "Sponsors (up to 3)", type: "heading" },
-    { name: "sponsors", label: "Sponsors", type: "sponsors", max: 3 },
     { name: "_urlslug", label: "URL Slug", type: "heading", editOnly: true },
     { name: "slug", label: "URL Slug (e.g. my-team-name)", editOnly: true },
   ],
