@@ -5,13 +5,14 @@ import { useSession } from "next-auth/react";
 
 /** Owner-only "Mark as filled" / "Reopen" control on a listing page. */
 /** labels: player posts use "Hide listing" / "Show listing" (same filled flag: hidden = off the board). */
-export function MarkFilledButton({ ownerId, kind, id, slug, filled, labels }: { ownerId: string | null; kind: "opportunity" | "post"; id: string; slug: string; filled: boolean; labels?: [string, string] }) {
+export function MarkFilledButton({ ownerId, kind, id, slug, filled, labels, confirmText }: { ownerId: string | null; kind: "opportunity" | "post"; id: string; slug: string; filled: boolean; labels?: [string, string]; confirmText?: string }) {
   const { data: session } = useSession();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const isAdmin = (session?.user as { role?: string } | undefined)?.role === "admin";
   if (!session?.user?.id || (session.user.id !== ownerId && !isAdmin)) return null;
   async function toggle() {
+    if (!filled && confirmText && !window.confirm(confirmText)) return;
     setBusy(true); setError("");
     const res = await fetch("/api/guest-play/filled", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind, id, slug, filled: !filled }) });
     if (res.ok) { window.location.reload(); return; }
@@ -55,9 +56,9 @@ export function EventFilledButton({ ownerId, eventId, filled, eventName }: { own
 }
 
 /** Owner-only "Edit" link on a post page (Neil 2026-12-17). */
-export function EditPostLink({ ownerId, slug }: { ownerId: string | null; slug: string }) {
+export function EditPostLink({ ownerId, slug, dark = false }: { ownerId: string | null; slug: string; dark?: boolean }) {
   const { data: session } = useSession();
   const isAdmin = (session?.user as { role?: string } | undefined)?.role === "admin";
   if (!session?.user?.id || (session.user.id !== ownerId && !isAdmin)) return null;
-  return <a href={`/guest-play/posts/${slug}/edit`} className="text-[15px] font-bold text-white/80 hover:text-white hover:underline">Edit</a>;
+  return <a href={`/guest-play/posts/${slug}/edit`} className={`text-[15px] font-bold hover:underline ${dark ? "text-primary" : "text-white/80 hover:text-white"}`}>Edit</a>;
 }

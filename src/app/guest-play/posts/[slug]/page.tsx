@@ -53,7 +53,8 @@ export default async function GuestPostDetailPage({ params }: Props) {
   // Only team posts expire (after their event dates); player posts stay up (Neil 2026-12-17).
   const status = post.filledAt ? "filled" as const : !isPlayerPost && hasEnded({ endsAt: post.endsAt, dates: post.eventDates }) ? "ended" as const : undefined;
   // Players: "Hide listing" instead of Mark as filled (Neil 2026-12-17).
-  const markFilled = isListing ? <MarkFilledButton ownerId={post.userId} kind="post" id={post.id} slug={slug} filled={!!post.filledAt} labels={isPlayerPost ? ["Hide listing", "Show listing"] : undefined} /> : null;
+  const markFilled = isListing ? <MarkFilledButton ownerId={post.userId} kind="post" id={post.id} slug={slug} filled={!!post.filledAt} labels={isPlayerPost ? ["Hide listing", "Show listing"] : undefined}
+    confirmText={isPlayerPost ? "Hide your listing? Teams won't see it or be able to message you. You'll still get email alerts, and you can show it again any time." : undefined} /> : null;
 
   if (isTeamPost) {
     const requestCount = await getRequestCount("post", slug);
@@ -99,8 +100,8 @@ export default async function GuestPostDetailPage({ params }: Props) {
           </MgpBackLink>
           <div className="flex items-start gap-4">
             <ShareButton path={`/guest-play/posts/${slug}`} title={post.title} />
-            {isListing && <EditPostLink ownerId={post.userId} slug={slug} />}
-            {markFilled}
+            {isListing && !isPlayerPost && <EditPostLink ownerId={post.userId} slug={slug} />}
+            {!isPlayerPost && markFilled}
           </div>
         </div>
         {!isPlayerPost && <MgpEyebrow tone="light">{post.category}</MgpEyebrow>}
@@ -161,6 +162,8 @@ export default async function GuestPostDetailPage({ params }: Props) {
         </div>
       )}
       {isListing && status && !isPlayerPost && <ClosedNotice status={status} />}
+      {/* Players: Hide listing sits at the bottom of the page (Neil 2026-12-17). */}
+      {isPlayerPost && <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-gray-200 pt-5 [&_button]:!text-accent"><EditPostLink ownerId={post.userId} slug={slug} dark />{markFilled}</div>}
       {isListing && (
         <div className="mt-8">
           <Suspense fallback={null}><AlertSignup defaultKind="player" compact /></Suspense>
