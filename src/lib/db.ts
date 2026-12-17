@@ -448,6 +448,7 @@ function mapGuest(r: Record<string, unknown>): GuestOpportunity {
     dates: r.dates as string, tournament: r.tournament as string,
     positionsNeeded: r.positions_needed as string,
     originalPostUrl: safeHttpUrl(r.original_post_url) || undefined,
+    filledAt: r.filled_at ? String(r.filled_at) : undefined,
     contactEmail: r.contact_email as string,
     description: r.description as string | undefined,
     featured: r.featured as boolean,
@@ -3694,6 +3695,9 @@ function mapGuestPost(r: Record<string, unknown>): GuestPost {
     videoUrl: safeHttpUrl(r.video_url) || undefined,
     originalPostUrl: safeHttpUrl(r.original_post_url) || undefined,
     playerProfileId: str(r.player_profile_id),
+    filledAt: r.filled_at ? String(r.filled_at) : undefined,
+    endsAt: r.ends_at ? (r.ends_at instanceof Date ? r.ends_at.toISOString() : String(r.ends_at)).slice(0, 10) : undefined,
+    addedByAdmin: r.added_by_admin === true,
   };
 }
 

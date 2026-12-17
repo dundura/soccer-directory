@@ -287,6 +287,8 @@ export interface GuestOpportunity extends ProfileFields {
   positionsNeeded: string;
   /** Optional public link to the original post (Facebook or elsewhere). */
   originalPostUrl?: string;
+  /** Set when the owner marks the listing Filled (after the engagement migration). */
+  filledAt?: string;
   contactEmail: string;
   description?: string;
   featured: boolean;
@@ -483,6 +485,12 @@ export interface GuestPost {
   videoUrl?: string;
   originalPostUrl?: string;
   playerProfileId?: string;
+  /** Set when the owner marks the post Filled. */
+  filledAt?: string;
+  /** Optional explicit last day (YYYY-MM-DD); otherwise eventDates is parsed. */
+  endsAt?: string;
+  /** Added by an admin on the poster's behalf (shown as "Added by MyGuestPlayers"). */
+  addedByAdmin?: boolean;
 }
 
 /** The two listing kinds of the community board, stored in guest_posts.category. */

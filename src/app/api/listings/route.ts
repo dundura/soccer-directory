@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { checkOptionalHttpUrl } from "@/lib/safe-url";
-import { listingTextError } from "@/lib/listing-text";
+import { joinParts, listingTextError } from "@/lib/listing-text";
+import { alertSubscribersAboutListing } from "@/lib/mgp-alerts";
+import { MGP_ORIGIN } from "@/lib/mgp-metadata";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth";
 import { notifyNewListing } from "@/lib/notifications";
@@ -114,6 +116,10 @@ export async function POST(req: Request) {
         break;
       case "guest":
         slug = await createGuestListing(data, session.user.id);
+        await alertSubscribersAboutListing({
+          kind: "team", title: joinParts([data.teamName, data.tournament], ": "), url: `${MGP_ORIGIN}/guest-play/${slug}`,
+          ageGroup: data.ageGroup, gender: data.gender, state: data.state, city: data.city,
+        });
         break;
       case "tournament":
         slug = await createTournamentListing(data, session.user.id);

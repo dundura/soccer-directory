@@ -1,0 +1,145 @@
+// MyGuestPlayers area alerts: sign-ups (double opt-in), matching, and sending.
+// Server only. SENDING IS OFF unless MGP_ALERTS_SEND === "true": with it off, no
+// confirmation email and no alert email is ever sent; matching only logs a count.
+import { neon } from "@neondatabase/serverless";
+import { randomBytes, randomUUID } from "node:crypto";
+import { MigrationPendingError, isMissingSchema } from "@/lib/mgp-engagement";
+import { normalizeState } from "@/lib/guest-community";
+
+const sql = neon(process.env.DATABASE_URL!);
+
+export const ALERT_KINDS = ["team", "player", "both"] as const;
+export type AlertKind = (typeof ALERT_KINDS)[number];
+
+export function alertsSendingEnabled(): boolean {
+  return process.env.MGP_ALERTS_SEND === "true";
+}
+
+const token = () => randomBytes(24).toString("base64url");
+
+export type AlertSignup = {
+  email: string;
+  userId?: string | null;
+  kind: AlertKind;
+  ageGroups: string[]; // empty = any
+  gender?: string | null; // null = any
+  state: string;
+  city?: string | null;
+};
+
+export async function createAlertSubscription(input: AlertSignup): Promise<{ id: string; confirmToken: string; unsubscribeToken: string }> {
+  const id = randomUUID();
+  const confirmToken = token();
+  const unsubscribeToken = token();
+  try {
+    await sql`INSERT INTO mgp_alert_subscriptions (id, email, user_id, listing_kind, age_groups, gender, state, city, confirm_token, unsubscribe_token)
+      VALUES (${id}, ${input.email.toLowerCase()}, ${input.userId || null}, ${input.kind}, ${input.ageGroups.join(",")}, ${input.gender || null}, ${normalizeState(input.state)}, ${input.city || null}, ${confirmToken}, ${unsubscribeToken})`;
+  } catch (err) {
+    if (isMissingSchema(err)) throw new MigrationPendingError();
+    throw err;
+  }
+  if (alertsSendingEnabled()) await sendConfirmationEmail(input.email, confirmToken).catch((e) => console.error("[mgp-alerts] confirm email failed", e));
+  else console.log("[mgp-alerts] sign-up stored; confirmation email NOT sent (MGP_ALERTS_SEND is off)");
+  return { id, confirmToken, unsubscribeToken };
+}
+
+export async function confirmAlertSubscription(confirmToken: string): Promise<boolean> {
+  try {
+    const rows = await sql`UPDATE mgp_alert_subscriptions SET confirmed_at = COALESCE(confirmed_at, NOW()) WHERE confirm_token = ${confirmToken} AND unsubscribed_at IS NULL RETURNING id`;
+    return rows.length > 0;
+  } catch (err) {
+    if (isMissingSchema(err)) return false;
+    throw err;
+  }
+}
+
+export async function unsubscribeAlert(unsubscribeToken: string): Promise<boolean> {
+  try {
+    const rows = await sql`UPDATE mgp_alert_subscriptions SET unsubscribed_at = COALESCE(unsubscribed_at, NOW()) WHERE unsubscribe_token = ${unsubscribeToken} RETURNING id`;
+    return rows.length > 0;
+  } catch (err) {
+    if (isMissingSchema(err)) return false;
+    throw err;
+  }
+}
+
+/** A new listing, described in the terms subscribers choose by. */
+export type AlertListing = {
+  kind: "team" | "player"; // team = team needing players; player = player looking for a team
+  title: string;
+  url: string; // absolute
+  ageGroup?: string;
+  gender?: string;
+  state?: string;
+  city?: string;
+};
+
+export type AlertMatch = { id: string; email: string; unsubscribeToken: string };
+
+/** Confirmed, active subscribers whose area / type / age group / gender fit the listing. */
+export async function findAlertMatches(listing: AlertListing): Promise<AlertMatch[]> {
+  const state = normalizeState(listing.state);
+  if (!state) return [];
+  let rows: Record<string, unknown>[];
+  try {
+    rows = await sql`SELECT id, email, unsubscribe_token, listing_kind, age_groups, gender, city FROM mgp_alert_subscriptions
+      WHERE confirmed_at IS NOT NULL AND unsubscribed_at IS NULL AND lower(state) = lower(${state})`;
+  } catch (err) {
+    if (isMissingSchema(err)) return [];
+    throw err;
+  }
+  const city = (listing.city || "").trim().toLowerCase();
+  const age = (listing.ageGroup || "").trim().toLowerCase();
+  const gender = (listing.gender || "").trim().toLowerCase();
+  return rows
+    .filter((r) => r.listing_kind === "both" || r.listing_kind === listing.kind)
+    .filter((r) => !r.city || (city && String(r.city).trim().toLowerCase() === city))
+    .filter((r) => {
+      const ages = String(r.age_groups || "").split(",").map((a) => a.trim().toLowerCase()).filter(Boolean);
+      return ages.length === 0 || (!!age && ages.includes(age));
+    })
+    .filter((r) => !r.gender || !gender || gender === "coed" || String(r.gender).toLowerCase() === gender)
+    .map((r) => ({ id: String(r.id), email: String(r.email), unsubscribeToken: String(r.unsubscribe_token) }));
+}
+
+/** Called after a guest-play listing is created. Never throws (listing creation must not fail). */
+export async function alertSubscribersAboutListing(listing: AlertListing): Promise<{ matched: number; sent: number }> {
+  try {
+    const matches = await findAlertMatches(listing);
+    if (!alertsSendingEnabled()) {
+      console.log(`[mgp-alerts] ${matches.length} matching subscriber(s) for "${listing.title}"; sending is OFF (MGP_ALERTS_SEND), nothing sent`);
+      return { matched: matches.length, sent: 0 };
+    }
+    let sent = 0;
+    for (const m of matches) {
+      try { await sendAlertEmail(m, listing); sent++; } catch (e) { console.error("[mgp-alerts] alert email failed", e); }
+    }
+    return { matched: matches.length, sent };
+  } catch (err) {
+    console.error("[mgp-alerts] matching failed", err);
+    return { matched: 0, sent: 0 };
+  }
+}
+
+// ── Email (only reached when MGP_ALERTS_SEND === "true") ──────────────────────
+const SITE = "https://myguestplayers.com";
+const esc = (v: string) => v.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+
+async function send(to: string, subject: string, html: string) {
+  if (!alertsSendingEnabled()) return; // belt and braces
+  const key = process.env.RESEND_API_KEY;
+  if (!key) throw new Error("RESEND_API_KEY missing");
+  const { Resend } = await import("resend");
+  await new Resend(key).emails.send({ from: "MyGuestPlayers <notifications@soccer-near-me.com>", to, subject, html });
+}
+
+async function sendConfirmationEmail(email: string, confirmToken: string) {
+  const link = `${SITE}/api/guest-play/alerts/confirm?token=${encodeURIComponent(confirmToken)}`;
+  await send(email, "Confirm your MyGuestPlayers alerts", `<p>Please confirm you want emails about new guest play listings near you.</p><p><a href="${link}">Confirm my alerts</a></p><p>If you didn't sign up, ignore this email and nothing will be sent.</p>`);
+}
+
+async function sendAlertEmail(m: AlertMatch, listing: AlertListing) {
+  const unsub = `${SITE}/api/guest-play/alerts/unsubscribe?token=${encodeURIComponent(m.unsubscribeToken)}`;
+  const what = listing.kind === "team" ? "A team near you is looking for guest players" : "A player near you is looking for a team";
+  await send(m.email, `New on MyGuestPlayers: ${listing.title}`, `<p>${what}:</p><p><a href="${esc(listing.url)}">${esc(listing.title)}</a></p><p style="font-size:12px;color:#666"><a href="${unsub}">Unsubscribe</a></p>`);
+}

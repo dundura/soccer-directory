@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { getListingContact, getGuestPostContact } from "@/lib/db";
 import { verifyCaptcha } from "@/lib/captcha";
+import { recordGuestPlayRequest } from "@/lib/mgp-engagement";
+import { revalidatePath } from "next/cache";
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 const NOTIFY_EMAIL = "neil@anytime-soccer.com";
@@ -63,6 +65,11 @@ export async function POST(req: Request) {
         `,
       });
     }
+
+    // Count it for "N players have requested to play" (no personal data stored).
+    await recordGuestPlayRequest(isPost ? "post" : "opportunity", slug);
+    revalidatePath(isPost ? `/guest-play/posts/${slug}` : `/guest-play/${slug}`);
+    revalidatePath(isPost ? `/mgp/guest-play/posts/${slug}` : `/mgp/guest-play/${slug}`);
 
     return NextResponse.json({ success: true });
   } catch {

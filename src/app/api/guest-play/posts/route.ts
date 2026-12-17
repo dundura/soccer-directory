@@ -2,10 +2,14 @@ import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { auth } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
-import { createGuestPost, getGuestPosts, getUserPlayerProfiles, type GuestPostInput } from "@/lib/db";
+import { createGuestPost, getGuestPosts, getUserPlayerProfiles, getUserByEmail, type GuestPostInput } from "@/lib/db";
 import { checkOptionalHttpUrl } from "@/lib/safe-url";
 import { AGE_GROUPS, GENDERS, LIMITS, LISTING_KINDS, type ListingKind } from "@/lib/guest-community";
 import { listingTextError } from "@/lib/listing-text";
+import { engagementSchemaReady, MigrationPendingError, setPostExtras } from "@/lib/mgp-engagement";
+import { alertSubscribersAboutListing } from "@/lib/mgp-alerts";
+import { splitLocation } from "@/lib/guest-community";
+import { MGP_ORIGIN } from "@/lib/mgp-metadata";
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 const NOTIFY_EMAIL = "neil@anytime-soccer.com";
@@ -104,8 +108,34 @@ export async function POST(req: Request) {
     };
   }
 
+  // Optional last day (YYYY-MM-DD) after which the listing leaves the board.
+  const endsAt = typeof raw.endsAt === "string" && raw.endsAt ? raw.endsAt : null;
+  if (endsAt && !/^\d{4}-\d{2}-\d{2}$/.test(endsAt)) return bad("End date must be a date.");
+
+  // Admin quick-add: typed by an admin with the poster's permission, attributed to MyGuestPlayers.
+  const addedByAdmin = raw.addedByAdmin === true;
+  if (addedByAdmin) {
+    const me = session.user.email ? await getUserByEmail(session.user.email) : null;
+    if (me?.role !== "admin") return NextResponse.json({ error: "Admins only" }, { status: 403 });
+    if (!isListing || !input.originalPostUrl) return bad("Add the link to the original post.");
+    if (raw.permission !== true) return bad("Confirm you have the poster's permission.");
+    if (!(await engagementSchemaReady())) return bad("Quick add is not switched on yet (database update pending).");
+  }
+
   try {
     const slug = await createGuestPost(input, session.user.id);
+    if (endsAt || addedByAdmin) {
+      await setPostExtras(slug, { endsAt, addedByAdmin }).catch((e) => {
+        if (!(e instanceof MigrationPendingError)) console.error("post extras failed", e);
+      });
+    }
+    if (isListing) {
+      const where = splitLocation(input.location);
+      await alertSubscribersAboutListing({
+        kind, title, url: `${MGP_ORIGIN}/guest-play/posts/${slug}`,
+        ageGroup: input.ageGroup || undefined, gender: input.gender || undefined, state: where.state, city: where.city,
+      });
+    }
 
     if (resend) {
       await resend.emails.send({
