@@ -219,7 +219,9 @@ export function NewListingForm({ adminQuickAdd = false }: { adminQuickAdd?: bool
             <label htmlFor="gender" className={labelCls}>Gender</label>
             <select id="gender" required value={form.gender} onChange={set("gender")} className={field}>
               <option value="">Select gender</option>
-              {GENDERS.map((g) => <option key={g}>{g}</option>)}
+              {kind === "player"
+                ? [["Boys", "Male"], ["Girls", "Female"]].map(([v, t]) => <option key={v} value={v}>{t}</option>)
+                : GENDERS.map((g) => <option key={g}>{g}</option>)}
             </select>
           </div>
           <div>

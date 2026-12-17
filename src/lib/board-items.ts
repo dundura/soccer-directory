@@ -65,7 +65,7 @@ export async function buildBoardItems(all: GuestOpportunity[], allPosts: GuestPo
     if (!kind) continue; // older forum categories are not listed on the board (individual post pages still open)
     const structured = kind === "team"
       ? metaLine([listingHeadline(post.eventName, post.title).subtitle, ageGender(post.ageGroup, post.gender), post.location])
-      : metaLine([ageGender(post.ageGroup, post.gender), post.level, post.location, post.eventName]);
+      : metaLine([ageGender(post.ageGroup, post.gender === "Boys" ? "Male" : post.gender === "Girls" ? "Female" : post.gender), post.position, post.location]);
     items.push({
       id: `post-${post.id}`,
       kind,
