@@ -29,7 +29,7 @@ export function mgpWelcomeHtml(first: string) {
       <tr><td style="padding:36px 40px 32px;font-size:16px;line-height:1.7;color:#374151;">
         <p style="margin:0 0 20px;">Thanks for creating your free account. MyGuestPlayers connects teams that need players with players looking for guest spots at tournaments, showcases and trips.</p>
         ${callout("Player looking for guest play?", "", `${SITE}/guest-play/posts/new?kind=player`, "Post your player")}
-        ${callout("Team that needs players?", "Post your event and find guest players fast.", `${SITE}/guest-play/posts/new?kind=team`, "Post your team event")}
+        ${callout("Team that needs players?", "", `${SITE}/guest-play/posts/new?kind=team`, "Post your team event")}
         <p style="margin:6px 0 0;">See all your listings any time in <a href="${SITE}/dashboard" style="color:#2563eb;font-weight:bold;">My account</a>. Questions? Just reply to this email.</p>
         <p style="margin:22px 0 0;">The MyGuestPlayers Team</p>
       </td></tr>
