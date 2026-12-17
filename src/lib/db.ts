@@ -3623,6 +3623,8 @@ export interface GuestPostInput {
   playerProfileId?: string | null;
   /** Team posts: a tryout for permanent spots (listed on /tryouts). */
   tryout?: boolean;
+  /** Player posts: birth month (with the birth year in ageGroup). */
+  birthMonth?: string | null;
 }
 
 export async function createGuestPost(input: GuestPostInput, userId: string): Promise<string> {
@@ -3638,6 +3640,10 @@ export async function createGuestPost(input: GuestPostInput, userId: string): Pr
   await sql`INSERT INTO guest_posts (id, title, slug, category, body, user_id, age_group, gender, location, position, event_name, event_dates, level, photos, video_url, original_post_url, player_profile_id)
     VALUES (${id}, ${input.title}, ${slug}, ${input.category}, ${input.body}, ${userId}, ${input.ageGroup || null}, ${input.gender || null}, ${input.location || null}, ${input.position || null}, ${input.eventName || null}, ${input.eventDates || null}, ${input.level || null}, ${photos}, ${input.videoUrl || null}, ${input.originalPostUrl || null}, ${input.playerProfileId || null})`;
   if (input.tryout) await sql`UPDATE guest_posts SET is_tryout = true WHERE id = ${id}`;
+  if (input.birthMonth) {
+    // Column from migrations/add_guest_post_birth_month.sql; skipped (post still saved) until it runs.
+    try { await sql`UPDATE guest_posts SET birth_month = ${input.birthMonth} WHERE id = ${id}`; } catch { console.warn("birth_month skipped: run migrations/add_guest_post_birth_month.sql"); }
+  }
   return slug;
 }
 
@@ -3706,6 +3712,7 @@ function mapGuestPost(r: Record<string, unknown>): GuestPost {
     originalPostUrl: safeHttpUrl(r.original_post_url) || undefined,
     playerProfileId: str(r.player_profile_id),
     tryout: r.is_tryout === true,
+    birthMonth: str(r.birth_month),
     filledAt: r.filled_at ? String(r.filled_at) : undefined,
     endsAt: r.ends_at ? (r.ends_at instanceof Date ? r.ends_at.toISOString() : String(r.ends_at)).slice(0, 10) : undefined,
     addedByAdmin: r.added_by_admin === true,

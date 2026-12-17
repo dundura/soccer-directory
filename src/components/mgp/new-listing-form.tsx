@@ -25,7 +25,7 @@ export function NewListingForm({ adminQuickAdd = false }: { adminQuickAdd?: bool
   const [kind, setKind] = useState<ListingKind>(() => (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("kind") === "team" ? "team" : "player"));
   const [form, setForm] = useState({
     title: "", ageGroup: "", gender: "", location: "", position: "", body: "",
-    eventName: "", eventDates: "", level: "", videoUrl: "", originalPostUrl: "", playerProfileId: "",
+    eventName: "", eventDates: "", level: "", birthMonth: "", videoUrl: "", originalPostUrl: "", playerProfileId: "",
   });
   const [photos, setPhotos] = useState<string[]>([]);
   const [tryout, setTryout] = useState(false);
@@ -144,10 +144,19 @@ export function NewListingForm({ adminQuickAdd = false }: { adminQuickAdd?: bool
             <label htmlFor="ageGroup" className={labelCls}>{kind === "player" ? "Birth year" : "Age group"}</label>
             {kind === "player" ? (
               // Players: birth year only, 2006 to 2019 like the player profile (Neil 2026-12-17).
-              <select id="ageGroup" required value={form.ageGroup} onChange={set("ageGroup")} className={field}>
-                <option value="">Select birth year</option>
-                {Array.from({ length: 14 }, (_, k) => String(2019 - k)).map((y) => <option key={y}>{y}</option>)}
-              </select>
+              <div className="flex gap-2">
+                <select id="ageGroup" required value={form.ageGroup} onChange={set("ageGroup")} className={field}>
+                  <option value="">Select birth year</option>
+                  {Array.from({ length: 14 }, (_, k) => String(2019 - k)).map((y) => <option key={y}>{y}</option>)}
+                </select>
+                {/* Month shows once a year is picked, in the same box row. */}
+                {form.ageGroup && (
+                  <select id="birthMonth" aria-label="Birth month" value={form.birthMonth} onChange={set("birthMonth")} className={field}>
+                    <option value="">Month</option>
+                    {["January","February","March","April","May","June","July","August","September","October","November","December"].map((m) => <option key={m}>{m}</option>)}
+                  </select>
+                )}
+              </div>
             ) : (
             <select id="ageGroup" required value={form.ageGroup} onChange={set("ageGroup")} className={field}>
               <option value="">Select age group</option>
@@ -179,7 +188,7 @@ export function NewListingForm({ adminQuickAdd = false }: { adminQuickAdd?: bool
         <div>
           <label htmlFor="body" className={labelCls}>Description</label>
           <textarea id="body" required rows={3} maxLength={LIMITS.body} value={form.body} onChange={set("body")} className={field + " resize-y"}
-            placeholder="Describe the opportunity, dates, event or other details." aria-describedby="body-count" />
+            placeholder={kind === "player" ? "e.g. Strong left-footed midfielder, plays competitive (ECNL) in Charlotte. Free for tournaments and showcases on weekends." : "Describe the opportunity, dates, event or other details."} aria-describedby="body-count" />
           <CharCount id="body-count" n={form.body.length} max={LIMITS.body} />
         </div>
 

@@ -485,6 +485,7 @@ export interface GuestPost {
   videoUrl?: string;
   originalPostUrl?: string;
   tryout?: boolean;
+  birthMonth?: string;
   playerProfileId?: string;
   /** Set when the owner marks the post Filled. */
   filledAt?: string;

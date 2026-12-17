@@ -106,6 +106,7 @@ export async function POST(req: Request) {
       originalPostUrl: original.value,
       playerProfileId,
       tryout: raw.tryout === true,
+      birthMonth: ["January","February","March","April","May","June","July","August","September","October","November","December"].includes(String(raw.birthMonth)) ? String(raw.birthMonth) : null,
     };
   }
 
