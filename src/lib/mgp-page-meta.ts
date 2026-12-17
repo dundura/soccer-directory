@@ -25,13 +25,21 @@ export async function guestPostMeta(host: MgpHost, slug: string): Promise<Metada
   const post = await getGuestPostBySlug(slug);
   if (!post) return {};
   const isTeam = post.category === TEAM_SEEKING_PLAYERS;
-  return mgpMetadata({
+  const meta = mgpMetadata({
     host,
     path: `/guest-play/posts/${slug}`,
     title: isTeam ? listingHeadlineText(post.eventName, post.title) : post.title,
     description: metaDescription(post.body),
     image: isTeam ? "teamPost" : "playerPost",
   });
+  // Player posts: the player's photo is the link preview (Neil 2026-12-17).
+  const photo = !isTeam ? post.photos?.[0] : undefined;
+  if (!photo) return meta;
+  return {
+    ...meta,
+    openGraph: { ...meta.openGraph, images: [{ url: photo, alt: post.title }] },
+    twitter: { ...meta.twitter, images: [{ url: photo, alt: post.title }] },
+  };
 }
 
 export async function mgpOpportunityMeta(slug: string): Promise<Metadata> {
