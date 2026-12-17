@@ -4,7 +4,8 @@ import { useState } from "react";
 import { useSession } from "next-auth/react";
 
 /** Owner-only "Mark as filled" / "Reopen" control on a listing page. */
-export function MarkFilledButton({ ownerId, kind, id, slug, filled }: { ownerId: string | null; kind: "opportunity" | "post"; id: string; slug: string; filled: boolean }) {
+/** labels: player posts use "Hide listing" / "Show listing" (same filled flag: hidden = off the board). */
+export function MarkFilledButton({ ownerId, kind, id, slug, filled, labels }: { ownerId: string | null; kind: "opportunity" | "post"; id: string; slug: string; filled: boolean; labels?: [string, string] }) {
   const { data: session } = useSession();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -21,7 +22,7 @@ export function MarkFilledButton({ ownerId, kind, id, slug, filled }: { ownerId:
     <div className="text-right">
       <button type="button" onClick={toggle} disabled={busy}
         className="rounded-lg border-2 border-white/70 px-3.5 py-1.5 text-sm font-bold text-white hover:bg-white hover:text-primary transition-colors disabled:opacity-60">
-        {busy ? "Saving..." : filled ? "Reopen listing" : "Mark as filled"}
+        {busy ? "Saving..." : filled ? (labels?.[1] || "Reopen listing") : (labels?.[0] || "Mark as filled")}
       </button>
       {error && <p className="mt-1 text-xs text-white/90">{error}</p>}
     </div>

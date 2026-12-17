@@ -52,8 +52,8 @@ export default async function GuestPostDetailPage({ params }: Props) {
 
   // Only team posts expire (after their event dates); player posts stay up (Neil 2026-12-17).
   const status = post.filledAt ? "filled" as const : !isPlayerPost && hasEnded({ endsAt: post.endsAt, dates: post.eventDates }) ? "ended" as const : undefined;
-  // Players: no Mark as filled (Neil 2026-12-17).
-  const markFilled = isListing && !isPlayerPost ? <MarkFilledButton ownerId={post.userId} kind="post" id={post.id} slug={slug} filled={!!post.filledAt} /> : null;
+  // Players: "Hide listing" instead of Mark as filled (Neil 2026-12-17).
+  const markFilled = isListing ? <MarkFilledButton ownerId={post.userId} kind="post" id={post.id} slug={slug} filled={!!post.filledAt} labels={isPlayerPost ? ["Hide listing", "Show listing"] : undefined} /> : null;
 
   if (isTeamPost) {
     const requestCount = await getRequestCount("post", slug);
@@ -105,7 +105,7 @@ export default async function GuestPostDetailPage({ params }: Props) {
         {!isPlayerPost && <MgpEyebrow tone="light">{post.category}</MgpEyebrow>}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
           <div className="min-w-0">
-            {isListing && status && <StatusPill status={status} />}
+            {isListing && status && !isPlayerPost && <StatusPill status={status} />}
             <h1 className="text-3xl sm:text-[38px] font-bold leading-tight text-white">{post.title}</h1>
             <p className="text-[15px] text-white/80 mt-1">
               {post.addedByAdmin ? "Added by MyGuestPlayers with the poster's permission" : isPlayerPost ? [post.ageGroup, post.gender === "Boys" ? "Male" : post.gender === "Girls" ? "Female" : post.gender, post.position].filter(Boolean).join(" ") : `Posted by ${post.userName} · ${new Date(post.createdAt).toLocaleDateString()}`}
@@ -114,10 +114,10 @@ export default async function GuestPostDetailPage({ params }: Props) {
           {/* Ended or filled: the Contact button stays, greyed out. */}
           <div className="shrink-0">
             <MgpButton href={`/contact/guestpost/${slug}`} disabled={contactBlocked || (isListing && !!status)}
-              disabledLabel={isListing && status ? (status === "filled" ? "This listing is filled" : "This listing has ended") : "This player is not accepting messages right now"}>
+              disabledLabel={isListing && status ? (isPlayerPost ? "Not looking right now" : status === "filled" ? "This listing is filled" : "This listing has ended") : "This player is not accepting messages right now"}>
               Contact
             </MgpButton>
-            {isListing && status ? <p className="mt-1.5 text-sm text-white/80 sm:text-right">{status === "filled" ? "Filled" : "This listing has ended"}</p>
+            {isListing && status ? <p className="mt-1.5 text-sm text-white/80 sm:text-right">{isPlayerPost ? "Not looking right now" : status === "filled" ? "Filled" : "This listing has ended"}</p>
               : contactBlocked && <p className="mt-1.5 text-sm text-white/80 sm:text-right">Not accepting messages right now</p>}
           </div>
         </div>
@@ -159,7 +159,7 @@ export default async function GuestPostDetailPage({ params }: Props) {
           )}
         </div>
       )}
-      {isListing && status && <ClosedNotice status={status} />}
+      {isListing && status && !isPlayerPost && <ClosedNotice status={status} />}
       {isListing && (
         <div className="mt-8">
           <Suspense fallback={null}><AlertSignup defaultKind="player" compact /></Suspense>

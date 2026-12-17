@@ -3784,6 +3784,8 @@ export async function getGuestPostContact(slug: string): Promise<{ name: string;
     const p = await sql`SELECT * FROM player_profiles WHERE id = ${r.player_profile_id as string} LIMIT 1`;
     if (p[0] && p[0].contact_available === false) available = false;
   }
+  // Hidden player posts take no messages (Neil 2026-12-17: they're not looking right now).
+  if (r.filled_at && r.category === "Looking for Team") available = false;
   // Player posts: the parent/guardian email given on the post, else the poster's account email.
   return { name: r.title as string, email: (r.contact_email as string) || (r.owner_email as string) || null, userId: r.user_id as string, available };
 }
