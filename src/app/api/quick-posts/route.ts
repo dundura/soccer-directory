@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { getUserByEmail } from "@/lib/db";
 import { MigrationPendingError } from "@/lib/mgp-engagement";
+import { QuickPostLinksPendingError } from "@/lib/mgp-quick-posts";
 import { alertSubscribersAboutListing } from "@/lib/mgp-alerts";
 import { MGP_ORIGIN } from "@/lib/mgp-metadata";
 import { createQuickPost, validateQuickPost, revalidateQuickPosts } from "@/lib/mgp-quick-posts";
@@ -36,6 +37,7 @@ export async function POST(req: Request) {
     });
     return NextResponse.json({ success: true, id: post.id });
   } catch (err) {
+    if (err instanceof QuickPostLinksPendingError) return bad(err.message, 503);
     if (err instanceof MigrationPendingError) return bad("Quick Posts are not switched on yet. Please try again soon.", 503);
     console.error("quick post create failed", err);
     return bad("Could not publish your post.", 500);

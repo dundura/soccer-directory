@@ -5,7 +5,7 @@ import { useSession } from "next-auth/react";
 import { MgpPage } from "./mgp-ui";
 import { CharCount } from "@/components/char-count";
 import { AGE_GROUPS, GENDERS, US_STATE_CODES, US_STATE_NAMES } from "@/lib/guest-community";
-import { QUICK_POST_KINDS, QUICK_POST_MAX, type QuickPost, type QuickPostKind } from "@/lib/quick-posts-shared";
+import { QUICK_POST_KINDS, QUICK_POST_MAX, QUICK_POST_SOCIAL_MAX, type QuickPost, type QuickPostKind } from "@/lib/quick-posts-shared";
 import { checkOptionalHttpUrl } from "@/lib/safe-url";
 
 const field = "w-full rounded-md border border-gray-300 bg-white px-3 py-2.5 text-[15px] text-primary placeholder:text-gray-500 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15";
@@ -25,6 +25,9 @@ export function QuickPostForm({ edit, adminQuickAdd = false }: { edit?: QuickPos
   const [eventDates, setEventDates] = useState(edit?.eventDates || "");
   const [teamName, setTeamName] = useState(edit?.teamName || "");
   const [link, setLink] = useState(edit?.originalPostUrl || "");
+  const [videoUrl, setVideoUrl] = useState(edit?.videoUrl || "");
+  const [social, setSocial] = useState<string[]>(edit?.socialLinks?.length ? edit.socialLinks : [""]);
+  const [showLinks, setShowLinks] = useState(!!(edit && (edit.videoUrl || edit.socialLinks?.length)));
   const [permission, setPermission] = useState(false);
   const [more, setMore] = useState(!!(edit && (edit.ages.length || edit.gender || edit.eventDates || edit.teamName || edit.city)));
   const [busy, setBusy] = useState(false);
@@ -57,6 +60,7 @@ export function QuickPostForm({ edit, adminQuickAdd = false }: { edit?: QuickPos
     if (adminQuickAdd && !permission) return setError("Confirm you have the poster's permission.");
     setBusy(true);
     const body = { kind, message, states, city, gender, ages, eventDates, teamName, originalPostUrl: link.trim() || null,
+      videoUrl: videoUrl.trim() || null, socialLinks: social.map((s) => s.trim()).filter(Boolean),
       ...(edit ? { action: "edit" } : {}), ...(adminQuickAdd ? { addedByAdmin: true, permission } : {}) };
     const res = await fetch(edit ? `/api/quick-posts/${edit.id}` : "/api/quick-posts", {
       method: edit ? "PATCH" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
@@ -149,6 +153,36 @@ export function QuickPostForm({ edit, adminQuickAdd = false }: { edit?: QuickPos
           <input id="qp-link" type="url" value={link} onChange={(e) => setLink(e.target.value)} className={field} placeholder="https://www.facebook.com/groups/..." />
           <p className="mt-1 text-sm text-muted">Posted this in a Facebook group? Paste the link so people can see it.</p>
         </div>
+
+        {showLinks ? (
+          <div className="space-y-4">
+            <div>
+              <label htmlFor="qp-video" className={label}>Video link (optional)</label>
+              <input id="qp-video" type="url" value={videoUrl} onChange={(e) => setVideoUrl(e.target.value)} className={field} placeholder="YouTube, Vimeo or other video link (https://...)" />
+            </div>
+            <fieldset>
+              <legend className={label}>Social links (optional, up to {QUICK_POST_SOCIAL_MAX})</legend>
+              <div className="space-y-2">
+                {social.map((s, i) => (
+                  <div key={i} className="flex gap-2">
+                    <input type="url" aria-label={`Social link ${i + 1}`} value={s} onChange={(e) => setSocial(social.map((x, j) => (j === i ? e.target.value : x)))}
+                      className={field} placeholder="https://www.instagram.com/yourclub" />
+                    {social.length > 1 && (
+                      <button type="button" onClick={() => setSocial(social.filter((_, j) => j !== i))} aria-label={`Remove social link ${i + 1}`}
+                        className="shrink-0 rounded-lg border-2 border-gray-200 px-3 text-primary hover:border-primary">×</button>
+                    )}
+                  </div>
+                ))}
+              </div>
+              {social.length < QUICK_POST_SOCIAL_MAX && (
+                <button type="button" onClick={() => setSocial([...social, ""])} className="mt-2 text-[15px] font-bold text-accent hover:underline">+ Add another social link</button>
+              )}
+              <p className="mt-1 text-sm text-muted">Instagram, Facebook, TikTok, YouTube, X or your website.</p>
+            </fieldset>
+          </div>
+        ) : (
+          <button type="button" onClick={() => setShowLinks(true)} className="text-[15px] font-bold text-accent hover:underline">+ Add a video or social links (optional)</button>
+        )}
 
         {adminQuickAdd && (
           <label className="flex items-start gap-3 text-[15px] text-primary">

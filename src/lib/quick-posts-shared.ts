@@ -20,12 +20,33 @@ export type QuickPost = {
   teamName?: string;
   addedByAdmin: boolean;
   originalPostUrl?: string;
+  /** Optional highlight / team video link. */
+  videoUrl?: string;
+  /** Up to 3 social profile links (Instagram, Facebook, TikTok, YouTube, X or any site). */
+  socialLinks: string[];
   posterFirstName?: string;
   expiresAt: string;
   filledAt?: string;
   createdAt: string;
   contactCount: number;
 };
+
+export const QUICK_POST_SOCIAL_MAX = 3;
+
+export type SocialSite = "instagram" | "facebook" | "tiktok" | "youtube" | "x" | "link";
+
+/** Which site a social link points at (for its icon and label). */
+export function socialSite(url: string): { site: SocialSite; label: string } {
+  let host = "";
+  try { host = new URL(url).hostname.replace(/^www\./, "").toLowerCase(); } catch { /* */ }
+  const is = (d: string) => host === d || host.endsWith("." + d);
+  if (is("instagram.com")) return { site: "instagram", label: "Instagram" };
+  if (is("facebook.com") || is("fb.com")) return { site: "facebook", label: "Facebook" };
+  if (is("tiktok.com")) return { site: "tiktok", label: "TikTok" };
+  if (is("youtube.com") || is("youtu.be")) return { site: "youtube", label: "YouTube" };
+  if (is("x.com") || is("twitter.com")) return { site: "x", label: "X" };
+  return { site: "link", label: host || "Website" };
+}
 
 /** Plain text, collapsed whitespace per line, no control characters. */
 export function cleanMessage(raw: string): string {

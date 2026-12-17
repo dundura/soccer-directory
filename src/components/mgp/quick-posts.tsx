@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSession } from "next-auth/react";
 import { OriginalPostLink } from "./mgp-ui";
-import { timeAgo, type QuickPost } from "@/lib/quick-posts-shared";
+import { socialSite, timeAgo, type QuickPost, type SocialSite } from "@/lib/quick-posts-shared";
 import { GENDERS, US_STATE_CODES, US_STATE_NAMES } from "@/lib/guest-community";
 
 const SAFETY = "Contact goes through MyGuestPlayers. Messages about youth players go to a parent or guardian.";
@@ -119,6 +119,50 @@ function OwnerControls({ post }: { post: QuickPost }) {
 }
 
 /** One Quick Post card. compact = homepage teaser (no contact or owner controls). */
+/** Small brand-neutral icons (navy, single colour). */
+function SocialIcon({ site }: { site: SocialSite }) {
+  const c = "h-5 w-5";
+  switch (site) {
+    case "instagram":
+      return <svg aria-hidden="true" className={c} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" /></svg>;
+    case "facebook":
+      return <svg aria-hidden="true" className={c} viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 21v-7.5h2.5l.5-3h-3V8.6c0-.9.3-1.6 1.6-1.6h1.5V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.4H8v3h2.5V21h3z" /></svg>;
+    case "tiktok":
+      return <svg aria-hidden="true" className={c} viewBox="0 0 24 24" fill="currentColor"><path d="M16.5 3c.3 2.1 1.6 3.6 3.5 3.8v3c-1.3 0-2.5-.4-3.5-1v6.4a5.6 5.6 0 1 1-5.6-5.6c.3 0 .6 0 .9.1v3.1a2.6 2.6 0 1 0 1.7 2.4V3h3z" /></svg>;
+    case "youtube":
+      return <svg aria-hidden="true" className={c} viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2C2 8.8 2 12 2 12s0 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8zM10 15V9l5.2 3L10 15z" /></svg>;
+    case "x":
+      return <svg aria-hidden="true" className={c} viewBox="0 0 24 24" fill="currentColor"><path d="M17.8 3h3l-6.6 7.6L22 21h-6.1l-4.8-6.3L5.6 21h-3l7.1-8.1L2.2 3h6.2l4.3 5.7L17.8 3zm-1 16.2h1.7L7.3 4.7H5.5l11.3 14.5z" /></svg>;
+    default:
+      return <svg aria-hidden="true" className={c} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1" /><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1" /></svg>;
+  }
+}
+
+/** Video link + social icons. Renders nothing when the post has neither. */
+export function QuickPostLinks({ post }: { post: QuickPost }) {
+  const social = post.socialLinks || [];
+  if (!post.videoUrl && social.length === 0) return null;
+  return (
+    <div className="mt-3 flex flex-wrap items-center gap-3">
+      {post.videoUrl && (
+        <a href={post.videoUrl} target="_blank" rel="noopener nofollow ugc" className="inline-flex items-center gap-1.5 rounded-lg border-2 border-primary px-3 py-1.5 text-[15px] font-bold text-primary hover:bg-primary hover:text-white">
+          <svg aria-hidden="true" className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+          Watch video
+        </a>
+      )}
+      {social.map((url) => {
+        const { site, label } = socialSite(url);
+        return (
+          <a key={url} href={url} target="_blank" rel="noopener nofollow ugc" aria-label={label} title={label}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-gray-300 text-primary hover:border-primary hover:bg-primary hover:text-white">
+            <SocialIcon site={site} />
+          </a>
+        );
+      })}
+    </div>
+  );
+}
+
 export function QuickPostCard({ post, compact = false, linkTitle = true }: { post: QuickPost; compact?: boolean; linkTitle?: boolean }) {
   const [contactOpen, setContactOpen] = useState(false);
   const expired = new Date(post.expiresAt) <= new Date();
@@ -138,6 +182,7 @@ export function QuickPostCard({ post, compact = false, linkTitle = true }: { pos
       <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-primary/80">
         {quickPostMeta(post).map((m) => <li key={m}>{m}</li>)}
       </ul>
+      <QuickPostLinks post={post} />
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
         <div className="text-sm text-primary">
           {who && <span className="font-bold">{who}</span>}

@@ -8,7 +8,7 @@ import { parseEndDate } from "@/lib/listing-dates";
 import { checkOptionalHttpUrl } from "@/lib/safe-url";
 import { revalidatePath } from "next/cache";
 import { normalizeState, US_STATE_CODES, GENDERS, AGE_GROUPS } from "@/lib/guest-community";
-import { QUICK_POST_DAYS, QUICK_POST_MAX, cleanMessage, deriveTitle, type QuickPost, type QuickPostKind } from "@/lib/quick-posts-shared";
+import { QUICK_POST_DAYS, QUICK_POST_MAX, QUICK_POST_SOCIAL_MAX, cleanMessage, deriveTitle, type QuickPost, type QuickPostKind } from "@/lib/quick-posts-shared";
 export * from "@/lib/quick-posts-shared";
 
 const sql = neon(process.env.DATABASE_URL!);
@@ -23,8 +23,39 @@ export type QuickPostInput = {
   eventDates?: string | null;
   teamName?: string | null;
   originalPostUrl?: string | null;
+  videoUrl?: string | null;
+  socialLinks?: string[];
   addedByAdmin?: boolean;
 };
+
+const hasLinks = (i: QuickPostInput) => !!(i.videoUrl || i.socialLinks?.length);
+
+/** Links live in columns added by migrations/add_mgp_quick_post_links.sql. Posts without
+ *  links never touch them, so Quick Posts keep working before that migration runs. */
+async function saveLinks(id: string, input: QuickPostInput): Promise<void> {
+  await sql`UPDATE mgp_quick_posts SET video_url = ${input.videoUrl || null},
+    social_links = ${input.socialLinks?.length ? JSON.stringify(input.socialLinks) : null} WHERE id = ${id}`;
+}
+
+/** Throws QuickPostLinksPendingError when links were given but their columns don't exist yet. */
+async function checkLinksReady(input: QuickPostInput): Promise<void> {
+  if (!hasLinks(input)) return;
+  try {
+    await sql`SELECT video_url, social_links FROM mgp_quick_posts LIMIT 0`;
+  } catch (err) {
+    if (isMissingSchema(err)) throw new QuickPostLinksPendingError();
+    throw err;
+  }
+}
+
+export class QuickPostLinksPendingError extends Error {
+  constructor() { super("Video and social links are not switched on yet. Remove them to post now."); }
+}
+
+function parseLinks(v: unknown): string[] {
+  if (typeof v !== "string" || !v) return [];
+  try { const a = JSON.parse(v); return Array.isArray(a) ? a.map(String).filter((u) => /^https?:\/\//i.test(u)).slice(0, QUICK_POST_SOCIAL_MAX) : []; } catch { return []; }
+}
 
 const list = (v: unknown) => String(v || "").split(",").map((s) => s.trim()).filter(Boolean);
 const str = (v: unknown) => (v == null || v === "" ? undefined : String(v));
@@ -56,12 +87,22 @@ export function validateQuickPost(raw: Record<string, unknown>): { error: string
   if (ages.some((a) => !AGE_GROUPS.includes(a))) return { error: "Pick ages from the list." };
   const link = checkOptionalHttpUrl(typeof raw.originalPostUrl === "string" && raw.originalPostUrl.trim() === "" ? null : raw.originalPostUrl);
   if (!link.ok) return { error: "The Facebook link must be a full link starting with https://" };
+  const video = checkOptionalHttpUrl(typeof raw.videoUrl === "string" && raw.videoUrl.trim() === "" ? null : raw.videoUrl);
+  if (!video.ok) return { error: "The video link must be a full link starting with https://" };
+  const rawSocial = (Array.isArray(raw.socialLinks) ? raw.socialLinks : []).map((s) => String(s ?? "").trim()).filter(Boolean);
+  if (rawSocial.length > QUICK_POST_SOCIAL_MAX) return { error: `Add up to ${QUICK_POST_SOCIAL_MAX} social links.` };
+  const socialLinks: string[] = [];
+  for (const s of rawSocial) {
+    const c = checkOptionalHttpUrl(s);
+    if (!c.ok || !c.value) return { error: "Each social link must be a full link starting with https://" };
+    if (!socialLinks.includes(c.value)) socialLinks.push(c.value);
+  }
   const short = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "") || null;
   return {
     input: {
       kind, message, gender, ages, states,
       city: short(raw.city, 80), eventDates: short(raw.eventDates, 80), teamName: short(raw.teamName, 80),
-      originalPostUrl: link.value,
+      originalPostUrl: link.value, videoUrl: video.value, socialLinks,
     },
   };
 }
@@ -72,7 +113,7 @@ function map(r: Record<string, unknown>): QuickPost {
     id: String(r.id), userId: String(r.user_id), kind: r.poster_kind === "player" ? "player" : "team",
     message: String(r.message), title: String(r.title), gender: str(r.gender), ages: list(r.ages), states: list(r.states),
     city: str(r.city), eventDates: str(r.event_dates), teamName: str(r.team_name), addedByAdmin: r.added_by_admin === true,
-    originalPostUrl: str(r.original_post_url), posterFirstName: name ? name.trim().split(/\s+/)[0] : undefined,
+    originalPostUrl: str(r.original_post_url), videoUrl: str(r.video_url), socialLinks: parseLinks(r.social_links), posterFirstName: name ? name.trim().split(/\s+/)[0] : undefined,
     expiresAt: iso(r.expires_at), filledAt: r.filled_at ? iso(r.filled_at) : undefined, createdAt: iso(r.created_at),
     contactCount: Number(r.contact_count) || 0,
   };
@@ -119,6 +160,7 @@ export async function getMyQuickPosts(userId: string): Promise<QuickPost[]> {
 export async function createQuickPost(input: QuickPostInput, userId: string): Promise<QuickPost> {
   const id = randomUUID();
   const expires = computeExpiry(input.eventDates).toISOString();
+  await checkLinksReady(input);
   try {
     // Booleans are written as SQL literals (no boolean-typed parameter).
     if (input.addedByAdmin) {
@@ -130,6 +172,7 @@ export async function createQuickPost(input: QuickPostInput, userId: string): Pr
         VALUES (${id}, ${userId}, ${input.kind}, ${input.message}, ${deriveTitle(input.message)}, ${input.gender || null}, ${(input.ages || []).join(",")},
           ${input.states.join(",")}, ${input.city || null}, ${input.eventDates || null}, ${input.teamName || null}, ${input.originalPostUrl || null}, ${expires})`;
     }
+    if (hasLinks(input)) await saveLinks(id, input);
   } catch (err) {
     if (isMissingSchema(err)) throw new MigrationPendingError();
     throw err;
@@ -142,12 +185,15 @@ export async function updateQuickPost(id: string, input: QuickPostInput, userId:
   const post = await getQuickPost(id);
   if (!post || (!asAdmin && post.userId !== userId)) return false;
   const expires = computeExpiry(input.eventDates, new Date(post.createdAt)).toISOString();
+  await checkLinksReady(input);
   try {
     await sql`UPDATE mgp_quick_posts SET poster_kind = ${input.kind}, message = ${input.message}, title = ${deriveTitle(input.message)},
       gender = ${input.gender || null}, ages = ${(input.ages || []).join(",")}, states = ${input.states.join(",")}, city = ${input.city || null},
       event_dates = ${input.eventDates || null}, team_name = ${input.teamName || null}, original_post_url = ${input.originalPostUrl || null},
       expires_at = ${expires}, updated_at = NOW()
       WHERE id = ${id}`;
+    // Write links when given, or to clear ones the post already had.
+    if (hasLinks(input) || post.videoUrl || post.socialLinks.length) await saveLinks(id, input);
     return true;
   } catch (err) {
     if (isMissingSchema(err)) throw new MigrationPendingError();

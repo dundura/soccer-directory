@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { getUserByEmail } from "@/lib/db";
 import { MigrationPendingError } from "@/lib/mgp-engagement";
+import { QuickPostLinksPendingError } from "@/lib/mgp-quick-posts";
 import { deleteQuickPost, setQuickPostFilled, updateQuickPost, validateQuickPost, revalidateQuickPosts } from "@/lib/mgp-quick-posts";
 
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
@@ -33,6 +34,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     revalidateQuickPosts();
     return NextResponse.json({ success: true });
   } catch (err) {
+    if (err instanceof QuickPostLinksPendingError) return bad(err.message, 503);
     if (err instanceof MigrationPendingError) return bad("Quick Posts are not switched on yet.", 503);
     console.error("quick post update failed", err);
     return bad("Could not update the post.", 500);
@@ -48,6 +50,7 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
     revalidateQuickPosts();
     return NextResponse.json({ success: true });
   } catch (err) {
+    if (err instanceof QuickPostLinksPendingError) return bad(err.message, 503);
     if (err instanceof MigrationPendingError) return bad("Quick Posts are not switched on yet.", 503);
     console.error("quick post delete failed", err);
     return bad("Could not delete the post.", 500);
