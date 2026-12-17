@@ -37,7 +37,7 @@ export default async function GuestPlayPage() {
         )}
       </section>
       <Suspense>
-        <CommunityBoard items={items} />
+        <CommunityBoard items={items} filters={false} />
       </Suspense>
       <div className="mt-12">
         <Suspense fallback={null}><AlertSignup /></Suspense>

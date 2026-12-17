@@ -77,7 +77,7 @@ function Column({ heading, items, emptyText }: { heading: string; items: BoardIt
   );
 }
 
-export function CommunityBoard({ items }: { items: BoardItem[] }) {
+export function CommunityBoard({ items, filters = true }: { items: BoardItem[]; filters?: boolean }) {
   const params = useSearchParams();
   const view = params.get("view"); // "teams" | "players" | null (both)
   const [location, setLocation] = useState(params.get("state") || "");
@@ -110,12 +110,13 @@ export function CommunityBoard({ items }: { items: BoardItem[] }) {
 
   return (
     <div id="listings" className="scroll-mt-4">
-      <div className="border-y border-gray-200 py-6 sm:px-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+      {/* The home page keeps it simple: no filter bar there; Browse has the full search (Neil 2026-12-17). */}
+      {filters && <div className="border-y border-gray-200 py-6 sm:px-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
         <FilterSelect label="Location" value={location} onChange={setLocation} options={locations} />
         <FilterSelect label="Age group" value={ageGroup} onChange={setAgeGroup} options={ages.length ? ages : AGE_GROUPS} />
         <FilterSelect label="Gender" value={gender} onChange={setGender} options={GENDERS} />
         <FilterSelect label="Position" value={position} onChange={setPosition} options={POSITIONS.filter((p) => p !== "Any position")} />
-      </div>
+      </div>}
 
       {view && (
         <p className="mt-4 text-[15px] text-muted">
