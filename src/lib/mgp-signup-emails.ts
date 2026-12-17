@@ -11,30 +11,30 @@ const welcomeOn = () => process.env.MGP_WELCOME_SEND === "true";
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 
-const button = (href: string, text: string) => `
-<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 12px;"><tr>
-  <td bgcolor="#DC373E" style="background-color:#DC373E;border-radius:8px;">
-    <a href="${href}" target="_blank" style="display:block;padding:13px 26px;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:bold;color:#ffffff;text-decoration:none;"><span style="color:#ffffff;">${text}</span></a>
-  </td></tr></table>`;
+// Coach onboarding look (Neil 2026-12-17): blue gradient header with an orange rule, white rounded card,
+// orange-edged callouts with pill buttons, light footer.
+const pill = (href: string, text: string) => `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:12px 0 0;"><tr><td bgcolor="#F97316" style="background:#F97316;border-radius:28px;"><a href="${href}" target="_blank" style="display:inline-block;padding:12px 30px;color:#ffffff;font-size:15px;font-weight:800;text-decoration:none;border-radius:28px;">${text}</a></td></tr></table>`;
+
+const callout = (title: string, text: string, href: string, label: string) => `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background:#FFF7ED;border-left:5px solid #F97316;border-radius:8px;margin:0 0 16px;"><tr><td style="padding:16px 20px;font-size:16px;line-height:1.55;color:#0F3154;"><strong>${title}</strong><br/>${text}${pill(href, label)}</td></tr></table>`;
 
 export function mgpWelcomeHtml(first: string) {
   return `
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f1f5f9;margin:0;">
-  <tr><td align="center" style="padding:28px 12px;">
-    <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;font-family:Arial,Helvetica,sans-serif;">
-      <tr><td bgcolor="#0F3154" style="background:#0F3154;border-radius:16px 16px 0 0;padding:28px 36px;text-align:center;">
-        <div style="color:#ffffff;font-size:26px;font-weight:800;line-height:1.25;">Welcome to MyGuestPlayers</div>
-        <div style="color:#cbd5e1;font-size:15px;margin-top:8px;">Guest player spots for youth tournaments, showcases and trips.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f0f4f8;margin:0;">
+  <tr><td style="padding:32px 16px;">
+    <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" align="center" style="max-width:600px;width:100%;background-color:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.08);font-family:Arial,Helvetica,sans-serif;">
+      <tr><td bgcolor="#1e3a8a" style="background-color:#1e3a8a;background-image:linear-gradient(135deg,#1e3a8a 0%,#2563eb 100%);padding:32px 40px;border-bottom:5px solid #F97316;">
+        <p style="margin:0 0 6px;font-size:12px;font-weight:700;color:#bfdbfe;letter-spacing:2px;text-transform:uppercase;">MyGuestPlayers</p>
+        <h1 style="margin:0;font-size:26px;font-weight:800;color:#ffffff;line-height:1.25;">Welcome, ${esc(first)}!</h1>
       </td></tr>
-      <tr><td style="background:#ffffff;border-top:5px solid #DC373E;border-radius:0 0 16px 16px;padding:28px 36px 30px;font-size:16px;line-height:1.65;color:#334155;">
-        <p style="margin:0 0 14px;">Hi ${esc(first)},</p>
-        <p style="margin:0 0 18px;">Thanks for creating your free account. Here's what you can do:</p>
-        <p style="margin:0 0 6px;"><strong style="color:#0F3154;">Player looking for guest play?</strong> Post your player so teams can find them.</p>
-        ${button(`${SITE}/guest-play/posts/new?kind=player`, "Post your player")}
-        <p style="margin:14px 0 6px;"><strong style="color:#0F3154;">Team that needs players?</strong> Post your event and get guest players.</p>
-        ${button(`${SITE}/guest-play/posts/new?kind=team`, "Post your team event")}
-        <p style="margin:18px 0 0;">You can see all your listings any time in <a href="${SITE}/dashboard" style="color:#DC373E;font-weight:bold;">My account</a>. Questions? Just reply to this email.</p>
-        <p style="margin:18px 0 0;">The MyGuestPlayers Team</p>
+      <tr><td style="padding:36px 40px 32px;font-size:16px;line-height:1.7;color:#374151;">
+        <p style="margin:0 0 20px;">Thanks for creating your free account. MyGuestPlayers connects teams that need players with players looking for guest spots at tournaments, showcases and trips.</p>
+        ${callout("Player looking for guest play?", "Post your player so teams can find them.", `${SITE}/guest-play/posts/new?kind=player`, "Post your player")}
+        ${callout("Team that needs players?", "Post your event and find guest players fast.", `${SITE}/guest-play/posts/new?kind=team`, "Post your team event")}
+        <p style="margin:6px 0 0;">See all your listings any time in <a href="${SITE}/dashboard" style="color:#2563eb;font-weight:bold;">My account</a>. Questions? Just reply to this email.</p>
+        <p style="margin:22px 0 0;">The MyGuestPlayers Team</p>
+      </td></tr>
+      <tr><td style="background-color:#f8fafc;padding:18px 40px;text-align:center;border-top:1px solid #e2e8f0;">
+        <p style="margin:0;font-size:12px;color:#94a3b8;">&copy; ${new Date().getFullYear()} MyGuestPlayers</p>
       </td></tr>
     </table>
   </td></tr>
