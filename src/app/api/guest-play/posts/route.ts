@@ -105,6 +105,7 @@ export async function POST(req: Request) {
       videoUrl: video.value,
       originalPostUrl: original.value,
       playerProfileId,
+      tryout: raw.tryout === true,
     };
   }
 

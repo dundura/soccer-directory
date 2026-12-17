@@ -28,6 +28,7 @@ export function NewListingForm({ adminQuickAdd = false }: { adminQuickAdd?: bool
     eventName: "", eventDates: "", level: "", videoUrl: "", originalPostUrl: "", playerProfileId: "",
   });
   const [photos, setPhotos] = useState<string[]>([]);
+  const [tryout, setTryout] = useState(false);
   const [showPhotos, setShowPhotos] = useState(false);
   const [showVideo, setShowVideo] = useState(false);
   const [showMore, setShowMore] = useState(false);
@@ -79,7 +80,7 @@ export function NewListingForm({ adminQuickAdd = false }: { adminQuickAdd?: bool
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          listingType: kind, ...form, playerProfileId: kind === "player" && !adminQuickAdd ? form.playerProfileId : "", photos, endsAt,
+          listingType: kind, tryout: kind === "team" && tryout, ...form, playerProfileId: kind === "player" && !adminQuickAdd ? form.playerProfileId : "", photos, endsAt,
           ...(adminQuickAdd ? { addedByAdmin: true, permission } : {}),
         }),
       });
@@ -116,6 +117,12 @@ export function NewListingForm({ adminQuickAdd = false }: { adminQuickAdd?: bool
             {kindBtn("player", "Player seeking a team")}
             {kindBtn("team", "Team seeking players")}
           </div>
+          {kind === "team" && (
+            <div role="radiogroup" aria-label="Team post type" className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-[16px] font-semibold text-primary">
+              <label className="inline-flex items-center gap-2"><input type="radio" name="team-post-type" checked={!tryout} onChange={() => setTryout(false)} /> Guest players needed</label>
+              <label className="inline-flex items-center gap-2"><input type="radio" name="team-post-type" checked={tryout} onChange={() => setTryout(true)} /> We offer tryouts (permanent spots)</label>
+            </div>
+          )}
         </fieldset>
 
         <div>

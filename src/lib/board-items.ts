@@ -21,14 +21,17 @@ const short = (t?: string | null) => { const x = plainText(t || ""); return x ? 
 
 const iso = (d: Date | null) => (d ? d.toISOString().slice(0, 10) : "");
 
-export async function buildBoardItems(all: GuestOpportunity[], allPosts: GuestPost[], players: PlayerProfile[] = []): Promise<BoardItem[]> {
+/** tryouts: only tryout events/posts (the /tryouts page); otherwise tryouts are left out. */
+export async function buildBoardItems(all: GuestOpportunity[], allPosts: GuestPost[], players: PlayerProfile[] = [], opts: { tryouts?: boolean } = {}): Promise<BoardItem[]> {
+  const wantTryouts = !!opts.tryouts;
+  if (wantTryouts) players = [];
   // One card per OPEN event; ended and filled events (and Filled listings) leave the board.
   const eventsByListing = await getEventsByListing(all);
-  const posts = allPosts.filter((p) => !p.filledAt && !hasEnded({ endsAt: p.endsAt, dates: p.eventDates }));
+  const posts = allPosts.filter((p) => !p.filledAt && !hasEnded({ endsAt: p.endsAt, dates: p.eventDates }) && !!p.tryout === wantTryouts);
 
   const items: BoardItem[] = [];
   for (const opp of all) {
-    const open = openEvents(eventsByListing.get(opp.id) || [], opp.filledAt);
+    const open = openEvents(eventsByListing.get(opp.id) || [], opp.filledAt).filter((e) => !!e.tryout === wantTryouts);
     for (const ev of open) {
       const head = listingHeadline(ev.name, opp.teamName);
       const state = ev.state || opp.state;

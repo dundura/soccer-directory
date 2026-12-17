@@ -60,6 +60,10 @@ export function GuestEventsEditor({ value, onChange, showErrors, listingCity, li
                 <button type="button" className={small} disabled={rows.length === 1} onClick={() => set(rows.filter((_, j) => j !== i))}>Remove</button>
               </div>
             </div>
+            <div role="radiogroup" aria-label={`Event ${i + 1} type`} className="mb-2 flex flex-wrap gap-x-5 gap-y-1 text-[15px] font-semibold text-primary">
+              <label className="inline-flex items-center gap-2"><input type="radio" name={`ev-type-${i}`} checked={!r.tryout} onChange={() => patch(i, { tryout: false })} /> Guest players</label>
+              <label className="inline-flex items-center gap-2"><input type="radio" name={`ev-type-${i}`} checked={r.tryout} onChange={() => patch(i, { tryout: true })} /> Tryout (permanent spots)</label>
+            </div>
             <div className="grid grid-cols-1 sm:grid-cols-[1fr_150px_150px] gap-2">
               <input aria-label="Event name" className={input} placeholder="Event name (e.g. Presidents Day Cup)" maxLength={LISTING_TITLE_MAX} value={r.name} onChange={(e) => patch(i, { name: e.target.value })} />
               {r.datesText && !r.startDate ? (

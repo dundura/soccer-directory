@@ -1,7 +1,8 @@
 // myguestplayers.com/tryouts: clubs and teams offering permanent roster spots (Neil 2026-12-17).
 // Lists the approved tryout listings from Soccer Near Me in the MyGuestPlayers look.
 import type { Metadata } from "next";
-import { getTryouts } from "@/lib/db";
+import { getGuestOpportunities, getGuestPosts, getTryouts } from "@/lib/db";
+import { buildBoardItems } from "@/lib/board-items";
 import { MgpPage, metaLine } from "@/components/mgp/mgp-ui";
 import { Column, type BoardItem } from "@/app/guest-play/board";
 
@@ -13,8 +14,10 @@ export const metadata: Metadata = {
 };
 
 export default async function MgpTryoutsPage() {
-  const tryouts = await getTryouts().catch(() => []);
-  const items: BoardItem[] = tryouts.map((t) => {
+  const [tryouts, opps, posts] = await Promise.all([getTryouts().catch(() => []), getGuestOpportunities(), getGuestPosts().catch(() => [])]);
+  // Tryout events and team posts marked "We offer tryouts" come first.
+  const mgpTryouts = await buildBoardItems(opps, posts, [], { tryouts: true });
+  const items: BoardItem[] = [...mgpTryouts, ...tryouts.map((t) => {
     const loc = [t.city, t.state].filter(Boolean).join(", ");
     return {
       id: `tryout-${t.id}`,
@@ -30,8 +33,8 @@ export default async function MgpTryoutsPage() {
       sortKey: "",
       featured: !!t.featured,
       image: t.logo || undefined,
-    };
-  });
+    } as BoardItem;
+  })];
   return (
     <MgpPage width="wide">
       <div className="mx-auto max-w-[1180px]">

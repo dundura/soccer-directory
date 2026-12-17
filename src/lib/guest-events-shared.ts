@@ -22,11 +22,13 @@ export type GuestEvent = {
   positions: string;
   originalPostUrl: string;
   status: "open" | "filled";
+  /** A tryout for permanent roster spots (listed on /tryouts), not a guest player call. */
+  tryout: boolean;
 };
 
 export const blankEvent = (): GuestEvent => ({
   id: "", name: "", startDate: "", endDate: "", datesText: "", ageGroups: [], gender: "",
-  city: "", state: "", level: "", positions: "", originalPostUrl: "", status: "open",
+  city: "", state: "", level: "", positions: "", originalPostUrl: "", status: "open", tryout: false,
 });
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -87,6 +89,7 @@ export function validateEvents(raw: unknown): { events: GuestEvent[]; errors: Re
       positions: str(r?.positions, 200),
       originalPostUrl: str(r?.originalPostUrl, 500),
       status: r?.status === "filled" ? "filled" : "open",
+      tryout: r?.tryout === true,
     };
     if (e.endDate && e.startDate && e.endDate < e.startDate) [e.startDate, e.endDate] = [e.endDate, e.startDate];
     if (e.startDate && !e.endDate) e.endDate = e.startDate;

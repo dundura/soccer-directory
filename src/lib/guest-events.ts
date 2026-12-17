@@ -39,6 +39,7 @@ function rowToEvent(r: Record<string, unknown>): GuestEvent {
     positions: String(r.positions_needed || ""),
     originalPostUrl: String(r.original_post_url || ""),
     status: r.status === "filled" ? "filled" : "open",
+    tryout: r.is_tryout === true,
   };
 }
 
@@ -55,6 +56,7 @@ export function legacyEvent(opp: ListingCols): GuestEvent {
     positions: opp.positionsNeeded || "",
     originalPostUrl: opp.originalPostUrl || "",
     status: opp.filledAt ? "filled" : "open",
+    tryout: false,
   };
 }
 
@@ -150,11 +152,11 @@ export async function saveListingEvents(listingId: string, raw: unknown, opts: {
       if (opts.created || !isLegacy) added.push(e);
     }
     keep.add(e.id);
-    const vals = [e.name, e.startDate || null, e.endDate || null, e.datesText || null, e.ageGroups.join(","), e.gender || null, e.city || null, e.state || null, e.level || null, e.positions || null, e.originalPostUrl || null, e.status, i];
+    const vals = [e.name, e.startDate || null, e.endDate || null, e.datesText || null, e.ageGroups.join(","), e.gender || null, e.city || null, e.state || null, e.level || null, e.positions || null, e.originalPostUrl || null, e.status, i, e.tryout];
     if (isExisting) {
-      await sql.query(`UPDATE guest_opportunity_events SET event_name=$1, start_date=$2, end_date=$3, dates_text=$4, age_groups=$5, gender=$6, city=$7, state=$8, level=$9, positions_needed=$10, original_post_url=$11, status=$12, sort_order=$13, updated_at=NOW() WHERE id=$14 AND opportunity_id=$15`, [...vals, e.id, listingId]);
+      await sql.query(`UPDATE guest_opportunity_events SET event_name=$1, start_date=$2, end_date=$3, dates_text=$4, age_groups=$5, gender=$6, city=$7, state=$8, level=$9, positions_needed=$10, original_post_url=$11, status=$12, sort_order=$13, is_tryout=$14, updated_at=NOW() WHERE id=$15 AND opportunity_id=$16`, [...vals, e.id, listingId]);
     } else {
-      await sql.query(`INSERT INTO guest_opportunity_events (event_name, start_date, end_date, dates_text, age_groups, gender, city, state, level, positions_needed, original_post_url, status, sort_order, id, opportunity_id) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)`, [...vals, e.id, listingId]);
+      await sql.query(`INSERT INTO guest_opportunity_events (event_name, start_date, end_date, dates_text, age_groups, gender, city, state, level, positions_needed, original_post_url, status, sort_order, is_tryout, id, opportunity_id) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)`, [...vals, e.id, listingId]);
     }
   }
   for (const id of existingIds) if (!keep.has(id)) await sql`DELETE FROM guest_opportunity_events WHERE id = ${id} AND opportunity_id = ${listingId}`;
