@@ -112,13 +112,13 @@ export async function buildBoardItems(all: GuestOpportunity[], allPosts: GuestPo
   return items;
 }
 
-/** The home page shows three of each kind: featured first, then a daily-changing random pick of the rest (Neil 2026-12-17). */
+/** The home page shows three of each kind: featured first, then the newest (Neil 2026-12-17). */
 export function homePicks(items: BoardItem[], per = 3, day = new Date().toISOString().slice(0, 10)): BoardItem[] {
-  const hash = (t: string) => { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
-  const shuffle = (arr: BoardItem[]) => [...arr].sort((a, b) => hash(day + a.id) - hash(day + b.id));
+  void day; // was a daily shuffle; now newest first (Neil 2026-12-17)
+  const newest = (arr: BoardItem[]) => [...arr].sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
   const pick = (kind: "team" | "player") => {
     const all = items.filter((i) => i.kind === kind);
-    return [...shuffle(all.filter((i) => i.featured)), ...shuffle(all.filter((i) => !i.featured))].slice(0, per);
+    return [...newest(all.filter((i) => i.featured)), ...newest(all.filter((i) => !i.featured))].slice(0, per);
   };
   return [...pick("team"), ...pick("player")].map((i) => ({ ...i, blurb: undefined })); // home: title and sub line only (Neil 2026-12-17)
 }
