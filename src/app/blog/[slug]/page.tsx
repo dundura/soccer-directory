@@ -1,7 +1,8 @@
 import { getBlogPostBySlug, getBlogPostSlugs, getBlogPosts } from "@/lib/db";
 import { Badge, AnytimeInlineCTA } from "@/components/ui";
 import { InternalLinkBlock } from "@/components/internal-link-block";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
+import { MGP_BLOG_CATEGORY } from "@/lib/mgp-blog";
 import type { Metadata } from "next";
 
 export const revalidate = 3600;
@@ -34,7 +35,9 @@ export default async function BlogDetailPage({ params }: Props) {
   const { slug } = await params;
   const post = await getBlogPostBySlug(slug);
   if (!post) notFound();
-  const blogPosts = await getBlogPosts();
+  // Guest Play articles live on myguestplayers.com/blog (Neil 2026-12-17).
+  if (post.category === MGP_BLOG_CATEGORY) permanentRedirect(`https://myguestplayers.com/blog/${slug}`);
+  const blogPosts = (await getBlogPosts()).filter((p) => p.category !== MGP_BLOG_CATEGORY);
 
   return (
     <>

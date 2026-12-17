@@ -23,6 +23,8 @@ const nextConfig: NextConfig = {
         { source: "/quick-posts", has: onMgp, destination: "/mgp/quick-posts" },
         { source: "/browse", has: onMgp, destination: "/mgp/browse" },
         { source: "/tryouts", has: onMgp, destination: "/mgp/tryouts" },
+        { source: "/blog", has: onMgp, destination: "/mgp/blog" },
+        { source: "/blog/:slug", has: onMgp, destination: "/mgp/blog/:slug" },
         { source: "/quick-posts/:path*", has: onMgp, destination: "/mgp/quick-posts/:path*" },
       ],
       afterFiles: [],

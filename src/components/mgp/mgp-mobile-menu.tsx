@@ -27,6 +27,7 @@ export function MgpMobileMenu() {
         <nav aria-label="Menu" className="absolute right-4 top-[60px] z-50 w-[220px] overflow-hidden rounded-xl border border-gray-200 bg-white py-1 shadow-[0_12px_30px_rgba(15,38,66,0.18)]">
           <a href="/browse" className={link}>Search</a>
           <a href="/tryouts" className={`${link} border-t border-gray-100`}>Tryouts</a>
+          <a href="/blog" className={`${link} border-t border-gray-100`}>Blog</a>
           {onMgpHost && <a href="/dashboard" className={`${link} border-t border-gray-100`}>{status === "authenticated" ? "My account" : "Sign in"}</a>}
         </nav>
       </>)}
