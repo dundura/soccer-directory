@@ -12,7 +12,8 @@ export const ALERT_KINDS = ["team", "player", "both"] as const;
 export type AlertKind = (typeof ALERT_KINDS)[number];
 
 export function alertsSendingEnabled(): boolean {
-  return process.env.MGP_ALERTS_SEND === "true";
+  // Turned on by Neil 2026-12-17: sends unless MGP_ALERTS_SEND is set to "false".
+  return process.env.MGP_ALERTS_SEND !== "false";
 }
 
 const token = () => randomBytes(24).toString("base64url");
