@@ -22,7 +22,8 @@ export function NewListingForm({ adminQuickAdd = false }: { adminQuickAdd?: bool
   const [permission, setPermission] = useState(false);
   const endsAt = ""; // automatic: a team post ends after its event dates (Neil 2026-12-17)
   // ?kind=team opens on Team seeking players (the dashboard's + Team Event Listing button).
-  const [kind, setKind] = useState<ListingKind>(() => (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("kind") === "team" ? "team" : "player"));
+  const [kind, setKind] = useState<ListingKind>("player");
+  useEffect(() => { if (new URLSearchParams(window.location.search).get("kind") === "team") setKind("team"); }, []);
   const [form, setForm] = useState({
     title: "", ageGroup: "", gender: "", location: "", position: "", body: "",
     eventName: "", eventDates: "", level: "", birthMonth: "", parentEmail: "", parentName: "", playerName: "", videoUrl: "", originalPostUrl: "", playerProfileId: "",
@@ -119,7 +120,7 @@ export function NewListingForm({ adminQuickAdd = false }: { adminQuickAdd?: bool
     <button
       type="button"
       aria-pressed={kind === k}
-      onClick={() => setKind(k)}
+      onClick={() => { setKind(k); const u = new URL(window.location.href); u.searchParams.set("kind", k); window.history.replaceState(null, "", u); /* refresh keeps the tab (Neil 2026-12-17) */ }}
       className={`rounded-md py-3 text-[17px] font-bold border-2 transition-colors ${kind === k ? "bg-primary border-primary text-white" : "bg-white border-gray-300 text-primary hover:border-primary"}`}
     >
       {text}
