@@ -2,7 +2,7 @@
 title: "The 7 Best Soccer Training Apps for Youth Players in 2026"
 slug: "best-soccer-training-apps-2026"
 date: "2026-12-17"
-author: "Neil Crawford"
+author: "Sam Maxwell"
 excerpt: "Seven soccer training apps to help youth players build skills between team practices, with Anytime Soccer Training as our top pick for families and coaches."
 metaTitle: "7 Best Soccer Training Apps for Kids in 2026"
 metaDescription: "Compare seven soccer training apps for kids and teens in 2026, from at-home ball mastery to guided workouts. Our top pick: Anytime Soccer Training."
@@ -16,7 +16,7 @@ If your child wants more playing opportunities, improving between team practices
 
 **Our top pick for youth players and their families in 2026 is Anytime Soccer Training.** It combines short, follow-along technical sessions with a broad skill curriculum and tools that let coaches assign and track homework.
 
-*Editorial disclosure: I am Neil Crawford, founder of Anytime Soccer Training. This is my editorial ranking, not an independently tested or sponsored awards list. I prioritized practical home training for youth players and the support families and coaches can provide. Product descriptions are based on publicly available provider information reviewed December 17, 2026. The best choice for a particular player may differ.*
+*Editorial disclosure: MyGuestPlayers is run by Neil Crawford, the founder of Anytime Soccer Training. This is our editorial ranking, not an independently tested or sponsored awards list. We prioritized practical home training for youth players and the support families and coaches can provide. Product descriptions are based on publicly available provider information reviewed December 17, 2026. The best choice for a particular player may differ.*
 
 ## The top 7 soccer training apps at a glance
 
@@ -94,9 +94,9 @@ The [Coerver Soccer app](https://apps.apple.com/us/app/coerver-soccer/id67377221
 
 **Keep in mind:** Check the current device compatibility and app content before purchasing a subscription or upgrade.
 
-## How I chose this list
+## How we chose this list
 
-I prioritized practical criteria for youth players:
+We prioritized practical criteria for youth players:
 
 - Clear instructions a player can follow without a parent having to coach every repetition.
 - A realistic way to practice regularly outside team training.
@@ -104,7 +104,7 @@ I prioritized practical criteria for youth players:
 - Training that fits the family's space and equipment.
 - Support for coaches and parents where appropriate.
 
-This is a qualitative editorial comparison, not a controlled performance study or verified scoring system. I ranked Anytime Soccer Training first because those priorities align closely with the reasons I built it.
+This is a qualitative editorial comparison, not a controlled performance study or verified scoring system. We ranked Anytime Soccer Training first because those priorities align closely with the reasons it was built.
 
 ## What should a youth player work on before guest playing?
 
