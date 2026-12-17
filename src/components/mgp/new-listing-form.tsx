@@ -63,6 +63,12 @@ export function NewListingForm({ adminQuickAdd = false }: { adminQuickAdd?: bool
     );
   }
 
+  // e.g. "Guest player: U12 Boys Midfielder"
+  function playerTitle() {
+    const bits = [[form.ageGroup, form.gender].filter(Boolean).join(" "), form.position].filter(Boolean).join(" ");
+    return (bits ? `Guest player: ${bits}` : "Guest player available").slice(0, LIMITS.title);
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
@@ -80,7 +86,7 @@ export function NewListingForm({ adminQuickAdd = false }: { adminQuickAdd?: bool
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          listingType: kind, tryout: kind === "team" && tryout, ...form, playerProfileId: kind === "player" && !adminQuickAdd ? form.playerProfileId : "", photos, endsAt,
+          listingType: kind, tryout: kind === "team" && tryout, ...form, title: kind === "player" ? playerTitle() : form.title, playerProfileId: kind === "player" && !adminQuickAdd ? form.playerProfileId : "", photos, endsAt,
           ...(adminQuickAdd ? { addedByAdmin: true, permission } : {}),
         }),
       });
@@ -125,12 +131,13 @@ export function NewListingForm({ adminQuickAdd = false }: { adminQuickAdd?: bool
           )}
         </fieldset>
 
-        <div>
+        {/* Players: no title to write; every player is looking for guest play, so it's built from their details (Neil 2026-12-17). */}
+        {kind === "team" && <div>
           <label htmlFor="title" className={labelCls}>Post title</label>
           <input id="title" required maxLength={LIMITS.title} value={form.title} onChange={set("title")} className={field} aria-describedby="title-count"
             placeholder={kind === "player" ? "What are you looking for?" : "Who do you need, and for what?"} />
           <CharCount id="title-count" n={form.title.length} max={LIMITS.title} />
-        </div>
+        </div>}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1.1fr_1fr] gap-4">
           <div>
