@@ -39,6 +39,7 @@ export function BrowseBoard({ items }: { items: BoardItem[] }) {
   const gender = params.get("gender") || "";
   const from = params.get("from") || "";
   const to = params.get("to") || "";
+  const q = params.get("q") || "";
 
   const set = (patch: Record<string, string>) => {
     const next = new URLSearchParams(params.toString());
@@ -57,13 +58,14 @@ export function BrowseBoard({ items }: { items: BoardItem[] }) {
     .filter((i) => !state || i.region.toLowerCase() === state.toLowerCase() || i.location.toLowerCase().includes(state.toLowerCase()))
     .filter((i) => !age || (i.ageGroups?.length ? i.ageGroups.includes(age) : i.ageGroup === age))
     .filter((i) => !gender || i.gender === gender || i.gender === "Coed")
-    .filter((i) => inDates(i, from, to));
+    .filter((i) => inDates(i, from, to))
+    .filter((i) => !q || `${i.title} ${i.meta} ${i.location} ${i.blurb || ""}`.toLowerCase().includes(q.toLowerCase()));
   if (tab === "all") shown.sort((a, b) => ((a.createdAt || "") < (b.createdAt || "") ? 1 : -1));
-  const filtering = !!(state || age || gender || from || to);
+  const filtering = !!(state || age || gender || from || to || q);
 
   return (
     <div>
-      <div role="tablist" aria-label="Browse" className="flex flex-wrap gap-2 border-b border-gray-200 pb-3">
+      <div role="tablist" aria-label="Search" className="flex flex-wrap gap-2 border-b border-gray-200 pb-3">
         {BROWSE_TABS.map((t) => (
           <button key={t.id} role="tab" type="button" aria-selected={tab === t.id} onClick={() => set({ tab: t.id })}
             className={`rounded-full px-4 py-2 text-[15px] font-bold ${tab === t.id ? "bg-primary text-white" : "border border-gray-300 text-primary hover:border-primary"}`}>
@@ -72,6 +74,9 @@ export function BrowseBoard({ items }: { items: BoardItem[] }) {
         ))}
       </div>
 
+      {/* Search fast, then drill down with the filters (Neil 2026-12-17). */}
+      <input type="search" aria-label="Search listings" placeholder="Search team, event, city or position" value={q} onChange={(e) => set({ q: e.target.value })}
+        className="mt-4 w-full max-w-xl rounded-lg border-2 border-gray-300 px-4 py-3 text-[17px] text-primary focus:border-primary focus:outline-none" />
       <div className="mt-4 grid grid-cols-2 sm:flex sm:flex-wrap gap-x-3 gap-y-2 [&>div]:sm:w-52">
         <div>
           <label htmlFor="b-state" className={lbl}>State</label>
@@ -97,7 +102,7 @@ export function BrowseBoard({ items }: { items: BoardItem[] }) {
       </div>
 
       <p className="mt-4 text-[15px] text-muted" aria-live="polite">
-        {filtering && <><button type="button" className="font-bold text-accent hover:underline" onClick={() => set({ state: "", age: "", gender: "", from: "", to: "" })}>Clear filters</button></>}
+        {filtering && <><button type="button" className="font-bold text-accent hover:underline" onClick={() => set({ state: "", age: "", gender: "", from: "", to: "", q: "" })}>Clear filters</button></>}
       </p>
 
       {shown.length === 0 ? (
