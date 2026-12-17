@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { signIn, signOut, useSession } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ListingForm } from "@/components/listing-form";
+import { MyGuestPlayPanel } from "@/components/mgp/my-guest-play-panel";
 import type { ListingType } from "@/lib/types";
 
 const TYPE_PATHS: Record<string, string> = {
@@ -538,7 +539,8 @@ function DashboardContent() {
             seriesBookId={formDefaultType === "soccerbook" ? seriesBookParam || undefined : undefined}
             onSuccess={(newSlug?: string, newType?: string) => {
               if (newSlug && newType) {
-                const path = `/${TYPE_PATHS[newType] || newType}/${newSlug}`;
+                // A new guest play listing opens with the "Your listing is live" share panel.
+                const path = `/${TYPE_PATHS[newType] || newType}/${newSlug}${newType === "guest" ? "?published=1" : ""}`;
                 setShowForm(false); setFormDefaultType(undefined);
                 router.push(path);
               } else {
@@ -583,6 +585,9 @@ function DashboardContent() {
           </button>
         </div>
       </div>
+
+      {/* Guest play listings and posts: Mark filled (renders nothing when there are none) */}
+      <MyGuestPlayPanel />
 
       {/* Listings */}
       {loading ? (

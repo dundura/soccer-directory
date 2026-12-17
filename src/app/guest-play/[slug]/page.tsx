@@ -8,6 +8,9 @@ import { TeamListingView } from "@/components/mgp/team-listing-view";
 import { ListingPostsSidebar } from "@/components/listing-posts";
 import { RequestSpotForm } from "./request-spot-form";
 import { notFound } from "next/navigation";
+import { hasEnded } from "@/lib/listing-dates";
+import { getRequestCount } from "@/lib/mgp-engagement";
+import { MarkFilledButton } from "@/components/mgp/mark-filled";
 import { LISTING_DESCRIPTION_MAX, LISTING_TITLE_MAX, displayValue, joinParts, plainText } from "@/lib/listing-text";
 import { listingImage } from "@/lib/safe-url";
 import type { Metadata } from "next";
@@ -47,6 +50,8 @@ export default async function GuestDetailPage({ params }: Props) {
   if (!opp) notFound();
   const ownerId = await getListingOwner("guest", slug);
   const location = [opp.city, opp.state].filter(Boolean).join(", ");
+  const status = opp.filledAt ? "filled" as const : hasEnded({ dates: opp.dates }) ? "ended" as const : undefined;
+  const requestCount = await getRequestCount("opportunity", slug);
   const image = listingImage(opp.teamPhoto) || listingImage(opp.previewImage) || undefined;
   const photos = (opp.photos || []).filter((p) => p && p !== image);
 
@@ -66,7 +71,15 @@ export default async function GuestDetailPage({ params }: Props) {
         photos={photos.slice(0, 6)}
         videoUrl={opp.videoUrl}
         originalPostUrl={opp.originalPostUrl}
-        ownerControls={<ManageListingButton ownerId={ownerId} listingType="guest" listingId={opp.id} />}
+        sharePath={`/guest-play/${slug}`}
+        status={status}
+        requestCount={requestCount}
+        ownerControls={
+          <div className="flex flex-col items-end gap-2">
+            <MarkFilledButton ownerId={ownerId} kind="opportunity" id={opp.id} slug={slug} filled={!!opp.filledAt} />
+            <ManageListingButton ownerId={ownerId} listingType="guest" listingId={opp.id} />
+          </div>
+        }
         requestForm={<RequestSpotForm teamName={opp.teamName} tournament={opp.tournament} slug={slug} />}
       >
 

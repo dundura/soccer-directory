@@ -3,7 +3,13 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { PLAYER_SEEKING_TEAM, TEAM_SEEKING_PLAYERS } from "@/lib/types";
 import { MgpPage, MgpHero, MgpBackLink, MgpButton, MgpEyebrow, MgpVideo, OriginalPostLink, PostPhotos, metaLine } from "@/components/mgp/mgp-ui";
-import { TeamListingView, DetailsWithImage, DEFAULT_PLAYER_LISTING_IMAGE } from "@/components/mgp/team-listing-view";
+import { TeamListingView, DetailsWithImage, DEFAULT_PLAYER_LISTING_IMAGE, StatusPill, ClosedNotice } from "@/components/mgp/team-listing-view";
+import { hasEnded } from "@/lib/listing-dates";
+import { getRequestCount } from "@/lib/mgp-engagement";
+import { MarkFilledButton } from "@/components/mgp/mark-filled";
+import { ListingLivePanel, ShareButton } from "@/components/mgp/share";
+import { AlertSignup } from "@/components/mgp/alert-signup";
+import { Suspense } from "react";
 import { GuestPostComments } from "./guest-post-comments";
 import { RequestSpotForm } from "../../[slug]/request-spot-form";
 import { guestPostMeta } from "@/lib/mgp-page-meta";
@@ -43,10 +49,19 @@ export default async function GuestPostDetailPage({ params }: Props) {
     </div>
   ) : null;
 
+  const status = post.filledAt ? "filled" as const : hasEnded({ endsAt: post.endsAt, dates: post.eventDates }) ? "ended" as const : undefined;
+  const markFilled = isListing ? <MarkFilledButton ownerId={post.userId} kind="post" id={post.id} slug={slug} filled={!!post.filledAt} /> : null;
+
   if (isTeamPost) {
+    const requestCount = await getRequestCount("post", slug);
     return (
       <TeamListingView
           eyebrow="Team listing"
+          sharePath={`/guest-play/posts/${slug}`}
+          status={status}
+          requestCount={requestCount}
+          addedByAdmin={post.addedByAdmin}
+          ownerControls={markFilled}
           titleText={post.title}
           title={<h1 className="text-3xl sm:text-[42px] font-bold leading-tight text-white">{post.title}</h1>}
           subtitle={metaLine([ageGender(post.ageGroup, post.gender), post.location])}
@@ -72,27 +87,35 @@ export default async function GuestPostDetailPage({ params }: Props) {
   return (
     <MgpPage hero={
       <MgpHero>
-        <MgpBackLink tone="light" href={isPlayerPost ? "/guest-play?view=players#listings" : "/guest-play"}>
-          {isPlayerPost ? "All player posts" : "All guest play listings"}
-        </MgpBackLink>
+        <div className="flex items-start justify-between gap-3">
+          <MgpBackLink tone="light" href={isPlayerPost ? "/guest-play?view=players#listings" : "/guest-play"}>
+            {isPlayerPost ? "All player posts" : "All guest play listings"}
+          </MgpBackLink>
+          <div className="flex items-start gap-4">
+            <ShareButton path={`/guest-play/posts/${slug}`} title={post.title} />
+            {markFilled}
+          </div>
+        </div>
         <MgpEyebrow tone="light">{isPlayerPost ? "Player post" : post.category}</MgpEyebrow>
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
           <div className="min-w-0">
+            {isListing && status && <StatusPill status={status} />}
             <h1 className="text-3xl sm:text-[38px] font-bold leading-tight text-white">{post.title}</h1>
             {isListing && <p className="mt-1.5 text-lg sm:text-[21px] text-white/80">{metaLine([ageGender(post.ageGroup, post.gender), post.location])}</p>}
             <p className="text-[15px] text-white/80 mt-1">
-              {isPlayerPost ? "Posted by a parent/guardian" : `Posted by ${post.userName} · ${new Date(post.createdAt).toLocaleDateString()}`}
+              {post.addedByAdmin ? "Added by MyGuestPlayers with the poster's permission" : isPlayerPost ? "Posted by a parent/guardian" : `Posted by ${post.userName} · ${new Date(post.createdAt).toLocaleDateString()}`}
             </p>
           </div>
-          <div className="shrink-0">
+          {!(isListing && status) && <div className="shrink-0">
             <MgpButton href={`/contact/guestpost/${slug}`} disabled={contactBlocked} disabledLabel="This player is not accepting messages right now">
               Contact parent/guardian
             </MgpButton>
             {contactBlocked && <p className="mt-1.5 text-sm text-white/80 sm:text-right">Not accepting messages right now</p>}
-          </div>
+          </div>}
         </div>
       </MgpHero>
     }>
+      {isListing && <Suspense fallback={null}><ListingLivePanel path={`/guest-play/posts/${slug}`} title={post.title} /></Suspense>}
       {isListing && (
         <DetailsWithImage
           items={[
@@ -124,6 +147,12 @@ export default async function GuestPostDetailPage({ params }: Props) {
               View player profile <span aria-hidden="true">→</span>
             </a>
           )}
+        </div>
+      )}
+      {isListing && status && <ClosedNotice status={status} />}
+      {isListing && (
+        <div className="mt-8">
+          <Suspense fallback={null}><AlertSignup defaultKind="player" compact /></Suspense>
         </div>
       )}
       {commentsBlock}

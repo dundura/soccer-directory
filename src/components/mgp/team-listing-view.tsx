@@ -3,6 +3,43 @@
 import type { ReactNode } from "react";
 import { MgpBackLink, MgpButton, MgpEyebrow, MgpHero, MgpPage, MgpVideo, OriginalPostLink, PostPhotos } from "./mgp-ui";
 import { displayValue } from "@/lib/listing-text";
+import { Suspense } from "react";
+import { ListingLivePanel, ShareButton } from "./share";
+import { AlertSignup } from "./alert-signup";
+
+export type ListingStatus = "filled" | "ended" | undefined;
+
+const STATUS_LABEL = { filled: "Filled", ended: "This opportunity has ended" } as const;
+
+export function StatusPill({ status }: { status: "filled" | "ended" }) {
+  return (
+    <p className="mb-2 inline-flex items-center rounded-full bg-white px-3 py-1 text-sm font-bold text-primary">{STATUS_LABEL[status]}</p>
+  );
+}
+
+export function ClosedNotice({ status }: { status: "filled" | "ended" }) {
+  return (
+    <section className="mt-2 rounded-xl border border-gray-200 bg-[#F5F6F8] p-5 sm:p-7">
+      <h2 className="text-xl font-bold text-primary">{STATUS_LABEL[status]}</h2>
+      <p className="mt-1 text-[16px] text-primary">
+        {status === "filled" ? "The poster has filled this spot, so it's no longer taking requests." : "The dates for this listing have passed, so it's no longer taking requests."}{" "}
+        <a href="/guest-play#listings" className="font-bold text-accent hover:underline">See current listings</a>
+      </p>
+    </section>
+  );
+}
+
+/** Real numbers only; nothing is shown when the count is 0. */
+export function HeroFacts({ requestCount, addedByAdmin }: { requestCount?: number; addedByAdmin?: boolean }) {
+  const n = requestCount || 0;
+  if (!n && !addedByAdmin) return null;
+  return (
+    <div className="mt-2 space-y-0.5 text-[15px] text-white/80">
+      {n > 0 && <p>{n === 1 ? "1 player has requested to play" : `${n} players have requested to play`}</p>}
+      {addedByAdmin && <p>Added by MyGuestPlayers with the poster&apos;s permission</p>}
+    </div>
+  );
+}
 
 export const DEFAULT_TEAM_LISTING_IMAGE = "/myguestplayers-assets/placeholders/default-team-listing.jpg";
 export const DEFAULT_PLAYER_LISTING_IMAGE = "/myguestplayers-assets/placeholders/default-player-listing.jpg";
@@ -56,30 +93,46 @@ export function TeamListingView(props: {
   originalPostUrl?: string;
   ownerControls?: ReactNode;
   requestForm: ReactNode;
+  /** Path of this page, for sharing. */
+  sharePath: string;
+  /** "filled" / "ended": the listing is closed; no request form. */
+  status?: ListingStatus;
+  /** Number of Request to play messages sent (hidden when 0). */
+  requestCount?: number;
+  addedByAdmin?: boolean;
   /** Extra sections below the request form. */
   children?: ReactNode;
 }) {
+  const open = !props.status;
   const hero = (
     <MgpHero>
       <div className="flex items-start justify-between gap-3">
         <MgpBackLink tone="light" href="/guest-play?view=teams#listings">All guest opportunities</MgpBackLink>
-        {props.ownerControls}
+        <div className="flex items-start gap-4">
+          <ShareButton path={props.sharePath} title={props.titleText} />
+          {props.ownerControls}
+        </div>
       </div>
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
         <div className="min-w-0">
           {props.eyebrow && <MgpEyebrow tone="light">{props.eyebrow}</MgpEyebrow>}
+          {props.status && <StatusPill status={props.status} />}
           {props.title}
           {props.subtitle && <p className="text-lg sm:text-[21px] text-white/80 mt-1.5">{props.subtitle}</p>}
+          <HeroFacts requestCount={props.requestCount} addedByAdmin={props.addedByAdmin} />
         </div>
-        <div className="shrink-0">
-          <MgpButton href="#request-spot">Request to play</MgpButton>
-        </div>
+        {open && (
+          <div className="shrink-0">
+            <MgpButton href="#request-spot">Request to play</MgpButton>
+          </div>
+        )}
       </div>
     </MgpHero>
   );
 
   return (
     <MgpPage hero={hero}>
+      <Suspense fallback={null}><ListingLivePanel path={props.sharePath} title={props.titleText} /></Suspense>
       <DetailsWithImage
         items={[
           { label: "Event", value: props.event },
@@ -104,11 +157,18 @@ export function TeamListingView(props: {
         <MgpVideo url={props.videoUrl} />
       </section>
 
-      <section id="request-spot" className="scroll-mt-24 mt-2 rounded-xl border border-gray-200 p-5 sm:p-7">
-        <h2 className="text-2xl font-bold text-primary mb-1">Request to play</h2>
-        <p className="text-muted text-[15px] mb-5">The team gets your details and replies by email.</p>
-        {props.requestForm}
-      </section>
+      {open ? (
+        <section id="request-spot" className="scroll-mt-24 mt-2 rounded-xl border border-gray-200 p-5 sm:p-7">
+          <h2 className="text-2xl font-bold text-primary mb-1">Request to play</h2>
+          <p className="text-muted text-[15px] mb-5">The team gets your details and replies by email.</p>
+          {props.requestForm}
+        </section>
+      ) : (
+        <ClosedNotice status={props.status!} />
+      )}
+      <div className="mt-8">
+        <Suspense fallback={null}><AlertSignup defaultKind="team" compact /></Suspense>
+      </div>
       {props.children}
     </MgpPage>
   );

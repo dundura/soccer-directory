@@ -1,5 +1,8 @@
 import { pageMeta } from "@/lib/og";
 import { joinParts } from "@/lib/listing-text";
+import { hasEnded } from "@/lib/listing-dates";
+import { getFilledThisMonth } from "@/lib/mgp-engagement";
+import { AlertSignup } from "@/components/mgp/alert-signup";
 import { Suspense } from "react";
 import { getGuestOpportunities, getGuestPosts } from "@/lib/db";
 import { MgpPage, metaLine } from "@/components/mgp/mgp-ui";
@@ -11,38 +14,6 @@ export const revalidate = 3600;
 
 export const metadata = pageMeta("/guest-play", "Guest Player Opportunities | Soccer Near Me", "Find a team or find a guest player. Youth soccer guest playing opportunities in the USA and abroad.");
 
-function isExpired(dateStr: string): boolean {
-  // Try to extract a date from common formats like "June 15-18, 2026", "March 15, 2026", "03/15/2026"
-  // We look for the last date-like portion and check if it's in the past
-  const now = new Date();
-  now.setHours(0, 0, 0, 0);
-
-  // Try to find a year in the string
-  const yearMatch = dateStr.match(/(\d{4})/);
-  if (!yearMatch) return false;
-
-  // Try to parse the last meaningful date component
-  // For ranges like "June 15-18, 2026", we want the end date (June 18, 2026)
-  const rangeMatch = dateStr.match(/(\w+)\s+\d+\s*[-–]\s*(\d+),?\s*(\d{4})/);
-  if (rangeMatch) {
-    const endDate = new Date(`${rangeMatch[1]} ${rangeMatch[2]}, ${rangeMatch[3]}`);
-    if (!isNaN(endDate.getTime())) return endDate < now;
-  }
-
-  // For single dates like "March 15, 2026"
-  const singleMatch = dateStr.match(/(\w+\s+\d+),?\s*(\d{4})/);
-  if (singleMatch) {
-    const d = new Date(`${singleMatch[1]}, ${singleMatch[2]}`);
-    if (!isNaN(d.getTime())) return d < now;
-  }
-
-  // For dates like "03/15/2026" or "2026-03-15"
-  const parsed = new Date(dateStr);
-  if (!isNaN(parsed.getTime())) return parsed < now;
-
-  return false;
-}
-
 function shortDate(iso: string): string {
   const d = new Date(iso);
   return isNaN(d.getTime()) ? "" : `Posted ${d.toLocaleDateString("en-US", { month: "short", day: "numeric" })}`;
@@ -53,12 +24,14 @@ function ageGender(age?: string, gender?: string): string {
 }
 
 export default async function GuestPlayPage() {
-  const [all, posts] = await Promise.all([
+  const [all, allPosts, filledThisMonth] = await Promise.all([
     getGuestOpportunities(),
     getGuestPosts().catch(() => []),
+    getFilledThisMonth(),
   ]);
-  // Filter out expired opportunities
-  const guestOpportunities = all.filter((opp) => !isExpired(opp.dates));
+  // Ended (past their end date) and Filled listings leave the board; their pages stay reachable.
+  const guestOpportunities = all.filter((opp) => !opp.filledAt && !hasEnded({ dates: opp.dates }));
+  const posts = allPosts.filter((p) => !p.filledAt && !hasEnded({ endsAt: p.endsAt, dates: p.eventDates }));
 
   const items: BoardItem[] = [];
   for (const opp of guestOpportunities) {
@@ -112,10 +85,18 @@ export default async function GuestPlayPage() {
           <a href="?view=teams#listings" className="sm:w-[324px] rounded-lg bg-accent px-6 py-4 text-xl font-bold text-white hover:bg-accent-hover transition-colors">Find a team</a>
           <a href="?view=players#listings" className="sm:w-[324px] rounded-lg border-2 border-primary px-6 py-[14px] text-xl font-bold text-primary hover:bg-primary hover:text-white transition-colors">Find guest players</a>
         </div>
+        {filledThisMonth > 0 && (
+          <p className="mt-5 text-[17px] font-bold text-primary">
+            {filledThisMonth === 1 ? "1 guest spot filled this month" : `${filledThisMonth} guest spots filled this month`}
+          </p>
+        )}
       </section>
       <Suspense>
         <CommunityBoard items={items} />
       </Suspense>
+      <div className="mt-12">
+        <Suspense fallback={null}><AlertSignup /></Suspense>
+      </div>
     </MgpPage>
   );
 }
