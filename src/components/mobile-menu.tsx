@@ -30,7 +30,6 @@ const navGroups: NavGroup[] = [
           { label: "Int'l Tournaments", href: "/tournaments?region=International" },
           { label: "International Trips", href: "/international-trips" },
           { label: "Special Events", href: "/special-events" },
-          { label: "Fundraisers", href: "/fundraiser" },
         ],
       },
       {

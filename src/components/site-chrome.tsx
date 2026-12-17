@@ -80,7 +80,6 @@ function Header() {
                   items: [
                     { label: "Tryouts", href: "/tryouts", desc: "Find club & team tryouts", icon: "🎽" },
                     { label: "Guest Play", href: "/guest-play", desc: "Guest player opportunities", icon: "🤝" },
-                    { label: "Fundraisers", href: "/fundraiser", desc: "Support local teams", icon: "💚" },
                   ],
                 },
                 {
@@ -127,7 +126,6 @@ function Header() {
                 { label: "Gear & Equipment", href: "/gear" },
               ]}
             />
-            <a href="/fundraiser" className="px-3 py-2 rounded-lg text-sm font-medium text-white/80 hover:text-white hover:bg-white/10 transition-colors">Fundraisers</a>
             <NavDropdown
               label="Free"
               items={[
