@@ -172,7 +172,7 @@ export function BoardView({ items, filters = true, view = null, initialState = "
       <div className={`mt-6 grid gap-10 ${showTeams && showPlayers ? "lg:grid-cols-2 lg:gap-0" : ""}`}>
         {showTeams && (
           <div className={showPlayers ? "lg:pr-12 lg:border-r lg:border-gray-200" : ""}>
-            <Column heading="Upcoming Opportunities" items={teams} emptyText={none} />
+            <Column heading="Upcoming Opportunities" items={teams} emptyText={none} seeAllHref={isMgp ? "/browse?tab=teams" : undefined} />
           </div>
         )}
         {showPlayers && (

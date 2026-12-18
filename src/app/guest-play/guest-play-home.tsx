@@ -7,7 +7,8 @@ import { getGuestOpportunities, getGuestPosts, getPlayerProfiles } from "@/lib/d
 import { MgpPage } from "@/components/mgp/mgp-ui";
 import { JsonLd } from "@/components/mgp/json-ld";
 import { buildBoardItems, homePicks } from "@/lib/board-items";
-import { MGP_HOME_FAQ, MGP_HOME_INTRO, mgpHomeJsonLd } from "@/lib/mgp-home-faq";
+import { mgpHomeJsonLd } from "@/lib/mgp-home-faq";
+import { getMgpArticle } from "@/lib/mgp-blog-posts";
 import { BoardView, CommunityBoard } from "./board";
 
 export async function GuestPlayHome({ mgp = false }: { mgp?: boolean }) {
@@ -47,29 +48,41 @@ export async function GuestPlayHome({ mgp = false }: { mgp?: boolean }) {
       <div className="mt-12">
         <Suspense fallback={null}><AlertSignup /></Suspense>
       </div>
-      {mgp && <MgpHomeFaq />}
+      {mgp && <MgpHomeBlog />}
     </MgpPage>
   );
 }
 
-/** Plain intro + FAQ under the board on myguestplayers.com; the FAQPage JSON-LD uses the same text. */
-function MgpHomeFaq() {
+/** Three blog posts under the board on myguestplayers.com, replacing the intro + FAQ (Neil 2026-12-18). */
+const HOME_POSTS = ["best-soccer-training-apps-2027", "what-is-a-guest-player-youth-soccer", "how-to-find-a-guest-player-spot"];
+function MgpHomeBlog() {
+  const posts = HOME_POSTS.map((slug) => getMgpArticle(slug)).filter((p): p is NonNullable<typeof p> => !!p);
+  if (!posts.length) return null;
   return (
-    <section aria-labelledby="about-guest-play" className="mx-auto mt-14 max-w-[880px] border-t border-gray-200 pt-10 text-primary">
-      <h2 id="about-guest-play" className="text-[28px] sm:text-[32px] font-bold">Guest player opportunities for youth soccer</h2>
-      <div aria-hidden="true" className="mt-3 h-1 w-[60px] rounded bg-accent" />
-      <p className="mt-4 text-[17px] leading-relaxed">{MGP_HOME_INTRO}</p>
-      <h2 className="mt-10 text-[24px] sm:text-[28px] font-bold">Guest player questions</h2>
-      <div aria-hidden="true" className="mt-3 h-1 w-[60px] rounded bg-accent" />
-      <div className="mt-4 divide-y divide-gray-200">
-        {MGP_HOME_FAQ.map((f) => (
-          <div key={f.q} className="py-5">
-            <h3 className="text-lg sm:text-[21px] font-bold">{f.q}</h3>
-            <p className="mt-2 text-[16px] leading-relaxed">{f.a}</p>
-            <a href={f.link.href} className="mt-2 inline-block text-[15px] font-bold text-accent hover:underline">{f.link.label} ›</a>
-          </div>
-        ))}
+    <section aria-labelledby="home-blog" className="mt-14 border-t border-gray-200 pt-10">
+      <div className="flex items-baseline justify-between gap-4">
+        <h2 id="home-blog" className="text-[28px] sm:text-[32px] font-bold text-primary">From the blog</h2>
+        <a href="/blog" className="shrink-0 text-[15px] font-bold text-accent hover:underline">See all →</a>
       </div>
+      <div aria-hidden="true" className="mt-3 h-1 w-[60px] rounded bg-accent" />
+      <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {posts.map((c) => (
+          <li key={c.slug} className="flex">
+            <a href={`/blog/${c.slug}`} className="group flex w-full flex-col overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white transition-shadow hover:shadow-lg">
+              {c.image && (
+                <img src={c.image} alt={c.imageAlt || ""} width={c.imageWidth} height={c.imageHeight} loading="lazy" decoding="async"
+                  sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw" className="aspect-[16/9] w-full object-cover" />
+              )}
+              <span className="flex flex-1 flex-col p-5">
+                {c.category && <span className="text-[13px] font-bold uppercase tracking-wide text-accent">{c.category}</span>}
+                <span className="mt-1 block text-xl font-bold leading-snug text-primary group-hover:text-accent">{c.title}</span>
+                {c.excerpt && <span className="mt-2 block text-[15px] leading-relaxed text-gray-600 line-clamp-3">{c.excerpt}</span>}
+                <span className="mt-auto pt-3 block text-[14px] text-muted">{c.readTime} read</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

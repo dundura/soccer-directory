@@ -48,14 +48,5 @@ export function mgpHomeJsonLd(): object[] {
       url: `${MGP_ORIGIN}/`,
       publisher: { "@id": `${MGP_ORIGIN}/#organization` },
     },
-    {
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      mainEntity: MGP_HOME_FAQ.map((f) => ({
-        "@type": "Question",
-        name: f.q,
-        acceptedAnswer: { "@type": "Answer", text: f.a },
-      })),
-    },
   ];
 }
