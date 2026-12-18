@@ -34,6 +34,8 @@ Our top pick for 2027 is **Anytime Soccer Training**. Kids follow along with sho
 
 [Anytime Soccer Training](https://www.anytime-soccer.com/) is designed to help players practice consistently outside regular team sessions. Its [training library](https://www.anytime-soccer.com/our-programs) includes more than 5,000 follow-along videos across ball mastery, dribbling, passing, receiving, finishing and other skill areas.
 
+![Anytime Soccer Training app showing a follow-along youth soccer training session](/myguestplayers-assets/blog/apps-2027-01-anytime-soccer-training.webp)
+
 Unlike an instructional clip that leaves players figuring out what to do next, the sessions include demonstrations, instruction and timers. Most are short enough to fit into a busy school day. Families can begin with free training sessions and use an ordinary ball, a little space and, for passing exercises, a suitable wall.
 
 Coaches can also [assign training homework](https://www.anytime-soccer.com/blog/how-coaches-can-assign-homework-in-anytime-soccer-training) to an entire team or individual players and track completion.
