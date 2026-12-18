@@ -101,7 +101,7 @@ function ArticleView({ a }: { a: MgpArticle }) {
             {more.map((m) => (
               <li key={m.slug}>
                 <a href={`/blog/${m.slug}`} className="group block">
-                  <img src={m.image} alt={m.imageAlt} width={m.imageWidth} height={m.imageHeight} loading="lazy" decoding="async" sizes="(min-width: 640px) 300px, 100vw" className="aspect-[3/2] w-full rounded-xl object-cover" />
+                  <img src={m.image} alt={m.imageAlt} width={m.imageWidth} height={m.imageHeight} loading="lazy" decoding="async" sizes="(min-width: 640px) 300px, 100vw" className="aspect-[16/9] w-full rounded-xl object-cover" />
                   <span className="mt-2 block text-[17px] font-bold leading-snug text-primary group-hover:text-accent">{m.title}</span>
                 </a>
               </li>

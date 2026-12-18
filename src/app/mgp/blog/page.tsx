@@ -41,7 +41,7 @@ export default async function MgpBlogPage() {
               <a href={`/blog/${c.slug}`} className="group flex w-full flex-col overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white transition-shadow hover:shadow-lg">
                 {c.image && (
                   <img src={c.image} alt={c.imageAlt || ""} width={c.w || 1200} height={c.h || 800} loading={i < 3 ? "eager" : "lazy"} decoding="async"
-                    sizes="(min-width: 1024px) 460px, (min-width: 640px) 50vw, 100vw" className="aspect-[3/2] w-full object-cover" />
+                    sizes="(min-width: 1024px) 460px, (min-width: 640px) 50vw, 100vw" className="aspect-[16/9] w-full object-cover" /* 16:9 so wide headers are not cut (Neil, 2026-12-17) */ />
                 )}
                 <span className="flex flex-1 flex-col p-5">
                   {c.category && <span className="text-[13px] font-bold uppercase tracking-wide text-accent">{c.category}</span>}
