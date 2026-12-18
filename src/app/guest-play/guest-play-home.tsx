@@ -60,7 +60,7 @@ function MgpHomeBlog() {
   const posts = HOME_POSTS.map((slug) => getMgpArticle(slug)).filter((p): p is NonNullable<typeof p> => !!p);
   if (!posts.length) return null;
   return (
-    <section aria-labelledby="home-blog" className="mt-8 border-t border-gray-200 pt-6">
+    <section aria-labelledby="home-blog" className="mt-2 border-t border-gray-200 pt-5">
       <div className="flex items-baseline gap-4">
         <h2 id="home-blog" className="text-[28px] sm:text-[32px] font-bold text-primary">From the blog</h2>
         <a href="/blog" className="shrink-0 text-[15px] font-bold text-accent hover:underline">See all →</a>

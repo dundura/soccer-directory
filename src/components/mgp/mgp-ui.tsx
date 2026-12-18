@@ -50,20 +50,9 @@ function MgpHeader() {
   );
 }
 
-function MgpFooter() {
-  return (
-    <div className="w-full max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-10">
-      <div className="border-t border-gray-200 py-6 text-center text-[15px] text-primary">
-        Powered by{" "}
-        <a href="https://www.anytime-soccer.com" target="_blank" rel="noopener" className="font-bold text-accent hover:underline">
-          Anytime Soccer Training
-        </a>
-      </div>
-    </div>
-  );
-}
+// "Powered by Anytime Soccer Training" footer removed (Neil 2026-12-18).
 
-/** Page frame: MyGuestPlayers bar, white content area, "Powered by" footer. */
+/** Page frame: MyGuestPlayers bar, white content area. */
 export function MgpPage({ children, width = "narrow", hero }: { children: ReactNode; width?: "narrow" | "wide"; hero?: ReactNode }) {
   return (
     <div className={`${hero ? "bg-[#F5F7FA]" : "bg-white"} min-h-screen flex flex-col`}>
@@ -79,7 +68,6 @@ export function MgpPage({ children, width = "narrow", hero }: { children: ReactN
           {children}
         </div>
       )}
-      <MgpFooter />
       <HelpBubble />
     </div>
   );
