@@ -61,7 +61,7 @@ function MgpHomeBlog() {
   if (!posts.length) return null;
   return (
     <section aria-labelledby="home-blog" className="mt-14 border-t border-gray-200 pt-10">
-      <div className="flex items-baseline justify-between gap-4">
+      <div className="flex items-baseline gap-4">
         <h2 id="home-blog" className="text-[28px] sm:text-[32px] font-bold text-primary">From the blog</h2>
         <a href="/blog" className="shrink-0 text-[15px] font-bold text-accent hover:underline">See all →</a>
       </div>
