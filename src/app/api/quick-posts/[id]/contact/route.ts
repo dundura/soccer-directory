@@ -48,7 +48,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       console.log(`[quick-posts] email relay MOCK (RESEND_API_KEY not set): post=${post.id} replyTo=${email} subject="${subject}"`);
     } else {
       const { Resend } = await import("resend");
-      await new Resend(key).emails.send({ from: "MyGuestPlayers <notifications@soccer-near-me.com>", to, replyTo: email, subject, html });
+      await new Resend(key).emails.send({ from: "MyGuestPlayers <notifications@soccer-near-me.com>", to, bcc: to !== "neil@anytime-soccer.com" ? ["neil@anytime-soccer.com"] : undefined /* Neil sees every inquiry (2026-12-17) */, replyTo: email, subject, html });
     }
     await recordQuickPostContact(post.id, session.user.id);
     revalidateQuickPosts();
