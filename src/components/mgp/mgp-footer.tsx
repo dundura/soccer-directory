@@ -1,6 +1,6 @@
 "use client";
 // MyGuestPlayers footer (Neil 2026-12-18): site guide links + a short contact form that emails Neil.
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { AlertSignup } from "./alert-signup";
 
 const MGP_ASSETS = "/myguestplayers-assets";
@@ -78,10 +78,17 @@ function ContactForm() {
 }
 
 export function MgpSiteFooter() {
+  // Listing pages have their own alerts box higher up: then the footer one steps aside.
+  const alertsRef = useRef<HTMLDivElement>(null);
+  const [pageHasAlerts, setPageHasAlerts] = useState(false);
+  useEffect(() => {
+    const own = alertsRef.current;
+    setPageHasAlerts([...document.querySelectorAll("#alerts")].some((el) => !own?.contains(el)));
+  }, []);
   return (
     <footer className="mt-10 bg-[#0F3154] text-white">
       {/* Listing alerts live in the footer (Neil 2026-12-18); confirm/unsubscribe links land on #alerts. */}
-      <div className="mx-auto max-w-[1480px] px-4 pt-8 sm:px-6 lg:px-10">
+      <div ref={alertsRef} className={`mx-auto max-w-[1480px] px-4 pt-8 sm:px-6 lg:px-10 ${pageHasAlerts ? "hidden" : ""}`}>
         <div className="rounded-xl ring-1 ring-white/20">
           <Suspense fallback={null}><AlertSignup /></Suspense>
         </div>
