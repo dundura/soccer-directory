@@ -69,6 +69,13 @@ h1, h2, h3, h4, h5, h6 {
 .mgp-article .mgp-table-wrap table { margin: 0; min-width: 520px; }
 .mgp-article th { background: #EAF1F8; color: #0F3154; } /* lighter table header (Neil, 2026-12-17) */
 .mgp-article h2, .mgp-article h3 { color: #0F3154; }
+/* Easier reading: softer dark text, a bigger lead paragraph and a top-pick card (Neil, 2026-12-17). */
+.mgp-article.blog-article-body { color: #2b3440; }
+.mgp-article .mgp-lead { font-size: 1.2em; line-height: 1.7; color: #0F3154; margin-bottom: 24px; }
+.mgp-article .mgp-pick { background: #fff; border: 1.5px solid #dbe6f1; border-left: 5px solid #DC373E; border-radius: 14px; padding: 18px 22px; margin: 0 0 32px; box-shadow: 0 2px 10px rgba(15,49,84,0.06); }
+.mgp-article .mgp-pick-kicker { display: block; font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #DC373E; margin-bottom: 6px; }
+.mgp-article .mgp-pick p { margin: 0; }
+.mgp-article .mgp-pick a { color: #0F3154; text-decoration: none; }
 .mgp-article ul:has(> li.mgp-check) { list-style: none; padding-left: 4px; }
 .mgp-article li.mgp-check { position: relative; padding-left: 34px; }
 .mgp-article li.mgp-check::before { content: ""; position: absolute; left: 0; top: 0.42em; width: 20px; height: 20px; border: 2px solid #0F3154; border-radius: 5px; background: #fff; }
