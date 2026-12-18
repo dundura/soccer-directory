@@ -2,6 +2,7 @@
 // red primary actions. Shared by the board, post, team listing, profile and form.
 import type { ReactNode } from "react";
 import { HelpBubble } from "@/components/mgp/help-bubble";
+import { MgpSiteFooter } from "./mgp-footer";
 import { MgpAccountLink } from "./mgp-account-link";
 import { MgpMobileMenu } from "./mgp-mobile-menu";
 import { MgpBoardLink } from "./mgp-host";
@@ -52,7 +53,7 @@ function MgpHeader() {
 
 // "Powered by Anytime Soccer Training" footer removed (Neil 2026-12-18).
 
-/** Page frame: MyGuestPlayers bar, white content area. */
+/** Page frame: MyGuestPlayers bar, white content area, site footer with links and contact form. */
 export function MgpPage({ children, width = "narrow", hero }: { children: ReactNode; width?: "narrow" | "wide"; hero?: ReactNode }) {
   return (
     <div className={`${hero ? "bg-[#F5F7FA]" : "bg-white"} min-h-screen flex flex-col`}>
@@ -68,6 +69,7 @@ export function MgpPage({ children, width = "narrow", hero }: { children: ReactN
           {children}
         </div>
       )}
+      <MgpSiteFooter />
       <HelpBubble />
     </div>
   );
