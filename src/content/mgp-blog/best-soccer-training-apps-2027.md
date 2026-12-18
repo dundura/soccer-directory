@@ -14,9 +14,8 @@ imageHeight: "941"
 imageAlt: "Youth soccer player practicing ball mastery at home with a phone displaying a guided training video."
 ---
 
-<p class="mgp-lead">Every player wants more chances to play, and the ones who get them usually improve between team practices. The right training app makes that easy. It gives your child a clear plan, whether they're getting ready for a guest-player spot, a weekend tournament or their next team session.</p>
-
-<div class="mgp-pick"><span class="mgp-pick-kicker">Our top pick for 2027</span><p><a href="#anytime-soccer-training"><strong>Anytime Soccer Training</strong></a>. Kids follow along with short sessions they can do at home, work through a full skill curriculum, and coaches can assign and track homework, so everyone stays on the same page.</p></div>
+<p class="mgp-intro-title">Our top pick for 2027: Anytime Soccer Training</p>
+<p>Short follow-along sessions your child can do at home between team practices.</p>
 
 ## The top 7 soccer training apps at a glance
 

@@ -105,6 +105,8 @@ h1, h2, h3, h4, h5, h6 {
 .mgp-article .mgp-intro { background: #0F3154; color: #fff; border-radius: 14px; padding: 20px 22px; margin-bottom: 16px; font-size: 1.05rem; line-height: 1.65; }
 .mgp-article .mgp-intro p, .mgp-article .mgp-intro strong, .mgp-article .mgp-intro em { color: #fff; }
 .mgp-article .mgp-intro a { color: #FFB4B8; }
+.mgp-article .mgp-intro .mgp-intro-title { font-size: 1.3em; font-weight: 800; line-height: 1.3; margin-bottom: 8px; } /* one bold line + short text (Neil 2026-12-18) */
+.mgp-article .mgp-intro p:last-child { margin-bottom: 0; }
 .mgp-article .mgp-intro blockquote { border-left-color: #DC373E; color: #fff; }
 .mgp-article .mgp-intro .mgp-pick, .mgp-article .mgp-intro .mgp-pick p, .mgp-article .mgp-intro .mgp-pick strong, .mgp-article .mgp-intro .mgp-pick a { color: #0F3154; } /* white card inside the navy intro: navy text (Neil 2026-12-18) */
 .mgp-article .mgp-sec { background: #fff; border-radius: 14px; padding: 6px 24px 14px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(15,49,84,.08); border-top: 4px solid #DC373E; }
