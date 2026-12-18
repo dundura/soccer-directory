@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { AGE_GROUPS, GENDERS, POSITIONS, matchesPosition } from "@/lib/guest-community";
 import { TripPill } from "@/components/mgp/mgp-ui";
+import { useIsMgpHost } from "@/components/mgp/mgp-host";
 
 export interface BoardItem {
   /** A past tryout: still listed (people can contact them) but clearly old (Neil 2026-12-17). */
@@ -110,8 +111,15 @@ export function Column({ heading, items: all, emptyText, striped = false, pageSi
 
 export function CommunityBoard({ items, filters = true }: { items: BoardItem[]; filters?: boolean }) {
   const params = useSearchParams();
-  const view = params.get("view"); // "teams" | "players" | null (both)
-  const [location, setLocation] = useState(params.get("state") || "");
+  return <BoardView items={items} filters={filters} view={params.get("view")} initialState={params.get("state") || ""} />;
+}
+
+/** The board without reading the URL: the server-rendered Suspense fallback, so the listings are in the
+ *  page HTML for search engines; CommunityBoard takes over in the browser (Neil, 2026-12-17). */
+export function BoardView({ items, filters = true, view = null, initialState = "" }: { items: BoardItem[]; filters?: boolean; view?: string | null; initialState?: string }) {
+  const isMgp = useIsMgpHost();
+  // view: "teams" | "players" | null (both)
+  const [location, setLocation] = useState(initialState);
   const [ageGroup, setAgeGroup] = useState("");
   const [gender, setGender] = useState("");
   const [position, setPosition] = useState("");
@@ -152,7 +160,7 @@ export function CommunityBoard({ items, filters = true }: { items: BoardItem[]; 
       {view && (
         <p className="mt-4 text-[15px] text-muted">
           Showing {view === "teams" ? "teams looking for players" : "players seeking opportunities"} ·{" "}
-          <a href="/guest-play#listings" className="font-bold text-accent hover:underline">Show all listings</a>
+          <a href={isMgp ? "/#listings" : "/guest-play#listings"} className="font-bold text-accent hover:underline">Show all listings</a>
         </p>
       )}
 

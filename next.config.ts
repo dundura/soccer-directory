@@ -18,7 +18,6 @@ const nextConfig: NextConfig = {
     return {
       beforeFiles: [
         { source: "/", has: onMgp, destination: "/mgp" },
-        { source: "/guest-play", has: onMgp, destination: "/mgp/guest-play" },
         { source: "/guest-play/:path*", has: onMgp, destination: "/mgp/guest-play/:path*" },
         { source: "/players/:slug((?!highlights$)[^/]+)", has: onMgp, destination: "/mgp/players/:slug" },
         { source: "/contact/:type/:slug", has: onMgp, destination: "/mgp/contact/:type/:slug" },
@@ -50,6 +49,9 @@ const nextConfig: NextConfig = {
       { source: "/guest-play", has: [{ type: "host", value: MGP_HOST }, { type: "query", key: "view", value: "teams" }], destination: "/browse?tab=teams", permanent: true },
       { source: "/", has: [{ type: "host", value: MGP_HOST }, { type: "query", key: "view", value: "players" }], destination: "/browse?tab=players", permanent: true },
       { source: "/", has: [{ type: "host", value: MGP_HOST }, { type: "query", key: "view", value: "teams" }], destination: "/browse?tab=teams", permanent: true },
+      // myguestplayers.com/guest-play was the same board as / (duplicate page): one URL now, 301 with the
+      // query kept (?alerts=, ?follow=). /guest-play/[slug] and /guest-play/posts/* are untouched (Neil, 2026-12-17).
+      { source: "/guest-play", has: [{ type: "host", value: MGP_HOST }], destination: "/", statusCode: 301 },
       // /browse only exists on myguestplayers.com.
       { source: "/browse", missing: [{ type: "host", value: MGP_HOST }], destination: "https://myguestplayers.com/browse", permanent: true },
       // MyGuestPlayers training-apps article renamed to 2027 (Neil, 2026-12-17).

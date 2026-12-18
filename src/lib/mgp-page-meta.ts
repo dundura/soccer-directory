@@ -5,12 +5,17 @@
 import type { Metadata } from "next";
 import { getGuestBySlug, getGuestPostBySlug, getPlayerProfileBySlug } from "@/lib/db";
 import { TEAM_SEEKING_PLAYERS } from "@/lib/types";
-import { MGP_TAGLINE, metaDescription, mgpMetadata, type MgpHost } from "@/lib/mgp-metadata";
+import { metaDescription, mgpMetadata, type MgpHost } from "@/lib/mgp-metadata";
 import { listingImage } from "@/lib/safe-url";
 import { displayValue, joinParts, listingHeadlineText } from "@/lib/listing-text";
 
 export function mgpHomeMeta(): Metadata {
-  return mgpMetadata({ host: "mgp", path: "/", title: "Find a team. Find a guest player. | MyGuestPlayers", absoluteTitle: true, description: MGP_TAGLINE, image: "home" });
+  // Search title/description (Neil, 2026-12-17); the visible H1 stays "Find a team. Find a guest player."
+  return mgpMetadata({
+    host: "mgp", path: "/", title: "Youth Soccer Guest Player Opportunities | MyGuestPlayers", absoluteTitle: true,
+    description: "Find guest player spots for youth soccer tournaments and showcases, or post your team's need. Free for players, parents and coaches.",
+    image: "home",
+  });
 }
 
 export function mgpBrowseMeta(): Metadata {

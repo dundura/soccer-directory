@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { HelpBubble } from "@/components/mgp/help-bubble";
 import { MgpAccountLink } from "./mgp-account-link";
 import { MgpMobileMenu } from "./mgp-mobile-menu";
+import { MgpBoardLink } from "./mgp-host";
 import { VideoEmbed } from "@/components/profile-ui";
 import { isEmbeddableVideo } from "@/lib/video-embed";
 import { isPlaceholderValue } from "@/lib/listing-text";
@@ -30,9 +31,9 @@ function MgpHeader() {
     <div className="relative border-b border-gray-200 bg-white">
       <div className="max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-10">
         <div className="flex items-center justify-between gap-4 h-16 sm:h-20">
-          <a href="/guest-play" className="min-w-0 shrink">
+          <MgpBoardLink href="/guest-play" className="min-w-0 shrink">
             <MgpLogo className="h-[34px] sm:h-[48px]" />
-          </a>
+          </MgpBoardLink>
           <nav aria-label="Guest play" className="flex items-center gap-3 sm:gap-8 shrink-0">
             <a href="/browse" className="hidden md:inline text-[15px] font-bold text-primary hover:text-accent">Search</a>
             <a href="/tryouts" className="hidden md:inline text-[15px] font-bold text-primary hover:text-accent">Tryouts</a>
@@ -98,9 +99,9 @@ export function MgpHero({ children }: { children: ReactNode }) {
 export function MgpBackLink({ href, children, tone = "default" }: { href: string; children: ReactNode; tone?: "default" | "light" }) {
   const color = tone === "light" ? "text-white/80 hover:text-white" : "text-accent";
   return (
-    <a href={href} className={`inline-flex items-center gap-2 text-[17px] font-bold ${color} hover:underline mb-5`}>
+    <MgpBoardLink href={href} className={`inline-flex items-center gap-2 text-[17px] font-bold ${color} hover:underline mb-5`}>
       <span aria-hidden="true">‹</span> {children}
-    </a>
+    </MgpBoardLink>
   );
 }
 

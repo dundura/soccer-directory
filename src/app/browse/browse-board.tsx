@@ -33,6 +33,21 @@ export function BrowseBoard({ items }: { items: BoardItem[] }) {
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
+  const set = (patch: Record<string, string>) => {
+    const next = new URLSearchParams(params.toString());
+    for (const [k, v] of Object.entries(patch)) (v ? next.set(k, v) : next.delete(k));
+    router.replace(`${pathname}?${next.toString()}`, { scroll: false });
+  };
+  return <BrowseBoardView items={items} params={params} set={set} />;
+}
+
+/** Default tab, no filters, without reading the URL: the server-rendered Suspense fallback so the
+ *  listings are in the page HTML for search engines; BrowseBoard takes over in the browser (Neil, 2026-12-17). */
+export function BrowseBoardStatic({ items }: { items: BoardItem[] }) {
+  return <BrowseBoardView items={items} params={new URLSearchParams()} set={() => {}} />;
+}
+
+function BrowseBoardView({ items, params, set }: { items: BoardItem[]; params: Pick<URLSearchParams, "get">; set: (patch: Record<string, string>) => void }) {
   const tabParam = params.get("tab");
   const tab: Tab = tabParam === "players" || tabParam === "all" ? tabParam : "teams";
   const state = params.get("state") || "";
@@ -41,12 +56,6 @@ export function BrowseBoard({ items }: { items: BoardItem[] }) {
   const from = params.get("from") || "";
   const to = params.get("to") || "";
   const q = params.get("q") || "";
-
-  const set = (patch: Record<string, string>) => {
-    const next = new URLSearchParams(params.toString());
-    for (const [k, v] of Object.entries(patch)) (v ? next.set(k, v) : next.delete(k));
-    router.replace(`${pathname}?${next.toString()}`, { scroll: false });
-  };
 
   const states = useMemo(() => [...new Set(items.map((i) => i.region).filter(Boolean))].sort(), [items]);
   const ages = useMemo(() => {

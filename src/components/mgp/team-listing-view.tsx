@@ -7,6 +7,7 @@ import { Suspense } from "react";
 import { ListingLivePanel } from "./share";
 import { AlertSignup } from "./alert-signup";
 import { TripPill, LinkedText, WebsiteLink } from "./mgp-ui";
+import { MgpBoardLink } from "./mgp-host";
 
 export type ListingStatus = "filled" | "ended" | undefined;
 
@@ -24,7 +25,7 @@ export function ClosedNotice({ status }: { status: "filled" | "ended" }) {
       <h2 className="text-xl font-bold text-primary">{STATUS_LABEL[status]}</h2>
       <p className="mt-1 text-[16px] text-primary">
         {status === "filled" ? "The poster has filled this spot, so it's no longer taking requests." : "The dates for this listing have passed, so it's no longer taking requests."}{" "}
-        <a href="/guest-play#listings" className="font-bold text-accent hover:underline">See current listings</a>
+        <MgpBoardLink href="/guest-play#listings" className="font-bold text-accent hover:underline">See current listings</MgpBoardLink>
       </p>
     </section>
   );

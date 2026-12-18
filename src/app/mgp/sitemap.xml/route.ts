@@ -1,27 +1,58 @@
 // myguestplayers.com/sitemap.xml (rewritten here by host in next.config.ts). Before this the
 // shared sitemap.ts answered on both hosts and listed only soccer-near-me.com URLs.
-import { getBlogPosts } from "@/lib/db";
+import { getBlogPosts, getGuestOpportunities, getGuestPosts, getPlayerProfiles, getSlugUpdatedAt } from "@/lib/db";
+import { buildBoardItems } from "@/lib/board-items";
+import { getLiveQuickPosts } from "@/lib/mgp-quick-posts";
 import { MGP_BLOG_CATEGORY } from "@/lib/mgp-blog";
 import { getMgpArticles } from "@/lib/mgp-blog-posts";
 import { MGP_ORIGIN } from "@/lib/mgp-metadata";
 
-export const revalidate = 3600;
+export const revalidate = 3600; // listings join within the hour
 
 export async function GET() {
   const articles = getMgpArticles();
   const fileSlugs = new Set(articles.map((a) => a.slug));
   const dbPosts = (await getBlogPosts().catch(() => [])).filter((p) => p.category === MGP_BLOG_CATEGORY && !fileSlugs.has(p.slug));
+  // Every live listing page (Neil, 2026-12-17): the same set the board shows (open events, unfilled and
+  // not-ended posts, players open to guest play), plus tryout listings and live Quick Posts.
+  // Filled, ended, hidden and deleted listings are left out. /quick-posts itself redirects, so it's not listed.
+  const [opps, posts, players, quick, oppDates, playerDates] = await Promise.all([
+    getGuestOpportunities().catch(() => []),
+    getGuestPosts().catch(() => []),
+    getPlayerProfiles().catch(() => []),
+    getLiveQuickPosts(500).catch(() => []),
+    getSlugUpdatedAt("guest_opportunities"),
+    getSlugUpdatedAt("player_profiles"),
+  ]);
+  const [boardItems, tryoutItems] = await Promise.all([
+    buildBoardItems(opps, posts, players).catch(() => []),
+    buildBoardItems(opps, posts, [], { tryouts: true }).catch(() => []),
+  ]);
+  const postDates = new Map(posts.map((p) => [p.slug, p.updatedAt || p.createdAt]));
+  const day = (v?: string | Date | null) => { if (!v) return undefined; const d = new Date(v); return isNaN(d.getTime()) ? undefined : d.toISOString().slice(0, 10); };
+  const listingUrls = new Map<string, string | undefined>();
+  for (const item of [...boardItems, ...tryoutItems]) {
+    const path = item.href.split("#")[0];
+    if (!path.startsWith("/") || listingUrls.has(path)) continue;
+    const slug = path.split("/").pop() || "";
+    const lastmod = path.startsWith("/guest-play/posts/") ? day(postDates.get(slug))
+      : path.startsWith("/guest-play/") ? day(oppDates[slug])
+      : path.startsWith("/players/") ? day(playerDates[slug]) : undefined;
+    listingUrls.set(path, lastmod);
+  }
+  for (const q of quick) listingUrls.set(`/quick-posts/${q.id}`, day(q.createdAt));
+
   const urls: { loc: string; lastmod?: string; freq: string; pri: string }[] = [
     { loc: `${MGP_ORIGIN}/`, freq: "daily", pri: "1.0" },
     { loc: `${MGP_ORIGIN}/browse`, freq: "daily", pri: "0.9" },
     { loc: `${MGP_ORIGIN}/tryouts`, freq: "daily", pri: "0.7" },
-    { loc: `${MGP_ORIGIN}/quick-posts`, freq: "daily", pri: "0.6" },
     { loc: `${MGP_ORIGIN}/blog`, lastmod: articles[0]?.date, freq: "weekly", pri: "0.7" },
     ...articles.map((a) => ({ loc: `${MGP_ORIGIN}/blog/${a.slug}`, lastmod: a.date, freq: "monthly", pri: "0.6" })),
     ...dbPosts.map((p) => ({ loc: `${MGP_ORIGIN}/blog/${p.slug}`, freq: "monthly", pri: "0.5" })),
+    ...[...listingUrls].map(([path, lastmod]) => ({ loc: `${MGP_ORIGIN}${path}`, lastmod, freq: "daily", pri: "0.8" })),
   ];
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
-    .map((u) => `<url><loc>${u.loc}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ""}<changefreq>${u.freq}</changefreq><priority>${u.pri}</priority></url>`)
+    .map((u) => `<url><loc>${u.loc.replace(/&/g, "&amp;")}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ""}<changefreq>${u.freq}</changefreq><priority>${u.pri}</priority></url>`)
     .join("\n")}\n</urlset>\n`;
   return new Response(xml, { headers: { "Content-Type": "application/xml; charset=utf-8" } });
 }
