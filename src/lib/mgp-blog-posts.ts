@@ -92,7 +92,7 @@ const ORDER = [
   "how-to-find-a-guest-player-spot",
   "guest-player-paperwork-checklist",
   "coaches-guide-to-guest-players",
-  "best-soccer-training-apps-2026",
+  "best-soccer-training-apps-2027",
 ];
 
 let cache: MgpArticle[] | null = null;

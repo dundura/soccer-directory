@@ -50,7 +50,7 @@ That is the problem MyGuestPlayers was built to solve. Looking for a spot? [Sear
 
 For next steps, read [how to find a guest-player spot](/blog/how-to-find-a-guest-player-spot) or our [guest player paperwork checklist](/blog/guest-player-paperwork-checklist).
 
-Preparing between matches? Explore [our 2026 soccer training app guide](/blog/best-soccer-training-apps-2026).
+Preparing between matches? Explore [our 2027 soccer training app guide](/blog/best-soccer-training-apps-2027).
 
 ## Further reference
 

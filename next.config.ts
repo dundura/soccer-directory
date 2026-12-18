@@ -52,6 +52,8 @@ const nextConfig: NextConfig = {
       { source: "/", has: [{ type: "host", value: MGP_HOST }, { type: "query", key: "view", value: "teams" }], destination: "/browse?tab=teams", permanent: true },
       // /browse only exists on myguestplayers.com.
       { source: "/browse", missing: [{ type: "host", value: MGP_HOST }], destination: "https://myguestplayers.com/browse", permanent: true },
+      // MyGuestPlayers training-apps article renamed to 2027 (Neil, 2026-12-17).
+      { source: "/blog/best-soccer-training-apps-2026", has: [{ type: "host", value: MGP_HOST }], destination: "/blog/best-soccer-training-apps-2027", permanent: true },
       { source: "/mgp", destination: "https://myguestplayers.com/", permanent: true },
       { source: "/mgp/:path*", destination: "https://myguestplayers.com/:path*", permanent: true },
     ];
