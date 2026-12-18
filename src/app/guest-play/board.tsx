@@ -56,7 +56,7 @@ function FilterSelect({ label, value, onChange, options }: { label: string; valu
   );
 }
 
-export function Column({ heading, items: all, emptyText, striped = false, pageSize = 0 }: { heading: string; items: BoardItem[]; emptyText: string; striped?: boolean; pageSize?: number }) {
+export function Column({ heading, items: all, emptyText, striped = false, pageSize = 0, seeAllHref }: { heading: string; items: BoardItem[]; emptyText: string; striped?: boolean; pageSize?: number; seeAllHref?: string }) {
   // Optional pages (Tryouts page; Neil 2026-12-17).
   const [page, setPage] = useState(0);
   const pages = pageSize ? Math.max(1, Math.ceil(all.length / pageSize)) : 1;
@@ -64,7 +64,10 @@ export function Column({ heading, items: all, emptyText, striped = false, pageSi
   const go = (n: number) => { setPage(n); document.querySelector(`[aria-label="${heading}"]`)?.scrollIntoView({ behavior: "smooth", block: "start" }); };
   return (
     <section aria-label={heading}>
-      <h2 className="text-[28px] sm:text-[32px] font-bold text-primary">{heading}</h2>
+      <div className="flex items-baseline justify-between gap-4">
+        <h2 className="text-[28px] sm:text-[32px] font-bold text-primary">{heading}</h2>
+        {seeAllHref && <a href={seeAllHref} className="shrink-0 text-[15px] font-bold text-accent hover:underline">See all →</a>}
+      </div>
       <div aria-hidden="true" className="mt-3 h-1 w-[60px] rounded bg-accent" />
       {items.length === 0 ? (
         <div className="py-8 text-primary flex items-center gap-5">
@@ -174,7 +177,7 @@ export function BoardView({ items, filters = true, view = null, initialState = "
         )}
         {showPlayers && (
           <div className={showTeams ? "lg:pl-12" : ""}>
-            <Column heading="Featured Players" items={players} emptyText={none} />
+            <Column heading="Featured Players" items={players} emptyText={none} seeAllHref={isMgp ? "/browse?tab=players" : undefined} />
           </div>
         )}
       </div>
