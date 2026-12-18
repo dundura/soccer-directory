@@ -47,7 +47,7 @@ export async function GuestPlayHome({ mgp = false }: { mgp?: boolean }) {
       </Suspense>
       {mgp && <MgpHomeBlog />}
       {/* Alerts sit below the blog posts (Neil 2026-12-18). */}
-      <div className="mt-12">
+      <div className="mt-8">
         <Suspense fallback={null}><AlertSignup /></Suspense>
       </div>
     </MgpPage>
@@ -60,13 +60,13 @@ function MgpHomeBlog() {
   const posts = HOME_POSTS.map((slug) => getMgpArticle(slug)).filter((p): p is NonNullable<typeof p> => !!p);
   if (!posts.length) return null;
   return (
-    <section aria-labelledby="home-blog" className="mt-14 border-t border-gray-200 pt-10">
+    <section aria-labelledby="home-blog" className="mt-8 border-t border-gray-200 pt-6">
       <div className="flex items-baseline gap-4">
         <h2 id="home-blog" className="text-[28px] sm:text-[32px] font-bold text-primary">From the blog</h2>
         <a href="/blog" className="shrink-0 text-[15px] font-bold text-accent hover:underline">See all →</a>
       </div>
       <div aria-hidden="true" className="mt-3 h-1 w-[60px] rounded bg-accent" />
-      <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {posts.map((c) => (
           <li key={c.slug} className="flex">
             <a href={`/blog/${c.slug}`} className="group flex w-full flex-col overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white transition-shadow hover:shadow-lg">
@@ -74,7 +74,7 @@ function MgpHomeBlog() {
                 <img src={c.image} alt={c.imageAlt || ""} width={c.imageWidth} height={c.imageHeight} loading="lazy" decoding="async"
                   sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw" className="aspect-[16/9] w-full object-cover" />
               )}
-              <span className="flex flex-1 flex-col p-5">
+              <span className="flex flex-1 flex-col p-4">
                 {c.category && <span className="text-[13px] font-bold uppercase tracking-wide text-accent">{c.category}</span>}
                 <span className="mt-1 block text-xl font-bold leading-snug text-primary group-hover:text-accent">{c.title}</span>
                 {c.excerpt && <span className="mt-2 block text-[15px] leading-relaxed text-gray-600 line-clamp-3">{c.excerpt}</span>}
