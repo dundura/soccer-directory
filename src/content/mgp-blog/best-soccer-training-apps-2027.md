@@ -34,7 +34,7 @@ Our top pick for 2027 is **Anytime Soccer Training**. Kids follow along with sho
 
 [Anytime Soccer Training](https://www.anytime-soccer.com/) is designed to help players practice consistently outside regular team sessions. Its [training library](https://www.anytime-soccer.com/our-programs) includes more than 5,000 follow-along videos across ball mastery, dribbling, passing, receiving, finishing and other skill areas.
 
-![Anytime Soccer Training app showing a follow-along youth soccer training session](/myguestplayers-assets/blog/apps-2027-01-anytime-soccer-training.webp)
+![Anytime Soccer Training on two phones with a ball mastery drill timer and the soccer skills library](/myguestplayers-assets/blog/apps-2027-01-anytime-soccer-training.webp)
 
 Unlike an instructional clip that leaves players figuring out what to do next, the sessions include demonstrations, instruction and timers. Most are short enough to fit into a busy school day. Families can begin with free training sessions and use an ordinary ball, a little space and, for passing exercises, a suitable wall.
 
@@ -52,6 +52,8 @@ Coaches can also [assign training homework](https://www.anytime-soccer.com/blog/
 
 [Techne Futbol](https://www.technefutbol.com/) offers guided individual sessions with regularly updated training content. Players can work on technical skills as well as physical and mental aspects of their game. Training logs and challenges can help players set personal goals.
 
+![Techne Futbol app screenshots with guided individual soccer sessions.](/myguestplayers-assets/blog/apps-2027-02-techne-futbol.webp)
+
 **Best for:** Players who enjoy a refreshed weekly routine and tracking their training over time.
 
 **Keep in mind:** Choose drills that match your player's current ability and available practice space.
@@ -59,6 +61,8 @@ Coaches can also [assign training homework](https://www.anytime-soccer.com/blog/
 ## 3. Train Effective — Best for academy-minded teens
 
 [Train Effective](https://www.traineffective.com/en/) offers a digital academy approach to soccer development. Its training combines technical drills, tactical learning, fitness and mindset content.
+
+![Train Effective app screens displaying soccer training plans, tactical lessons and progress tracking.](/myguestplayers-assets/blog/apps-2027-03-train-effective.webp)
 
 **Best for:** Older, self-motivated youth players looking for a broader development plan beyond technical ball work.
 
@@ -68,6 +72,8 @@ Coaches can also [assign training homework](https://www.anytime-soccer.com/blog/
 
 [Dribbleup](https://dribbleup.com/) offers an interactive soccer training experience using its Smart Soccer Ball and a compatible mobile device's camera. Its [setup guide](https://help.dribbleup.com/en/articles/9940766-smart-soccer-setup-use) describes movement tracking and feedback during guided drills.
 
+![Yellow Dribbleup Smart Soccer Ball and phone showing interactive soccer drills.](/myguestplayers-assets/blog/apps-2027-04-dribbleup.webp)
+
 **Best for:** Players motivated by visual feedback and technology-driven practice.
 
 **Keep in mind:** The dedicated ball and compatible device are required for smart-ball tracking, and full training access requires a membership.
@@ -75,6 +81,8 @@ Coaches can also [assign training homework](https://www.anytime-soccer.com/blog/
 ## 5. FPRO — Best for ball mastery with a training mat
 
 [FPRO](https://fpro.com/products/essential-kit) pairs guided training with a marked ball mastery mat that gives players visual zones to move the ball through. The program focuses on footwork, coordination and close control, with exercises organized into skill levels.
+
+![FPRO ball mastery training mat and companion mobile app.](/myguestplayers-assets/blog/apps-2027-05-fpro.webp)
 
 **Best for:** Younger players who respond well to a physical training setup and structured ball mastery progressions.
 
@@ -84,6 +92,8 @@ Coaches can also [assign training homework](https://www.anytime-soccer.com/blog/
 
 [box-to-box](https://boxtobox.app/en/us) provides individual soccer drills, video instruction and a virtual coach that can create training plans around a player's age group, skill level or position. It also allows players to select exercises according to their available equipment.
 
+![box-to-box football training drill displayed on a phone.](/myguestplayers-assets/blog/apps-2027-06-box-to-box.webp)
+
 **Best for:** Players who like having a personalized selection of technical and physical exercises.
 
 **Keep in mind:** Review the suggested plan to make sure it complements, rather than duplicates, regular team practice.
@@ -91,6 +101,8 @@ Coaches can also [assign training homework](https://www.anytime-soccer.com/blog/
 ## 7. Coerver Soccer — Best for technical skill demonstrations
 
 The [Coerver Soccer app](https://apps.apple.com/us/app/coerver-soccer/id6737722162) provides technical instruction on ball mastery, first touch, passing, dribbling and one-on-one moves.
+
+![Coerver Soccer app graphic with youth soccer training and app screens.](/myguestplayers-assets/blog/apps-2027-07-coerver-soccer.webp)
 
 **Best for:** Players and coaches who want step-by-step demonstrations of individual soccer techniques.
 
