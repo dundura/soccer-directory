@@ -6,7 +6,7 @@ import { displayValue } from "@/lib/listing-text";
 import { Suspense } from "react";
 import { ListingLivePanel } from "./share";
 import { AlertSignup } from "./alert-signup";
-import { TripPill, LinkedText, WebsiteLink } from "./mgp-ui";
+import { TripPill, ShowcasePill, LinkedText, WebsiteLink } from "./mgp-ui";
 import { MgpBoardLink } from "./mgp-host";
 
 export type ListingStatus = "filled" | "ended" | undefined;
@@ -163,6 +163,7 @@ export function TeamListingView(props: {
   /** Extra sections below the request form. */
   children?: ReactNode;
   trip?: boolean;
+  showcase?: boolean;
   /** The team's Soccer Near Me page (Neil 2026-12-17). */
   teamProfile?: { name: string; href: string; logo?: string };
 }) {
@@ -179,7 +180,7 @@ export function TeamListingView(props: {
         <div className="min-w-0">
           {props.eyebrow && <MgpEyebrow tone="light">{props.eyebrow}</MgpEyebrow>}
           {props.status && <StatusPill status={props.status} />}
-          {props.trip && <div><TripPill tone="light" /></div>}
+          {(props.trip || props.showcase) && <div className="flex flex-wrap gap-1.5">{props.trip && <TripPill tone="light" />}{props.showcase && <ShowcasePill tone="light" />}</div>}
           {props.title}
           {props.subtitle && <p className="text-lg sm:text-[21px] text-white/80 mt-1.5">{props.subtitle}</p>}
           {props.teamProfile && (

@@ -187,6 +187,15 @@ export function TripPill({ tone = "dark" }: { tone?: "dark" | "light" }) {
   );
 }
 
+/** "Showcase" pill for showcase events (Neil 2026-12-17). */
+export function ShowcasePill({ tone = "dark" }: { tone?: "dark" | "light" }) {
+  return (
+    <span className={`mb-1 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[12px] font-bold uppercase tracking-wide ${tone === "light" ? "bg-white/15 text-white" : "bg-[#FDECEC] text-accent"}`}>
+      <span aria-hidden="true">★</span> Showcase
+    </span>
+  );
+}
+
 /** Tryouts are created on Soccer Near Me (the directory) and shown on both sites (Neil 2026-12-17). */
 export const SNM_POST_TRYOUT_URL = "https://www.soccer-near-me.com/dashboard?type=tryout";
 export function TryoutNote({ className = "" }: { className?: string }) {

@@ -66,6 +66,7 @@ export default async function GuestPostDetailPage({ params }: Props) {
       <TeamListingView
           sharePath={`/guest-play/posts/${slug}`}
           trip={/^abroad$/i.test((post.location || "").trim())}
+          showcase={/showcase/i.test(`${post.eventName || ""} ${post.title || ""}`)}
           status={status}
           requestCount={requestCount}
           addedByAdmin={post.addedByAdmin}

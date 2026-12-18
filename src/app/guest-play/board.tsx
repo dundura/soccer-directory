@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { AGE_GROUPS, GENDERS, POSITIONS, matchesPosition } from "@/lib/guest-community";
-import { TripPill } from "@/components/mgp/mgp-ui";
+import { TripPill, ShowcasePill } from "@/components/mgp/mgp-ui";
 import { useIsMgpHost } from "@/components/mgp/mgp-host";
 
 export interface BoardItem {
@@ -11,6 +11,8 @@ export interface BoardItem {
   past?: boolean;
   /** International trip (location "Abroad"): shows the International Trip pill (Neil 2026-12-17). */
   trip?: boolean;
+  /** Showcase event: Showcase pill (Neil 2026-12-17). */
+  showcase?: boolean;
   id: string;
   kind: "team" | "player";
   href: string;
@@ -82,7 +84,7 @@ export function Column({ heading, items: all, emptyText, striped = false, pageSi
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={item.image || "/myguestplayers-assets/brand/ring-mark.png"} alt="" width={64} height={64} loading="lazy" className="w-16 h-16 shrink-0 rounded-xl border border-gray-200 bg-white object-contain p-1" />
                   <span className="min-w-0">
-                    {item.trip && <TripPill />}
+                    {item.trip && <TripPill />}{item.showcase && <ShowcasePill />}
                     {item.past && <span className="mb-1 inline-block rounded-full bg-gray-200 px-2.5 py-0.5 text-[12px] font-bold uppercase tracking-wide text-gray-600">Past tryout</span>}
                     <span className="block text-lg sm:text-[21px] font-bold leading-snug text-primary group-hover:text-accent">{item.title}</span>
                     {item.meta && <span className="mt-0.5 block text-[15px] sm:text-[16px] text-muted">{item.meta}</span>}
