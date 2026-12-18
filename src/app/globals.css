@@ -67,7 +67,7 @@ h1, h2, h3, h4, h5, h6 {
 /* MyGuestPlayers articles (src/content/mgp-blog): wide tables scroll on phones; checklists. */
 .mgp-article .mgp-table-wrap { overflow-x: auto; margin: 20px 0; -webkit-overflow-scrolling: touch; }
 .mgp-article .mgp-table-wrap table { margin: 0; min-width: 520px; }
-.mgp-article th { background: #0F3154; }
+.mgp-article th { background: #EAF1F8; color: #0F3154; } /* lighter table header (Neil, 2026-12-17) */
 .mgp-article h2, .mgp-article h3 { color: #0F3154; }
 .mgp-article ul:has(> li.mgp-check) { list-style: none; padding-left: 4px; }
 .mgp-article li.mgp-check { position: relative; padding-left: 34px; }
