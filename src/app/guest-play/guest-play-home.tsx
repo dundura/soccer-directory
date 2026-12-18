@@ -45,10 +45,11 @@ export async function GuestPlayHome({ mgp = false }: { mgp?: boolean }) {
       <Suspense fallback={<BoardView items={items} filters={false} />}>
         <CommunityBoard items={items} filters={false} />
       </Suspense>
+      {mgp && <MgpHomeBlog />}
+      {/* Alerts sit below the blog posts (Neil 2026-12-18). */}
       <div className="mt-12">
         <Suspense fallback={null}><AlertSignup /></Suspense>
       </div>
-      {mgp && <MgpHomeBlog />}
     </MgpPage>
   );
 }
