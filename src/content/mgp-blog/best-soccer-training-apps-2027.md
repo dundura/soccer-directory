@@ -9,6 +9,8 @@ metaDescription: "Compare seven soccer training apps for kids and teens in 2027,
 focusKeywords: ["best soccer training apps 2027", "best soccer training app for kids", "youth soccer training apps", "soccer training at home", "Anytime Soccer Training"]
 category: "Player Development"
 featuredImage: "/myguestplayers-assets/blog/best-soccer-training-apps-2027.webp"
+imageWidth: "1672"
+imageHeight: "941"
 imageAlt: "Youth soccer player practicing ball mastery at home with a phone displaying a guided training video."
 ---
 

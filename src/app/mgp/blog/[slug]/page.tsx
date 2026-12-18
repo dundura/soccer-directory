@@ -90,7 +90,7 @@ function ArticleView({ a }: { a: MgpArticle }) {
           By <span className="font-semibold text-primary">{a.author}</span> · <time dateTime={a.date}>{articleDate(a.date)}</time> · {a.readTime} read
         </p>
         <img src={a.image} alt={a.imageAlt} width={a.imageWidth} height={a.imageHeight} fetchPriority="high" decoding="async"
-          sizes="(min-width: 1000px) 952px, 100vw" className="mt-6 aspect-[3/2] w-full rounded-2xl object-cover" />
+          sizes="(min-width: 1000px) 952px, 100vw" className="mt-6 h-auto w-full rounded-2xl" /* whole image, no crop (Neil, 2026-12-17) */ />
         <div className="mgp-article blog-article-body mt-8" dangerouslySetInnerHTML={{ __html: a.html }} />
       </article>
       <BottomCta coach={a.category === "Coaching"} />
