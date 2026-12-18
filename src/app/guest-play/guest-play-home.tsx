@@ -1,7 +1,6 @@
 // The guest-play board page, shared by soccer-near-me.com/guest-play and myguestplayers.com/ (Neil, 2026-12-17).
 // mgp: adds the intro + FAQ section and the structured data (myguestplayers.com only).
 import { getFilledThisMonth } from "@/lib/mgp-engagement";
-import { AlertSignup } from "@/components/mgp/alert-signup";
 import { Suspense } from "react";
 import { getGuestOpportunities, getGuestPosts, getPlayerProfiles } from "@/lib/db";
 import { MgpPage } from "@/components/mgp/mgp-ui";
@@ -46,10 +45,7 @@ export async function GuestPlayHome({ mgp = false }: { mgp?: boolean }) {
         <CommunityBoard items={items} filters={false} />
       </Suspense>
       {mgp && <MgpHomeBlog />}
-      {/* Alerts sit below the blog posts (Neil 2026-12-18). */}
-      <div className="mt-8">
-        <Suspense fallback={null}><AlertSignup /></Suspense>
-      </div>
+      {/* Alerts box removed from the home page (Neil 2026-12-18). */}
     </MgpPage>
   );
 }
