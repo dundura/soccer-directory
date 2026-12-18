@@ -1,6 +1,7 @@
 "use client";
 // MyGuestPlayers footer (Neil 2026-12-18): site guide links + a short contact form that emails Neil.
-import { useState } from "react";
+import { Suspense, useState } from "react";
+import { AlertSignup } from "./alert-signup";
 
 const MGP_ASSETS = "/myguestplayers-assets";
 
@@ -13,6 +14,7 @@ const COLUMNS: { heading: string; links: { label: string; href: string }[] }[] =
       { label: "Search all listings", href: "/browse" },
       { label: "Tryouts", href: "/tryouts" },
       { label: "Quick Posts", href: "/quick-posts" },
+      { label: "Get listing alerts", href: "#alerts" },
     ],
   },
   {
@@ -78,6 +80,12 @@ function ContactForm() {
 export function MgpSiteFooter() {
   return (
     <footer className="mt-10 bg-[#0F3154] text-white">
+      {/* Listing alerts live in the footer (Neil 2026-12-18); confirm/unsubscribe links land on #alerts. */}
+      <div className="mx-auto max-w-[1480px] px-4 pt-8 sm:px-6 lg:px-10">
+        <div className="rounded-xl ring-1 ring-white/20">
+          <Suspense fallback={null}><AlertSignup /></Suspense>
+        </div>
+      </div>
       <div className="mx-auto grid max-w-[1480px] gap-10 px-4 py-10 sm:px-6 lg:grid-cols-[1fr_1fr_1fr_1.6fr] lg:px-10">
         {COLUMNS.map((c) => (
           <nav key={c.heading} aria-label={c.heading}>
