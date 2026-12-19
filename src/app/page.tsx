@@ -10,7 +10,6 @@ import { AnytimeInlineCTA } from "@/components/ui";
 // Popups off (Neil 2026-12-19): new ones coming. Component kept in src/components/site-popup.tsx.
 // import SitePopup from "@/components/site-popup";
 import { SnHeroSearch } from "@/components/snm/hero-search";
-import { CoachNoteButton } from "@/components/snm/coach-note";
 import { Icon } from "@/components/snm/icon";
 import { GridCard, SectionRow, ListCTA, plainText, placeOf, realImage, type CardListing } from "@/components/snm/cards";
 
@@ -253,7 +252,7 @@ export default async function HomePage() {
           <div className="sn-eyebrow">After the first practice</div>
           <h2>“Can I come back next week?”</h2>
           <p>That’s what you want to hear on the ride home. Before you sign up for a season, ask the coach if your child can join a practice.</p>
-          <CoachNoteButton />
+          <a className="sn-btn sn-secondary" href="/blog/questions-before-joining-club">5 questions to ask before joining a club <Icon name="arrow-right" size={18} /></a>
         </div>
       </section>
 

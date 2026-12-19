@@ -10,12 +10,12 @@ export default function AnnouncementBanner() {
   return (
     <div style={{ background: '#DC373E', color: 'white', textAlign: 'center', padding: '10px 48px', position: 'relative' }}>
       <a
-        href="https://www.anytime-soccer.com/the-most-important-skill-in-youth-soccer"
+        href="https://www.anytime-soccer.com/free-10-minute-ball-mastery-session"
         target="_blank"
         rel="noopener noreferrer"
         style={{ color: 'white', textDecoration: 'none', fontWeight: 700, fontSize: '16px' }}
       >
-        ⬇ Download the FREE E-BOOK &ldquo;The Most Important Skill In Youth Soccer&rdquo;
+        ⚽ Get the FREE 10-Minute Ball Mastery Workout
       </a>
       <button
         onClick={() => setDismissed(true)}
