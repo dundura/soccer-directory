@@ -92,7 +92,7 @@ export default async function EventPage({ params }: Props) {
         {/* Event Header */}
         <div className="bg-white rounded-2xl border border-border overflow-hidden mb-6">
           {event.previewImage && (
-            <img src={event.previewImage} alt={event.title} className="w-full h-[220px] sm:h-[300px] object-cover" />
+            <a href={event.previewImage} target="_blank" rel="noopener noreferrer" className="block bg-[#0f3154]"><img src={event.previewImage} alt={`${event.title} flyer`} className="mx-auto w-full max-h-[640px] object-contain" /></a>
           )}
           <div className="p-6 sm:p-8">
             <h1 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl md:text-4xl font-extrabold text-primary uppercase tracking-tight leading-tight mb-4">

@@ -116,6 +116,11 @@ export async function POST(req: Request) {
       const c = clean(body, listingType);
       if ("error" in c) return NextResponse.json({ error: c.error }, { status: 400 });
       if (!c.data.title) return NextResponse.json({ error: "Title required" }, { status: 400 });
+      if (c.data.eventType) {
+        const need: [unknown, string][] = [[c.data.description, "description"], [c.data.eventDate, "start date"], [c.data.ages, "ages"], [c.data.gender, "gender"], [c.data.price, "price"], [c.data.location, "location"]];
+        const missing = need.filter(([v]) => !String(v ?? "").trim()).map(([, n]) => n);
+        if (missing.length) return NextResponse.json({ error: `Please add: ${missing.join(", ")}.` }, { status: 400 });
+      }
       const id = await createListingEvent(listingType, listingId, { ...c.data, title: c.data.title });
       await refresh();
       return NextResponse.json({ id });

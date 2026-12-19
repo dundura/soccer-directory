@@ -25,6 +25,7 @@ export type ProfileEvent = {
   description?: string;
   registerUrl?: string;
   website?: string;
+  flyer?: string;
   start?: string;
 };
 
@@ -117,6 +118,7 @@ export async function getProfileEvents(opts: {
       description: plain(e.description),
       registerUrl: webUrl(e.registerUrl) || undefined,
       website: webUrl(e.website) || undefined,
+      flyer: webUrl(e.previewImage) || undefined,
       range,
     });
   }

@@ -144,9 +144,19 @@ export default async function ClubDetailPage({ params }: Props) {
           </div>
         ) : undefined}
         aboutExtra={shownDetails.length > 0 ? (
-          <dl className="sp-detaillist">
-            {shownDetails.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
-          </dl>
+          <>
+            <dl className="sp-detaillist">
+              {shownDetails.slice(0, 5).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
+            </dl>
+            {shownDetails.length > 5 && (
+              <details className="sp-glancemore">
+                <summary>More</summary>
+                <dl className="sp-detaillist">
+                  {shownDetails.slice(5).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
+                </dl>
+              </details>
+            )}
+          </>
         ) : undefined}
         website={website}
         ownerId={ownerId}

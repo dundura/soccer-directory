@@ -157,7 +157,7 @@ function EventRow({ event: e, listingType, slug, recipient }: { event: ProfileEv
     ["tags", "Price", e.price],
     ["map-pin", "Location", e.location, mapUrl],
   ];
-  const hasRight = !!(e.description || e.website);
+  const hasRight = !!(e.description || e.website || e.flyer);
   return (
     <article className={`sp-event ${hasRight ? "sp-split" : ""}`}>
       <div className="sp-eventleft">
@@ -185,6 +185,12 @@ function EventRow({ event: e, listingType, slug, recipient }: { event: ProfileEv
               <h3>More information</h3>
               {e.description.split(/\n{2,}/).map((p, i) => <p key={i}>{p}</p>)}
             </>
+          )}
+          {e.flyer && (
+            <a className="sp-flyer" href={e.flyer} target="_blank" rel="noopener noreferrer" aria-label={`Open the ${e.title} flyer full size`}>
+              <img src={e.flyer} alt={`${e.title} flyer`} loading="lazy" />
+              <span>View flyer</span>
+            </a>
           )}
           {e.website && e.website !== e.registerUrl && (
             <a className="sn-btn sn-secondary sp-visit" href={e.website} target="_blank" rel="noopener noreferrer"><Icon name="globe" size={18} />Visit website</a>

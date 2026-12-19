@@ -197,3 +197,16 @@
 .sp-glance .sp-detaillist { grid-template-columns: 1fr; gap: 10px; margin-top: 12px; }
 .sp-aboutmain { min-width: 0; max-width: 94ch; }
 @media (max-width: 820px) { .sp-about.sp-about-split { grid-template-columns: 1fr; gap: 22px; } }
+
+/* Event flyer thumbnail in the event card; opens full size (Neil 2026-12-19) */
+.sp-flyer { display: inline-flex; flex-direction: column; gap: 6px; margin-top: 14px; max-width: 220px; color: #b82231; font-weight: 700; }
+.sp-flyer img { width: 100%; max-height: 280px; object-fit: contain; border-radius: 10px; border: 1px solid var(--sn-line, #dfe6ee); background: #f4f7fb; }
+.sp-flyer span { text-decoration: underline; text-underline-offset: 3px; }
+
+/* At a Glance: first 5 details, the rest under "More" (Neil 2026-12-19) */
+.sp-glancemore { margin-top: 10px; }
+.sp-glancemore summary { cursor: pointer; font-weight: 700; color: #b82231; list-style: none; text-decoration: underline; text-underline-offset: 3px; }
+.sp-glancemore summary::-webkit-details-marker { display: none; }
+.sp-glancemore summary::after { content: " +"; }
+.sp-glancemore[open] summary::after { content: " –"; }
+.sp-glancemore[open] summary { margin-bottom: 4px; }

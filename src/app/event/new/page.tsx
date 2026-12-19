@@ -71,6 +71,13 @@ function NewEventForm() {
     e.preventDefault();
     if (!title.trim()) return;
     if (typed && !eventType) { setError("Choose an event type."); return; }
+    if (typed) {
+      const missing = [
+        [description.trim(), "a description"], [eventDate, "a start date"], [ages.trim(), "ages"],
+        [gender, "gender"], [price.trim(), "a price (or Free)"], [location.trim(), "a location"],
+      ].filter(([v]) => !v).map(([, n]) => n);
+      if (missing.length) { setError(`Please add ${missing.join(", ")}.`); return; }
+    }
     if (endDate && eventDate && endDate < eventDate) { setError("The end date can't be before the start date."); return; }
     if (endDate && !eventDate) { setError("Add a start date before the end date."); return; }
     setSubmitting(true);
@@ -122,13 +129,13 @@ function NewEventForm() {
         </div>
 
         <div>
-          <label className="block text-sm font-semibold text-primary mb-2">Description</label>
+          <label className="block text-sm font-semibold text-primary mb-2">Description{typed && " *"}</label>
           <textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Tell people about this event..." rows={4} className="w-full px-4 py-3 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-accent/30 resize-none" />
         </div>
 
         <div className={`grid gap-4 ${typed ? "grid-cols-1 sm:grid-cols-3" : "grid-cols-2"}`}>
           <div>
-            <label className="block text-sm font-semibold text-primary mb-2">{typed ? "Start date" : "Date"}</label>
+            <label className="block text-sm font-semibold text-primary mb-2">{typed ? "Start date *" : "Date"}</label>
             <input type="date" value={eventDate} onChange={(e) => setEventDate(e.target.value)} className="w-full px-4 py-3 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-accent/30" />
           </div>
           {typed && (
@@ -146,27 +153,27 @@ function NewEventForm() {
         {typed && (
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label className="block text-sm font-semibold text-primary mb-2">Ages</label>
+              <label className="block text-sm font-semibold text-primary mb-2">Ages *</label>
               <input type="text" value={ages} onChange={(e) => setAges(e.target.value)} placeholder="e.g. U10–U12 or 2014–2016" maxLength={120} className={field} />
             </div>
             <div>
-              <label className="block text-sm font-semibold text-primary mb-2">Gender</label>
+              <label className="block text-sm font-semibold text-primary mb-2">Gender *</label>
               <select value={gender} onChange={(e) => setGender(e.target.value)} className={field}>
-                <option value="">Any</option>
+                <option value="">Choose…</option>
                 <option>Boys</option>
                 <option>Girls</option>
                 <option>Boys &amp; Girls</option>
               </select>
             </div>
             <div>
-              <label className="block text-sm font-semibold text-primary mb-2">Price</label>
+              <label className="block text-sm font-semibold text-primary mb-2">Price *</label>
               <input type="text" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="e.g. Free or $40" maxLength={120} className={field} />
             </div>
           </div>
         )}
 
         <div>
-          <label className="block text-sm font-semibold text-primary mb-2">Location / Venue</label>
+          <label className="block text-sm font-semibold text-primary mb-2">Location / Venue{typed && " *"}</label>
           <input type="text" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="e.g. Charlotte Soccer Complex" className="w-full px-4 py-3 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-accent/30" />
         </div>
 
@@ -193,7 +200,8 @@ function NewEventForm() {
         </div>
 
         <div>
-          <label className="block text-sm font-semibold text-primary mb-2">Preview Image (shown when sharing)</label>
+          <label className="block text-sm font-semibold text-primary mb-2">{typed ? "Flyer or event photo" : "Preview Image (shown when sharing)"}</label>
+          {typed && <p className="text-xs text-muted -mt-1 mb-2">Optional. Upload your event flyer; parents can open it full size.</p>}
           {previewImage ? (
             <div className="relative inline-block">
               <img src={previewImage} alt="Preview" className="max-h-[200px] rounded-xl object-cover" />
