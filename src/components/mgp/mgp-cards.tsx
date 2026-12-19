@@ -123,3 +123,30 @@ export function MgpBanner({ title, text, action, variant }: { title: string; tex
     </section>
   );
 }
+
+/** One compact listing row for the Browse list (Neil 2026-12-19: "more listing based", list on the left). */
+export function MgpListRow({ item, showPlayerTag = false, eager = false }: { item: BoardItem; showPlayerTag?: boolean; eager?: boolean }) {
+  const player = item.kind === "player";
+  const tag = kindTag(item, showPlayerTag);
+  const dates = item.startDate ? mgpDateRange(item.startDate, item.endDate) : "";
+  const external = /^https?:\/\//.test(item.href);
+  return (
+    <li className="mg-row">
+      <a href={item.href} {...(external ? { target: "_blank", rel: "noopener" } : {})}>
+        <div className={`mg-rowthumb ${item.image && item.logo ? "mg-logo" : ""}`}>
+          {item.image
+            // eslint-disable-next-line @next/next/no-img-element
+            ? <img src={item.image} alt="" loading={eager ? "eager" : "lazy"} decoding="async" />
+            : <MgpIcon name={player ? "shirt" : "shield"} size={30} />}
+        </div>
+        <div className="mg-rowtext">
+          {tag && <span className={`mg-rowtag ${tag.past ? "mg-past" : ""}`}><MgpIcon name={tag.icon} size={13} />{tag.label}</span>}
+          <h3>{item.title}</h3>
+          {item.meta && <p className="mg-subline">{item.meta}</p>}
+          {dates && <div className="mg-meta"><MgpIcon name="calendar-days" size={15} /><span>{dates}</span></div>}
+        </div>
+        <MgpIcon name="chevron-right" size={20} />
+      </a>
+    </li>
+  );
+}

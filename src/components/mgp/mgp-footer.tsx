@@ -9,7 +9,7 @@ const COLUMNS: { heading: string; links: { label: string; href: string }[] }[] =
   {
     heading: "Explore",
     links: [
-      { label: "Find a team", href: "/browse?tab=teams" },
+      { label: "Find opportunities", href: "/browse?tab=teams" },
       { label: "Find guest players", href: "/browse?tab=players" },
       { label: "Search all listings", href: "/browse" },
       { label: "Tryouts", href: "/tryouts" },

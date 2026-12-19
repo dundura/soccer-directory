@@ -1,28 +1,54 @@
 "use client";
 
-// /browse (MyGuestPlayers redesign, Neil 2026-12-19): navy banner, Teams / Players / All listings tabs,
-// a search box with Location, Age group, Gender and Position filters, a sort menu and listing cards.
+// /browse (MyGuestPlayers redesign, Neil 2026-12-19): navy banner, Teams / International trips / Players /
+// All listings tabs. State, When and Age group up front (the parent's problem: guest play in my state, on
+// my dates, for my age), then search, Gender and Position. Listings in a list on the left with the
+// visitor's own state first, featured listings on the right. International trips have their own tab.
 // Tab, filters and sort live in the URL (tab, state, age, gender, position, from, to, q, sort) so links share.
-import { useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { GENDERS, POSITIONS, matchesPosition } from "@/lib/guest-community";
 import type { BoardItem } from "@/app/guest-play/board";
 import { MgpIcon } from "@/components/mgp/mgp-icon";
-import { MgpBanner, MgpCards, MgpEmpty } from "@/components/mgp/mgp-cards";
+import { MgpBanner, MgpCards, MgpEmpty, MgpListRow } from "@/components/mgp/mgp-cards";
 
 export const BROWSE_TABS = [
-  { id: "teams", label: "Teams" },
+  { id: "teams", label: "Opportunities" },
+  { id: "trips", label: "International trips" },
   { id: "players", label: "Players" },
   { id: "all", label: "All listings" },
 ] as const;
 type Tab = (typeof BROWSE_TABS)[number]["id"];
 
 const COPY: Record<Tab, [string, string]> = {
-  teams: ["Find a team", "Teams looking for guest players for tournaments, showcases and trips."],
+  teams: ["Guest play opportunities", "Tournaments, showcases and teams looking for guest players."],
+  trips: ["International trips", "Teams and organizations taking guest players on trips abroad."],
   players: ["Find guest players", "Players open to guest play, by age, location and position."],
   all: ["All listings", "Team openings and player listings in one place, newest first."],
 };
 const PAGE = 24;
+const HOME_KEY = "mgp-home-state";
+
+function inTab(i: BoardItem, tab: Tab): boolean {
+  if (tab === "all") return true;
+  if (tab === "players") return i.kind === "player";
+  if (tab === "trips") return i.kind === "team" && !!i.trip;
+  return i.kind === "team" && !i.trip;
+}
+
+/** The next 12 months as "When" choices: [YYYY-MM, "January 2027"]. */
+function monthChoices(): [string, string][] {
+  const now = new Date();
+  return Array.from({ length: 12 }, (_, k) => {
+    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + k, 1));
+    return [d.toISOString().slice(0, 7), d.toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" })] as [string, string];
+  });
+}
+function monthBounds(ym: string): [string, string] {
+  const [y, m] = ym.split("-").map(Number);
+  const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  return [`${ym}-01`, `${ym}-${String(last).padStart(2, "0")}`];
+}
 
 /** An item with dates overlaps [from, to]; items without dates only show when no date filter is set. */
 function inDates(i: BoardItem, from: string, to: string): boolean {
@@ -70,7 +96,7 @@ function Select({ label, value, onChange, options, empty }: { label: string; val
 
 function BrowseBoardView({ items, states, ages, params, set, limit }: { items: BoardItem[]; states: string[]; ages: string[]; params: Pick<URLSearchParams, "get">; set: (patch: Record<string, string>) => void; limit: number }) {
   const tabParam = params.get("tab");
-  const tab: Tab = tabParam === "players" || tabParam === "all" ? tabParam : "teams";
+  const tab: Tab = tabParam === "players" || tabParam === "all" || tabParam === "trips" ? tabParam : "teams";
   const state = params.get("state") || "";
   const age = params.get("age") || "";
   const gender = params.get("gender") || "";
@@ -81,9 +107,26 @@ function BrowseBoardView({ items, states, ages, params, set, limit }: { items: B
   const sortParam = params.get("sort") || "";
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [shownCount, setShownCount] = useState(limit);
+  // The visitor's home state: the last state they picked, else their location (US only). Their state's
+  // listings are listed first; nothing is filtered out.
+  const [homeState, setHomeState] = useState("");
+  useEffect(() => {
+    if (!limit) return;
+    let saved = "";
+    try { saved = localStorage.getItem(HOME_KEY) || ""; } catch {}
+    if (saved) { setHomeState(saved); return; }
+    fetch("/api/mgp-geo").then((r) => r.json()).then((d: { state?: string }) => { if (d.state) setHomeState(d.state); }).catch(() => {});
+  }, [limit]);
+  const pickState = (v: string) => {
+    if (v) { try { localStorage.setItem(HOME_KEY, v); } catch {} setHomeState(v); }
+    set({ state: v });
+  };
+  const months = monthChoices();
+  const when = months.find(([ym]) => { const [f, t] = monthBounds(ym); return f === from && t === to; })?.[0] || "";
+  const pickWhen = (ym: string) => { const [f, t] = ym ? monthBounds(ym) : ["", ""]; set({ from: f, to: t }); };
 
   const shown = items
-    .filter((i) => tab === "all" || (tab === "teams" ? i.kind === "team" : i.kind === "player"))
+    .filter((i) => inTab(i, tab))
     .filter((i) => !state || i.region.toLowerCase() === state.toLowerCase() || i.location.toLowerCase().includes(state.toLowerCase()))
     .filter((i) => !age || (i.ageGroups?.length ? i.ageGroups.includes(age) : i.ageGroup === age))
     .filter((i) => !gender || i.gender === gender || i.gender === "Coed")
@@ -95,11 +138,18 @@ function BrowseBoardView({ items, states, ages, params, set, limit }: { items: B
   if (sort === "recent") shown.sort((a, b) => ((a.createdAt || "") < (b.createdAt || "") ? 1 : -1));
   else if (sort === "date") shown.sort((a, b) => (a.startDate || a.endDate || "9999").localeCompare(b.startDate || b.endDate || "9999"));
   else if (sort === "az") shown.sort((a, b) => a.title.localeCompare(b.title));
+  const isHome = (i: BoardItem) => !!homeState && (i.region.toLowerCase() === homeState.toLowerCase() || i.location.toLowerCase().includes(homeState.toLowerCase()));
+  const homeFirst = !state && tab !== "trips" && !!homeState && shown.some(isHome);
+  if (homeFirst) shown.sort((a, b) => Number(isHome(b)) - Number(isHome(a)));
   const filtering = !!(state || age || gender || position || from || to || q);
-  const activeFilters = [state, age, gender, position].filter(Boolean).length;
+  const activeFilters = [gender, position].filter(Boolean).length;
   const reset = () => set({ state: "", age: "", gender: "", position: "", from: "", to: "", q: "" });
   const list = limit ? shown.slice(0, shownCount) : shown;
   const [title, text] = COPY[tab];
+  // Right column: featured listings for this tab first, topped up with upcoming listings that have a photo.
+  const tabItems = items.filter((i) => !i.past && inTab(i, tab));
+  const featured = [...tabItems.filter((i) => i.featured), ...tabItems.filter((i) => !i.featured && i.image && !i.logo)].slice(0, 4);
+  const homeCount = homeFirst ? list.filter(isHome).length : 0;
 
   return (
     <>
@@ -113,29 +163,28 @@ function BrowseBoardView({ items, states, ages, params, set, limit }: { items: B
           ))}
         </nav>
         <div className="mg-filters mg-panel" role="search">
+          <div className={`mg-prime ${tab === "trips" ? "mg-prime2" : ""}`}>
+            {tab !== "trips" && <Select label="State" value={state} onChange={pickState} options={states.filter((x) => x !== "Abroad").map((x) => [x, x])} empty={homeState ? `All states (${homeState} first)` : "All states"} />}
+            <Select label="When" value={when} onChange={pickWhen} options={months} empty="Any date" />
+            <Select label="Age group" value={age} onChange={(v) => set({ age: v })} options={ages.map((a) => [a, /^\d{4}$/.test(a) ? `Born ${a}` : a])} empty="All ages" />
+          </div>
           <div className="mg-filtertop">
             <label className="mg-searchbox">
               <MgpIcon name="search" size={19} />
-              <input type="search" aria-label="Search listings" placeholder="Search listings" value={q} onChange={(e) => set({ q: e.target.value })} />
+              <input type="search" aria-label="Search listings" placeholder="Search by team, club or event" value={q} onChange={(e) => set({ q: e.target.value })} />
             </label>
             <button type="button" className="mg-btn mg-secondary mg-showfilters" aria-controls="mg-morefilters" aria-expanded={filtersOpen} onClick={() => setFiltersOpen((o) => !o)}>
-              <MgpIcon name="sliders-horizontal" size={17} />Filters{activeFilters ? ` (${activeFilters})` : ""}
+              <MgpIcon name="sliders-horizontal" size={17} />More{activeFilters ? ` (${activeFilters})` : ""}
             </button>
-          </div>
-          <div id="mg-morefilters" className={`mg-morefilters ${filtersOpen ? "mg-open" : ""}`}>
-            <Select label="Location" value={state} onChange={(v) => set({ state: v })} options={states.map((s) => [s, s])} empty="All states" />
-            <Select label="Age group" value={age} onChange={(v) => set({ age: v })} options={ages.map((a) => [a, /^\d{4}$/.test(a) ? `Born ${a}` : a])} empty="All ages" />
-            <Select label="Gender" value={gender} onChange={(v) => set({ gender: v })} options={GENDERS.map((g) => [g, g])} empty="Any" />
-            <Select label="Position" value={position} onChange={(v) => set({ position: v })} options={POSITIONS.filter((p) => p !== "Any position").map((p) => [p, p])} empty="Any position" />
-            {filtersOpen && (
-              <div className="mg-factions">
-                <button type="button" className="mg-reset" onClick={reset}>Reset</button>
-                <button type="button" className="mg-btn mg-navy" onClick={() => setFiltersOpen(false)}>See results</button>
-              </div>
-            )}
+            <div id="mg-morefilters" className={`mg-morefilters ${filtersOpen ? "mg-open" : ""}`}>
+              <Select label="Gender" value={gender} onChange={(v) => set({ gender: v })} options={GENDERS.map((g) => [g, g])} empty="Any" />
+              <Select label="Position" value={position} onChange={(v) => set({ position: v })} options={POSITIONS.filter((p) => p !== "Any position").map((p) => [p, p])} empty="Any position" />
+            </div>
           </div>
         </div>
 
+        <div className="mg-browsecols">
+          <div>
         <div className="mg-listbar">
           <h2 aria-live="polite">{shown.length} {shown.length === 1 ? "listing" : "listings"}</h2>
           <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
@@ -158,11 +207,28 @@ function BrowseBoardView({ items, states, ages, params, set, limit }: { items: B
             ? <MgpEmpty title="No matches found" text="Try a different age group or widen your search." cta="Clear filters" onReset={reset} />
             : <MgpEmpty title="No listings yet" text="Be the first to post one." />
         ) : (
-          <MgpCards items={list} showPlayerTag={tab === "all"} eagerFirst={3} />
+          <ul className="mg-rows">
+            {list.map((i, n) => (
+              <Fragment key={i.id}>
+                {homeFirst && n === 0 && homeCount > 0 && <li className="mg-rowhead">In {homeState}</li>}
+                {homeFirst && n === homeCount && <li className="mg-rowhead">Other states and online</li>}
+                <MgpListRow item={i} showPlayerTag={tab === "all"} eager={n < 4} />
+              </Fragment>
+            ))}
+          </ul>
         )}
         {limit > 0 && shown.length > list.length && (
           <div className="mg-more"><button type="button" className="mg-btn mg-secondary" onClick={() => setShownCount((n) => n + PAGE)}>Show more</button></div>
         )}
+          </div>
+          {featured.length > 0 && (
+            <aside className="mg-featured" aria-labelledby="mg-featured-h">
+              <h2 id="mg-featured-h"><MgpIcon name="star" size={18} />Featured</h2>
+              <MgpCards items={featured} showPlayerTag={tab === "all"} eagerFirst={2} />
+              {tab !== "trips" && <a className="mg-triplink" href="/browse?tab=trips"><MgpIcon name="plane" size={17} />See international trips<MgpIcon name="chevron-right" size={16} /></a>}
+            </aside>
+          )}
+        </div>
       </div>
     </>
   );

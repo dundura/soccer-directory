@@ -57,10 +57,10 @@ export async function GuestPlayHome({ mgp = false }: { mgp?: boolean }) {
           <img src="/myguestplayers-assets/v2/hero.webp" fetchPriority="high" alt="" />
         </div>
         <div className="mg-wrap mg-hero-inner">
-          <h1>Find a team.<br />Find a guest player.</h1>
+          <h1>Find guest play opportunities.<br />Find a guest player.</h1>
           <p>Guest player spots for youth tournaments, showcases and trips.</p>
           <form action="/browse" method="get" className="mg-hsearch" aria-label="Find guest play">
-            <Choice label="Looking for" name="tab" icon="users" options={[["teams", "A team"], ["players", "A player"]]} />
+            <Choice label="Looking for" name="tab" icon="users" options={[["teams", "Opportunities"], ["players", "A player"]]} />
             <Choice label="Location" name="state" icon="map-pin" options={states.map((s) => [s, s])} empty="All states" />
             <Choice label="Age group" name="age" icon="shirt" options={ages.map((a) => [a, /^\d{4}$/.test(a) ? `Born ${a}` : a])} empty="All ages" />
             <button className="mg-btn mg-primary" type="submit"><MgpIcon name="search" size={21} />Search</button>
