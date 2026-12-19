@@ -1,10 +1,8 @@
-import { Suspense } from "react";
 import { getTeamBySlug, getTeamSlugs, getClubById, getListingOwner, getSimilarTeams, getOpenGuestPostsForTeam } from "@/lib/db";
 import { ClubTeamProfile, ProfileMedia } from "@/components/snm/club-profile";
 import { EditSectionLink } from "@/components/manage-listing-button";
 import { InlineEditField } from "@/components/inline-edit";
 import { VideoEmbed } from "@/components/profile-ui";
-import { ReviewSection } from "@/components/review-section";
 import { AnnouncementSection } from "@/components/announcement-section";
 import { PhotoGrid } from "@/components/photo-grid";
 import { ListingPostsSidebar } from "@/components/listing-posts";
@@ -12,6 +10,8 @@ import { SponsorsSection } from "@/components/sponsors-section";
 import { getProfileEvents, webUrl, type ProfileEvent } from "@/lib/profile-events";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+
+const DEFAULT_VIDEO = "https://youtu.be/JqombeGBALU"; // Anytime Soccer Training video for profiles without their own
 
 export const revalidate = 3600;
 
@@ -79,7 +79,10 @@ export default async function TeamDetailPage({ params }: Props) {
 
   const pageUrl = `https://www.soccer-near-me.com/teams/${slug}`;
   const teamPhotos = team.photos && team.photos.length > 0 ? team.photos : []; // no stock placeholder photos
-  const videoUrl = team.videoUrl || null; // no default video on teams without one
+  const videoUrl = team.videoUrl || null; // the owner's own video (used in structured data)
+  // About shows the owner's video, or the Anytime Soccer default when they never added one
+  // (an owner who cleared the field on purpose, "", gets none).
+  const aboutVideoUrl = videoUrl || (team.videoUrl === "" ? null : DEFAULT_VIDEO);
   const practiceSet = new Set((team.practiceSchedule || []).map((d) => d.trim().slice(0, 3).toLowerCase()));
   const practiceDays = ALL_DAYS.filter((d) => practiceSet.has(d.toLowerCase()));
   const clubName = club ? club.name : team.clubName;
@@ -125,6 +128,7 @@ export default async function TeamDetailPage({ params }: Props) {
       ]}
       events={events}
       aboutTitle="About the team"
+      aboutVideo={aboutVideoUrl ? <VideoEmbed url={aboutVideoUrl} /> : undefined}
       about={team.description ? (
         <div className="sp-abouttext">
           <InlineEditField ownerId={ownerId} listingType="team" listingId={team.id} field="description" value={team.description} tag="div" className="sn-profiletext whitespace-pre-line [&>p]:mb-3 [&>p:last-child]:mb-0" multiline />
@@ -186,7 +190,7 @@ export default async function TeamDetailPage({ params }: Props) {
         listingId={team.id}
         name={team.name}
         photos={teamPhotos.length > 0 ? <div className="grid grid-cols-2 gap-2"><PhotoGrid photos={teamPhotos} alt={`${team.name}${team.city ? ` ${team.city}` : ""} youth soccer, photo`} /></div> : null}
-        video={videoUrl ? <VideoEmbed url={videoUrl} /> : null}
+        video={null}
       />
 
       {team.mediaLinks && team.mediaLinks.length > 0 && (
@@ -208,9 +212,7 @@ export default async function TeamDetailPage({ params }: Props) {
         </section>
       )}
 
-      <Suspense fallback={null}>
-        <div className="sp-reviews"><ReviewSection listingType="team" listingId={team.id} onlyWithReviews /></div>
-      </Suspense>
+      {/* Reviews hidden for now (Neil 2026-12-19); ReviewSection is kept for later. */}
 
       {similarTeams.length > 0 && (
         <section className="sp-block">

@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import { getClubBySlug, getClubSlugs, getTeamsByClubId, getListingOwner } from "@/lib/db";
 import { externalUrl } from "@/components/snm/profile";
 import { ClubTeamProfile, ProfileMedia } from "@/components/snm/club-profile";
@@ -6,7 +5,6 @@ import { ContactButton } from "@/components/snm/profile-client";
 import { EditSectionLink } from "@/components/manage-listing-button";
 import { InlineEditField } from "@/components/inline-edit";
 import { VideoEmbed } from "@/components/profile-ui";
-import { ReviewSection } from "@/components/review-section";
 import { AnnouncementSection } from "@/components/announcement-section";
 import { SponsorsSection } from "@/components/sponsors-section";
 import { PhotoGrid } from "@/components/photo-grid";
@@ -14,6 +12,8 @@ import { ListingPostsSidebar } from "@/components/listing-posts";
 import { getProfileEvents, webUrl, type ProfileEvent } from "@/lib/profile-events";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+
+const DEFAULT_VIDEO = "https://youtu.be/JqombeGBALU"; // Anytime Soccer Training video for profiles without their own
 
 export const revalidate = 3600;
 
@@ -78,7 +78,10 @@ export default async function ClubDetailPage({ params }: Props) {
 
   const pageUrl = `https://www.soccer-near-me.com/clubs/${slug}`;
   const clubPhotos = club.photos && club.photos.length > 0 ? club.photos : []; // no stock placeholder photos
-  const videoUrl = club.videoUrl || null; // no default video on clubs without one
+  const videoUrl = club.videoUrl || null; // the owner's own video (used in structured data)
+  // About shows the owner's video, or the Anytime Soccer default when they never added one
+  // (an owner who cleared the field on purpose, "", gets none).
+  const aboutVideoUrl = videoUrl || (club.videoUrl === "" ? null : DEFAULT_VIDEO);
   const practiceSet = new Set((club.practiceSchedule || []).map((d) => d.trim().slice(0, 3).toLowerCase()));
   const practiceDays = ALL_DAYS.filter((d) => practiceSet.has(d.toLowerCase()));
   const website = webUrl(club.website);
@@ -138,6 +141,7 @@ export default async function ClubDetailPage({ params }: Props) {
         ]}
         events={events}
         aboutTitle="About the club"
+        aboutVideo={aboutVideoUrl ? <VideoEmbed url={aboutVideoUrl} /> : undefined}
         about={club.description ? (
           <div className="sp-abouttext">
             <InlineEditField ownerId={ownerId} listingType="club" listingId={club.id} field="description" value={club.description} tag="div" className="sn-profiletext whitespace-pre-line [&>p]:mb-3 [&>p:last-child]:mb-0" multiline />
@@ -179,7 +183,7 @@ export default async function ClubDetailPage({ params }: Props) {
           listingId={club.id}
           name={club.name}
           photos={clubPhotos.length > 0 ? <div className="grid grid-cols-2 gap-2"><PhotoGrid photos={clubPhotos} alt={`${club.name}${club.city ? ` ${club.city}` : ""} youth soccer, photo`} /></div> : null}
-          video={videoUrl ? <VideoEmbed url={videoUrl} /> : null}
+          video={null}
         />
 
         {club.openPositions && club.openPositions.length > 0 && (
@@ -237,9 +241,7 @@ export default async function ClubDetailPage({ params }: Props) {
           </section>
         )}
 
-        <Suspense fallback={null}>
-          <div className="sp-reviews"><ReviewSection listingType="club" listingId={club.id} onlyWithReviews /></div>
-        </Suspense>
+        {/* Reviews hidden for now (Neil 2026-12-19); ReviewSection is kept for later. */}
 
         {club.sponsors && club.sponsors.length > 0 && <div className="sp-block"><SponsorsSection sponsors={club.sponsors} /></div>}
       </ClubTeamProfile>

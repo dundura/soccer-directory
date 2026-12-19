@@ -210,3 +210,7 @@
 .sp-glancemore summary::after { content: " +"; }
 .sp-glancemore[open] summary::after { content: " –"; }
 .sp-glancemore[open] summary { margin-bottom: 4px; }
+
+/* Owner video inside About, under the description (Neil 2026-12-19) */
+.sp-aboutvideo { display: block; margin-top: 18px; max-width: 720px; }
+a.sp-aboutvideo { display: inline-flex; }

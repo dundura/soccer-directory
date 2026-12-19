@@ -18,7 +18,7 @@ const PROFILE_PANEL = "profile-contact";
 
 export function ClubTeamProfile({
   listingType, listingId, slug, nameText, title, logo, photo, photoPosition, tagline, facts, events,
-  aboutTitle, about, aboutExtra, website, ownerId, crumbs, save, shareUrl, children, useDirectoryArt,
+  aboutTitle, about, aboutExtra, aboutVideo, website, ownerId, crumbs, save, shareUrl, children, useDirectoryArt,
 }: {
   listingType: "club" | "team";
   listingId: string;
@@ -34,6 +34,7 @@ export function ClubTeamProfile({
   aboutTitle: string;
   about?: ReactNode;
   aboutExtra?: ReactNode;         // compact details under About (practices, phone, links)
+  aboutVideo?: ReactNode;         // the owner's video, shown in About under the description
   website?: string | null;
   ownerId: string | null;
   crumbs: [string, string?][];
@@ -106,7 +107,7 @@ export function ClubTeamProfile({
             </section>
           )}
 
-          {(about || aboutExtra || website) && (
+          {(about || aboutExtra || website || aboutVideo) && (
             <section className={`sp-about${aboutExtra ? " sp-about-split" : ""}`}>
               {aboutExtra && (
                 <aside className="sp-glance" aria-labelledby="sp-glance-h">
@@ -117,6 +118,13 @@ export function ClubTeamProfile({
               <div className="sp-aboutmain">
                 <h2>{aboutTitle}</h2>
                 {about && <ReadMore>{about}</ReadMore>}
+                {aboutVideo ? (
+                  <div className="sp-aboutvideo">{aboutVideo}</div>
+                ) : (
+                  <OwnerOnly listingType={listingType} listingId={listingId}>
+                    <a className="sp-ownerlink sp-aboutvideo" href={`/dashboard?editType=${listingType}&editId=${encodeURIComponent(listingId)}`}><Icon name="square-play" size={16} />Add your own video</a>
+                  </OwnerOnly>
+                )}
                 {website && <a className="sn-btn sn-secondary sp-visit" href={website} target="_blank" rel="noopener noreferrer"><Icon name="globe" size={18} />Visit website</a>}
               </div>
             </section>
@@ -270,17 +278,7 @@ export function ProfileMedia({ listingType, listingId, name, photos, video }: {
       <a className="sp-ownerlink" href={edit}><Icon name="camera" size={16} />{label}</a>
     </OwnerOnly>
   );
-  if (!photos && !video) {
-    return (
-      <OwnerOnly listingType={listingType} listingId={listingId}>
-        <section className="sp-block sp-ownerprompt">
-          <h2>Photos &amp; video</h2>
-          <p>Add photos or a video so families can see {name} in action. Only you see this until you add some.</p>
-          <a className="sn-btn sn-secondary" href={edit}><Icon name="camera" size={17} />Add photos or video</a>
-        </section>
-      </OwnerOnly>
-    );
-  }
+  if (!photos && !video) return null; // nothing to show; owners add photos from the owner bar
   return (
     <section className="sp-block" id="photos">
       <div className="sp-blockhead"><h2>{photos && video ? "Photos & video" : photos ? "Photos" : "Video"}</h2>{link("Add photos or video")}</div>
