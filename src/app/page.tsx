@@ -7,7 +7,8 @@ import {
 } from "@/lib/db";
 import { getNewsArticles, getLatestPodcastEpisode, type NewsArticle } from "@/lib/news";
 import { AnytimeInlineCTA } from "@/components/ui";
-import SitePopup from "@/components/site-popup";
+// Popups off (Neil 2026-12-19): new ones coming. Component kept in src/components/site-popup.tsx.
+// import SitePopup from "@/components/site-popup";
 import { SnHeroSearch } from "@/components/snm/hero-search";
 import { CoachNoteButton } from "@/components/snm/coach-note";
 import { Icon } from "@/components/snm/icon";
@@ -148,7 +149,7 @@ export default async function HomePage() {
 
   return (
     <div className="sn-page">
-      <SitePopup />
+      {/* <SitePopup /> */}
 
       {/* ── Hero ── */}
       <section className="sn-hero">
