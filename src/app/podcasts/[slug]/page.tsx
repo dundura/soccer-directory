@@ -125,7 +125,9 @@ export default async function PodcastPage({ params }: Props) {
         meta={[podcast.hostName && `Hosted by ${podcast.hostName}`, [podcast.city, podcast.state].filter(Boolean).join(", ")].filter(Boolean).join(" · ")}
         about={podcast.description ? (
           <div className="pod-latest-box">
+            <ReadMore lines={4}>
             <InlineEditField ownerId={ownerId} listingType="podcast" listingId={podcast.id} field="description" value={podcast.description} tag="div" className="text-[#dce8f4] whitespace-pre-line [&>p]:mb-2" multiline />
+            </ReadMore>
           </div>
         ) : undefined}
         platforms={[
@@ -170,7 +172,9 @@ export default async function PodcastPage({ params }: Props) {
                 <h2>About the show</h2>
                 <EditSectionLink ownerId={ownerId} listingType="podcast" listingId={podcast.id} />
               </div>
+              <ReadMore lines={6}>
               <InlineEditField ownerId={ownerId} listingType="podcast" listingId={podcast.id} field="description" value={podcast.description} tag="div" className="text-[1.05rem] leading-relaxed text-[#334f69] whitespace-pre-line [&>p]:mb-2 [&>p:last-child]:mb-0" multiline />
+              </ReadMore>
             </section>
           )}
 
