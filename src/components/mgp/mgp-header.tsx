@@ -11,7 +11,6 @@ export const MGP_BRAND_SRC = "/myguestplayers-assets/v2/brand-520.png";
 
 const RESOURCES: [string, string, string][] = [
   ["/blog", "Blog", "book-open"],
-  ["/browse?tab=all", "All listings", "clipboard-list"],
   ["/quick-posts/new", "Make a quick post", "zap"],
   ["#alerts", "Listing alerts", "bell"],
   ["#contact", "Contact us", "mail"],
