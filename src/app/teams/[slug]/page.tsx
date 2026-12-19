@@ -1,4 +1,4 @@
-import { getTeamBySlug, getTeamSlugs, getClubById, getListingOwner, getSimilarTeams, getOpenGuestPostsForTeam } from "@/lib/db";
+import { getTeamBySlug, getTeamSlugs, getClubById, getListingOwner, getOpenGuestPostsForTeam } from "@/lib/db";
 import { ClubTeamProfile, ProfileMedia } from "@/components/snm/club-profile";
 import { EditSectionLink } from "@/components/manage-listing-button";
 import { InlineEditField } from "@/components/inline-edit";
@@ -58,17 +58,15 @@ export default async function TeamDetailPage({ params }: Props) {
   if (!team) notFound();
   const guestSpots = await getOpenGuestPostsForTeam(team.id).catch(() => []);
 
-  let club: import("@/lib/types").Club | null = null, ownerId: string | null = null, similarTeams: import("@/lib/types").Team[] = [];
+  let club: import("@/lib/types").Club | null = null, ownerId: string | null = null;
   try {
-    [club, ownerId, similarTeams] = await Promise.all([
+    [club, ownerId] = await Promise.all([
       team.clubId ? getClubById(team.clubId) : Promise.resolve(null),
       getListingOwner("team", slug),
-      getSimilarTeams(slug, team.state, team.ageGroup),
     ]);
   } catch {
     club = null;
     ownerId = null;
-    similarTeams = [];
   }
   let events: ProfileEvent[] = [];
   try {
@@ -214,19 +212,6 @@ export default async function TeamDetailPage({ params }: Props) {
 
       {/* Reviews hidden for now (Neil 2026-12-19); ReviewSection is kept for later. */}
 
-      {similarTeams.length > 0 && (
-        <section className="sp-block">
-          <div className="sp-blockhead"><h2>Similar teams</h2></div>
-          <div className="sn-minicards">
-            {similarTeams.map((t) => (
-              <a key={t.id} href={`/teams/${t.slug}`}>
-                <h3>{t.name}</h3>
-                <p>{[t.level, t.gender, `${t.city}, ${t.state}`].filter(Boolean).join(" · ")}</p>
-              </a>
-            ))}
-          </div>
-        </section>
-      )}
 
       {team.sponsors && team.sponsors.length > 0 && <div className="sp-block"><SponsorsSection sponsors={team.sponsors} /></div>}
     </ClubTeamProfile>

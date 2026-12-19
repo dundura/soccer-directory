@@ -214,3 +214,7 @@
 /* Owner video inside About, under the description (Neil 2026-12-19) */
 .sp-aboutvideo { display: block; margin-top: 18px; max-width: 720px; }
 a.sp-aboutvideo { display: inline-flex; }
+
+/* Breadcrumb + Save/Share bar at the top of the profile, above the hero */
+.sp-bar.sp-bartop { padding-block: 12px; }
+@media (max-width: 740px) { .sp-bar.sp-bartop { padding-block: 10px; } }

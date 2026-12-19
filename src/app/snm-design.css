@@ -404,3 +404,11 @@
    so the title and tagline sit close together (Neil 2026-12-19). */
 .sn-intro .group\/inline > button { position: absolute; top: 0; right: 0; margin: 0; background: #fff; padding: 2px 6px; border-radius: 6px; }
 .sn-intro .sn-tagline { margin-top: 4px; }
+
+/* Footer on navy so it stands apart from the light sections above (Neil 2026-12-19) */
+.sn-footer { background: var(--sn-navy, #0f3154); border-top: 4px solid #dc373e; color: #fff; }
+.sn-footer .sn-brand { color: #fff; }
+.sn-footer .sn-foot h3 { color: #fff; }
+.sn-footer .sn-foot a:not(.sn-brand), .sn-footer .sn-foot p, .sn-footer .sn-bottom, .sn-footer .sn-bottom a { color: #c9d6e4; }
+.sn-footer .sn-foot a:not(.sn-brand):hover, .sn-footer .sn-bottom a:hover { color: #fff; }
+.sn-footer .sn-bottom { border-top-color: rgba(255, 255, 255, .18); }

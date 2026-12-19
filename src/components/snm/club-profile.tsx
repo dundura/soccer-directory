@@ -58,6 +58,15 @@ export function ClubTeamProfile({
       <div className="sn-page sp-page">
         <OwnerBar listingType={listingType} listingId={listingId} slug={slug} name={nameText} ownerId={ownerId} />
 
+        {/* Breadcrumb with Save and Share sits at the top, above the hero (Neil 2026-12-19) */}
+        <div className="sn-wrap sp-bar sp-bartop">
+          <Crumbs items={crumbs} />
+          <div className="sn-profiletools">
+            <SaveButton item={save} withText />
+            <ShareLink url={shareUrl} title={save.name} />
+          </div>
+        </div>
+
         <section className={`sp-hero ${cover ? "" : "sp-nophoto"}`} aria-labelledby="listingTitle">
           <div className="sn-wrap sp-heroin">
             {cover && (
@@ -139,13 +148,6 @@ export function ClubTeamProfile({
             subline={`Send a message to ${nameText}. They reply by email.`}
           />
 
-          <div className="sp-bar">
-            <Crumbs items={crumbs} />
-            <div className="sn-profiletools">
-              <SaveButton item={save} withText />
-              <ShareLink url={shareUrl} title={save.name} />
-            </div>
-          </div>
         </div>
 
         <ProfileResources />
