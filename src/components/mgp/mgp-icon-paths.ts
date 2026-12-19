@@ -7,6 +7,7 @@ export const MGP_ICON_PATHS: Record<string, string> = {
  "search": "<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>",
  "chevron-down": "<path d=\"m6 9 6 6 6-6\"/>",
  "chevron-right": "<path d=\"m9 18 6-6-6-6\"/>",
+ "chevron-left": "<path d=\"m15 18-6-6 6-6\"/>",
  "plus": "<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>",
  "menu": "<path d=\"M4 5h16\"/><path d=\"M4 12h16\"/><path d=\"M4 19h16\"/>",
  "bell": "<path d=\"M10.3 21a1.94 1.94 0 0 0 3.4 0M3.26 15.33C4.4 14.1 6 12.9 6 8a6 6 0 0 1 12 0c0 4.9 1.6 6.1 2.74 7.33A1 1 0 0 1 20 17H4a1 1 0 0 1-.74-1.67\"/>",

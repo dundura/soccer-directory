@@ -26,7 +26,7 @@ const COPY: Record<Tab, [string, string]> = {
   players: ["Find guest players", "Players open to guest play, by age, location and position."],
   all: ["All listings", "Team openings and player listings in one place, newest first."],
 };
-const PAGE = 24;
+const PAGE = 15; // listings per page (numbered pages, Neil 2026-12-19)
 const HOME_KEY = "mgp-home-state";
 
 function inTab(i: BoardItem, tab: Tab): boolean {
@@ -76,6 +76,7 @@ export function BrowseBoard({ items, states, ages }: { items: BoardItem[]; state
   const pathname = usePathname();
   const set = (patch: Record<string, string>) => {
     const next = new URLSearchParams(params.toString());
+    if (!("page" in patch)) next.delete("page"); // any filter, tab or sort change goes back to page 1
     for (const [k, v] of Object.entries(patch)) (v ? next.set(k, v) : next.delete(k));
     router.replace(`${pathname}?${next.toString()}`, { scroll: false });
   };
@@ -114,7 +115,6 @@ function BrowseBoardView({ items, states, ages, params, set, limit }: { items: B
   const to = params.get("to") || "";
   const q = params.get("q") || "";
   const sortParam = params.get("sort") || "";
-  const [shownCount, setShownCount] = useState(limit);
   // The visitor's home state: the last state they picked, else their location (US only). Their state's
   // listings are listed first; nothing is filtered out.
   const [homeState, setHomeState] = useState("");
@@ -155,7 +155,10 @@ function BrowseBoardView({ items, states, ages, params, set, limit }: { items: B
   if (byMonth && !state && homeState) shown.sort((a, b) => monthKey(a).localeCompare(monthKey(b)) || Number(isHome(b)) - Number(isHome(a)));
   const filtering = !!(state || age || gender || position || from || to || q);
   const reset = () => set({ state: "", age: "", gender: "", position: "", from: "", to: "", q: "" });
-  const list = limit ? shown.slice(0, shownCount) : shown;
+  const pages = limit ? Math.max(1, Math.ceil(shown.length / limit)) : 1;
+  const page = Math.min(pages, Math.max(1, parseInt(params.get("page") || "1", 10) || 1));
+  const list = limit ? shown.slice((page - 1) * limit, page * limit) : shown;
+  const goPage = (n: number) => { set({ page: n > 1 ? String(n) : "" }); document.getElementById("mg-results")?.scrollIntoView({ behavior: "smooth", block: "start" }); };
   const [title, text] = COPY[tab];
   // Right column: featured listings for this tab first, topped up with upcoming listings that have a photo.
   const tabItems = items.filter((i) => !i.past && inTab(i, tab));
@@ -170,7 +173,7 @@ function BrowseBoardView({ items, states, ages, params, set, limit }: { items: B
         <nav className="mg-seg" aria-label="Listing type">
           {BROWSE_TABS.map((t) => (
             <a key={t.id} href={`/browse?tab=${t.id}`} aria-current={tab === t.id ? "page" : undefined}
-              onClick={(e) => { e.preventDefault(); setShownCount(limit); set({ tab: t.id, sort: "" }); }}>{t.label}</a>
+              onClick={(e) => { e.preventDefault(); set({ tab: t.id, sort: "" }); }}>{t.label}</a>
           ))}
         </nav>
         {/* One line: State, When, Age group, Gender, search (Neil 2026-12-19) */}
@@ -188,7 +191,7 @@ function BrowseBoardView({ items, states, ages, params, set, limit }: { items: B
         <div className="mg-browsecols">
           <div>
         <div className="mg-listbar">
-          <h2 aria-live="polite">{shown.length} {shown.length === 1 ? "listing" : "listings"}</h2>
+          <h2 id="mg-results" aria-live="polite">{shown.length} {shown.length === 1 ? "listing" : "listings"}{pages > 1 ? <span className="mg-pageof"> · Page {page} of {pages}</span> : null}</h2>
           <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
             {filtering && <button type="button" className="mg-reset" onClick={reset}>Clear filters</button>}
             <label className="mg-sort">
@@ -220,8 +223,19 @@ function BrowseBoardView({ items, states, ages, params, set, limit }: { items: B
             ))}
           </ul>
         )}
-        {limit > 0 && shown.length > list.length && (
-          <div className="mg-more"><button type="button" className="mg-btn mg-secondary" onClick={() => setShownCount((n) => n + PAGE)}>Show more</button></div>
+        {limit > 0 && pages > 1 && (
+          <nav className="mg-pager" aria-label="Pages">
+            <button type="button" className="mg-pagebtn" disabled={page === 1} onClick={() => goPage(page - 1)} aria-label="Previous page"><MgpIcon name="chevron-left" size={18} />Prev</button>
+            {Array.from({ length: pages }, (_, k) => k + 1)
+              .filter((n) => n === 1 || n === pages || Math.abs(n - page) <= 1)
+              .map((n, k, arr) => (
+                <Fragment key={n}>
+                  {k > 0 && n - arr[k - 1] > 1 && <span className="mg-pagegap">…</span>}
+                  <button type="button" className="mg-pagebtn mg-pagenum" aria-current={n === page ? "page" : undefined} onClick={() => goPage(n)}>{n}</button>
+                </Fragment>
+              ))}
+            <button type="button" className="mg-pagebtn" disabled={page === pages} onClick={() => goPage(page + 1)} aria-label="Next page">Next<MgpIcon name="chevron-right" size={18} /></button>
+          </nav>
         )}
           </div>
           {featured.length > 0 && (
