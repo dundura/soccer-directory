@@ -130,6 +130,8 @@ function BrowseBoardView({ items, states, ages, params, set, limit }: { items: B
     set({ state: v });
   };
   const months = monthChoices();
+  const [closed, setClosed] = useState<Set<string>>(new Set());
+  const toggleMonth = (k: string) => setClosed((prev) => { const next = new Set(prev); if (next.has(k)) next.delete(k); else next.add(k); return next; });
   const when = months.find(([ym]) => { const [f, t] = monthBounds(ym); return f === from && t === to; })?.[0] || "";
   const pickWhen = (ym: string) => { const [f, t] = ym ? monthBounds(ym) : ["", ""]; set({ from: f, to: t }); };
 
@@ -217,8 +219,17 @@ function BrowseBoardView({ items, states, ages, params, set, limit }: { items: B
               <Fragment key={i.id}>
                 {homeFirst && n === 0 && homeCount > 0 && <li className="mg-rowhead">In {homeState}</li>}
                 {homeFirst && n === homeCount && <li className="mg-rowhead">Other states and online</li>}
-                {byMonth && (n === 0 || monthKey(list[n - 1]) !== monthKey(i)) && <li className="mg-rowhead mg-monthhead">{monthLabel(monthKey(i))}</li>}
-                <MgpListRow item={i} showPlayerTag={tab === "all"} eager={n < 4} />
+                {byMonth && (n === 0 || monthKey(list[n - 1]) !== monthKey(i)) && (
+                  <li className="mg-rowhead mg-monthhead">
+                    {/* Tap a month to collapse or open it (Neil 2026-12-19). */}
+                    <button type="button" aria-expanded={!closed.has(monthKey(i))} onClick={() => toggleMonth(monthKey(i))}>
+                      <MgpIcon name={closed.has(monthKey(i)) ? "chevron-right" : "chevron-down"} size={17} />
+                      {monthLabel(monthKey(i))}
+                      <span className="mg-monthcount">{list.filter((x) => monthKey(x) === monthKey(i)).length}</span>
+                    </button>
+                  </li>
+                )}
+                {!(byMonth && closed.has(monthKey(i))) && <MgpListRow item={i} showPlayerTag={tab === "all"} eager={n < 4} />}
               </Fragment>
             ))}
           </ul>
