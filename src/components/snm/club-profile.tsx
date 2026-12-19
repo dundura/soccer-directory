@@ -2,6 +2,7 @@
 // name as the only H1, events block, About, owner content, then the Soccer Near Me resources
 // block. Only the club and team pages use this; every other profile keeps ProfileShell.
 import type { ReactNode } from "react";
+import { ReadMore } from "./read-more";
 import { getBlogPosts, getBlogPostBySlug } from "@/lib/db";
 import type { ProfileEvent } from "@/lib/profile-events";
 import { Crumbs, realImage, DIRECTORY_ART } from "./cards";
@@ -108,7 +109,7 @@ export function ClubTeamProfile({
           {(about || aboutExtra || website) && (
             <section className="sp-about">
               <h2>{aboutTitle}</h2>
-              {about}
+              {about && <ReadMore>{about}</ReadMore>}
               {aboutExtra}
               {website && <a className="sn-btn sn-secondary sp-visit" href={website} target="_blank" rel="noopener noreferrer"><Icon name="globe" size={18} />Visit website</a>}
             </section>
