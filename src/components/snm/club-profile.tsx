@@ -9,7 +9,7 @@ import { Crumbs, realImage, DIRECTORY_ART } from "./cards";
 import { SaveButton } from "./saved";
 import { ShareLink } from "./share-link";
 import { Icon } from "./icon";
-import { ContactButton, ContactPanel, ContactProvider, MoreEvents, OwnerBar, OwnerOnly, ArtImg } from "./profile-client";
+import { ContactButton, ContactPanel, ContactProvider, MoreEvents, OwnerBar, OwnerOnly, ArtImg, HideVideoButton } from "./profile-client";
 
 export type HeroFact = { icon: string; label: string; value?: string | null; href?: string };
 
@@ -128,7 +128,7 @@ export function ClubTeamProfile({
                 <h2>{aboutTitle}</h2>
                 {about && <ReadMore>{about}</ReadMore>}
                 {aboutVideo ? (
-                  <div className="sp-aboutvideo">{aboutVideo}</div>
+                  <div className="sp-aboutvideo">{aboutVideo}<HideVideoButton listingType={listingType} listingId={listingId} /></div>
                 ) : (
                   <OwnerOnly listingType={listingType} listingId={listingId}>
                     <a className="sp-ownerlink sp-aboutvideo" href={`/dashboard?editType=${listingType}&editId=${encodeURIComponent(listingId)}`}><Icon name="square-play" size={16} />Add your own video</a>
@@ -167,7 +167,10 @@ function EventRow({ event: e, listingType, slug, recipient }: { event: ProfileEv
     ["tags", "Price", e.price],
     ["map-pin", "Location", e.location, mapUrl],
   ];
-  const hasRight = !!(e.description || e.website || e.flyer);
+  // Every event gets an "About this event" column on the right; without the owner's own text
+  // it says who is hosting it and points to the event page (Neil 2026-12-19).
+  const kindWord = (e.kind || "special event").toLowerCase();
+  const hasRight = true;
   return (
     <article className={`sp-event ${hasRight ? "sp-split" : ""}`}>
       <div className="sp-eventleft">
@@ -190,12 +193,12 @@ function EventRow({ event: e, listingType, slug, recipient }: { event: ProfileEv
       </div>
       {hasRight && (
         <div className="sp-eventright">
-          {e.description && (
-            <>
-              <h3>More information</h3>
-              {e.description.split(/\n{2,}/).map((p, i) => <p key={i}>{p}</p>)}
-            </>
-          )}
+          <h3>About this event</h3>
+          {e.description
+            ? e.description.split(/\n{2,}/).map((p, i) => <p key={i}>{p}</p>)
+            : <p>{recipient} is hosting {/^[aeiou]/.test(kindWord) ? "an" : "a"} {kindWord}.{" "}
+                {e.href ? <a className="sp-eventmore" href={e.href}>Click for more details</a> : <>Use Contact for more details.</>}</p>}
+          {e.description && e.href && <p><a className="sp-eventmore" href={e.href}>More details</a></p>}
           {e.flyer && (
             <a className="sp-flyer" href={e.flyer} target="_blank" rel="noopener noreferrer" aria-label={`Open the ${e.title} flyer full size`}>
               <img src={e.flyer} alt={`${e.title} flyer`} loading="lazy" />

@@ -232,3 +232,30 @@ export function ArtImg({ src, fallback, alt = "", className, style, priority }: 
     />
   );
 }
+
+
+/** Owner-only: hide the About video (their own or the Anytime default). Saves an empty video
+ *  link, which the profile treats as "no video"; adding a video again in Edit listing brings it back. */
+export function HideVideoButton({ listingType, listingId }: { listingType: string; listingId: string }) {
+  const can = useCanManage(listingType, listingId);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  if (!can) return null;
+  async function hide() {
+    setBusy(true); setErr("");
+    try {
+      const res = await fetch("/api/listings/inline", {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ type: listingType, id: listingId, field: "videoUrl", value: "" }),
+      });
+      if (!res.ok) throw new Error();
+      window.location.reload();
+    } catch { setErr("Couldn't hide the video. Please try again."); setBusy(false); }
+  }
+  return (
+    <span className="sp-hidevideo">
+      <button type="button" className="sp-ownerlink" onClick={hide} disabled={busy}>{busy ? "Hiding…" : "Hide video"}</button>
+      {err && <small role="alert">{err}</small>}
+    </span>
+  );
+}

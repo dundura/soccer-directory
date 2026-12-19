@@ -1196,7 +1196,7 @@ const FIELD_TO_COLUMN: Record<string, string> = {
   hostHeading: "host_heading", creatorHeading: "creator_heading",
   state: "state", city: "city", dates: "dates", location: "location",
   ageRange: "age_range", gender: "gender", campType: "camp_type",
-  address: "address",
+  address: "address", videoUrl: "video_url",
 };
 
 export async function patchListingField(
