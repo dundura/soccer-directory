@@ -1196,7 +1196,7 @@ const FIELD_TO_COLUMN: Record<string, string> = {
   hostHeading: "host_heading", creatorHeading: "creator_heading",
   state: "state", city: "city", dates: "dates", location: "location",
   ageRange: "age_range", gender: "gender", campType: "camp_type",
-  address: "address", videoUrl: "video_url",
+  address: "address",
 };
 
 export async function patchListingField(
@@ -1268,7 +1268,8 @@ function profileFields(data: Record<string, string>) {
   return {
     teamPhoto: data.teamPhoto || null,
     photos: data.photos || null,
-    videoUrl: data.videoUrl !== undefined ? (data.videoUrl || "") : null,
+    // "" = owner chose to hide the video (no default either); null = none added (profile shows the default).
+    videoUrl: data.hideVideo === "true" ? "" : data.hideVideo === "false" ? (data.videoUrl || null) : data.videoUrl !== undefined ? (data.videoUrl || "") : null,
     practiceSchedule: data.practiceSchedule || null,
     address: data.address || null,
     mediaLinks: data.mediaLinks || null,
@@ -2284,7 +2285,7 @@ function jsonOrStr(v: unknown): string {
   return String(v);
 }
 function profileFormFields(r: Record<string, unknown>): Record<string, string> {
-  return { teamPhoto: s(r.team_photo), photos: jsonOrStr(r.photos), videoUrl: s(r.video_url), practiceSchedule: jsonOrStr(r.practice_schedule), address: s(r.address), imagePosition: String(r.image_position ?? 50), heroImagePosition: String(r.hero_image_position ?? 50), tagline: s(r.tagline), previewImage: s(r.preview_image), mediaLinks: jsonOrStr(r.media_links), sponsors: jsonOrStr(r.sponsors) };
+  return { teamPhoto: s(r.team_photo), photos: jsonOrStr(r.photos), videoUrl: s(r.video_url), hideVideo: r.video_url === "" ? "true" : "false", practiceSchedule: jsonOrStr(r.practice_schedule), address: s(r.address), imagePosition: String(r.image_position ?? 50), heroImagePosition: String(r.hero_image_position ?? 50), tagline: s(r.tagline), previewImage: s(r.preview_image), mediaLinks: jsonOrStr(r.media_links), sponsors: jsonOrStr(r.sponsors) };
 }
 function mapClubToForm(r: Record<string, unknown>): Record<string, string> {
   const sm = parseSocial(r.social_media);

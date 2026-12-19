@@ -230,3 +230,6 @@ a.sp-aboutvideo { display: inline-flex; }
 /* Upcoming events: less space above the heading, more below it (Neil 2026-12-19) */
 .sp-events { padding-top: 16px; }
 .sp-eventshead { padding-top: 0; margin-bottom: 18px; }
+/* Owner posts sit under At a Glance in the left column (Neil 2026-12-19) */
+.sp-aboutside { display: grid; gap: 18px; min-width: 0; }
+.sp-sideposts { margin: 0; }

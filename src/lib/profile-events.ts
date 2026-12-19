@@ -88,6 +88,7 @@ export async function getProfileEvents(opts: {
   ownerId: string | null;
   teamEvents?: TeamEvent[];
   teamUpdatedAt?: string;
+  teamSlug?: string;
 }): Promise<ProfileEvent[]> {
   const today = todayIso();
   const [owned, tryouts, linked] = await Promise.all([
@@ -175,6 +176,7 @@ export async function getProfileEvents(opts: {
   }
 
   (opts.teamEvents || []).forEach((e, i) => {
+    const pageHref = opts.teamSlug ? `/teams/${opts.teamSlug}/events/${i}` : undefined;
     const name = blank(e?.name);
     if (!name) return;
     const kind = blank(e.type);
@@ -185,6 +187,7 @@ export async function getProfileEvents(opts: {
     out.push({
       key: `te-${i}`,
       title: name,
+      href: pageHref,
       kind: kind && !name.toLowerCase().includes(kind.toLowerCase()) ? kind : undefined,
       when: blank(e.date),
       location: blank(e.location),
@@ -196,4 +199,14 @@ export async function getProfileEvents(opts: {
     .filter((e) => !dayRangeEnded(e.range, today))
     .sort((a, b) => (a.range.start || "9999").localeCompare(b.range.start || "9999") || a.title.localeCompare(b.title))
     .map(({ range, ...e }) => ({ ...e, start: range.start }));
+}
+
+
+/** One entry of a team's own schedule (by its position), only if it is an event the team runs. */
+export function scheduleEventAt(events: TeamEvent[] | string | null | undefined, i: number): TeamEvent | null {
+  let list: TeamEvent[] = [];
+  try { list = Array.isArray(events) ? events : events ? JSON.parse(events) : []; } catch { list = []; }
+  const e = Number.isInteger(i) && i >= 0 ? list[i] : undefined;
+  if (!e || !blank(e.name) || !OWN_SCHEDULE_TYPES.test(blank(e.type))) return null;
+  return e;
 }

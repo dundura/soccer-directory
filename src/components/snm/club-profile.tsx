@@ -9,7 +9,7 @@ import { Crumbs, realImage, DIRECTORY_ART } from "./cards";
 import { SaveButton } from "./saved";
 import { ShareLink } from "./share-link";
 import { Icon } from "./icon";
-import { ContactButton, ContactPanel, ContactProvider, MoreEvents, OwnerBar, OwnerOnly, ArtImg, HideVideoButton } from "./profile-client";
+import { ContactButton, ContactPanel, ContactProvider, MoreEvents, OwnerBar, OwnerOnly, ArtImg } from "./profile-client";
 
 export type HeroFact = { icon: string; label: string; value?: string | null; href?: string };
 
@@ -17,7 +17,7 @@ const PROFILE_PANEL = "profile-contact";
 
 export function ClubTeamProfile({
   listingType, listingId, slug, nameText, title, logo, photo, photoPosition, tagline, facts, events,
-  aboutTitle, about, aboutExtra, aboutVideo, website, ownerId, crumbs, save, shareUrl, children, useDirectoryArt,
+  aboutTitle, about, aboutExtra, aboutVideo, aboutSide, website, ownerId, crumbs, save, shareUrl, children, useDirectoryArt,
 }: {
   listingType: "club" | "team";
   listingId: string;
@@ -33,6 +33,7 @@ export function ClubTeamProfile({
   aboutTitle: string;
   about?: ReactNode;
   aboutExtra?: ReactNode;         // compact details under About (practices, phone, links)
+  aboutSide?: ReactNode;          // shown under At a Glance in the left column (owner posts)
   aboutVideo?: ReactNode;         // the owner's video, shown in About under the description
   website?: string | null;
   ownerId: string | null;
@@ -117,18 +118,23 @@ export function ClubTeamProfile({
           )}
 
           {(about || aboutExtra || website || aboutVideo) && (
-            <section className={`sp-about${aboutExtra ? " sp-about-split" : ""}`}>
-              {aboutExtra && (
-                <aside className="sp-glance" aria-labelledby="sp-glance-h">
-                  <h2 id="sp-glance-h">At a Glance</h2>
-                  {aboutExtra}
-                </aside>
+            <section className={`sp-about${aboutExtra || aboutSide ? " sp-about-split" : ""}`}>
+              {(aboutExtra || aboutSide) && (
+                <div className="sp-aboutside">
+                  {aboutExtra && (
+                    <aside className="sp-glance" aria-labelledby="sp-glance-h">
+                      <h2 id="sp-glance-h">At a Glance</h2>
+                      {aboutExtra}
+                    </aside>
+                  )}
+                  {aboutSide}
+                </div>
               )}
               <div className="sp-aboutmain">
                 <h2>{aboutTitle}</h2>
                 {about && <ReadMore>{about}</ReadMore>}
                 {aboutVideo ? (
-                  <div className="sp-aboutvideo">{aboutVideo}<HideVideoButton listingType={listingType} listingId={listingId} /></div>
+                  <div className="sp-aboutvideo">{aboutVideo}</div>
                 ) : (
                   <OwnerOnly listingType={listingType} listingId={listingId}>
                     <a className="sp-ownerlink sp-aboutvideo" href={`/dashboard?editType=${listingType}&editId=${encodeURIComponent(listingId)}`}><Icon name="square-play" size={16} />Add your own video</a>

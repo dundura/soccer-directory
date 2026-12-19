@@ -41,6 +41,21 @@ async function getEvent(eventId: string) {
 
 type Props = { params: Promise<{ eventId: string }> };
 
+/** The host club or team: its photo and logo are the event's default picture (Neil 2026-12-19). */
+async function getHostArt(type: string, id: string): Promise<{ image?: string; logo?: string }> {
+  if (type !== "club" && type !== "team") return {};
+  try {
+    const { neon } = await import("@neondatabase/serverless");
+    const sql2 = neon(process.env.DATABASE_URL!);
+    const rows = type === "club"
+      ? await sql2`SELECT image_url, team_photo, logo FROM clubs WHERE id = ${id} LIMIT 1`
+      : await sql2`SELECT image_url, team_photo, logo FROM teams WHERE id = ${id} LIMIT 1`;
+    const r = rows[0] || {};
+    const url = (v: unknown) => (typeof v === "string" && /^https?:\/\//i.test(v) ? v : undefined);
+    return { image: url(r.image_url) || url(r.team_photo), logo: url(r.logo) };
+  } catch { return {}; }
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { eventId } = await params;
   const event = await getEvent(eventId);
@@ -52,7 +67,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: {
       title: `${event.title} | ${listingName}`,
       description: event.description || `${event.title} - event from ${listingName}`,
-      images: event.previewImage ? [event.previewImage] : undefined,
+      images: event.previewImage ? [event.previewImage] : undefined, // host photo is added on the page itself
     },
   };
 }
@@ -74,12 +89,14 @@ export default async function EventPage({ params }: Props) {
   const when = isoDates ? formatDayRange(range) : event.eventDate;
   const who = [event.ages, event.gender].filter(Boolean).join(" ");
   const registerUrl = safeHttpUrl(event.registerUrl);
+  const host = await getHostArt(event.listingType, event.listingId);
+  const heroImage = event.previewImage || host.image;
   const upcomingHref = listingSlug ? `/${pathPrefix}/${listingSlug}${event.listingType === "club" || event.listingType === "team" ? "#events" : ""}` : `/${pathPrefix}`;
 
   return (
     <>
       {/* Breadcrumb */}
-      <div className="max-w-[900px] mx-auto px-6 py-3.5 text-sm text-muted">
+      <div className="max-w-[1160px] mx-auto px-6 py-3.5 text-sm text-muted">
         <a href={`/${pathPrefix}`} className="text-primary hover:underline capitalize">{pathPrefix}</a>
         {" › "}
         <a href={`/${pathPrefix}/${listingSlug}`} className="text-primary hover:underline">{listingName}</a>
@@ -87,21 +104,34 @@ export default async function EventPage({ params }: Props) {
         <span>{event.title}</span>
       </div>
 
-      <div className="max-w-[900px] mx-auto px-6 pb-6">
+      {/* Navy hero like the club/team profiles: the flyer, or the host's own photo, on the right */}
+      <section className={`sp-hero ${heroImage ? "" : "sp-nophoto"}`} aria-labelledby="eventTitle">
+        <div className="sn-wrap sp-heroin">
+          {heroImage && (
+            <div className="sp-heroimg">
+              <img src={heroImage} alt={event.previewImage ? `${event.title} flyer` : `${listingName}`} style={event.previewImage ? { objectFit: "contain", background: "#0b2949" } : undefined} />
+            </div>
+          )}
+          <div className="sp-herotext">
+            <div className="sp-identity">
+              {host.logo && <div className="sp-mark"><img src={host.logo} alt={`${listingName} logo`} /></div>}
+              <div className="sp-title"><h1 id="eventTitle">{event.title}</h1></div>
+            </div>
+            <p className="sp-offer">
+              {event.eventType && <strong>{event.eventType} · </strong>}
+              Hosted by <a href={`/${pathPrefix}/${listingSlug}`} className="underline underline-offset-4">{listingName}</a>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <div className="max-w-[900px] mx-auto px-6 py-6">
         <EventEdit event={event} ownerId={ownerId} />
-        {/* Event Header */}
         <div className="bg-white rounded-2xl border border-border overflow-hidden mb-6">
           {event.previewImage && (
-            <a href={event.previewImage} target="_blank" rel="noopener noreferrer" className="block bg-[#0f3154]"><img src={event.previewImage} alt={`${event.title} flyer`} className="mx-auto w-full max-h-[640px] object-contain" /></a>
+            <a href={event.previewImage} target="_blank" rel="noopener noreferrer" className="block text-sm font-semibold text-accent px-6 pt-5 sm:px-8">View the flyer full size ↗</a>
           )}
           <div className="p-6 sm:p-8">
-            <h1 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl md:text-4xl font-extrabold text-primary uppercase tracking-tight leading-tight mb-4">
-              {event.title}
-            </h1>
-            <p className="text-sm text-muted -mt-2 mb-4">
-              {event.eventType && <span className="font-semibold text-primary">{event.eventType} · </span>}
-              Hosted by <a href={`/${pathPrefix}/${listingSlug}`} className="font-semibold text-accent hover:underline">{listingName}</a>
-            </p>
             {ended && (
               <p className="mb-5 rounded-xl bg-[#f3f7fb] border border-border px-4 py-3 text-sm text-primary">
                 <strong>This event has ended.</strong>{" "}

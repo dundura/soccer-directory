@@ -70,7 +70,7 @@ export default async function TeamDetailPage({ params }: Props) {
   }
   let events: ProfileEvent[] = [];
   try {
-    events = await getProfileEvents({ listingType: "team", listingId: team.id, name: team.name, state: team.state, ownerId, teamEvents: team.events, teamUpdatedAt: team.updatedAt });
+    events = await getProfileEvents({ listingType: "team", listingId: team.id, name: team.name, state: team.state, ownerId, teamEvents: team.events, teamUpdatedAt: team.updatedAt, teamSlug: slug });
   } catch {
     events = [];
   }
@@ -126,6 +126,7 @@ export default async function TeamDetailPage({ params }: Props) {
       ]}
       events={events}
       aboutTitle="About the team"
+      aboutSide={<div className="sp-posts sp-sideposts"><ListingPostsSidebar listingType="team" listingId={String(team.id)} slug={slug} ownerId={ownerId} /></div>}
       aboutVideo={aboutVideoUrl ? <VideoEmbed url={aboutVideoUrl} /> : undefined}
       about={team.description ? (
         <div className="sp-abouttext">
@@ -181,7 +182,6 @@ export default async function TeamDetailPage({ params }: Props) {
         </div>
       )}
 
-      <div className="sp-posts"><ListingPostsSidebar listingType="team" listingId={String(team.id)} slug={slug} ownerId={ownerId} /></div>
 
       <ProfileMedia
         listingType="team"

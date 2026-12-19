@@ -141,6 +141,7 @@ export default async function ClubDetailPage({ params }: Props) {
         ]}
         events={events}
         aboutTitle="About the club"
+        aboutSide={<div className="sp-posts sp-sideposts"><ListingPostsSidebar listingType="club" listingId={String(club.id)} slug={slug} ownerId={ownerId} /></div>}
         aboutVideo={aboutVideoUrl ? <VideoEmbed url={aboutVideoUrl} /> : undefined}
         about={club.description ? (
           <div className="sp-abouttext">
@@ -176,7 +177,6 @@ export default async function ClubDetailPage({ params }: Props) {
           </div>
         )}
 
-        <div className="sp-posts"><ListingPostsSidebar listingType="club" listingId={String(club.id)} slug={slug} ownerId={ownerId} /></div>
 
         <ProfileMedia
           listingType="club"
