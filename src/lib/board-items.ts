@@ -123,7 +123,10 @@ export function homePicks(items: BoardItem[], per = 3, day = new Date().toISOStr
   const newest = (arr: BoardItem[]) => [...arr].sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
   const pick = (kind: "team" | "player") => {
     const all = items.filter((i) => i.kind === kind && !i.trip && !i.tryout); // home: guest play only, no trips (Neil 2026-12-19)
-    return [...newest(all.filter((i) => i.featured)), ...newest(all.filter((i) => !i.featured))].slice(0, per);
+    const ranked = [...newest(all.filter((i) => i.featured)), ...newest(all.filter((i) => !i.featured))];
+    // Featured players: ones with a photo always come first (Neil 2026-12-19).
+    if (kind === "player") return [...ranked.filter((i) => i.image), ...ranked.filter((i) => !i.image)].slice(0, per);
+    return ranked.slice(0, per);
   };
   return [...pick("team"), ...pick("player")].map((i) => ({ ...i, blurb: undefined })); // home: title and sub line only (Neil 2026-12-17)
 }

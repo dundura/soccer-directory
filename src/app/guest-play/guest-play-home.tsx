@@ -41,6 +41,10 @@ export async function GuestPlayHome({ mgp = false }: { mgp?: boolean }) {
   const items = await buildBoardItems(all, allPosts, players);
   const picks = homePicks(items);
   const teams = picks.filter((i) => i.kind === "team");
+  // International trips get their own home section below guest play (Neil 2026-12-19): featured first, then newest.
+  const trips = [...items.filter((i) => i.trip && !i.past)]
+    .sort((x, y) => Number(!!y.featured) - Number(!!x.featured) || (y.createdAt || "").localeCompare(x.createdAt || ""))
+    .slice(0, 3).map((i) => ({ ...i, blurb: undefined }));
   const playersPicked = picks.filter((i) => i.kind === "player");
   // Search choices come from the listings themselves, so every choice matches how Browse filters.
   const states = [...new Set(items.map((i) => i.region).filter(Boolean))].sort();
@@ -79,6 +83,12 @@ export async function GuestPlayHome({ mgp = false }: { mgp?: boolean }) {
           <MgpSectionTop id="home-players" title="Featured players" href="/browse?tab=players" />
           {playersPicked.length ? <MgpCards items={playersPicked} /> : <p className="mg-subline">No player listings yet.</p>}
         </section>
+        {trips.length > 0 && (
+          <section aria-labelledby="home-trips">
+            <MgpSectionTop id="home-trips" title="International trips" href="/browse?tab=trips" />
+            <MgpCards items={trips} />
+          </section>
+        )}
         {mgp && posts.length > 0 && (
           <section aria-labelledby="home-blog">
             <MgpSectionTop id="home-blog" title="From the blog" href="/blog" cta="See all" />
