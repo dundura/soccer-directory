@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./snm-design.css";
 
 @theme {
   --color-primary: #0F3154;
