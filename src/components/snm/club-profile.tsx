@@ -107,11 +107,18 @@ export function ClubTeamProfile({
           )}
 
           {(about || aboutExtra || website) && (
-            <section className="sp-about">
-              <h2>{aboutTitle}</h2>
-              {about && <ReadMore>{about}</ReadMore>}
-              {aboutExtra}
-              {website && <a className="sn-btn sn-secondary sp-visit" href={website} target="_blank" rel="noopener noreferrer"><Icon name="globe" size={18} />Visit website</a>}
+            <section className={`sp-about${aboutExtra ? " sp-about-split" : ""}`}>
+              {aboutExtra && (
+                <aside className="sp-glance" aria-labelledby="sp-glance-h">
+                  <h2 id="sp-glance-h">At a Glance</h2>
+                  {aboutExtra}
+                </aside>
+              )}
+              <div className="sp-aboutmain">
+                <h2>{aboutTitle}</h2>
+                {about && <ReadMore>{about}</ReadMore>}
+                {website && <a className="sn-btn sn-secondary sp-visit" href={website} target="_blank" rel="noopener noreferrer"><Icon name="globe" size={18} />Visit website</a>}
+              </div>
             </section>
           )}
 
