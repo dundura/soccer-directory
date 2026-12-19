@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { getTrainingApps } from "@/lib/db";
 import { TrainingAppFilters } from "./filters";
 import type { Metadata } from "next";
+import { getDirectoryServiceItems } from "@/lib/directory-events";
 
 export const revalidate = 3600;
 
@@ -10,5 +11,6 @@ export const metadata = pageMeta("/training-apps", "Training Apps | Soccer Near 
 
 export default async function TrainingAppsPage() {
   const apps = await getTrainingApps();
-  return <Suspense><TrainingAppFilters apps={apps} /></Suspense>;
+  const extra = await getDirectoryServiceItems("training-apps");
+  return <Suspense><TrainingAppFilters apps={apps} extra={extra} /></Suspense>;
 }

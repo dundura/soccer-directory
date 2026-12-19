@@ -3,6 +3,8 @@ import { Suspense } from "react";
 import { getMarketplaceItems } from "@/lib/db";
 import { ShopFilters } from "./filters";
 import type { Metadata } from "next";
+import { getDirectoryServiceItems } from "@/lib/directory-events";
+import { OrgOffersStrip } from "@/components/snm/offers/org-offers-strip";
 
 export const revalidate = 3600;
 
@@ -10,5 +12,6 @@ export const metadata = pageMeta("/shop", "Recommendations | Soccer Near Me", "R
 
 export default async function ShopPage() {
   const items = await getMarketplaceItems();
-  return <Suspense><ShopFilters items={items} /></Suspense>;
+  const extra = await getDirectoryServiceItems("shop");
+  return <><Suspense><ShopFilters items={items} /></Suspense><OrgOffersStrip items={extra} /></>;
 }

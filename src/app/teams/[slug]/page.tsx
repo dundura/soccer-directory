@@ -77,6 +77,7 @@ export default async function TeamDetailPage({ params }: Props) {
   }
 
   const services: ListingService[] = await getListingServices("team", String(team.id)).catch(() => []);
+  const products: ListingService[] = await getListingServices("team", String(team.id), "product").catch(() => []);
   const pageUrl = `https://www.soccer-near-me.com/teams/${slug}`;
   const teamPhotos = team.photos && team.photos.length > 0 ? team.photos : []; // no stock placeholder photos
   const videoUrl = team.videoUrl || null; // the owner's own video (used in structured data)
@@ -128,6 +129,7 @@ export default async function TeamDetailPage({ params }: Props) {
       ]}
       events={events}
       services={services}
+      products={products}
       aboutTitle="About the team"
       aboutSide={<div className="sp-posts sp-sideposts"><ListingPostsSidebar listingType="team" listingId={String(team.id)} slug={slug} ownerId={ownerId} /></div>}
       aboutVideo={aboutVideoUrl ? <VideoEmbed url={aboutVideoUrl} /> : undefined}

@@ -5295,9 +5295,9 @@ export async function getSlugUpdatedAt(table: string): Promise<Record<string, st
 export type ListingService = {
   id: string; listingType: string; listingId: string; title: string; slug: string; serviceType: string;
   description?: string; price?: string; ages?: string; area?: string; image?: string;
-  bookUrl?: string; contactEmail?: string; createdAt?: string;
+  bookUrl?: string; contactEmail?: string; createdAt?: string; kind: "service" | "product";
 };
-export type ListingServiceInput = Partial<Omit<ListingService, "id" | "listingType" | "listingId" | "createdAt">>;
+export type ListingServiceInput = Partial<Omit<ListingService, "id" | "listingType" | "listingId" | "createdAt" | "kind">>;
 
 let servicesReady: Promise<void> | null = null;
 function ensureServicesTable(): Promise<void> {
@@ -5306,8 +5306,9 @@ function ensureServicesTable(): Promise<void> {
       await sql`CREATE TABLE IF NOT EXISTS listing_services (
         id TEXT PRIMARY KEY, listing_type TEXT NOT NULL, listing_id TEXT NOT NULL, title TEXT NOT NULL,
         slug TEXT UNIQUE, service_type TEXT NOT NULL, description TEXT, price TEXT, ages TEXT, area TEXT,
-        image TEXT, book_url TEXT, contact_email TEXT, sort_order INT DEFAULT 0,
+        image TEXT, book_url TEXT, contact_email TEXT, kind TEXT NOT NULL DEFAULT 'service', sort_order INT DEFAULT 0,
         created_at TIMESTAMPTZ DEFAULT NOW(), updated_at TIMESTAMPTZ DEFAULT NOW())`;
+      await sql`ALTER TABLE listing_services ADD COLUMN IF NOT EXISTS kind TEXT NOT NULL DEFAULT 'service'`;
       await sql`CREATE INDEX IF NOT EXISTS listing_services_owner ON listing_services (listing_type, listing_id)`;
     })().catch((e) => { servicesReady = null; throw e; });
   }
@@ -5320,14 +5321,15 @@ function mapListingService(r: Record<string, unknown>): ListingService {
     title: r.title as string, slug: (r.slug as string) || (r.id as string), serviceType: r.service_type as string,
     description: opt(r.description), price: opt(r.price), ages: opt(r.ages), area: opt(r.area), image: opt(r.image),
     bookUrl: opt(r.book_url), contactEmail: opt(r.contact_email), createdAt: r.created_at ? String(r.created_at) : undefined,
+    kind: r.kind === "product" ? "product" : "service",
   };
 }
 
 const isMissingTable = (e: unknown) => /listing_services.*does not exist|relation "listing_services"/i.test(String((e as Error)?.message || e));
 
-export async function getListingServices(listingType: string, listingId: string): Promise<ListingService[]> {
+export async function getListingServices(listingType: string, listingId: string, kind: "service" | "product" = "service"): Promise<ListingService[]> {
   try {
-    const rows = await sql`SELECT * FROM listing_services WHERE listing_type = ${listingType} AND listing_id = ${listingId} ORDER BY sort_order ASC, created_at ASC`;
+    const rows = await sql`SELECT * FROM listing_services s WHERE listing_type = ${listingType} AND listing_id = ${listingId} AND COALESCE(to_jsonb(s) ->> 'kind', 'service') = ${kind} ORDER BY sort_order ASC, created_at ASC`;
     return rows.map(mapListingService);
   } catch (e) { if (isMissingTable(e)) return []; throw e; }
 }
@@ -5341,17 +5343,18 @@ export async function getListingServiceBySlug(slugOrId: string): Promise<Listing
 }
 
 async function uniqueServiceSlug(title: string, id: string): Promise<string> {
+  // Slugs are shared by /service/ and /product/ pages (one table), so they stay unique across both.
   const base = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80) || "service";
   const taken = await sql`SELECT id FROM listing_services WHERE slug = ${base} AND id <> ${id} LIMIT 1`;
   return taken.length ? `${base}-${id.slice(0, 6)}` : base;
 }
 
-export async function createListingService(listingType: string, listingId: string, d: ListingServiceInput & { title: string; serviceType: string }): Promise<{ id: string; slug: string }> {
+export async function createListingService(listingType: string, listingId: string, d: ListingServiceInput & { title: string; serviceType: string }, kind: "service" | "product" = "service"): Promise<{ id: string; slug: string }> {
   await ensureServicesTable();
   const id = genId();
   const slug = await uniqueServiceSlug(d.title, id);
-  await sql`INSERT INTO listing_services (id, listing_type, listing_id, title, slug, service_type, description, price, ages, area, image, book_url, contact_email)
-    VALUES (${id}, ${listingType}, ${listingId}, ${d.title}, ${slug}, ${d.serviceType}, ${d.description || null}, ${d.price || null}, ${d.ages || null}, ${d.area || null}, ${d.image || null}, ${d.bookUrl || null}, ${d.contactEmail || null})`;
+  await sql`INSERT INTO listing_services (id, kind, listing_type, listing_id, title, slug, service_type, description, price, ages, area, image, book_url, contact_email)
+    VALUES (${id}, ${kind}, ${listingType}, ${listingId}, ${d.title}, ${slug}, ${d.serviceType}, ${d.description || null}, ${d.price || null}, ${d.ages || null}, ${d.area || null}, ${d.image || null}, ${d.bookUrl || null}, ${d.contactEmail || null})`;
   return { id, slug };
 }
 

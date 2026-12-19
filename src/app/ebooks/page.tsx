@@ -3,6 +3,8 @@ import { Suspense } from "react";
 import { getEbooks } from "@/lib/db";
 import { EbookFilters } from "./filters";
 import type { Metadata } from "next";
+import { getDirectoryServiceItems } from "@/lib/directory-events";
+import { OrgOffersStrip } from "@/components/snm/offers/org-offers-strip";
 
 export const revalidate = 3600;
 
@@ -10,5 +12,6 @@ export const metadata = pageMeta("/ebooks", "Ebooks | Soccer Near Me", "Download
 
 export default async function EbooksPage() {
   const ebooks = await getEbooks();
-  return <Suspense><EbookFilters items={ebooks} /></Suspense>;
+  const extra = await getDirectoryServiceItems("ebooks");
+  return <><Suspense><EbookFilters items={ebooks} /></Suspense><OrgOffersStrip items={extra} /></>;
 }

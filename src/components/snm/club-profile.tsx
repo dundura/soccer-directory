@@ -18,7 +18,7 @@ const PROFILE_PANEL = "profile-contact";
 
 export function ClubTeamProfile({
   listingType, listingId, slug, nameText, title, logo, photo, photoPosition, tagline, facts, events,
-  aboutTitle, about, aboutExtra, aboutVideo, aboutSide, website, services = [], ownerId, crumbs, save, shareUrl, children, useDirectoryArt,
+  aboutTitle, about, aboutExtra, aboutVideo, aboutSide, website, services = [], products = [], ownerId, crumbs, save, shareUrl, children, useDirectoryArt,
 }: {
   listingType: "club" | "team";
   listingId: string;
@@ -35,6 +35,7 @@ export function ClubTeamProfile({
   about?: ReactNode;
   aboutExtra?: ReactNode;         // compact details under About (practices, phone, links)
   services?: ListingService[];    // Add service items (Neil 2026-12-19)
+  products?: ListingService[];    // Add product items
   aboutSide?: ReactNode;          // shown under At a Glance in the left column (owner posts)
   aboutVideo?: ReactNode;         // the owner's video, shown in About under the description
   website?: string | null;
@@ -126,6 +127,13 @@ export function ClubTeamProfile({
             </section>
           )}
 
+          {products.length > 0 && (
+            <section className="sp-events sp-services" id="products" aria-labelledby="sp-products-h">
+              <h2 id="sp-products-h" className="sp-eventshead">Products</h2>
+              {products.map((s) => <ServiceRow key={s.id} service={s} host={nameText} />)}
+            </section>
+          )}
+
           {(about || aboutExtra || website || aboutVideo) && (
             <section className={`sp-about${aboutExtra || aboutSide ? " sp-about-split" : ""}`}>
               {(aboutExtra || aboutSide) && (
@@ -173,8 +181,9 @@ export function ClubTeamProfile({
 }
 
 function ServiceRow({ service: s, host }: { service: ListingService; host: string }) {
-  const href = `/service/${s.slug}`;
-  const facts: [string, string, string | undefined][] = [["tags", "Price", s.price], ["users", "Ages", s.ages], ["map-pin", "Where", s.area]];
+  const product = s.kind === "product";
+  const href = `/${product ? "product" : "service"}/${s.slug}`;
+  const facts: [string, string, string | undefined][] = [["tags", "Price", s.price], ["users", "Ages", s.ages], ["map-pin", product ? "Available" : "Where", s.area]];
   const intro = (s.description || "").split(/\n{2,}/)[0];
   return (
     <article className="sp-event sp-split">
@@ -186,11 +195,11 @@ function ServiceRow({ service: s, host }: { service: ListingService; host: strin
             <div key={label}><dt><Icon name={icon} size={18} /><span className="sn-sr">{label}</span></dt><dd>{value}</dd></div>
           ))}
         </dl>
-        <div className="sp-eventbuttons"><a className="sn-btn" href={href}>View service</a></div>
+        <div className="sp-eventbuttons"><a className="sn-btn" href={href}>View {product ? "product" : "service"}</a></div>
       </div>
       <div className="sp-eventright">
-        <h3>About this service</h3>
-        <p>{intro || `${host} offers ${s.serviceType.toLowerCase()}.`} <a className="sp-eventmore" href={href}>More details</a></p>
+        <h3>About this {product ? "product" : "service"}</h3>
+        <p>{intro || `${host} offers ${product ? "a " : ""}${s.serviceType.toLowerCase()}.`} <a className="sp-eventmore" href={href}>More details</a></p>
       </div>
     </article>
   );

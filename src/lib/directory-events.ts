@@ -6,7 +6,7 @@ import { eventTypesFor, type DirectoryKey } from "./event-types";
 import { parseDayRange, dayRangeEnded, formatDayRange, todayIso } from "./event-dates";
 import type { DirItem } from "@/components/snm/directory-view";
 import { getDirectoryListingServices, type DirectoryServiceRow } from "./db";
-import { serviceTypesFor, type ServiceDirectory } from "./service-types";
+import { serviceTypesFor, type OfferDirectory } from "./service-types";
 
 const ICONS: Record<DirectoryKey, string> = {
   tryouts: "calendar-check", camps: "tent-tree", tournaments: "trophy", scrimmages: "flag", futsal: "target", "special-events": "calendar",
@@ -54,15 +54,16 @@ export async function getDirectoryEventItems(dir: DirectoryKey): Promise<DirItem
 
 /* Services from club/team profiles for /trainers, /college-recruiting, /photo-video-services and /services. */
 
-const SERVICE_ICONS: Record<ServiceDirectory, string> = {
+const SERVICE_ICONS: Record<OfferDirectory, string> = {
   trainers: "users", "college-recruiting": "graduation-cap", "photo-video-services": "camera", services: "briefcase-business",
+  "books-and-authors": "book-open", ebooks: "book-open", "training-apps": "smartphone", shop: "shopping-bag",
 };
 
-function serviceItem(s: DirectoryServiceRow, dir: ServiceDirectory): DirItem {
+function serviceItem(s: DirectoryServiceRow, dir: OfferDirectory): DirItem {
   const snippet = (s.description || "").replace(/\s+/g, " ").trim().split(" ").slice(0, 30).join(" ");
   return {
     id: `service-${s.id}`,
-    href: `/service/${s.slug}`,
+    href: `/${s.kind === "product" ? "product" : "service"}/${s.slug}`,
     name: s.title,
     kind: `${s.serviceType} · ${s.hostName}`,
     place: [s.city, s.state].filter(Boolean).join(", "),
@@ -77,7 +78,7 @@ function serviceItem(s: DirectoryServiceRow, dir: ServiceDirectory): DirItem {
   };
 }
 
-export async function getDirectoryServiceItems(dir: ServiceDirectory): Promise<DirItem[]> {
+export async function getDirectoryServiceItems(dir: OfferDirectory): Promise<DirItem[]> {
   try {
     return (await getDirectoryListingServices(serviceTypesFor(dir))).map((s) => serviceItem(s, dir));
   } catch {

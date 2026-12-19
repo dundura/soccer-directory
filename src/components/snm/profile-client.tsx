@@ -49,6 +49,7 @@ export function OwnerBar({ listingType, listingId, slug, name, ownerId }: { list
         <a href={edit}><Icon name="pencil" size={17} />Edit profile</a>
         <a href={`/event/new?${q}`}><Icon name="calendar-days" size={17} />Add event</a>
         <a href={`/service/new?${q}`}><Icon name="briefcase-business" size={17} />Add service</a>
+        <a href={`/product/new?${q}`}><Icon name="book-open" size={17} />Add product</a>
         <a href={`/posts/new?${q}&name=${encodeURIComponent(name)}`}><Icon name="plus" size={17} />Create post</a>
         <a href={edit}><Icon name="camera" size={17} />Photos &amp; video</a>
         <ManageListingButton ownerId={ownerId} listingType={listingType} listingId={listingId} listingSlug={slug} menuOnly />
