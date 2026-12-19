@@ -1618,7 +1618,7 @@ export function ListingForm({ onSuccess, onCancel, mode = "create", defaultType,
             </p>
           )}
           <div className="grid grid-cols-3 gap-2">
-            {(Object.keys(TYPE_LABELS) as ListingType[]).filter((t) => t !== "marketplace" && t !== "books" && (isEdit || isAdmin || (t !== "guest" && t !== "player")) && (!EVENT_TYPES.has(t) || (isEdit && t === editType)) && t !== "team").map((t) => (
+            {(Object.keys(TYPE_LABELS) as ListingType[]).filter((t) => t !== "marketplace" && t !== "books" && (isEdit || isAdmin || t !== "guest") && (t !== "player" || (isEdit && t === editType)) && (!EVENT_TYPES.has(t) || (isEdit && t === editType)) && t !== "team").map((t) => (
               <button
                 key={t}
                 type="button"
