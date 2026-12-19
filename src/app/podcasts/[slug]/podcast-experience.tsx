@@ -4,6 +4,7 @@
 // player (seek + speed), a searchable episode library with tabs (Episodes, Top picks, Videos,
 // Saved), and a sticky player dock. Uses this podcast's own RSS feed and listing data.
 // Saved episodes stay in this browser (localStorage).
+import { ReadMore } from "@/components/read-more";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 export type PodEpisode = { title: string; url: string; date: string; duration: number; audio?: string; image?: string; summary?: string };
@@ -218,7 +219,7 @@ export function PodcastExperience({
                 <article className="ep" key={p.url + i}>
                   <a className="ep-target" href={p.url} target="_blank" rel="noopener noreferrer">
                     <span className="pick-n">{i + 1}</span>
-                    <div className="ep-info"><h3>{p.title}</h3>{p.description && <p className="text-[#50657a] mt-1">{p.description}</p>}</div>
+                    <div className="ep-info"><h3>{p.title}</h3>{p.description && <ReadMore lines={3}><p className="text-[#50657a] mt-1">{p.description}</p></ReadMore>}</div>
                     <span className="ep-play"><Svg k="out" n={18} /></span>
                   </a>
                 </article>

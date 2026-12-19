@@ -26,7 +26,7 @@ export function ReadMore({ lines = 6, children }: { lines?: number; children: Re
       {(long || open) && (
         <button
           type="button"
-          onClick={() => setOpen((v) => !v)}
+          onClick={(e) => { e.preventDefault(); e.stopPropagation(); setOpen((v) => !v); }}
           aria-expanded={open}
           style={{ background: "none", border: "none", padding: "4px 0", margin: "0 0 10px", color: "#DC373E", fontWeight: 700, cursor: "pointer", font: "inherit" }}
         >
