@@ -38,8 +38,7 @@ export function SiteHeader() {
     <header className="sn-header" ref={ref}>
       <div className="sn-wrap sn-bar">
         <a className="sn-brand" href="/">
-          <img src="/logo.png" width={35} height={35} alt="" className="rounded-full" />
-          Soccer Near Me
+          <img src="/snm-logo.svg" width={197} height={36} alt="Soccer Near Me" className="sn-wordmark" />
         </a>
         <nav id="sn-navigation" className={`sn-nav ${mobileOpen ? "sn-open" : ""}`} aria-label="Main navigation">
           {MAIN_NAV.map((menu) => (

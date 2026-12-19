@@ -41,6 +41,7 @@
   .sn-bar { display: flex; align-items: center; justify-content: space-between; min-height: 78px; gap: 24px; }
   .sn-brand { display: flex; align-items: center; gap: 10px; font: 800 1.27rem/1 var(--sn-head); letter-spacing: -.05em; white-space: nowrap; width: max-content; color: var(--sn-navy); }
   .sn-brand img { object-fit: contain; }
+.sn-brand img.sn-wordmark { width: auto; height: 36px; display: block; } /* Soccer Near Me wordmark (Neil 2026-12-19) */
   .sn-nav, .sn-tools { display: flex; align-items: center; gap: clamp(16px, 2vw, 30px); font-size: .96rem; font-weight: 700; white-space: nowrap; }
   .sn-navitem { position: relative; }
   .sn-navitem > button, .sn-navitem > a { display: flex; align-items: center; gap: 5px; min-height: 78px; position: relative; font-weight: inherit; }
@@ -328,6 +329,7 @@
     .sn-bar { min-height: 65px; }
     .sn-brand { font-size: 1.13rem; gap: 7px; }
     .sn-brand img { width: 30px; height: 36px; }
+.sn-brand img.sn-wordmark { width: auto; height: 30px; }
     .sn-tools .sn-btn { padding: 10px 15px; min-height: 39px; }
     .sn-tools { gap: 12px; }
     .sn-saved span { display: none; }

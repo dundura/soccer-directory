@@ -122,7 +122,7 @@ export function MobileMenu() {
           {/* Top bar */}
           <div className="flex items-center justify-between px-4 h-16 border-b border-white/10">
             <a href="/" className="flex items-center gap-2" onClick={() => setOpen(false)}>
-              <img src="/logo.png" alt="Anytime Soccer Training" className="h-8 w-8 rounded-full" />
+              <img src="/snm-icon.svg" alt="" className="h-8 w-8" />
               <span className="font-[family-name:var(--font-display)] font-bold text-xl tracking-tight text-white">
                 Soccer <span className="text-accent">Near Me</span>
               </span>

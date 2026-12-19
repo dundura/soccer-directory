@@ -32,8 +32,8 @@ export function SiteChrome({ children }: { children: ReactNode }) {
 function SnmHeadTags() {
   return (
     <>
-      <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-      <link rel="icon" href="/logo.png" sizes="any" />
+      <link rel="icon" href="/snm-icon.svg" type="image/svg+xml" />
+      <link rel="icon" href="/snm-icon-512.png" sizes="512x512" type="image/png" />
       <link rel="manifest" href="/workout-manifest.json" />
       <meta name="theme-color" content="#0F3154" />
       <meta name="mobile-web-app-capable" content="yes" />
@@ -59,8 +59,7 @@ function Footer() {
       <div className="sn-wrap sn-foot">
         <div>
           <a className="sn-brand" href="/">
-            <img src="/logo.png" width={35} height={35} alt="" className="rounded-full" />
-            Soccer Near Me
+            <img src="/snm-logo.svg" width={197} height={36} alt="Soccer Near Me" className="sn-wordmark" />
           </a>
           <p>Helping families find youth soccer.</p>
           <p>
