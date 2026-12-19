@@ -149,7 +149,7 @@ export function ManageListingButton({ ownerId, ownerEmail, listingType, listingI
   return (
     <div className="relative">
       {/* Compact toolbar */}
-      <div className={menuOnly ? "flex items-center" : "flex flex-wrap items-center gap-2 bg-white rounded-xl border border-border p-2.5"}>
+      <div className={menuOnly ? "flex items-center" : "flex flex-wrap items-center gap-2"}>
         {!menuOnly && <>
         <a href={editHref} className="px-3 py-1.5 rounded-lg bg-accent text-white text-xs font-bold hover:bg-accent-hover transition-colors">
           Edit Listing
@@ -188,7 +188,7 @@ export function ManageListingButton({ ownerId, ownerEmail, listingType, listingI
               Write Blog Post
             </a>
           )}
-          {listingType && listingId && listingType !== "instagrampage" && listingType !== "tiktokpage" && listingType !== "player" && !showInviteForm && (
+          {false /* reviews are off (Neil 2026-12-19) */ && listingType && listingId && listingType !== "instagrampage" && listingType !== "tiktokpage" && listingType !== "player" && !showInviteForm && (
             <button onClick={() => { setShowInviteForm(true); setMenuOpen(false); }} className="block w-full text-left px-4 py-2 text-sm text-primary hover:bg-surface transition-colors">
               {inviteMsg || "Invite Feedback"}
             </button>

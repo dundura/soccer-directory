@@ -25,7 +25,10 @@ const inputClass = "w-full px-4 py-3 rounded-xl border border-border text-sm foc
 
 // onlyWithReviews (club and team profiles): hide the block for visitors until a review exists.
 // Owners still see it (to invite reviews) and invited reviewers (?reviewToken=) still get the form.
+// Reviews are off across the whole site (Neil 2026-12-19). Set REVIEWS_ON to true to bring them back.
+const REVIEWS_ON = false;
 export function ReviewSection(props: { listingType: string; listingId: string; onlyWithReviews?: boolean }) {
+  if (!REVIEWS_ON) return null;
   return (
     <Suspense fallback={null}>
       <ReviewSectionInner {...props} />
