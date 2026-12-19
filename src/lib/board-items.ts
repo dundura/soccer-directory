@@ -122,7 +122,7 @@ export function homePicks(items: BoardItem[], per = 3, day = new Date().toISOStr
   void day; // was a daily shuffle; now newest first (Neil 2026-12-17)
   const newest = (arr: BoardItem[]) => [...arr].sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
   const pick = (kind: "team" | "player") => {
-    const all = items.filter((i) => i.kind === kind);
+    const all = items.filter((i) => i.kind === kind && !i.trip && !i.tryout); // home: guest play only, no trips (Neil 2026-12-19)
     return [...newest(all.filter((i) => i.featured)), ...newest(all.filter((i) => !i.featured))].slice(0, per);
   };
   return [...pick("team"), ...pick("player")].map((i) => ({ ...i, blurb: undefined })); // home: title and sub line only (Neil 2026-12-17)
