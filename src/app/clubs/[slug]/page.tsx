@@ -10,6 +10,7 @@ import { SponsorsSection } from "@/components/sponsors-section";
 import { PhotoGrid } from "@/components/photo-grid";
 import { ListingPostsSidebar } from "@/components/listing-posts";
 import { getProfileEvents, webUrl, type ProfileEvent } from "@/lib/profile-events";
+import { getListingServices, type ListingService } from "@/lib/db";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 
@@ -76,6 +77,7 @@ export default async function ClubDetailPage({ params }: Props) {
     events = [];
   }
 
+  const services: ListingService[] = await getListingServices("club", String(club.id)).catch(() => []);
   const pageUrl = `https://www.soccer-near-me.com/clubs/${slug}`;
   const clubPhotos = club.photos && club.photos.length > 0 ? club.photos : []; // no stock placeholder photos
   const videoUrl = club.videoUrl || null; // the owner's own video (used in structured data)
@@ -140,6 +142,7 @@ export default async function ClubDetailPage({ params }: Props) {
           { icon: "chart-no-axes-column", label: "Level", value: club.level },
         ]}
         events={events}
+        services={services}
         aboutTitle="About the club"
         aboutSide={<div className="sp-posts sp-sideposts"><ListingPostsSidebar listingType="club" listingId={String(club.id)} slug={slug} ownerId={ownerId} /></div>}
         aboutVideo={aboutVideoUrl ? <VideoEmbed url={aboutVideoUrl} /> : undefined}

@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { getRecruiters } from "@/lib/db";
 import { RecruiterFilters } from "./filters";
 import type { Metadata } from "next";
+import { getDirectoryServiceItems } from "@/lib/directory-events";
 
 export const revalidate = 3600;
 
@@ -10,5 +11,6 @@ export const metadata = pageMeta("/college-recruiting", "College Recruiting Advi
 
 export default async function RecruitersPage() {
   const recruiters = await getRecruiters();
-  return <Suspense><RecruiterFilters recruiters={recruiters} /></Suspense>;
+  const extra = await getDirectoryServiceItems("college-recruiting");
+  return <Suspense><RecruiterFilters recruiters={recruiters} extra={extra} /></Suspense>;
 }

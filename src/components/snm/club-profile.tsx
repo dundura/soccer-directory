@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { ReadMore } from "./read-more";
 import { getBlogPosts, getBlogPostBySlug } from "@/lib/db";
 import type { ProfileEvent } from "@/lib/profile-events";
+import type { ListingService } from "@/lib/db";
 import { Crumbs, realImage, DIRECTORY_ART } from "./cards";
 import { SaveButton } from "./saved";
 import { ShareLink } from "./share-link";
@@ -17,7 +18,7 @@ const PROFILE_PANEL = "profile-contact";
 
 export function ClubTeamProfile({
   listingType, listingId, slug, nameText, title, logo, photo, photoPosition, tagline, facts, events,
-  aboutTitle, about, aboutExtra, aboutVideo, aboutSide, website, ownerId, crumbs, save, shareUrl, children, useDirectoryArt,
+  aboutTitle, about, aboutExtra, aboutVideo, aboutSide, website, services = [], ownerId, crumbs, save, shareUrl, children, useDirectoryArt,
 }: {
   listingType: "club" | "team";
   listingId: string;
@@ -33,6 +34,7 @@ export function ClubTeamProfile({
   aboutTitle: string;
   about?: ReactNode;
   aboutExtra?: ReactNode;         // compact details under About (practices, phone, links)
+  services?: ListingService[];    // Add service items (Neil 2026-12-19)
   aboutSide?: ReactNode;          // shown under At a Glance in the left column (owner posts)
   aboutVideo?: ReactNode;         // the owner's video, shown in About under the description
   website?: string | null;
@@ -117,6 +119,13 @@ export function ClubTeamProfile({
             </section>
           )}
 
+          {services.length > 0 && (
+            <section className="sp-events sp-services" id="services" aria-labelledby="sp-services-h">
+              <h2 id="sp-services-h" className="sp-eventshead">Services</h2>
+              {services.map((s) => <ServiceRow key={s.id} service={s} host={nameText} />)}
+            </section>
+          )}
+
           {(about || aboutExtra || website || aboutVideo) && (
             <section className={`sp-about${aboutExtra || aboutSide ? " sp-about-split" : ""}`}>
               {(aboutExtra || aboutSide) && (
@@ -160,6 +169,30 @@ export function ClubTeamProfile({
         <ProfileResources />
       </div>
     </ContactProvider>
+  );
+}
+
+function ServiceRow({ service: s, host }: { service: ListingService; host: string }) {
+  const href = `/service/${s.slug}`;
+  const facts: [string, string, string | undefined][] = [["tags", "Price", s.price], ["users", "Ages", s.ages], ["map-pin", "Where", s.area]];
+  const intro = (s.description || "").split(/\n{2,}/)[0];
+  return (
+    <article className="sp-event sp-split">
+      <div className="sp-eventleft">
+        <h3 className="sp-eventtitle"><a href={href}>{s.title}</a></h3>
+        <span className="sp-eventtype">{s.serviceType}</span>
+        <dl className="sp-eventfacts">
+          {facts.filter((f) => f[2]).map(([icon, label, value]) => (
+            <div key={label}><dt><Icon name={icon} size={18} /><span className="sn-sr">{label}</span></dt><dd>{value}</dd></div>
+          ))}
+        </dl>
+        <div className="sp-eventbuttons"><a className="sn-btn" href={href}>View service</a></div>
+      </div>
+      <div className="sp-eventright">
+        <h3>About this service</h3>
+        <p>{intro || `${host} offers ${s.serviceType.toLowerCase()}.`} <a className="sp-eventmore" href={href}>More details</a></p>
+      </div>
+    </article>
   );
 }
 

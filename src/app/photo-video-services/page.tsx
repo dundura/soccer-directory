@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { getPhotoVideoServices } from "@/lib/db";
 import { PhotoVideoFilters } from "./filters";
 import type { Metadata } from "next";
+import { getDirectoryServiceItems } from "@/lib/directory-events";
 
 export const revalidate = 3600;
 
@@ -10,5 +11,6 @@ export const metadata = pageMeta("/photo-video-services", "Photo & Video Service
 
 export default async function PhotoVideoServicesPage() {
   const services = await getPhotoVideoServices();
-  return <Suspense><PhotoVideoFilters services={services} /></Suspense>;
+  const extra = await getDirectoryServiceItems("photo-video-services");
+  return <Suspense><PhotoVideoFilters services={services} extra={extra} /></Suspense>;
 }

@@ -5288,3 +5288,104 @@ export async function getSlugUpdatedAt(table: string): Promise<Record<string, st
     return {};
   }
 }
+
+/* ── Profile services (Add service on a club/team profile, Neil 2026-12-19) ───────────────────
+ * One row per service a soccer organization offers. The table is created on the first save;
+ * every read returns nothing (instead of failing) while it does not exist yet. */
+export type ListingService = {
+  id: string; listingType: string; listingId: string; title: string; slug: string; serviceType: string;
+  description?: string; price?: string; ages?: string; area?: string; image?: string;
+  bookUrl?: string; contactEmail?: string; createdAt?: string;
+};
+export type ListingServiceInput = Partial<Omit<ListingService, "id" | "listingType" | "listingId" | "createdAt">>;
+
+let servicesReady: Promise<void> | null = null;
+function ensureServicesTable(): Promise<void> {
+  if (!servicesReady) {
+    servicesReady = (async () => {
+      await sql`CREATE TABLE IF NOT EXISTS listing_services (
+        id TEXT PRIMARY KEY, listing_type TEXT NOT NULL, listing_id TEXT NOT NULL, title TEXT NOT NULL,
+        slug TEXT UNIQUE, service_type TEXT NOT NULL, description TEXT, price TEXT, ages TEXT, area TEXT,
+        image TEXT, book_url TEXT, contact_email TEXT, sort_order INT DEFAULT 0,
+        created_at TIMESTAMPTZ DEFAULT NOW(), updated_at TIMESTAMPTZ DEFAULT NOW())`;
+      await sql`CREATE INDEX IF NOT EXISTS listing_services_owner ON listing_services (listing_type, listing_id)`;
+    })().catch((e) => { servicesReady = null; throw e; });
+  }
+  return servicesReady;
+}
+
+function mapListingService(r: Record<string, unknown>): ListingService {
+  return {
+    id: r.id as string, listingType: r.listing_type as string, listingId: r.listing_id as string,
+    title: r.title as string, slug: (r.slug as string) || (r.id as string), serviceType: r.service_type as string,
+    description: opt(r.description), price: opt(r.price), ages: opt(r.ages), area: opt(r.area), image: opt(r.image),
+    bookUrl: opt(r.book_url), contactEmail: opt(r.contact_email), createdAt: r.created_at ? String(r.created_at) : undefined,
+  };
+}
+
+const isMissingTable = (e: unknown) => /listing_services.*does not exist|relation "listing_services"/i.test(String((e as Error)?.message || e));
+
+export async function getListingServices(listingType: string, listingId: string): Promise<ListingService[]> {
+  try {
+    const rows = await sql`SELECT * FROM listing_services WHERE listing_type = ${listingType} AND listing_id = ${listingId} ORDER BY sort_order ASC, created_at ASC`;
+    return rows.map(mapListingService);
+  } catch (e) { if (isMissingTable(e)) return []; throw e; }
+}
+
+export async function getListingServiceBySlug(slugOrId: string): Promise<ListingService | null> {
+  try {
+    let rows = await sql`SELECT * FROM listing_services WHERE slug = ${slugOrId} LIMIT 1`;
+    if (!rows[0]) rows = await sql`SELECT * FROM listing_services WHERE id = ${slugOrId} LIMIT 1`;
+    return rows[0] ? mapListingService(rows[0]) : null;
+  } catch (e) { if (isMissingTable(e)) return null; throw e; }
+}
+
+async function uniqueServiceSlug(title: string, id: string): Promise<string> {
+  const base = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80) || "service";
+  const taken = await sql`SELECT id FROM listing_services WHERE slug = ${base} AND id <> ${id} LIMIT 1`;
+  return taken.length ? `${base}-${id.slice(0, 6)}` : base;
+}
+
+export async function createListingService(listingType: string, listingId: string, d: ListingServiceInput & { title: string; serviceType: string }): Promise<{ id: string; slug: string }> {
+  await ensureServicesTable();
+  const id = genId();
+  const slug = await uniqueServiceSlug(d.title, id);
+  await sql`INSERT INTO listing_services (id, listing_type, listing_id, title, slug, service_type, description, price, ages, area, image, book_url, contact_email)
+    VALUES (${id}, ${listingType}, ${listingId}, ${d.title}, ${slug}, ${d.serviceType}, ${d.description || null}, ${d.price || null}, ${d.ages || null}, ${d.area || null}, ${d.image || null}, ${d.bookUrl || null}, ${d.contactEmail || null})`;
+  return { id, slug };
+}
+
+export async function updateListingService(id: string, d: ListingServiceInput & { title: string; serviceType: string }): Promise<boolean> {
+  await ensureServicesTable();
+  const rows = await sql`UPDATE listing_services SET title = ${d.title}, service_type = ${d.serviceType}, description = ${d.description || null}, price = ${d.price || null}, ages = ${d.ages || null}, area = ${d.area || null}, image = ${d.image || null}, book_url = ${d.bookUrl || null}, contact_email = ${d.contactEmail || null}, updated_at = NOW() WHERE id = ${id} RETURNING id`;
+  return rows.length > 0;
+}
+
+export async function deleteListingService(id: string): Promise<boolean> {
+  try {
+    const rows = await sql`DELETE FROM listing_services WHERE id = ${id} RETURNING id`;
+    return rows.length > 0;
+  } catch (e) { if (isMissingTable(e)) return false; throw e; }
+}
+
+/** Services from club/team profiles for a directory page, with the host's name, place and art. */
+export type DirectoryServiceRow = ListingService & { hostName: string; hostSlug: string; hostPath: string; city?: string; state?: string; logo?: string; hostImage?: string };
+export async function getDirectoryListingServices(types: string[]): Promise<DirectoryServiceRow[]> {
+  if (!types.length) return [];
+  try {
+    const rows = await sql`
+      SELECT s.*, COALESCE(c.name, t.name) AS host_name, COALESCE(c.slug, t.slug) AS host_slug,
+        COALESCE(c.city, t.city) AS host_city, COALESCE(c.state, t.state) AS host_state,
+        COALESCE(c.logo, t.logo) AS host_logo, COALESCE(c.image_url, t.image_url, c.team_photo, t.team_photo) AS host_image
+      FROM listing_services s
+      LEFT JOIN clubs c ON s.listing_type = 'club' AND c.id = s.listing_id AND c.status = 'approved'
+      LEFT JOIN teams t ON s.listing_type = 'team' AND t.id = s.listing_id AND t.status = 'approved'
+      WHERE COALESCE(c.id, t.id) IS NOT NULL AND s.service_type = ANY(${types})
+      ORDER BY s.created_at DESC`;
+    return rows.map((r) => ({
+      ...mapListingService(r), hostName: r.host_name as string, hostSlug: r.host_slug as string,
+      hostPath: r.listing_type === "club" ? "clubs" : "teams",
+      city: opt(r.host_city), state: opt(r.host_state), logo: opt(r.host_logo), hostImage: opt(r.host_image),
+    }));
+  } catch (e) { if (isMissingTable(e)) return []; throw e; }
+}
