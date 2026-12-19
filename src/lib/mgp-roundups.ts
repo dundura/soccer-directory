@@ -7,6 +7,10 @@ export interface MgpRoundup {
   groupBy?: Record<string, string>;
   /** Hero label; defaults to "Guest player roundup". */
   eyebrow?: string;
+  /** "cards" shows each listing as a picture card (its first photo, or a navy tile). */
+  layout?: "rows" | "cards";
+  /** Link-preview picture for Facebook shares. */
+  ogImage?: string;
 }
 
 export const MGP_ROUNDUPS: MgpRoundup[] = [
@@ -43,8 +47,10 @@ export const MGP_ROUNDUPS: MgpRoundup[] = [
   {
     id: "international-trips",
     eyebrow: "International trips",
+    layout: "cards",
+    ogImage: "https://d2vm0l3c6tu9qp.cloudfront.net/soccer-directory/1797703681142-mic-football-2027.jpg",
     title: "International guest player trips",
-    intro: "Clubs with spots open for guest players on trips abroad: Spain, Sweden and England. Tap a trip for the details and to contact the club.",
+    intro: "Vetted organizations offering international trip opportunities for guest players, all in one place: Spain, England and Sweden. Tap a trip for the details and to contact the club.",
     slugs: [
       "psi-soccer-academy-2013-2014-girls-for-swit-cup-2027-spain-r83w",
       "psi-soccer-academy-2008-2016-players-for-mic-football-2027-spain-pspq",

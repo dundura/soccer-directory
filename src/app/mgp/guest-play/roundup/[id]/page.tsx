@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const r = getRoundup(id);
   if (!r) return {};
   const { ogMeta } = await import("@/lib/og");
-  return ogMeta(`${r.title} | MyGuestPlayers`, `${r.slugs.length} teams looking for guest players. ${r.intro}`, null, `/guest-play/roundup/${id}`);
+  return ogMeta(`${r.title} | MyGuestPlayers`, r.layout === "cards" ? r.intro : `${r.slugs.length} teams looking for guest players. ${r.intro}`, r.ogImage ?? null, `/guest-play/roundup/${id}`);
 }
 
 const ageGender = (p: GuestPost) => [p.ageGroup, p.gender].filter(Boolean).join(" ");
@@ -71,6 +71,35 @@ export default async function RoundupPage({ params }: Props) {
       {order.map((k) => (
         <section key={k} id={k.toLowerCase().replace(/[^a-z]+/g, "-")} className="mb-9 scroll-mt-24">
           <h2 className="text-xl sm:text-2xl font-bold text-primary mb-3">{k}</h2>
+          {r.layout === "cards" ? (
+            <ul className="grid gap-5 sm:grid-cols-2">
+              {groups.get(k)!.map((p) => {
+                const ended = !p.filledAt && hasEnded({ endsAt: p.endsAt, dates: p.eventDates });
+                const photo = p.photos?.[0];
+                return (
+                  <li key={p.slug}>
+                    <Link href={`/guest-play/posts/${p.slug}`} className="group flex h-full flex-col overflow-hidden rounded-xl border border-[#E2E8F0] bg-white hover:border-accent">
+                      <span className="relative block aspect-[16/9] bg-primary">
+                        {photo ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={photo} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
+                        ) : (
+                          <span className="absolute inset-0 flex items-center justify-center text-3xl font-extrabold tracking-tight text-white">{k}</span>
+                        )}
+                      </span>
+                      <span className="flex flex-1 flex-col px-4 sm:px-5 py-4">
+                        <span className="block text-[17px] sm:text-lg font-bold leading-snug text-primary">{p.title}</span>
+                        <span className="block mt-1 text-[15px] text-muted">{metaLine([ageGender(p), p.eventName, p.eventDates])}</span>
+                        <span className={`mt-3 self-start rounded-full px-3 py-1 text-sm font-bold ${p.filledAt || ended ? "bg-gray-100 text-gray-500" : "bg-accent text-white"}`}>
+                          {p.filledAt ? "Filled" : ended ? "Ended" : "View trip"}
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
           <ul className="divide-y divide-[#E2E8F0] rounded-xl border border-[#E2E8F0]">
             {groups.get(k)!.map((p) => {
               const ended = !p.filledAt && hasEnded({ endsAt: p.endsAt, dates: p.eventDates });
@@ -89,6 +118,7 @@ export default async function RoundupPage({ params }: Props) {
               );
             })}
           </ul>
+          )}
         </section>
       ))}
       <div className="border-t border-gray-200 pt-8">
