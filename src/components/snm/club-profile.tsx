@@ -13,7 +13,6 @@ import { ContactButton, ContactPanel, ContactProvider, MoreEvents, OwnerBar, Own
 
 export type HeroFact = { icon: string; label: string; value?: string | null; href?: string };
 
-const FREE_PLAN_URL = "https://www.anytime-soccer.com/free-soccer-drills-for-kids";
 const PROFILE_PANEL = "profile-contact";
 
 export function ClubTeamProfile({
@@ -222,7 +221,8 @@ function EventRow({ event: e, listingType, slug, recipient }: { event: ProfileEv
 /** Soccer Near Me resources: featured articles from the blog feed, related links, free plan. */
 export async function ProfileResources() {
   // The design's three family articles; the newest posts fill in if any is unpublished.
-  const PINNED = ["questions-before-joining-club", "hidden-problem-overcrowded-soccer-practices", "why-soccer-camps-are-the-best-part-of-summer"];
+  // "7 best training apps" is always first (Neil 2026-12-19), then two family articles.
+  const PINNED = ["best-soccer-training-apps-for-kids-2027", "questions-before-joining-club", "hidden-problem-overcrowded-soccer-practices"];
   let articles: { slug: string; title: string; category?: string; coverImage?: string }[] = [];
   try {
     const pinned = (await Promise.all(PINNED.map((s) => getBlogPostBySlug(s).catch(() => null)))).filter((p): p is NonNullable<typeof p> => !!p);
@@ -260,7 +260,6 @@ export async function ProfileResources() {
               <a href="/clubs">Clubs</a><a href="/teams">Teams</a><a href="/tryouts">Tryouts</a><a href="/trainers">Trainers</a><a href="/camps">Camps</a>
             </nav>
           </div>
-          <a className="sn-btn" href={FREE_PLAN_URL} target="_blank" rel="noopener noreferrer">Free 7-day training plan</a>
         </div>
       </div>
     </aside>
