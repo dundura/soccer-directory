@@ -287,3 +287,10 @@
 @media (max-width:1020px){.mg-filtertop{flex-wrap:wrap}.mg-filtertop .mg-morefilters{flex-basis:100%}}
 @media (max-width:700px){.mg-prime,.mg-prime.mg-prime2{grid-template-columns:minmax(0,1fr);gap:8px}.mg-filtertop .mg-morefilters{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .mg-rowhead.mg-monthhead{font-size:15px;text-transform:none;letter-spacing:-.01em;color:#0f3154;background:#eaf1f8;padding:11px 16px}
+/* Filters on one line (Neil 2026-12-19) */
+.mg-oneline{display:grid;grid-template-columns:1.25fr 1fr 1fr .8fr 1.5fr;gap:10px;align-items:stretch}
+.mg-oneline.mg-notstate{grid-template-columns:1fr 1fr .8fr 1.5fr}
+.mg-oneline .mg-select{min-height:56px}
+.mg-oneline .mg-searchbox{min-height:56px}
+@media (max-width:1020px){.mg-oneline,.mg-oneline.mg-notstate{grid-template-columns:repeat(2,minmax(0,1fr))}.mg-oneline .mg-searchbox{grid-column:1/-1}}
+@media (max-width:700px){.mg-oneline .mg-select{display:flex}}

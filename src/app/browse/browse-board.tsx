@@ -7,7 +7,7 @@
 // Tab, filters and sort live in the URL (tab, state, age, gender, position, from, to, q, sort) so links share.
 import { Fragment, useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { GENDERS, POSITIONS, matchesPosition } from "@/lib/guest-community";
+import { GENDERS, matchesPosition } from "@/lib/guest-community";
 import type { BoardItem } from "@/app/guest-play/board";
 import { MgpIcon } from "@/components/mgp/mgp-icon";
 import { MgpBanner, MgpCards, MgpEmpty, MgpListRow } from "@/components/mgp/mgp-cards";
@@ -114,7 +114,6 @@ function BrowseBoardView({ items, states, ages, params, set, limit }: { items: B
   const to = params.get("to") || "";
   const q = params.get("q") || "";
   const sortParam = params.get("sort") || "";
-  const [filtersOpen, setFiltersOpen] = useState(false);
   const [shownCount, setShownCount] = useState(limit);
   // The visitor's home state: the last state they picked, else their location (US only). Their state's
   // listings are listed first; nothing is filtered out.
@@ -155,7 +154,6 @@ function BrowseBoardView({ items, states, ages, params, set, limit }: { items: B
   // By month: the visitor's state first inside each month.
   if (byMonth && !state && homeState) shown.sort((a, b) => monthKey(a).localeCompare(monthKey(b)) || Number(isHome(b)) - Number(isHome(a)));
   const filtering = !!(state || age || gender || position || from || to || q);
-  const activeFilters = [gender, position].filter(Boolean).length;
   const reset = () => set({ state: "", age: "", gender: "", position: "", from: "", to: "", q: "" });
   const list = limit ? shown.slice(0, shownCount) : shown;
   const [title, text] = COPY[tab];
@@ -175,25 +173,16 @@ function BrowseBoardView({ items, states, ages, params, set, limit }: { items: B
               onClick={(e) => { e.preventDefault(); setShownCount(limit); set({ tab: t.id, sort: "" }); }}>{t.label}</a>
           ))}
         </nav>
-        <div className="mg-filters mg-panel" role="search">
-          <div className={`mg-prime ${tab === "trips" ? "mg-prime2" : ""}`}>
-            {tab !== "trips" && <Select label="State" value={state} onChange={pickState} options={states.filter((x) => x !== "Abroad").map((x) => [x, x])} empty={homeState ? `All states (${homeState} first)` : "All states"} />}
-            <Select label="When" value={when} onChange={pickWhen} options={months} empty="Any date" />
-            <Select label="Age group" value={age} onChange={(v) => set({ age: v })} options={ages.map((a) => [a, /^\d{4}$/.test(a) ? `Born ${a}` : a])} empty="All ages" />
-          </div>
-          <div className="mg-filtertop">
-            <label className="mg-searchbox">
-              <MgpIcon name="search" size={19} />
-              <input type="search" aria-label="Search listings" placeholder="Search by team, club or event" value={q} onChange={(e) => set({ q: e.target.value })} />
-            </label>
-            <button type="button" className="mg-btn mg-secondary mg-showfilters" aria-controls="mg-morefilters" aria-expanded={filtersOpen} onClick={() => setFiltersOpen((o) => !o)}>
-              <MgpIcon name="sliders-horizontal" size={17} />More{activeFilters ? ` (${activeFilters})` : ""}
-            </button>
-            <div id="mg-morefilters" className={`mg-morefilters ${filtersOpen ? "mg-open" : ""}`}>
-              <Select label="Gender" value={gender} onChange={(v) => set({ gender: v })} options={GENDERS.map((g) => [g, g])} empty="Any" />
-              <Select label="Position" value={position} onChange={(v) => set({ position: v })} options={POSITIONS.filter((p) => p !== "Any position").map((p) => [p, p])} empty="Any position" />
-            </div>
-          </div>
+        {/* One line: State, When, Age group, Gender, search (Neil 2026-12-19) */}
+        <div className={`mg-filters mg-panel mg-oneline ${tab === "trips" ? "mg-notstate" : ""}`} role="search">
+          {tab !== "trips" && <Select label="State" value={state} onChange={pickState} options={states.filter((x) => x !== "Abroad").map((x) => [x, x])} empty={homeState ? `All (${homeState} first)` : "All states"} />}
+          <Select label="When" value={when} onChange={pickWhen} options={months} empty="Any date" />
+          <Select label="Age group" value={age} onChange={(v) => set({ age: v })} options={ages.map((a) => [a, /^\d{4}$/.test(a) ? `Born ${a}` : a])} empty="All ages" />
+          <Select label="Gender" value={gender} onChange={(v) => set({ gender: v })} options={GENDERS.map((g) => [g, g])} empty="Any" />
+          <label className="mg-searchbox">
+            <MgpIcon name="search" size={19} />
+            <input type="search" aria-label="Search listings" placeholder="Search team, club or event" value={q} onChange={(e) => set({ q: e.target.value })} />
+          </label>
         </div>
 
         <div className="mg-browsecols">
