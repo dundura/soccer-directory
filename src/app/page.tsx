@@ -82,7 +82,7 @@ const SHORTCUTS: [string, string, string][] = [
 /** Every directory, so the homepage keeps linking to all category pages. */
 const ALL_CATEGORIES: [string, string, string][] = [
   ["Clubs", "/clubs", "shield"], ["Teams", "/teams", "shirt"], ["Tryouts", "/tryouts", "calendar-check"],
-  ["Guest play", "/guest-play", "user-round-plus"], ["Futsal", "/futsal", "target"], ["Scrimmages", "/scrimmages", "flag"],
+  ["Guest play", "https://myguestplayers.com/", "user-round-plus"], ["Futsal", "/futsal", "target"], ["Scrimmages", "/scrimmages", "flag"],
   ["Camps", "/camps", "tent-tree"], ["Tournaments", "/tournaments", "trophy"], ["Special events", "/special-events", "calendar"],
   ["Soccer trips", "/international-trips", "plane"], ["Trainers", "/trainers", "users"], ["Consultants", "/consultants", "chart-column-big"],
   ["College recruiting", "/college-recruiting", "graduation-cap"], ["Photo & video", "/photo-video-services", "camera"],

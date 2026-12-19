@@ -42,6 +42,9 @@ const nextConfig: NextConfig = {
       // Retired index pages (2026-12-16). Individual posts/profiles and the post form stay.
       { source: "/guest-play/posts", destination: "/guest-play", permanent: true },
       { source: "/players", destination: "/guest-play", permanent: true },
+      // Guest play lives on MyGuestPlayers now (Neil 2026-12-19): the soccer-near-me.com board goes there.
+      // Temporary (307) for now so it can be undone; single posts/forms on /guest-play/* are unchanged.
+      { source: "/guest-play", missing: [{ type: "host", value: MGP_HOST }], destination: "https://myguestplayers.com/", permanent: false },
       // app/mgp is internal (the rewrite target for myguestplayers.com); never a public URL.
       // MyGuestPlayers "Find players" / "Find opportunities" board views moved to /browse
       // (2026-12-16). Next keeps the rest of the query (state, age, gender ...) on redirect.

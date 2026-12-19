@@ -47,7 +47,7 @@ function SnmHeadTags() {
 
 // ── Footer (redesign) ────────────────────────────────────────
 const FOOTER_COLUMNS: { title: string; links: [string, string][] }[] = [
-  { title: "Find soccer", links: [["Clubs", "/clubs"], ["Teams", "/teams"], ["Tryouts", "/tryouts"], ["Camps", "/camps"], ["Trainers", "/trainers"], ["Tournaments", "/tournaments"], ["Guest play", "/guest-play"]] },
+  { title: "Find soccer", links: [["Clubs", "/clubs"], ["Teams", "/teams"], ["Tryouts", "/tryouts"], ["Camps", "/camps"], ["Trainers", "/trainers"], ["Tournaments", "/tournaments"], ["Guest play", "https://myguestplayers.com/"]] },
   { title: "Explore", links: [["Rankings", "/rankings"], ["Club reviews", "/club-reviews"], ["Articles", "/blog"], ["Podcasts", "/podcasts"], ["Free resources", "/free"], ["Recommendations", "/shop"]] },
   { title: "Get involved", links: [["Get listed", "/get-listed"], ["Manage listings", "/dashboard"], ["Forum", "/forum"], ["Start a fundraiser", "/fundraiser"], ["Help center", "/faq"], ["Contact", "/contact"]] },
   { title: "Popular states", links: [["North Carolina", "/clubs?state=NC"], ["South Carolina", "/clubs?state=SC"], ["Virginia", "/clubs?state=VA"], ["Georgia", "/clubs?state=GA"], ["Texas", "/clubs?state=TX"]] },
