@@ -1226,6 +1226,11 @@ const FIELDS: Record<ListingType, FieldDef[]> = {
   ],
 };
 
+// Camps, tryouts, tournaments, scrimmages, showcases and special events are now events a club or
+// team adds from its profile (Add event), so they are no longer new listing types (Neil 2026-12-19).
+// Existing listings of these types still open and edit as before.
+const EVENT_TYPES = new Set<string>(["camp", "showcase", "tournament", "tryout", "scrimmage", "specialevent"]);
+
 const TYPE_LABELS: Record<ListingType, string> = {
   club: "Club",
   team: "Team",
@@ -1607,22 +1612,39 @@ export function ListingForm({ onSuccess, onCancel, mode = "create", defaultType,
               Changing the listing type will move your listing to a new category. Your common info (name, location, description, etc.) will be preserved.
             </p>
           )}
+          {!isEdit && (
+            <p className="text-sm text-primary bg-[#f3f7fb] border border-border rounded-lg px-3 py-2 mb-3">
+              Hosting a camp, tryout, tournament, scrimmage or showcase? Add it as an <strong>event</strong> from your club or team profile (Add event), so it shows on your profile and on the camps, tryouts or tournaments pages.
+            </p>
+          )}
           <div className="grid grid-cols-3 gap-2">
-            {(Object.keys(TYPE_LABELS) as ListingType[]).filter((t) => t !== "marketplace" && t !== "books" && (isEdit || isAdmin || (t !== "guest" && t !== "player"))).map((t) => (
+            {(Object.keys(TYPE_LABELS) as ListingType[]).filter((t) => t !== "marketplace" && t !== "books" && (isEdit || isAdmin || (t !== "guest" && t !== "player")) && (!EVENT_TYPES.has(t) || (isEdit && t === editType)) && t !== "team").map((t) => (
               <button
                 key={t}
                 type="button"
                 onClick={() => handleTypeSwitch(t)}
                 className={`px-3 py-2 rounded-xl text-sm font-medium border transition-colors ${
-                  type === t
+                  type === t || (t === "club" && type === "team")
                     ? "bg-primary text-white border-primary"
                     : "bg-white border-border text-muted hover:border-primary/30"
                 }`}
               >
-                {TYPE_LABELS[t]}
+                {t === "club" ? "Club or Team" : TYPE_LABELS[t]}
               </button>
             ))}
           </div>
+          {/* Clubs and teams are one profile type that adds events (Neil 2026-12-19); this only picks the form. */}
+          {(type === "club" || type === "team") && (
+            <div className="mt-3 flex flex-wrap items-center gap-2 text-sm" role="group" aria-label="Club or team">
+              <span className="font-medium text-primary mr-1">This profile is for</span>
+              {(["club", "team"] as ListingType[]).map((t) => (
+                <button key={t} type="button" onClick={() => handleTypeSwitch(t)} aria-pressed={type === t}
+                  className={`px-3 py-1.5 rounded-full border font-medium transition-colors ${type === t ? "bg-primary text-white border-primary" : "bg-white border-border text-muted hover:border-primary/30"}`}>
+                  {t === "club" ? "A club (several teams)" : "One team"}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
