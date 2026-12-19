@@ -71,27 +71,27 @@ export default async function RoundupPage({ params }: Props) {
       </nav>}
       {order.map((k) => (
         <section key={k} id={k.toLowerCase().replace(/[^a-z]+/g, "-")} className="mb-9 scroll-mt-24">
-          <h2 className="text-xl sm:text-2xl font-bold text-primary mb-3">{k}</h2>
+          <h2 className="text-xl sm:text-2xl font-bold text-primary mb-4">{k}</h2>
           {r.layout === "cards" ? (
-            <ul className="grid gap-5 sm:grid-cols-2">
+            <ul className="mg-cards">
               {groups.get(k)!.map((p) => {
                 const ended = !p.filledAt && hasEnded({ endsAt: p.endsAt, dates: p.eventDates });
                 const photo = p.photos?.[0];
                 return (
-                  <li key={p.slug}>
-                    <Link href={`/guest-play/posts/${p.slug}`} className="group flex h-full flex-col overflow-hidden rounded-xl border border-[#E2E8F0] bg-white hover:border-accent">
-                      <span className="relative block aspect-[16/9] bg-primary">
+                  <li key={p.slug} className="mg-card mg-panel">
+                    <Link href={`/guest-play/posts/${p.slug}`} className="mg-card-open">
+                      <span className="mg-photo" style={{ display: "block", aspectRatio: "16/9" }}>
                         {photo ? (
                           // eslint-disable-next-line @next/next/no-img-element
-                          <img src={photo} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
+                          <img src={photo} alt="" loading="lazy" />
                         ) : (
-                          <span className="absolute inset-0 flex items-center justify-center text-3xl font-extrabold tracking-tight text-white">{k}</span>
+                          <span className="absolute inset-0 flex items-center justify-center bg-primary text-3xl font-extrabold tracking-tight text-white">{k}</span>
                         )}
                       </span>
-                      <span className="flex flex-1 flex-col px-4 sm:px-5 py-4">
-                        <span className="block text-[17px] sm:text-lg font-bold leading-snug text-primary">{p.title}</span>
-                        <span className="block mt-1 text-[15px] text-muted">{metaLine([ageGender(p), p.eventName, p.eventDates])}</span>
-                        <span className={`mt-3 self-start rounded-full px-3 py-1 text-sm font-bold ${p.filledAt || ended ? "bg-gray-100 text-gray-500" : "bg-accent text-white"}`}>
+                      <span className="mg-card-text" style={{ display: "flex", flexDirection: "column", flex: 1 }}>
+                        <h3>{p.title}</h3>
+                        <span className="mg-subline">{metaLine([ageGender(p), p.eventName, p.eventDates])}</span>
+                        <span className={`mt-auto self-start mg-btn ${p.filledAt || ended ? "mg-secondary" : "mg-primary"}`} style={{ minHeight: 38, padding: "7px 14px", fontSize: 14 }}>
                           {p.filledAt ? "Filled" : ended ? "Ended" : "View trip"}
                         </span>
                       </span>

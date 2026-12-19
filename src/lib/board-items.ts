@@ -51,6 +51,8 @@ export async function buildBoardItems(all: GuestOpportunity[], allPosts: GuestPo
         position: ev.positions || "",
         featured: !!opp.featured,
         image: opp.logo || undefined, // team logo only; the MyGuestPlayers mark when none (Neil 2026-12-17)
+        logo: !!opp.logo,
+        tryout: wantTryouts,
         blurb: short(opp.description),
         sortKey: (opp.featured ? "1" : "0") + (opp.createdAt ? new Date(opp.createdAt).toISOString() : "") + String(99 - open.indexOf(ev)).padStart(2, "0"),
         follow: { listingId: opp.id, name: opp.teamName, href: `/guest-play/${opp.slug}#follow` },
@@ -81,6 +83,7 @@ export async function buildBoardItems(all: GuestOpportunity[], allPosts: GuestPo
       showcase: kind === "team" && /showcase/i.test(`${post.eventName || ""} ${post.title || ""}`),
       featured: !!post.isPinned,
       image: post.photos?.[0] || undefined,
+      tryout: wantTryouts,
       blurb: short(post.body),
       sortKey: (post.isPinned ? "1" : "0") + new Date(post.createdAt).toISOString(),
       createdAt: new Date(post.createdAt).toISOString(),

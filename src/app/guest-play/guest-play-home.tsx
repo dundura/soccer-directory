@@ -1,14 +1,35 @@
-// The guest-play board page, shared by soccer-near-me.com/guest-play and myguestplayers.com/ (Neil, 2026-12-17).
-// mgp: adds the intro + FAQ section and the structured data (myguestplayers.com only).
+// The guest-play home page, shared by soccer-near-me.com/guest-play (now redirected) and myguestplayers.com/.
+// Redesign (Neil 2026-12-19): photo hero with a team/player, state and age search that opens /browse,
+// then upcoming opportunities, featured players and three blog posts. Real listings only.
 import { getFilledThisMonth } from "@/lib/mgp-engagement";
-import { Suspense } from "react";
 import { getGuestOpportunities, getGuestPosts, getPlayerProfiles } from "@/lib/db";
 import { MgpPage } from "@/components/mgp/mgp-ui";
+import { MgpIcon } from "@/components/mgp/mgp-icon";
+import { MgpCards, MgpGuideCard, MgpSectionTop } from "@/components/mgp/mgp-cards";
 import { JsonLd } from "@/components/mgp/json-ld";
 import { buildBoardItems, homePicks } from "@/lib/board-items";
 import { mgpHomeJsonLd } from "@/lib/mgp-home-faq";
 import { getMgpArticle } from "@/lib/mgp-blog-posts";
-import { BoardView, CommunityBoard } from "./board";
+import { AGE_GROUPS } from "@/lib/guest-community";
+
+/** Three blog posts under the listings (Neil 2026-12-18). */
+const HOME_POSTS = ["best-soccer-training-apps-2027", "what-is-a-guest-player-youth-soccer", "how-to-find-a-guest-player-spot"];
+
+function Choice({ label, name, icon, options, empty }: { label: string; name: string; icon: string; options: [string, string][]; empty?: string }) {
+  return (
+    <label className="mg-choice">
+      <MgpIcon name={icon} size={22} />
+      <span>
+        <span className="mg-fieldname">{label}</span>
+        <select name={name} aria-label={label} defaultValue="">
+          {empty && <option value="">{empty}</option>}
+          {options.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
+        </select>
+      </span>
+      <MgpIcon name="chevron-down" size={16} />
+    </label>
+  );
+}
 
 export async function GuestPlayHome({ mgp = false }: { mgp?: boolean }) {
   const [all, allPosts, filledThisMonth, players] = await Promise.all([
@@ -17,69 +38,58 @@ export async function GuestPlayHome({ mgp = false }: { mgp?: boolean }) {
     getFilledThisMonth(),
     getPlayerProfiles().catch(() => []),
   ]);
-  const items = homePicks(await buildBoardItems(all, allPosts, players));
-  // On myguestplayers.com ?view= links 301 to /browse, so the buttons go there directly (Neil, 2026-12-17).
-  const teamsHref = mgp ? "/browse?tab=teams" : "?view=teams#listings";
-  const playersHref = mgp ? "/browse?tab=players" : "?view=players#listings";
-
-  return (
-    <MgpPage width="wide">
-      {mgp && <JsonLd data={mgpHomeJsonLd()} />}
-      <section className="text-center pt-2 pb-8 sm:pb-10">
-        <h1 className="text-4xl sm:text-[56px] font-extrabold tracking-tight text-primary leading-tight">
-          Find a team. Find a guest player.
-        </h1>
-        <p className="mt-3 text-lg sm:text-2xl text-primary">Guest player spots for youth tournaments, showcases and trips.</p>
-        <div className="mt-7 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-7">
-          <a href={teamsHref} className="sm:w-[324px] rounded-lg bg-accent px-6 py-4 text-xl font-bold text-white hover:bg-accent-hover transition-colors">Find a team</a>
-          <a href={playersHref} className="sm:w-[324px] rounded-lg border-2 border-primary px-6 py-[14px] text-xl font-bold text-primary hover:bg-primary hover:text-white transition-colors">Find guest players</a>
-        </div>
-        {filledThisMonth > 0 && (
-          <p className="mt-5 text-[17px] font-bold text-primary">
-            {filledThisMonth === 1 ? "1 guest spot filled this month" : `${filledThisMonth} guest spots filled this month`}
-          </p>
-        )}
-      </section>
-      {/* Fallback = the same board, server-rendered, so the listings are in the page HTML (Neil, 2026-12-17). */}
-      <Suspense fallback={<BoardView items={items} filters={false} />}>
-        <CommunityBoard items={items} filters={false} />
-      </Suspense>
-      {mgp && <MgpHomeBlog />}
-      {/* Alerts box removed from the home page (Neil 2026-12-18). */}
-    </MgpPage>
-  );
-}
-
-/** Three blog posts under the board on myguestplayers.com, replacing the intro + FAQ (Neil 2026-12-18). */
-const HOME_POSTS = ["best-soccer-training-apps-2027", "what-is-a-guest-player-youth-soccer", "how-to-find-a-guest-player-spot"];
-function MgpHomeBlog() {
+  const items = await buildBoardItems(all, allPosts, players);
+  const picks = homePicks(items);
+  const teams = picks.filter((i) => i.kind === "team");
+  const playersPicked = picks.filter((i) => i.kind === "player");
+  // Search choices come from the listings themselves, so every choice matches how Browse filters.
+  const states = [...new Set(items.map((i) => i.region).filter(Boolean))].sort();
+  const present = new Set(items.flatMap((i) => (i.ageGroups?.length ? i.ageGroups : [i.ageGroup])).filter(Boolean));
+  const ages = AGE_GROUPS.filter((a) => present.has(a));
   const posts = HOME_POSTS.map((slug) => getMgpArticle(slug)).filter((p): p is NonNullable<typeof p> => !!p);
-  if (!posts.length) return null;
+
   return (
-    <section aria-labelledby="home-blog" className="mt-2 border-t border-gray-200 pt-5">
-      <div className="flex items-baseline gap-4">
-        <h2 id="home-blog" className="text-[28px] sm:text-[32px] font-bold text-primary">From the blog</h2>
-        <a href="/blog" className="shrink-0 text-[15px] font-bold text-accent hover:underline">See all →</a>
+    <MgpPage bare>
+      {mgp && <JsonLd data={mgpHomeJsonLd()} />}
+      <section className="mg-hero">
+        <div className="mg-hero-visual">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/myguestplayers-assets/v2/hero.webp" fetchPriority="high" alt="" />
+        </div>
+        <div className="mg-wrap mg-hero-inner">
+          <h1>Find a team.<br />Find a guest player.</h1>
+          <p>Guest player spots for youth tournaments, showcases and trips.</p>
+          <form action="/browse" method="get" className="mg-hsearch" aria-label="Find guest play">
+            <Choice label="Looking for" name="tab" icon="users" options={[["teams", "A team"], ["players", "A player"]]} />
+            <Choice label="Location" name="state" icon="map-pin" options={states.map((s) => [s, s])} empty="All states" />
+            <Choice label="Age group" name="age" icon="shirt" options={ages.map((a) => [a, /^\d{4}$/.test(a) ? `Born ${a}` : a])} empty="All ages" />
+            <button className="mg-btn mg-primary" type="submit"><MgpIcon name="search" size={21} />Search</button>
+          </form>
+          {filledThisMonth > 0 && (
+            <p className="mg-hero-note">{filledThisMonth === 1 ? "1 guest spot filled this month" : `${filledThisMonth} guest spots filled this month`}</p>
+          )}
+        </div>
+      </section>
+      <div className="mg-wrap mg-home">
+        <section aria-labelledby="home-teams">
+          <MgpSectionTop id="home-teams" title="Upcoming opportunities" href="/browse?tab=teams" />
+          {teams.length ? <MgpCards items={teams} /> : <p className="mg-subline">No openings yet. <a href="/guest-play/posts/new" className="font-bold underline">Post a listing</a></p>}
+        </section>
+        <section aria-labelledby="home-players">
+          <MgpSectionTop id="home-players" title="Featured players" href="/browse?tab=players" />
+          {playersPicked.length ? <MgpCards items={playersPicked} /> : <p className="mg-subline">No player listings yet.</p>}
+        </section>
+        {mgp && posts.length > 0 && (
+          <section aria-labelledby="home-blog">
+            <MgpSectionTop id="home-blog" title="From the blog" href="/blog" cta="See all" />
+            <ul className="mg-cards">
+              {posts.map((c) => (
+                <MgpGuideCard key={c.slug} g={{ slug: c.slug, title: c.title, excerpt: c.excerpt, category: c.category, image: c.image, imageAlt: c.imageAlt, w: c.imageWidth, h: c.imageHeight, footer: c.readTime ? `${c.readTime} read` : undefined }} />
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
-      <div aria-hidden="true" className="mt-3 h-1 w-[60px] rounded bg-accent" />
-      <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {posts.map((c) => (
-          <li key={c.slug} className="flex">
-            <a href={`/blog/${c.slug}`} className="group flex w-full flex-col overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white transition-shadow hover:shadow-lg">
-              {c.image && (
-                <img src={c.image} alt={c.imageAlt || ""} width={c.imageWidth} height={c.imageHeight} loading="lazy" decoding="async"
-                  sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw" className="aspect-[16/9] w-full object-cover" />
-              )}
-              <span className="flex flex-1 flex-col p-4">
-                {c.category && <span className="text-[13px] font-bold uppercase tracking-wide text-accent">{c.category}</span>}
-                <span className="mt-1 block text-xl font-bold leading-snug text-primary group-hover:text-accent">{c.title}</span>
-                {c.excerpt && <span className="mt-2 block text-[15px] leading-relaxed text-gray-600 line-clamp-3">{c.excerpt}</span>}
-                <span className="mt-auto pt-3 block text-[14px] text-muted">{c.readTime} read</span>
-              </span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </section>
+    </MgpPage>
   );
 }

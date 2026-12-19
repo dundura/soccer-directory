@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getBlogPostBySlug, getBlogPosts } from "@/lib/db";
 import { MgpPage, MgpButton } from "@/components/mgp/mgp-ui";
+import { MgpGuideCard, MgpSectionTop } from "@/components/mgp/mgp-cards";
 import { MGP_BLOG_CATEGORY } from "@/lib/mgp-blog";
 import { getMgpArticle, getMgpArticles, articleDate, type MgpArticle } from "@/lib/mgp-blog-posts";
 import { MGP_ORIGIN, mgpMetadata } from "@/lib/mgp-metadata";
@@ -42,7 +43,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 function BottomCta({ coach }: { coach?: boolean }) {
   return (
-    <div className="mt-10 rounded-2xl bg-[#EAF1F8] p-6 text-center">
+    <div className="mt-10 rounded-2xl bg-[#e7eff8] p-6 text-center">
       <p className="text-xl font-bold text-primary">Find a team. Find a guest player.</p>
       <div className="mt-4 flex flex-wrap justify-center gap-3">
         {coach ? (
@@ -82,9 +83,9 @@ function ArticleView({ a }: { a: MgpArticle }) {
   return (
     <MgpPage>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <article>
-        <a href="/blog" className="text-[15px] font-bold text-accent hover:underline">‹ All articles</a>
-        <p className="mt-4 text-[13px] font-bold uppercase tracking-wide text-accent">{a.category}</p>
+      <a href="/blog" className="inline-flex items-center gap-2 text-[15px] font-bold text-primary hover:text-accent mb-5">‹ All articles</a>
+      <article className="mg-panel mg-dcard">
+        <p className="mg-topic">{a.category}</p>
         <h1 className="mt-1 text-3xl sm:text-[40px] font-extrabold leading-tight tracking-tight text-primary">{a.title}</h1>
         <p className="mt-2 text-[15px] text-muted">
           By <span className="font-semibold text-primary">{a.author}</span> · <time dateTime={a.date}>{articleDate(a.date)}</time> · {a.readTime} read
@@ -95,16 +96,11 @@ function ArticleView({ a }: { a: MgpArticle }) {
       </article>
       <BottomCta coach={a.category === "Coaching"} />
       {more.length > 0 && (
-        <nav aria-label="More articles" className="mt-10 border-t border-gray-200 pt-8">
-          <h2 className="text-2xl font-bold text-primary">More articles</h2>
-          <ul className="mt-4 grid gap-5 sm:grid-cols-3">
+        <nav aria-label="More articles" className="mt-12">
+          <MgpSectionTop title="More articles" href="/blog" cta="See all" />
+          <ul className="mg-cards">
             {more.map((m) => (
-              <li key={m.slug}>
-                <a href={`/blog/${m.slug}`} className="group block">
-                  <img src={m.image} alt={m.imageAlt} width={m.imageWidth} height={m.imageHeight} loading="lazy" decoding="async" sizes="(min-width: 640px) 300px, 100vw" className="aspect-[16/9] w-full rounded-xl object-cover" />
-                  <span className="mt-2 block text-[17px] font-bold leading-snug text-primary group-hover:text-accent">{m.title}</span>
-                </a>
-              </li>
+              <MgpGuideCard key={m.slug} g={{ slug: m.slug, title: m.title, category: m.category, image: m.image, imageAlt: m.imageAlt, w: m.imageWidth, h: m.imageHeight, footer: m.readTime ? `${m.readTime} read` : undefined }} />
             ))}
           </ul>
         </nav>
@@ -122,7 +118,8 @@ export default async function MgpBlogPostPage({ params }: Props) {
   const more = (await getBlogPosts().catch(() => [])).filter((p) => p.category === MGP_BLOG_CATEGORY && p.id !== post.id).slice(0, 3);
   return (
     <MgpPage>
-      <a href="/blog" className="text-[15px] font-bold text-accent hover:underline">‹ All articles</a>
+      <a href="/blog" className="inline-flex items-center gap-2 text-[15px] font-bold text-primary hover:text-accent mb-5">‹ All articles</a>
+      <div className="mg-panel mg-dcard">
       <h1 className="mt-3 text-3xl sm:text-[40px] font-extrabold leading-tight tracking-tight text-primary">{post.title}</h1>
       <p className="mt-2 text-[15px] text-muted">{[post.date, post.readTime && `${post.readTime} read`].filter(Boolean).join(" · ")}</p>
       {post.coverImage && <img src={post.coverImage} alt="" className="mt-6 w-full rounded-2xl object-cover" />}
@@ -130,6 +127,7 @@ export default async function MgpBlogPostPage({ params }: Props) {
         {post.content
           ? <div className="blog-article-body" dangerouslySetInnerHTML={{ __html: post.content }} />
           : <p className="text-lg text-primary">{post.excerpt}</p>}
+      </div>
       </div>
       <BottomCta />
       {more.length > 0 && (

@@ -13,6 +13,10 @@ export interface BoardItem {
   trip?: boolean;
   /** Showcase event: Showcase pill (Neil 2026-12-17). */
   showcase?: boolean;
+  /** The image is a team or club logo (shown whole on white, not cropped like a photo). */
+  logo?: boolean;
+  /** A tryout (Tryouts page card tag). */
+  tryout?: boolean;
   id: string;
   kind: "team" | "player";
   href: string;

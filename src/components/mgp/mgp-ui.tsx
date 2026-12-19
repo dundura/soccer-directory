@@ -3,8 +3,8 @@
 import type { ReactNode } from "react";
 import { HelpBubble } from "@/components/mgp/help-bubble";
 import { MgpSiteFooter } from "./mgp-footer";
-import { MgpAccountLink } from "./mgp-account-link";
-import { MgpMobileMenu } from "./mgp-mobile-menu";
+import { MgpHeader } from "./mgp-header";
+import "./mgp-site.css";
 import { MgpBoardLink } from "./mgp-host";
 import { VideoEmbed } from "@/components/profile-ui";
 import { isEmbeddableVideo } from "@/lib/video-embed";
@@ -27,62 +27,41 @@ export function MgpLogo({ className = "", variant = "ring" }: { className?: stri
   );
 }
 
-function MgpHeader() {
-  return (
-    <div className="relative border-b border-gray-200 bg-white">
-      <div className="max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-10">
-        <div className="flex items-center justify-between gap-4 h-16 sm:h-20">
-          <MgpBoardLink href="/guest-play" className="min-w-0 shrink">
-            <MgpLogo className="h-[34px] sm:h-[48px]" />
-          </MgpBoardLink>
-          <nav aria-label="Guest play" className="flex items-center gap-3 sm:gap-8 shrink-0">
-            <a href="/browse" className="hidden md:inline text-[15px] font-bold text-primary hover:text-accent">Search</a>
-            <a href="/tryouts" className="hidden md:inline text-[15px] font-bold text-primary hover:text-accent">Tryouts</a>
-            <a href="/blog" className="hidden md:inline text-[15px] font-bold text-primary hover:text-accent">Blog</a>
-            <span className="hidden md:inline"><MgpAccountLink /></span>
-            <a href={MGP_POST_HREF} className="inline-flex items-center rounded-lg bg-accent px-3.5 sm:px-9 py-2.5 sm:py-3 text-sm sm:text-base font-bold text-white hover:bg-accent-hover transition-colors whitespace-nowrap">
-              Post a listing
-            </a>
-            <MgpMobileMenu />
-          </nav>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 // "Powered by Anytime Soccer Training" footer removed (Neil 2026-12-18).
 
-/** Page frame: MyGuestPlayers bar, white content area, site footer with links and contact form. */
-export function MgpPage({ children, width = "narrow", hero }: { children: ReactNode; width?: "narrow" | "wide"; hero?: ReactNode }) {
+/** Page frame (redesign, Neil 2026-12-19): white header, light page, white footer with alerts and contact.
+ *  bare: the page draws its own full-width sections (home, browse, tryouts). hero: listing, post and
+ *  profile pages get a navy banner on top and one white card below. */
+export function MgpPage({ children, width = "narrow", hero, bare = false }: { children: ReactNode; width?: "narrow" | "wide"; hero?: ReactNode; bare?: boolean }) {
   return (
-    <div className={`${hero ? "bg-[#F5F7FA]" : "bg-white"} min-h-screen flex flex-col`}>
+    <div className="mgpx">
+      <a className="mg-skip" href="#mg-main">Skip to content</a>
       <MgpHeader />
-      {hero}
-      {hero ? (
-        // Listing, post and profile pages: grey page > navy card > one white outlined card.
-        <div className="flex-1 w-full max-w-[1000px] mx-auto px-4 sm:px-6 pt-4 pb-8 sm:pb-10">
-          <div className="mgp-body-card rounded-2xl border border-[#E2E8F0] bg-white p-4 sm:p-8">{children}</div>
-        </div>
-      ) : (
-        <div className={`flex-1 w-full mx-auto px-4 sm:px-6 ${width === "wide" ? "max-w-[1480px] lg:px-10" : "max-w-[1000px]"} py-6 sm:py-8`}>
-          {children}
-        </div>
-      )}
+      <div id="mg-main" className="mg-main" tabIndex={-1}>
+        {bare ? children : hero ? (
+          <>
+            {hero}
+            <div className="mg-wrap mg-dbody">
+              <div className="mgp-body-card mg-panel mg-dcard">{children}</div>
+            </div>
+          </>
+        ) : (
+          <div className={`mg-wrap mg-page ${width === "narrow" ? "max-w-[1000px]" : ""}`}>{children}</div>
+        )}
+      </div>
       <MgpSiteFooter />
       <HelpBubble />
     </div>
   );
 }
 
-/** Navy card at the top of listing, post and profile pages (back link, title, meta line,
- *  main action). Same width as the content column below, rounded, white page on both sides.
- *  Text on it: white title, white/80 secondary text. */
+/** Navy banner at the top of listing, post and profile pages (back link, title, meta line, main
+ *  action), full width with the photo fading in on the right. Text on it stays white. */
 export function MgpHero({ children }: { children: ReactNode }) {
   return (
-    <div className="w-full max-w-[1000px] mx-auto px-4 sm:px-6 pt-4 sm:pt-6">
-      <section className="mgp-hero rounded-2xl bg-primary text-white px-5 sm:px-8 pt-6 pb-8 sm:pt-8 sm:pb-11">{children}</section>
-    </div>
+    <section className="mgp-hero mg-dhero">
+      <div className="mg-wrap mg-dhero-inner">{children}</div>
+    </section>
   );
 }
 

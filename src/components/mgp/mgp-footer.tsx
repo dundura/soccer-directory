@@ -1,13 +1,13 @@
 "use client";
-// MyGuestPlayers footer (Neil 2026-12-18): site guide links + a short contact form that emails Neil.
+// MyGuestPlayers footer (Neil 2026-12-18; redesign look 2026-12-19): alerts, site guide links and a short contact form that emails Neil.
 import { Suspense, useEffect, useRef, useState } from "react";
 import { AlertSignup } from "./alert-signup";
+import { MgpBrand } from "./mgp-header";
 
-const MGP_ASSETS = "/myguestplayers-assets";
 
 const COLUMNS: { heading: string; links: { label: string; href: string }[] }[] = [
   {
-    heading: "Find",
+    heading: "Explore",
     links: [
       { label: "Find a team", href: "/browse?tab=teams" },
       { label: "Find guest players", href: "/browse?tab=players" },
@@ -18,7 +18,7 @@ const COLUMNS: { heading: string; links: { label: string; href: string }[] }[] =
     ],
   },
   {
-    heading: "Post",
+    heading: "My account",
     links: [
       { label: "Post a listing", href: "/guest-play/posts/new" },
       { label: "Post a Quick Post", href: "/quick-posts/new" },
@@ -26,7 +26,7 @@ const COLUMNS: { heading: string; links: { label: string; href: string }[] }[] =
     ],
   },
   {
-    heading: "Learn",
+    heading: "Resources",
     links: [
       { label: "Blog", href: "/blog" },
       { label: "What is a guest player?", href: "/blog/what-is-a-guest-player-youth-soccer" },
@@ -58,21 +58,18 @@ function ContactForm() {
     setSent(true); setMessage("");
   }
 
-  if (sent) return <p className="rounded-lg bg-white/10 p-4 text-[15px] text-white">Thanks! We got your message and usually reply within 24 hours.</p>;
+  if (sent) return <p className="mg-cform-ok">Thanks! We got your message and usually reply within 24 hours.</p>;
 
-  const field = "w-full rounded-lg border border-white/20 bg-white px-3 py-2 text-[15px] text-primary placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-accent";
   return (
-    <form onSubmit={send} className="space-y-2.5">
-      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-        <input aria-label="Your name" placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} className={field} />
-        <input aria-label="Your email" type="email" required placeholder="Your email" value={email} onChange={(e) => setEmail(e.target.value)} className={field} />
+    <form onSubmit={send} className="mg-cform">
+      <div className="mg-two">
+        <input aria-label="Your name" placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} />
+        <input aria-label="Your email" type="email" required placeholder="Your email" value={email} onChange={(e) => setEmail(e.target.value)} />
       </div>
-      <textarea aria-label="Message" required rows={3} placeholder="How can we help?" value={message} onChange={(e) => setMessage(e.target.value)} className={field} />
+      <textarea aria-label="Message" required rows={3} placeholder="How can we help?" value={message} onChange={(e) => setMessage(e.target.value)} />
       <input type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" value={website} onChange={(e) => setWebsite(e.target.value)} className="hidden" />
-      {error && <p className="text-[14px] text-[#FFB4B8]">{error}</p>}
-      <button type="submit" disabled={busy} className="rounded-lg bg-accent px-6 py-2.5 text-[15px] font-bold text-white hover:bg-accent-hover disabled:opacity-60">
-        {busy ? "Sending..." : "Send message"}
-      </button>
+      {error && <p className="mg-cform-err">{error}</p>}
+      <button type="submit" disabled={busy} className="mg-btn mg-navy">{busy ? "Sending..." : "Send message"}</button>
     </form>
   );
 }
@@ -86,35 +83,31 @@ export function MgpSiteFooter() {
     setPageHasAlerts([...document.querySelectorAll("#alerts")].some((el) => !own?.contains(el)));
   }, []);
   return (
-    <footer className="mt-10 bg-[#0F3154] text-white">
+    <footer className="mg-foot">
       {/* Listing alerts live in the footer (Neil 2026-12-18); confirm/unsubscribe links land on #alerts. */}
-      <div ref={alertsRef} className={`mx-auto max-w-[1480px] px-4 pt-8 sm:px-6 lg:px-10 ${pageHasAlerts ? "hidden" : ""}`}>
-        <div className="rounded-xl ring-1 ring-white/20">
-          <Suspense fallback={null}><AlertSignup /></Suspense>
-        </div>
+      <div ref={alertsRef} className={`mg-wrap mg-alerts ${pageHasAlerts ? "hidden" : ""}`}>
+        <Suspense fallback={null}><AlertSignup /></Suspense>
       </div>
-      <div className="mx-auto grid max-w-[1480px] gap-10 px-4 py-10 sm:px-6 lg:grid-cols-[1fr_1fr_1fr_1.6fr] lg:px-10">
+      <div className="mg-wrap mg-fmain">
+        <div>
+          <MgpBrand />
+          <p>Guest play for youth soccer families and coaches.</p>
+        </div>
         {COLUMNS.map((c) => (
           <nav key={c.heading} aria-label={c.heading}>
-            <h2 className="text-[13px] font-extrabold uppercase tracking-wider text-white/60">{c.heading}</h2>
-            <ul className="mt-3 space-y-2">
-              {c.links.map((l) => (
-                <li key={l.href}><a href={l.href} className="text-[15px] text-white hover:text-[#FFB4B8] hover:underline">{l.label}</a></li>
-              ))}
-            </ul>
+            <h2>{c.heading}</h2>
+            {c.links.map((l) => <a key={l.href} href={l.href}>{l.label}</a>)}
           </nav>
         ))}
-        <div id="contact">
-          <h2 className="text-[13px] font-extrabold uppercase tracking-wider text-white/60">Contact us</h2>
-          <p className="mt-3 mb-3 text-[15px] text-white/85">Questions about a listing or the site? Send us a note.</p>
+        <div id="contact" className="mg-fcontact">
+          <h2>Contact us</h2>
+          <p style={{ fontSize: 14, color: "var(--muted)", margin: "0 0 12px" }}>Questions about a listing or the site? Send us a note.</p>
           <ContactForm />
         </div>
       </div>
-      <div className="border-t border-white/10">
-        <div className="mx-auto flex max-w-[1480px] flex-col items-center justify-between gap-2 px-4 py-4 text-[13px] text-white/60 sm:flex-row sm:px-6 lg:px-10">
-          <img src={`${MGP_ASSETS}/brand/wordmark-exact.png`} alt="MyGuestPlayers" width={1635} height={245} className="h-5 w-auto brightness-0 invert opacity-80" />
-          <span>© {new Date().getFullYear()} MyGuestPlayers</span>
-        </div>
+      <div className="mg-wrap mg-fbase">
+        <span>© {new Date().getFullYear()} MyGuestPlayers</span>
+        <span><a href="/blog">Blog</a> · <a href="/browse?tab=all">All listings</a></span>
       </div>
     </footer>
   );
