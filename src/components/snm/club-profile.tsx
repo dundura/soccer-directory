@@ -218,7 +218,7 @@ function EventRow({ event: e, listingType, slug, recipient }: { event: ProfileEv
   );
 }
 
-/** Soccer Near Me resources: featured articles from the blog feed, related links, free plan. */
+/** Soccer Near Me resources: featured articles from the blog feed. */
 export async function ProfileResources() {
   // The design's three family articles; the newest posts fill in if any is unpublished.
   // "7 best training apps" is always first (Neil 2026-12-19), then two family articles.
@@ -253,14 +253,6 @@ export async function ProfileResources() {
             </div>
           </>
         )}
-        <div className="sp-explore">
-          <div>
-            <h2>Related resources</h2>
-            <nav aria-label="Related resources">
-              <a href="/clubs">Clubs</a><a href="/teams">Teams</a><a href="/tryouts">Tryouts</a><a href="/trainers">Trainers</a><a href="/camps">Camps</a>
-            </nav>
-          </div>
-        </div>
       </div>
     </aside>
   );
