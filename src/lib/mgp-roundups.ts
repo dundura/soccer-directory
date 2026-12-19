@@ -1,7 +1,13 @@
 // Guest player roundups: a dated index of listings added from the Facebook group, for Neil to
 // share back in the group (Neil 2026-12-19). Add a new entry for each roundup; the page reads the
 // listings live, so titles, dates and Filled/Ended status stay current.
-export interface MgpRoundup { id: string; title: string; intro: string; slugs: string[] }
+export interface MgpRoundup {
+  id: string; title: string; intro: string; slugs: string[];
+  /** Optional heading per listing (e.g. the country for trips); otherwise listings group by state. */
+  groupBy?: Record<string, string>;
+  /** Hero label; defaults to "Guest player roundup". */
+  eyebrow?: string;
+}
 
 export const MGP_ROUNDUPS: MgpRoundup[] = [
   {
@@ -33,6 +39,24 @@ export const MGP_ROUNDUPS: MgpRoundup[] = [
       "u15-u16-striker-or-winger-for-u16-girls-dimitri-cup-lakewood-ranch-ko18",
       "u8-u9-future-stars-goalkeeper-for-miami-tournament-fyk2",
     ],
+  },
+  {
+    id: "international-trips",
+    eyebrow: "International trips",
+    title: "International guest player trips",
+    intro: "Clubs with spots open for guest players on trips abroad: Spain, Sweden and England. Tap a trip for the details and to contact the club.",
+    slugs: [
+      "psi-soccer-academy-2013-2014-girls-for-swit-cup-2027-spain-r83w",
+      "psi-soccer-academy-2008-2016-players-for-mic-football-2027-spain-pspq",
+      "next-level-usa-u13-player-for-england-trip-february-9v7g",
+      "nj14-international-2013-2014-girls-for-gothia-cup-2027-sweden-4ulo",
+    ],
+    groupBy: {
+      "psi-soccer-academy-2013-2014-girls-for-swit-cup-2027-spain-r83w": "Spain",
+      "psi-soccer-academy-2008-2016-players-for-mic-football-2027-spain-pspq": "Spain",
+      "next-level-usa-u13-player-for-england-trip-february-9v7g": "England",
+      "nj14-international-2013-2014-girls-for-gothia-cup-2027-sweden-4ulo": "Sweden",
+    },
   },
 ];
 

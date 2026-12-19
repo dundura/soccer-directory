@@ -43,7 +43,7 @@ export default async function RoundupPage({ params }: Props) {
   // Group by state, A to Z, with international trips last.
   const groups = new Map<string, GuestPost[]>();
   for (const p of posts) {
-    const k = stateOf(p);
+    const k = r.groupBy?.[p.slug] || stateOf(p);
     groups.set(k, [...(groups.get(k) || []), p]);
   }
   const order = [...groups.keys()].sort((a, b) => (a === "International trips" ? 1 : b === "International trips" ? -1 : a.localeCompare(b)));
@@ -52,22 +52,22 @@ export default async function RoundupPage({ params }: Props) {
   return (
     <MgpPage hero={
       <MgpHero>
-        <MgpEyebrow tone="light">Guest player roundup</MgpEyebrow>
+        <MgpEyebrow tone="light">{r.eyebrow || "Guest player roundup"}</MgpEyebrow>
         <h1 className="text-3xl sm:text-[40px] font-bold leading-tight text-white">{r.title}</h1>
         <p className="mt-3 text-[17px] text-white/85 max-w-[680px]">{r.intro}</p>
         <div className="mt-5 flex flex-wrap items-center gap-4">
-          <span className="text-[15px] font-semibold text-white/90">{posts.length} teams · {open} still open</span>
+          <span className="text-[15px] font-semibold text-white/90">{posts.length} {r.groupBy ? "trips" : "teams"} · {open} still open</span>
           <ShareButton path={`/guest-play/roundup/${id}`} />
         </div>
       </MgpHero>
     }>
-      <nav aria-label="Jump to a state" className="flex flex-wrap gap-2 mb-8">
+      {order.length > 1 && <nav aria-label="Jump to a section" className="flex flex-wrap gap-2 mb-8">
         {order.map((k) => (
           <a key={k} href={`#${k.toLowerCase().replace(/[^a-z]+/g, "-")}`} className="rounded-full border border-[#D5DFEA] px-3 py-1.5 text-sm font-semibold text-primary hover:border-accent hover:text-accent">
             {k} ({groups.get(k)!.length})
           </a>
         ))}
-      </nav>
+      </nav>}
       {order.map((k) => (
         <section key={k} id={k.toLowerCase().replace(/[^a-z]+/g, "-")} className="mb-9 scroll-mt-24">
           <h2 className="text-xl sm:text-2xl font-bold text-primary mb-3">{k}</h2>
