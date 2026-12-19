@@ -32,7 +32,7 @@ export type TabDef = { key: string; label: string; match: (item: DirItem) => boo
 const PER_PAGE = 12;
 
 export function DirectoryView({
-  title, intro, items, filters, noun, nounPlural, featuredTitle, tabs, searchPlaceholder, aboveResults, belowResults,
+  title, intro, items, filters, noun, nounPlural, featuredTitle, tabs, searchPlaceholder, aboveResults, belowResults, rowExtra,
 }: {
   title: string;
   intro?: string;
@@ -45,6 +45,8 @@ export function DirectoryView({
   searchPlaceholder?: string;
   aboveResults?: ReactNode;
   belowResults?: ReactNode;
+  /** Extra controls under a result row (e.g. the admin-only "Move to past" button on tryouts). */
+  rowExtra?: (item: DirItem) => ReactNode;
 }) {
   const params = useSearchParams();
   const [search, setSearch] = useState(params.get("search") || params.get("q") || "");
@@ -202,7 +204,7 @@ export function DirectoryView({
         ) : view === "grid" ? (
           <div className="sn-cards">{visible.map((l) => <GridCard key={l.id} l={l} />)}</div>
         ) : (
-          <div className="sn-results">{visible.map((l) => <RowCard key={l.id} l={l} />)}</div>
+          <div className="sn-results">{visible.map((l) => <RowCard key={l.id} l={l} extra={rowExtra?.(l)} />)}</div>
         )}
 
         {pages > 1 && (

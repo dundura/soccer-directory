@@ -229,9 +229,9 @@
   .sn-profiletools > a:hover, .sn-profiletools > button:hover { background: var(--sn-ice); }
   .sn-identity { display: grid; grid-template-columns: minmax(0, 46%) minmax(0, 1fr); gap: clamp(26px, 4.4vw, 62px); align-items: center; border-bottom: 1px solid var(--sn-line); padding: 10px 0 42px; }
   .sn-profileart { position: relative; width: 100%; aspect-ratio: 1.28; border-radius: 16px; overflow: hidden; background: var(--sn-ice); }
-  .sn-profileart > img, .sn-profileart > div > img { width: 100%; height: 100%; object-fit: cover; }
-  .sn-profileart.sn-contain > img, .sn-profileart.sn-contain > div > img { object-fit: contain; }
-  .sn-crest { position: absolute; left: 16px; bottom: 16px; width: 72px; height: 72px; border-radius: 14px; background: #fff; padding: 6px; box-shadow: 0 4px 14px #0f315426; object-fit: contain; }
+  .sn-profileart > img:not(.sn-crest) { width: 100%; height: 100%; object-fit: cover; }
+  .sn-profileart.sn-contain > img:not(.sn-crest) { object-fit: contain; }
+  .sn-profileart > .sn-crest { position: absolute; left: 16px; bottom: 16px; width: 72px; height: 72px; border-radius: 14px; background: #fff; padding: 6px; box-shadow: 0 4px 14px #0f315426; object-fit: contain; }
   .sn-intro { min-width: 0; overflow-wrap: anywhere; }
   .sn-intro h1 { font: 800 clamp(2rem, 3.45vw, 3.1rem)/1.07 var(--sn-head); letter-spacing: -.045em; margin-top: 11px; }
   .sn-intro .sn-tagline { color: #b82231; font-weight: 700; margin-top: 8px; }
@@ -320,7 +320,7 @@
     .sn-filters.sn-open { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .sn-filters .sn-choose { max-width: none; }
     .sn-profilebelow { grid-template-columns: 1fr; }
-    .sn-profileside { position: static; order: -1; }
+    .sn-profileside { position: static; }
   }
   @media (max-width: 740px) {
     .snm-site { --sn-space: 5vw; --sn-radius: 12px; }

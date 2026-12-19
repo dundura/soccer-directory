@@ -1,6 +1,8 @@
 // Redesign listing cards (grid card and list row). Server-safe; only the save button is a client island.
+import type { ReactNode } from "react";
 import { Icon } from "./icon";
 import { SaveButton } from "./saved";
+import { SafeImg } from "./safe-img";
 
 export type CardListing = {
   href: string;
@@ -37,8 +39,8 @@ export function placeOf(city?: string | null, state?: string | null) {
 function Visual({ l }: { l: CardListing }) {
   const photo = realImage(l.image);
   const logo = realImage(l.logo);
-  if (photo) return <div className="sn-visual"><img src={photo} alt="" loading="lazy" /></div>;
-  if (logo) return <div className="sn-visual sn-logo"><img src={logo} alt="" loading="lazy" /></div>;
+  if (photo) return <div className="sn-visual"><SafeImg src={photo} /></div>;
+  if (logo) return <div className="sn-visual sn-logo"><SafeImg src={logo} /></div>;
   return (
     <div className="sn-visual sn-empty">
       <span className="sn-monogram"><Icon name={l.icon || "shield"} size={34} strokeWidth={1.5} /><span>{l.kind}</span></span>
@@ -77,7 +79,7 @@ export function GridCard({ l }: { l: CardListing }) {
   );
 }
 
-export function RowCard({ l }: { l: CardListing }) {
+export function RowCard({ l, extra }: { l: CardListing; extra?: ReactNode }) {
   return (
     <article className="sn-rowcard">
       <a href={l.href}>
@@ -90,6 +92,7 @@ export function RowCard({ l }: { l: CardListing }) {
           {l.snippet && <p className="sn-snippet">{l.snippet}</p>}
         </div>
       </a>
+      {extra && <div className="pb-4 -mt-2">{extra}</div>}
       <SaveButton item={saveItem(l)} />
     </article>
   );
