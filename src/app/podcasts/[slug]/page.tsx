@@ -1,4 +1,5 @@
 import { getPodcastBySlug, getPodcastSlugs, getListingOwner, getUserById } from "@/lib/db";
+import { ReadMore } from "@/components/read-more";
 import { fetchRssEpisodes } from "@/lib/rss";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -89,7 +90,9 @@ export default async function PodcastPage({ params }: Props) {
       <div>
         <p className="pod-label">Meet the host</p>
         <InlineEditField ownerId={ownerId} listingType="podcast" listingId={podcast.id} field="hostHeading" value={podcast.hostHeading || podcast.hostName || "Meet the Host"} tag="h2" />
-        <InlineEditField ownerId={ownerId} listingType="podcast" listingId={podcast.id} field="hostBio" value={podcast.hostBio || ""} tag="p" className="whitespace-pre-line break-words" multiline />
+        <ReadMore lines={6}>
+          <InlineEditField ownerId={ownerId} listingType="podcast" listingId={podcast.id} field="hostBio" value={podcast.hostBio || ""} tag="p" className="whitespace-pre-line break-words" multiline />
+        </ReadMore>
         <a className="join" href="#be-a-guest">Be a guest</a>
         <a className="pod-topic" href="#be-a-guest">Contact the host</a>
       </div>
