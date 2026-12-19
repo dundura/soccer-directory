@@ -105,7 +105,8 @@ export function ClubTeamProfile({
 
         <div className="sn-wrap sp-details">
           {events.length > 0 && (
-            <section className="sp-events" id="events" aria-label="Upcoming events">
+            <section className="sp-events" id="events" aria-labelledby="sp-events-h">
+              <h2 id="sp-events-h" className="sp-eventshead">Upcoming events</h2>
               {first.map((e) => <EventRow key={e.key} event={e} listingType={listingType} slug={slug} recipient={nameText} />)}
               {rest.length > 0 && (
                 <MoreEvents count={rest.length}>
@@ -170,7 +171,7 @@ function EventRow({ event: e, listingType, slug, recipient }: { event: ProfileEv
   return (
     <article className={`sp-event ${hasRight ? "sp-split" : ""}`}>
       <div className="sp-eventleft">
-        <h2>{e.href ? <a href={e.href}>{e.title}</a> : e.title}</h2>
+        <h3 className="sp-eventtitle">{e.href ? <a href={e.href}>{e.title}</a> : e.title}</h3>
         {e.kind && <span className="sp-eventtype">{e.kind}</span>}
         <dl className="sp-eventfacts">
           {facts.filter((f) => f[2]).map(([icon, label, value, url]) => (

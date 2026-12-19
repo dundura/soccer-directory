@@ -218,3 +218,8 @@ a.sp-aboutvideo { display: inline-flex; }
 /* Breadcrumb + Save/Share bar at the top of the profile, above the hero */
 .sp-bar.sp-bartop { padding-block: 12px; }
 @media (max-width: 740px) { .sp-bar.sp-bartop { padding-block: 10px; } }
+
+/* "Upcoming events" heading above the event cards; each event title is an h3 under it (Neil 2026-12-19) */
+.sp-eventshead { padding-top: 26px; }
+.sp-eventleft .sp-eventtitle { font: 800 clamp(1.2rem, 1.8vw, 1.45rem)/1.2 var(--sn-head); letter-spacing: -.03em; color: var(--sn-navy, #0f3154); }
+.sp-eventleft .sp-eventtitle a:hover { text-decoration: underline; text-underline-offset: 5px; }
