@@ -44,6 +44,15 @@ function monthChoices(): [string, string][] {
     return [d.toISOString().slice(0, 7), d.toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" })] as [string, string];
   });
 }
+/** "2027-01" from the listing's dates, or "9999" when it has none. */
+function monthKey(i: BoardItem): string {
+  return (i.startDate || i.endDate || "").slice(0, 7) || "9999";
+}
+function monthLabel(key: string): string {
+  if (key === "9999") return "Dates to be announced";
+  const [y, m] = key.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+}
 function monthBounds(ym: string): [string, string] {
   const [y, m] = ym.split("-").map(Number);
   const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
@@ -134,13 +143,17 @@ function BrowseBoardView({ items, states, ages, params, set, limit }: { items: B
     .filter((i) => inDates(i, from, to))
     .filter((i) => !q || q.toLowerCase().split(/\s+/).every((w) => `${i.title} ${i.meta} ${i.location} ${i.blurb || ""}`.toLowerCase().includes(w)));
   // Sort: Recent posts (All tab default), Soonest date, Name A–Z. Teams keep the board order by default.
-  const sort = sortParam || (tab === "all" ? "recent" : "featured");
+  // Opportunities and trips: soonest date first with month dividers (Neil 2026-12-19). Players: featured.
+  const sort = sortParam || (tab === "all" ? "recent" : tab === "players" ? "featured" : "date");
   if (sort === "recent") shown.sort((a, b) => ((a.createdAt || "") < (b.createdAt || "") ? 1 : -1));
   else if (sort === "date") shown.sort((a, b) => (a.startDate || a.endDate || "9999").localeCompare(b.startDate || b.endDate || "9999"));
   else if (sort === "az") shown.sort((a, b) => a.title.localeCompare(b.title));
   const isHome = (i: BoardItem) => !!homeState && (i.region.toLowerCase() === homeState.toLowerCase() || i.location.toLowerCase().includes(homeState.toLowerCase()));
-  const homeFirst = !state && tab !== "trips" && !!homeState && shown.some(isHome);
+  const byMonth = sort === "date";
+  const homeFirst = !byMonth && !state && tab !== "trips" && !!homeState && shown.some(isHome);
   if (homeFirst) shown.sort((a, b) => Number(isHome(b)) - Number(isHome(a)));
+  // By month: the visitor's state first inside each month.
+  if (byMonth && !state && homeState) shown.sort((a, b) => monthKey(a).localeCompare(monthKey(b)) || Number(isHome(b)) - Number(isHome(a)));
   const filtering = !!(state || age || gender || position || from || to || q);
   const activeFilters = [gender, position].filter(Boolean).length;
   const reset = () => set({ state: "", age: "", gender: "", position: "", from: "", to: "", q: "" });
@@ -212,6 +225,7 @@ function BrowseBoardView({ items, states, ages, params, set, limit }: { items: B
               <Fragment key={i.id}>
                 {homeFirst && n === 0 && homeCount > 0 && <li className="mg-rowhead">In {homeState}</li>}
                 {homeFirst && n === homeCount && <li className="mg-rowhead">Other states and online</li>}
+                {byMonth && (n === 0 || monthKey(list[n - 1]) !== monthKey(i)) && <li className="mg-rowhead mg-monthhead">{monthLabel(monthKey(i))}</li>}
                 <MgpListRow item={i} showPlayerTag={tab === "all"} eager={n < 4} />
               </Fragment>
             ))}

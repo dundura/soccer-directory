@@ -286,3 +286,4 @@
 .mg-triplink:hover{background:#f5f9fd}
 @media (max-width:1020px){.mg-filtertop{flex-wrap:wrap}.mg-filtertop .mg-morefilters{flex-basis:100%}}
 @media (max-width:700px){.mg-prime,.mg-prime.mg-prime2{grid-template-columns:minmax(0,1fr);gap:8px}.mg-filtertop .mg-morefilters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mg-rowhead.mg-monthhead{font-size:15px;text-transform:none;letter-spacing:-.01em;color:#0f3154;background:#eaf1f8;padding:11px 16px}
