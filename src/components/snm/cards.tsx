@@ -15,7 +15,11 @@ export type CardListing = {
   logo?: string | null;   // crest/logo (shown contained)
   featured?: boolean;
   icon?: string;          // monogram icon when there is no image
+  artFallback?: boolean;  // club/team owner opted in to Soccer Near Me artwork when the cover is missing
 };
+
+/** Decorative Soccer Near Me artwork (opt-in clubs and teams only). Never an owner upload or structured data. */
+export const DIRECTORY_ART = { banner: "/defaults/banner.webp", profile: "/defaults/profile.webp", logo: "/defaults/logo.webp" } as const;
 
 const DEFAULT_IMAGE_HINTS = ["idf.webp", "news_soccer08", "ast_logo_shield_only_blue"];
 
@@ -40,6 +44,7 @@ function Visual({ l }: { l: CardListing }) {
   const photo = realImage(l.image);
   const logo = realImage(l.logo);
   if (photo) return <div className="sn-visual"><SafeImg src={photo} /></div>;
+  if (l.artFallback) return <div className="sn-visual sn-art"><SafeImg src={DIRECTORY_ART.profile} /></div>;
   if (logo) return <div className="sn-visual sn-logo"><SafeImg src={logo} /></div>;
   return (
     <div className="sn-visual sn-empty">

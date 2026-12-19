@@ -4,7 +4,7 @@ import {
   ChartColumnBig, GraduationCap, Camera, BriefcaseBusiness, Newspaper, BookOpen, Mic, SquarePlay, UsersRound,
   Music2, Smartphone, Library, Gift, ShoppingBag, Store, ChartNoAxesColumn, Star, MessageCircle, Heart, Bookmark,
   Search, Menu, X, ChevronDown, ArrowRight, MapPin, LayoutGrid, ArrowUpRight, SlidersHorizontal, List, Grid2x2,
-  Share2, Mail, Globe, Phone, Brain, Award, Play, Clock, Compass, type LucideIcon,
+  Share2, Mail, Globe, Phone, Brain, Award, Play, Clock, Compass, Tags, UserRound, CalendarDays, Pencil, Plus, type LucideIcon,
 } from "lucide-react";
 
 const ICONS: Record<string, LucideIcon> = {
@@ -18,6 +18,7 @@ const ICONS: Record<string, LucideIcon> = {
   "chevron-down": ChevronDown, "arrow-right": ArrowRight, "map-pin": MapPin, "layout-grid": LayoutGrid,
   "arrow-up-right": ArrowUpRight, sliders: SlidersHorizontal, list: List, grid: Grid2x2, share: Share2, mail: Mail,
   globe: Globe, phone: Phone, brain: Brain, award: Award, play: Play, clock: Clock, compass: Compass,
+  tags: Tags, "user-round": UserRound, "calendar-days": CalendarDays, pencil: Pencil, plus: Plus,
 };
 
 export function Icon({ name, size = 20, className, strokeWidth = 1.85 }: { name: string; size?: number; className?: string; strokeWidth?: number }) {

@@ -23,7 +23,9 @@ interface InvitationRecord {
 
 const inputClass = "w-full px-4 py-3 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent";
 
-export function ReviewSection(props: { listingType: string; listingId: string }) {
+// onlyWithReviews (club and team profiles): hide the block for visitors until a review exists.
+// Owners still see it (to invite reviews) and invited reviewers (?reviewToken=) still get the form.
+export function ReviewSection(props: { listingType: string; listingId: string; onlyWithReviews?: boolean }) {
   return (
     <Suspense fallback={null}>
       <ReviewSectionInner {...props} />
@@ -31,7 +33,7 @@ export function ReviewSection(props: { listingType: string; listingId: string })
   );
 }
 
-function ReviewSectionInner({ listingType, listingId }: { listingType: string; listingId: string }) {
+function ReviewSectionInner({ listingType, listingId, onlyWithReviews }: { listingType: string; listingId: string; onlyWithReviews?: boolean }) {
   const { data: session } = useSession();
   const searchParams = useSearchParams();
   const reviewToken = searchParams.get("reviewToken");
@@ -162,6 +164,7 @@ function ReviewSectionInner({ listingType, listingId }: { listingType: string; l
   }
 
   if (!loaded) return null;
+  if (onlyWithReviews && reviews.length === 0 && !reviewToken && !isOwner) return null;
 
   return (
     <div className="bg-white rounded-2xl p-6 shadow-sm">

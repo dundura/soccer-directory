@@ -249,7 +249,7 @@ export function searchText(...parts: (string | null | undefined)[]) {
 
 /** Build a directory item from a listing record (real fields only). */
 export function dirItem(
-  r: { id: string; slug: string; name?: string; city?: string; state?: string; description?: string | null; featured?: boolean; logo?: string; teamPhoto?: string; imageUrl?: string },
+  r: { id: string; slug: string; name?: string; city?: string; state?: string; description?: string | null; featured?: boolean; logo?: string; teamPhoto?: string; imageUrl?: string; useDirectoryArt?: boolean },
   o: { path: string; kind: string; icon: string; facts: (string | null | undefined)[]; values: Record<string, string | null | undefined>; extraText?: (string | null | undefined)[]; name?: string },
 ): DirItem {
   const name = o.name || r.name || "";
@@ -265,6 +265,7 @@ export function dirItem(
     logo: r.logo,
     featured: !!r.featured,
     icon: o.icon,
+    artFallback: r.useDirectoryArt === true,
     text: searchText(name, r.city, r.state, ...(o.extraText || [])),
     values: o.values,
   };

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
-import { getUserByEmail, getAllUsers, getAllListings, updateUserRole, updateListingStatus, updateListingFeatured, deleteUserAccount, getListingDataAdmin, updateListingAdmin, getSetting, updateSetting, getListingOwnerEmailById, getListingOwnerById, getAllClubReviewComments, adminDeleteClubReviewComment, hasListingEmail, recordListingEmail, getListingEmailSteps } from "@/lib/db";
+import { getUserByEmail, getAllUsers, getAllListings, updateUserRole, updateListingStatus, updateListingFeatured, deleteUserAccount, getListingDataAdmin, updateListingAdmin, saveDirectoryArtChoice, getSetting, updateSetting, getListingOwnerEmailById, getListingOwnerById, getAllClubReviewComments, adminDeleteClubReviewComment, hasListingEmail, recordListingEmail, getListingEmailSteps } from "@/lib/db";
 import { notifyListingFeatured, notifyListingWelcome } from "@/lib/notifications";
 
 async function requireAdmin() {
@@ -96,6 +96,9 @@ export async function PUT(req: Request) {
       case "updateListing": {
         const updated = await updateListingAdmin(data.type, data.id, data.data);
         if (!updated) return NextResponse.json({ error: "Listing not found" }, { status: 404 });
+        if ((data.type === "club" || data.type === "team") && (data.data?.useDirectoryArt === "true" || data.data?.useDirectoryArt === "false")) {
+          await saveDirectoryArtChoice(data.type, { id: data.id }, data.data.useDirectoryArt === "true");
+        }
         break;
       }
       case "deleteUser":

@@ -173,6 +173,7 @@ const FIELDS: Record<ListingType, FieldDef[]> = {
     { name: "youtube", label: "YouTube URL" },
     { name: "_profile", label: "Images & Media", type: "heading" },
     { name: "_imgwarning", label: "Do not use Facebook or Imgur image links — they will expire.", type: "warning" },
+    { name: "useDirectoryArt", label: "Use Soccer Near Me artwork for missing photos or logos", type: "checkbox" },
     { name: "previewImage", label: "Preview Image (sidebar & sharing)", type: "image" },
     { name: "teamPhoto", label: "Sidebar Image", type: "image" },
     { name: "logo", label: "Logo URL" },
@@ -237,6 +238,7 @@ const FIELDS: Record<ListingType, FieldDef[]> = {
     { name: "youtube", label: "YouTube URL" },
     { name: "_profile", label: "Images & Media", type: "heading" },
     { name: "_imgwarning", label: "Do not use Facebook or Imgur image links — they will expire.", type: "warning" },
+    { name: "useDirectoryArt", label: "Use Soccer Near Me artwork for missing photos or logos", type: "checkbox" },
     { name: "previewImage", label: "Preview Image (sidebar & sharing)", type: "image" },
     { name: "teamPhoto", label: "Sidebar Image", type: "image" },
     { name: "logo", label: "Logo URL" },
@@ -1637,6 +1639,19 @@ export function ListingForm({ onSuccess, onCancel, mode = "create", defaultType,
             </button>
             <div className={`px-5 pb-5 space-y-4 border-t border-border ${isOpen ? "" : "hidden"}`}>
                 {section.fields.map((field) => {
+                  if (field.type === "checkbox") {
+                    return (
+                      <label key={field.name} data-field={field.name} className="flex items-start gap-2.5 text-sm font-semibold text-primary cursor-pointer">
+                        <input
+                          type="checkbox"
+                          className="mt-0.5 h-[18px] w-[18px] shrink-0 accent-[#0F3154]"
+                          checked={formData[field.name] === "true"}
+                          onChange={(e) => handleChange(field.name, e.target.checked ? "true" : "false")}
+                        />
+                        <span>{field.label}</span>
+                      </label>
+                    );
+                  }
                   if (field.type === "warning") {
                     return (
                       <div key={field.name} className="rounded-lg bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-800">

@@ -32,6 +32,8 @@ export interface ProfileFields {
 }
 
 export interface Club extends ProfileFields {
+  /** Owner opted in to Soccer Near Me artwork for a missing cover or logo (off by default). */
+  useDirectoryArt?: boolean;
   id: string;
   slug: string;
   name: string;
@@ -80,6 +82,7 @@ export interface TeamEvent {
 }
 
 export interface Team extends ProfileFields {
+  useDirectoryArt?: boolean;
   id: string;
   slug: string;
   name: string;

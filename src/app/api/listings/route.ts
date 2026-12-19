@@ -30,6 +30,7 @@ import {
   updateListingAdmin,
   getUserByEmail,
   createClubListing,
+  saveDirectoryArtChoice,
   createTeamListing,
   createTrainerListing,
   createCampListing,
@@ -121,9 +122,11 @@ export async function POST(req: Request) {
     switch (type) {
       case "club":
         slug = await createClubListing(data, session.user.id);
+        if (data.useDirectoryArt === "true") await saveDirectoryArtChoice("club", { slug }, true);
         break;
       case "team":
         slug = await createTeamListing(data, session.user.id);
+        if (data.useDirectoryArt === "true") await saveDirectoryArtChoice("team", { slug }, true);
         break;
       case "trainer":
         slug = await createTrainerListing(data, session.user.id);
@@ -328,6 +331,9 @@ export async function PUT(req: Request) {
     }
     if (!updated) {
       return NextResponse.json({ error: "Listing not found or not authorized" }, { status: 404 });
+    }
+    if ((type === "club" || type === "team") && (data.useDirectoryArt === "true" || data.useDirectoryArt === "false")) {
+      await saveDirectoryArtChoice(type, { id }, data.useDirectoryArt === "true");
     }
     // Get the slug for redirect
     const { getListingSlugById } = await import("@/lib/db");

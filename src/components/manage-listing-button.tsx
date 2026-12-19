@@ -4,7 +4,9 @@ import { useState, useEffect } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 
-export function ManageListingButton({ ownerId, ownerEmail, listingType, listingId, listingSlug }: { ownerId: string | null; ownerEmail?: string | null; listingType?: string; listingId?: string; listingSlug?: string }) {
+// menuOnly: only the "More" menu (archive, feature, invite feedback). The club and team owner bar
+// already shows Edit profile / Add event / Create post, so it uses this to avoid duplicates.
+export function ManageListingButton({ ownerId, ownerEmail, listingType, listingId, listingSlug, menuOnly }: { ownerId: string | null; ownerEmail?: string | null; listingType?: string; listingId?: string; listingSlug?: string; menuOnly?: boolean }) {
   const { data: session } = useSession();
   const router = useRouter();
   const [archiving, setArchiving] = useState(false);
@@ -147,7 +149,8 @@ export function ManageListingButton({ ownerId, ownerEmail, listingType, listingI
   return (
     <div className="relative">
       {/* Compact toolbar */}
-      <div className="flex flex-wrap items-center gap-2 bg-white rounded-xl border border-border p-2.5">
+      <div className={menuOnly ? "flex items-center" : "flex flex-wrap items-center gap-2 bg-white rounded-xl border border-border p-2.5"}>
+        {!menuOnly && <>
         <a href={editHref} className="px-3 py-1.5 rounded-lg bg-accent text-white text-xs font-bold hover:bg-accent-hover transition-colors">
           Edit Listing
         </a>
@@ -166,7 +169,8 @@ export function ManageListingButton({ ownerId, ownerEmail, listingType, listingI
             Add Media
           </a>
         )}
-        <button onClick={() => setMenuOpen(!menuOpen)} className="px-3 py-1.5 rounded-lg border border-border text-xs font-bold text-muted hover:bg-surface transition-colors">
+        </>}
+        <button onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen} className={menuOnly ? "inline-flex items-center gap-1 font-bold text-[#173e64] hover:text-[#bd2133]" : "px-3 py-1.5 rounded-lg border border-border text-xs font-bold text-muted hover:bg-surface transition-colors"}>
           More ▾
         </button>
       </div>

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ShareButtons } from "@/components/profile-ui";
 import { EventEdit } from "./event-edit";
+import { parseDayRange, dayRangeEnded } from "@/lib/event-dates";
 
 export const revalidate = 3600;
 
@@ -61,6 +62,9 @@ export default async function EventPage({ params }: Props) {
   const ownerId = await getListingOwnerIdById(event.listingType, event.listingId).catch(() => null);
   const pathPrefix = TYPE_PATHS[event.listingType] || event.listingType;
   const pageUrl = `https://www.soccer-near-me.com/event/${event.slug || event.id}`;
+  // Expired events keep their URL; the page says so and points to the organizer's current events.
+  const ended = dayRangeEnded(parseDayRange(event.eventDate));
+  const upcomingHref = listingSlug ? `/${pathPrefix}/${listingSlug}${event.listingType === "club" || event.listingType === "team" ? "#events" : ""}` : `/${pathPrefix}`;
 
   return (
     <>
@@ -84,6 +88,12 @@ export default async function EventPage({ params }: Props) {
             <h1 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl md:text-4xl font-extrabold text-primary uppercase tracking-tight leading-tight mb-4">
               {event.title}
             </h1>
+            {ended && (
+              <p className="mb-5 rounded-xl bg-[#f3f7fb] border border-border px-4 py-3 text-sm text-primary">
+                <strong>This event has ended.</strong>{" "}
+                <a href={upcomingHref} className="font-semibold text-accent hover:underline">See upcoming events from {listingName} →</a>
+              </p>
+            )}
 
             {/* Date/Time/Location */}
             <div className="space-y-2 mb-5">

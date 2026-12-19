@@ -95,6 +95,8 @@ export async function getClubSlugs(): Promise<string[]> {
 
 function mapClub(r: Record<string, unknown>): Club {
   return {
+    // Absent until the use_directory_art migration runs: undefined reads as off.
+    useDirectoryArt: r.use_directory_art === true,
     id: r.id as string, slug: r.slug as string, name: r.name as string,
     city: r.city as string, state: r.state as string, country: r.country as string | undefined,
     level: r.level as string, league: r.league as string | undefined, leagueUrl: r.league_url as string | undefined,
@@ -194,6 +196,7 @@ export async function getSimilarTeams(slug: string, state: string, ageGroup: str
 
 function mapTeam(r: Record<string, unknown>): Team {
   return {
+    useDirectoryArt: r.use_directory_art === true,
     id: r.id as string, slug: r.slug as string, name: r.name as string,
     clubId: r.club_id as string | undefined, clubName: r.club_name as string | undefined,
     city: r.city as string, state: r.state as string, country: r.country as string | undefined,
@@ -377,6 +380,20 @@ export async function getTryouts(): Promise<Tryout[]> {
 export async function getTryoutBySlug(slug: string): Promise<Tryout | null> {
   const rows = await sql`SELECT * FROM tryouts WHERE slug = ${slug} AND status = 'approved' LIMIT 1`;
   return rows[0] ? mapTryout(rows[0]) : null;
+}
+
+/** Approved tryouts that belong to a club or team profile: the tryout names the profile as its club
+ *  (same name and state), or the profile's owner posted it. Admin-posted tryouts only link by name,
+ *  because one admin account owns many unrelated listings. Read-only; no link table exists yet. */
+export async function getTryoutsForListing(name: string, state: string, ownerId: string | null): Promise<Tryout[]> {
+  const rows = await sql`
+    SELECT t.* FROM tryouts t LEFT JOIN users u ON u.id = t.user_id
+    WHERE t.status = 'approved' AND (
+      (lower(trim(t.club_name)) = lower(trim(${name})) AND lower(trim(t.state)) = lower(trim(${state})))
+      OR (${ownerId}::text IS NOT NULL AND t.user_id = ${ownerId} AND coalesce(u.role, '') <> 'admin')
+    )
+    ORDER BY t.created_at DESC LIMIT 20`;
+  return rows.map(mapTryout);
 }
 
 export async function getTryoutSlugs(): Promise<string[]> {
@@ -1269,6 +1286,27 @@ function slugify(text: string): string {
 
 function genId(): string {
   return "u" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+}
+
+/** Saves the club/team "Use Soccer Near Me artwork for missing photos or logos" choice.
+ *  The column is added lazily here (additive only, default off; approved by Neil 2026-12-19).
+ *  Separate from the main save, so a failure here never blocks a listing save; returns false then.
+ *  Reads tolerate the column being absent (mapClub/mapTeam treat undefined as off). */
+export async function saveDirectoryArtChoice(type: string, key: { id?: string; slug?: string }, on: boolean): Promise<boolean> {
+  try {
+    if (type === "club") await sql`ALTER TABLE clubs ADD COLUMN IF NOT EXISTS use_directory_art BOOLEAN DEFAULT FALSE`;
+    else if (type === "team") await sql`ALTER TABLE teams ADD COLUMN IF NOT EXISTS use_directory_art BOOLEAN DEFAULT FALSE`;
+    if (type === "club") {
+      if (key.id) await sql`UPDATE clubs SET use_directory_art = ${on} WHERE id = ${key.id}`;
+      else if (key.slug) await sql`UPDATE clubs SET use_directory_art = ${on} WHERE slug = ${key.slug}`;
+    } else if (type === "team") {
+      if (key.id) await sql`UPDATE teams SET use_directory_art = ${on} WHERE id = ${key.id}`;
+      else if (key.slug) await sql`UPDATE teams SET use_directory_art = ${on} WHERE slug = ${key.slug}`;
+    } else return false;
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export async function createClubListing(data: Record<string, string>, userId: string) {
@@ -2250,11 +2288,11 @@ function profileFormFields(r: Record<string, unknown>): Record<string, string> {
 }
 function mapClubToForm(r: Record<string, unknown>): Record<string, string> {
   const sm = parseSocial(r.social_media);
-  return { slug: s(r.slug), name: s(r.name), city: s(r.city), country: s(r.country) || "United States", state: s(r.state), level: s(r.level), league: s(r.league), leagueUrl: s(r.league_url), ageGroups: s(r.age_groups), gender: s(r.gender), teamCount: String(r.team_count || ""), description: s(r.description), website: s(r.website), email: s(r.email), phone: s(r.phone), facebook: sm.facebook, instagram: sm.instagram, youtube: sm.youtube, logo: s(r.logo), imageUrl: s(r.image_url), openPositions: s(r.open_positions), scholarshipsAvailable: s(r.scholarships_available), fundraiserSlug: s(r.fundraiser_slug), announcementHeading: s(r.announcement_heading), announcementText: s(r.announcement_text), announcementImage: s(r.announcement_image), announcementCta: s(r.announcement_cta), announcementCtaUrl: s(r.announcement_cta_url), announcementHeading2: s(r.announcement_heading_2), announcementText2: s(r.announcement_text_2), announcementImage2: s(r.announcement_image_2), announcementCta2: s(r.announcement_cta_2), announcementCtaUrl2: s(r.announcement_cta_url_2), announcementHeading3: s(r.announcement_heading_3), announcementText3: s(r.announcement_text_3), announcementImage3: s(r.announcement_image_3), announcementCta3: s(r.announcement_cta_3), announcementCtaUrl3: s(r.announcement_cta_url_3), ...profileFormFields(r) };
+  return { useDirectoryArt: r.use_directory_art === true ? "true" : "false", slug: s(r.slug), name: s(r.name), city: s(r.city), country: s(r.country) || "United States", state: s(r.state), level: s(r.level), league: s(r.league), leagueUrl: s(r.league_url), ageGroups: s(r.age_groups), gender: s(r.gender), teamCount: String(r.team_count || ""), description: s(r.description), website: s(r.website), email: s(r.email), phone: s(r.phone), facebook: sm.facebook, instagram: sm.instagram, youtube: sm.youtube, logo: s(r.logo), imageUrl: s(r.image_url), openPositions: s(r.open_positions), scholarshipsAvailable: s(r.scholarships_available), fundraiserSlug: s(r.fundraiser_slug), announcementHeading: s(r.announcement_heading), announcementText: s(r.announcement_text), announcementImage: s(r.announcement_image), announcementCta: s(r.announcement_cta), announcementCtaUrl: s(r.announcement_cta_url), announcementHeading2: s(r.announcement_heading_2), announcementText2: s(r.announcement_text_2), announcementImage2: s(r.announcement_image_2), announcementCta2: s(r.announcement_cta_2), announcementCtaUrl2: s(r.announcement_cta_url_2), announcementHeading3: s(r.announcement_heading_3), announcementText3: s(r.announcement_text_3), announcementImage3: s(r.announcement_image_3), announcementCta3: s(r.announcement_cta_3), announcementCtaUrl3: s(r.announcement_cta_url_3), ...profileFormFields(r) };
 }
 function mapTeamToForm(r: Record<string, unknown>): Record<string, string> {
   const sm = parseSocial(r.social_media);
-  return { slug: s(r.slug), name: s(r.name), clubName: s(r.club_name), city: s(r.city), country: s(r.country) || "United States", state: s(r.state), level: s(r.level), ageGroup: s(r.age_group), gender: s(r.gender), coach: s(r.coach), lookingForPlayers: r.looking_for_players ? "true" : "false", guestPlayersWelcome: r.guest_players_welcomed !== false ? "true" : "false", positionsNeeded: s(r.positions_needed), season: s(r.season), description: s(r.description), phone: s(r.phone), facebook: sm.facebook, instagram: sm.instagram, youtube: sm.youtube, logo: s(r.logo), imageUrl: s(r.image_url), events: s(r.events), annualTournaments: s(r.annual_tournaments), scholarshipsAvailable: s(r.scholarships_available), fundraiserSlug: s(r.fundraiser_slug), announcementHeading: s(r.announcement_heading), announcementText: s(r.announcement_text), announcementImage: s(r.announcement_image), announcementCta: s(r.announcement_cta), announcementCtaUrl: s(r.announcement_cta_url), announcementHeading2: s(r.announcement_heading_2), announcementText2: s(r.announcement_text_2), announcementImage2: s(r.announcement_image_2), announcementCta2: s(r.announcement_cta_2), announcementCtaUrl2: s(r.announcement_cta_url_2), announcementHeading3: s(r.announcement_heading_3), announcementText3: s(r.announcement_text_3), announcementImage3: s(r.announcement_image_3), announcementCta3: s(r.announcement_cta_3), announcementCtaUrl3: s(r.announcement_cta_url_3), ...profileFormFields(r) };
+  return { useDirectoryArt: r.use_directory_art === true ? "true" : "false", slug: s(r.slug), name: s(r.name), clubName: s(r.club_name), city: s(r.city), country: s(r.country) || "United States", state: s(r.state), level: s(r.level), ageGroup: s(r.age_group), gender: s(r.gender), coach: s(r.coach), lookingForPlayers: r.looking_for_players ? "true" : "false", guestPlayersWelcome: r.guest_players_welcomed !== false ? "true" : "false", positionsNeeded: s(r.positions_needed), season: s(r.season), description: s(r.description), phone: s(r.phone), facebook: sm.facebook, instagram: sm.instagram, youtube: sm.youtube, logo: s(r.logo), imageUrl: s(r.image_url), events: s(r.events), annualTournaments: s(r.annual_tournaments), scholarshipsAvailable: s(r.scholarships_available), fundraiserSlug: s(r.fundraiser_slug), announcementHeading: s(r.announcement_heading), announcementText: s(r.announcement_text), announcementImage: s(r.announcement_image), announcementCta: s(r.announcement_cta), announcementCtaUrl: s(r.announcement_cta_url), announcementHeading2: s(r.announcement_heading_2), announcementText2: s(r.announcement_text_2), announcementImage2: s(r.announcement_image_2), announcementCta2: s(r.announcement_cta_2), announcementCtaUrl2: s(r.announcement_cta_url_2), announcementHeading3: s(r.announcement_heading_3), announcementText3: s(r.announcement_text_3), announcementImage3: s(r.announcement_image_3), announcementCta3: s(r.announcement_cta_3), announcementCtaUrl3: s(r.announcement_cta_url_3), ...profileFormFields(r) };
 }
 function mapTrainerToForm(r: Record<string, unknown>): Record<string, string> {
   const sm = parseSocial(r.social_media);

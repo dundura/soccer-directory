@@ -1,0 +1,143 @@
+// Current events for a club or team profile, gathered from the records the site already has:
+//  1. listing_events rows the owner added with "Add event" (linked by listing type + id),
+//  2. approved tryouts linked to the profile (see getTryoutsForListing),
+//  3. a team's own schedule entries (teams.events JSON).
+// Ended events are dropped; the rest are sorted by start day, undated ones last.
+import { getListingEvents, getTryoutsForListing } from "./db";
+import type { TeamEvent } from "./types";
+import { safeHttpUrl } from "./safe-url";
+import { parseDayRange, dayRangeEnded, formatDayRange, todayIso, type DayRange } from "./event-dates";
+
+export type ProfileEvent = {
+  key: string;
+  title: string;
+  href?: string;          // the event's own page, when it has one
+  kind?: string;          // shown only when the title does not already say it
+  who?: string;           // player eligibility, e.g. "U12 Boys"
+  when?: string;
+  time?: string;
+  price?: string;
+  location?: string;
+  description?: string;
+  registerUrl?: string;
+  website?: string;
+  start?: string;
+};
+
+/** Accepts "example.com" as well as full URLs; returns null for anything unsafe. */
+export function webUrl(url?: string | null): string | null {
+  const u = (url || "").trim();
+  if (!u) return null;
+  return safeHttpUrl(/^https?:\/\//i.test(u) ? u : `https://${u}`);
+}
+
+const blank = (s?: string | null) => {
+  const t = (s || "").trim();
+  return /^(?:undefined|null|n\/a|none|tbd|tba|unknown|-+)$/i.test(t) ? "" : t;
+};
+
+/** Owner text can hold simple HTML from the rich editor; events show it as plain paragraphs. */
+const plain = (s?: string | null) => blank(
+  (s || "").replace(/<\/(p|div|li|h\d)>|<br\s*\/?>/gi, "\n").replace(/<[^>]*>/g, "")
+    .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&#39;|&rsquo;/g, "'").replace(/&quot;/g, '"')
+    .replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n"),
+);
+
+const yearOf = (d?: string) => {
+  const y = d ? new Date(d).getFullYear() : NaN;
+  return Number.isFinite(y) ? y : undefined;
+};
+
+/** Drops a leading copy of the profile name ("Terryville SC Open Tryout" -> "Open Tryout"). */
+function eventTitle(title: string, profileName: string): string {
+  const t = title.trim();
+  const n = profileName.trim();
+  if (n && t.toLowerCase().startsWith(n.toLowerCase() + " ")) {
+    const rest = t.slice(n.length).replace(/^[\s:–—|-]+/, "").trim();
+    if (rest.length > 2) return rest;
+  }
+  return t;
+}
+
+function joinWho(age?: string, gender?: string) {
+  const a = blank(age), g = blank(gender);
+  if (!a) return g;
+  if (!g || a.toLowerCase().includes(g.toLowerCase())) return a;
+  return `${a} ${g}`;
+}
+
+export async function getProfileEvents(opts: {
+  listingType: "club" | "team";
+  listingId: string;
+  name: string;
+  state: string;
+  ownerId: string | null;
+  teamEvents?: TeamEvent[];
+  teamUpdatedAt?: string;
+}): Promise<ProfileEvent[]> {
+  const today = todayIso();
+  const [owned, tryouts] = await Promise.all([
+    getListingEvents(opts.listingType, String(opts.listingId)).catch(() => []),
+    getTryoutsForListing(opts.name, opts.state, opts.ownerId).catch(() => []),
+  ]);
+
+  const out: (ProfileEvent & { range: DayRange })[] = [];
+
+  for (const e of owned) {
+    const range = parseDayRange(e.eventDate, yearOf(e.createdAt));
+    const iso = /^\d{4}-\d{2}-\d{2}$/.test((e.eventDate || "").trim());
+    out.push({
+      key: `le-${e.id}`,
+      title: eventTitle(e.title, opts.name),
+      href: `/event/${e.slug || e.id}`,
+      when: iso ? formatDayRange(range) : blank(e.eventDate),
+      time: blank(e.eventTime),
+      location: [blank(e.location), blank(e.address)].filter(Boolean).join(", ") || undefined,
+      description: plain(e.description),
+      website: webUrl(e.website) || undefined,
+      range,
+    });
+  }
+
+  for (const t of tryouts) {
+    if (t.isPast) continue;
+    const range = parseDayRange(t.dates, yearOf(t.createdAt));
+    const title = eventTitle(t.name, opts.name);
+    const kind = blank(t.tryoutType) || "Tryout";
+    out.push({
+      key: `tr-${t.id}`,
+      title,
+      href: `/tryouts/${t.slug}`,
+      kind: title.toLowerCase().includes(kind.toLowerCase()) || /try ?out/i.test(title) ? undefined : kind,
+      who: joinWho(t.ageGroup, t.gender),
+      when: blank(t.dates),
+      time: blank(t.time),
+      price: blank(t.cost),
+      location: blank(t.location) || [blank(t.city), blank(t.state)].filter(Boolean).join(", "),
+      description: plain(t.description),
+      registerUrl: webUrl(t.registrationUrl) || undefined,
+      website: webUrl(t.website) || undefined,
+      range,
+    });
+  }
+
+  (opts.teamEvents || []).forEach((e, i) => {
+    const name = blank(e?.name);
+    if (!name) return;
+    const range = parseDayRange(e.date, yearOf(opts.teamUpdatedAt));
+    const kind = blank(e.type);
+    out.push({
+      key: `te-${i}`,
+      title: name,
+      kind: kind && !name.toLowerCase().includes(kind.toLowerCase()) ? kind : undefined,
+      when: blank(e.date),
+      location: blank(e.location),
+      range,
+    });
+  });
+
+  return out
+    .filter((e) => !dayRangeEnded(e.range, today))
+    .sort((a, b) => (a.range.start || "9999").localeCompare(b.range.start || "9999") || a.title.localeCompare(b.title))
+    .map(({ range, ...e }) => ({ ...e, start: range.start }));
+}

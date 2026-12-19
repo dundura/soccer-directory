@@ -29,7 +29,11 @@ const TYPE_PATHS: Record<string, string> = {
 
 export async function POST(req: Request) {
   try {
-    const { type, slug, senderName, senderEmail, message, videoUrl, website, _t, captchaToken } = await req.json();
+    const { type, slug, senderName, senderEmail, message, videoUrl, website, _t, captchaToken, eventTitle } = await req.json();
+    // Optional: the event a club/team profile visitor is asking about (inline event contact form).
+    const aboutEvent = typeof eventTitle === "string"
+      ? eventTitle.trim().slice(0, 200).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c] as string))
+      : "";
 
     // Honeypot check — bots fill hidden fields
     if (website) {
@@ -96,13 +100,14 @@ export async function POST(req: Request) {
         to: [to],
         bcc: to !== NOTIFY_EMAIL ? [NOTIFY_EMAIL] : undefined,
         replyTo: senderEmail,
-        subject: `New inquiry for ${listing.name} (${label})`,
+        subject: aboutEvent ? `New inquiry for ${listing.name}: ${eventTitle.replace(/\s+/g, " ").trim().slice(0, 120)}` : `New inquiry for ${listing.name} (${label})`,
         html: `
           <div style="font-family: sans-serif; max-width: 600px;">
             <h2 style="color: #1a365d;">New Contact Inquiry</h2>
             <p style="color: #666;">${type === "player" || type === "guestpost" ? "You are receiving this as the parent/guardian contact for this listing." : `Someone is interested in your ${label.toLowerCase()} listing on ${siteName}.`}</p>
             <table style="width: 100%; border-collapse: collapse; margin: 16px 0;">
               <tr><td style="padding: 8px 0; color: #666; width: 120px;">Listing</td><td style="padding: 8px 0; font-weight: bold;">${listing.name}</td></tr>
+              ${aboutEvent ? `<tr><td style="padding: 8px 0; color: #666;">Event</td><td style="padding: 8px 0; font-weight: bold;">${aboutEvent}</td></tr>` : ''}
               <tr><td style="padding: 8px 0; color: #666;">From</td><td style="padding: 8px 0; font-weight: bold;">${senderName}</td></tr>
               <tr><td style="padding: 8px 0; color: #666;">Email</td><td style="padding: 8px 0;"><a href="mailto:${senderEmail}">${senderEmail}</a></td></tr>
               ${videoUrl ? `<tr><td style="padding: 8px 0; color: #666;">Video</td><td style="padding: 8px 0;"><a href="${videoUrl}" style="color: #DC373E;">${videoUrl}</a></td></tr>` : ''}
