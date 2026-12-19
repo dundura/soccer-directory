@@ -6,7 +6,7 @@ import { verifyCaptcha } from "@/lib/captcha";
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 const NOTIFY_EMAIL = "neil@anytime-soccer.com";
 
-const BLOCKED_EMAILS: string[] = ["dan.stitchkrafts@gmail.com"];
+const BLOCKED_EMAILS: string[] = ["dan.stitchkrafts@gmail.com", "fabien@soccer-pass.com"];
 
 type Props = { params: Promise<{ slug: string }> };
 

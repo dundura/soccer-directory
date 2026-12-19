@@ -5,7 +5,7 @@ const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KE
 const NOTIFY_EMAIL = "neil@anytime-soccer.com";
 
 const BLOCKED_DOMAINS = ["soccerclubhq.com", "agent.qq.com"];
-const BLOCKED_EMAILS: string[] = [];
+const BLOCKED_EMAILS: string[] = ["fabien@soccer-pass.com"];
 const BLOCKED_PHRASES = ["calendariodellavvento", "calendario dell'avvento"];
 
 export async function POST(req: Request) {
