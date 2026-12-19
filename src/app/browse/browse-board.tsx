@@ -131,6 +131,7 @@ function BrowseBoardView({ items, states, ages, params, set, limit }: { items: B
   };
   const months = monthChoices();
   const [closed, setClosed] = useState<Set<string>>(new Set());
+  const [monthMore, setMonthMore] = useState<Record<string, number>>({});
   const toggleMonth = (k: string) => setClosed((prev) => { const next = new Set(prev); if (next.has(k)) next.delete(k); else next.add(k); return next; });
   const when = months.find(([ym]) => { const [f, t] = monthBounds(ym); return f === from && t === to; })?.[0] || "";
   const pickWhen = (ym: string) => { const [f, t] = ym ? monthBounds(ym) : ["", ""]; set({ from: f, to: t }); };
@@ -157,9 +158,13 @@ function BrowseBoardView({ items, states, ages, params, set, limit }: { items: B
   if (byMonth && !state && homeState) shown.sort((a, b) => monthKey(a).localeCompare(monthKey(b)) || Number(isHome(b)) - Number(isHome(a)));
   const filtering = !!(state || age || gender || position || from || to || q);
   const reset = () => set({ state: "", age: "", gender: "", position: "", from: "", to: "", q: "" });
-  const pages = limit ? Math.max(1, Math.ceil(shown.length / limit)) : 1;
+  const pages = limit && !byMonth ? Math.max(1, Math.ceil(shown.length / limit)) : 1;
   const page = Math.min(pages, Math.max(1, parseInt(params.get("page") || "1", 10) || 1));
-  const list = limit ? shown.slice((page - 1) * limit, page * limit) : shown;
+  const list = limit && !byMonth ? shown.slice((page - 1) * limit, page * limit) : shown;
+  // By month: 6 per month, then "Show more" for that month (Neil 2026-12-19).
+  const MONTH_SHOW = 6;
+  const posInMonth = new Map<string, number>();
+  const rank = list.map((i) => { const k = monthKey(i); const n = posInMonth.get(k) || 0; posInMonth.set(k, n + 1); return n; });
   const goPage = (n: number) => { set({ page: n > 1 ? String(n) : "" }); document.getElementById("mg-results")?.scrollIntoView({ behavior: "smooth", block: "start" }); };
   const [title, text] = COPY[tab];
   // Right column: featured listings for this tab first, topped up with upcoming listings that have a photo.
@@ -229,7 +234,15 @@ function BrowseBoardView({ items, states, ages, params, set, limit }: { items: B
                     </button>
                   </li>
                 )}
-                {!(byMonth && closed.has(monthKey(i))) && <MgpListRow item={i} showPlayerTag={tab === "all"} eager={n < 4} />}
+                {!(byMonth && (closed.has(monthKey(i)) || (limit > 0 && rank[n] >= MONTH_SHOW + (monthMore[monthKey(i)] || 0)))) && <MgpListRow item={i} showPlayerTag={tab === "all"} eager={n < 4} />}
+                {byMonth && limit > 0 && !closed.has(monthKey(i)) && (n === list.length - 1 || monthKey(list[n + 1]) !== monthKey(i)) && rank[n] + 1 > MONTH_SHOW + (monthMore[monthKey(i)] || 0) && (
+                  <li className="mg-monthmore">
+                    <button type="button" onClick={() => setMonthMore((m) => ({ ...m, [monthKey(i)]: (m[monthKey(i)] || 0) + 6 }))}>
+                      Show {Math.min(6, rank[n] + 1 - MONTH_SHOW - (monthMore[monthKey(i)] || 0))} more in {monthLabel(monthKey(i)).replace(/ \d{4}$/, "")}
+                      <MgpIcon name="chevron-down" size={16} />
+                    </button>
+                  </li>
+                )}
               </Fragment>
             ))}
           </ul>

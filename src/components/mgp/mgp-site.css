@@ -308,3 +308,6 @@
 .mgpx .mg-monthhead button{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;padding:0 16px;border:0;background:none;font:inherit;color:inherit;cursor:pointer;text-align:left}
 .mgpx .mg-monthhead button:hover{background:#dfe9f4}
 .mg-monthcount{margin-left:auto;min-width:26px;height:22px;padding:0 8px;border-radius:999px;background:#fff;color:#0c4c81;font-size:12.5px;display:inline-grid;place-items:center}
+.mg-monthmore{border-top:1px solid #e6edf4}
+.mgpx .mg-monthmore button{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:46px;border:0;background:#fafcfe;color:#0c4c81;font:inherit;font-weight:700;font-size:14.5px;cursor:pointer}
+.mgpx .mg-monthmore button:hover{background:#eef4fa}
