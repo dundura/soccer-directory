@@ -227,7 +227,8 @@
   .sn-profiletools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .sn-profiletools > a, .sn-profiletools > button { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--sn-line); padding: 9px 14px; border-radius: 8px; font-size: .94rem; font-weight: 700; }
   .sn-profiletools > a:hover, .sn-profiletools > button:hover { background: var(--sn-ice); }
-  .sn-identity { display: grid; grid-template-columns: minmax(0, 46%) minmax(0, 1fr); gap: clamp(26px, 4.4vw, 62px); align-items: center; border-bottom: 1px solid var(--sn-line); padding: 10px 0 42px; }
+  .sn-identity { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 46%); gap: clamp(26px, 4.4vw, 62px); align-items: center; border-bottom: 1px solid var(--sn-line); padding: 10px 0 42px; }
+  .sn-identity > .sn-profileart { order: 2; }
   .sn-profileart { position: relative; width: 100%; aspect-ratio: 1.28; border-radius: 16px; overflow: hidden; background: var(--sn-ice); }
   .sn-profileart > img:not(.sn-crest) { width: 100%; height: 100%; object-fit: cover; }
   .sn-profileart.sn-contain > img:not(.sn-crest) { object-fit: contain; }
@@ -311,7 +312,7 @@
     .sn-hero h1 { font-size: 5.6vw; }
     .sn-cards, .sn-cards.sn-four, .sn-saved-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .sn-news { grid-template-columns: 1fr; }
-    .sn-identity { grid-template-columns: 43% minmax(0, 1fr); align-items: start; }
+    .sn-identity { grid-template-columns: minmax(0, 1fr) 43%; align-items: start; }
     .sn-profileart { aspect-ratio: 1; }
     .sn-foot { grid-template-columns: repeat(2, 1fr); }
     .sn-toolbar { padding: 0; background: none; }
@@ -376,6 +377,7 @@
     .sn-rowcard .sn-save { right: 0; top: 13px; width: 34px; height: 36px; border: 0; }
     .sn-rowcard .sn-snippet { display: none; }
     .sn-identity { display: flex; flex-direction: column; align-items: stretch; gap: 23px; padding: 6px 0 24px; }
+    .sn-identity > .sn-profileart { order: 0; }
     .sn-intro h1 { font-size: 2.09rem; }
     .sn-profileart { aspect-ratio: 1.5; }
     .sn-keyfacts { gap: 14px 16px; padding-top: 18px; margin-top: 18px; }
