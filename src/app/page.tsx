@@ -105,7 +105,7 @@ export default async function HomePage() {
     getBlogs(), getSoccerBooks(), getPhotoVideoServices(), getScrimmages(),
   ]);
 
-  const [{ carousel: newsCarousel, links: newsLinks }, latestEpisode, communityPosts] = await Promise.all([
+  const [{ carousel: newsCarousel }, latestEpisode, communityPosts] = await Promise.all([
     getNewsArticles(),
     getLatestPodcastEpisode(),
     getMemberArticles(),
@@ -215,17 +215,6 @@ export default async function HomePage() {
               ))}
             </div>
           </div>
-          {(restNews.length > 5 || newsLinks.length > 0) && (
-            <div className="sn-news-more">
-              {[...restNews.slice(5), ...newsLinks].slice(0, 8).map((a, i) => (
-                <a key={i} href={a.link} target="_blank" rel="noopener noreferrer">
-                  <span className="sn-source shrink-0">{a.source}</span>
-                  <span className="flex-1">{decode(a.title)}</span>
-                  <small>{fmtDate(a.publishedAt)}</small>
-                </a>
-              ))}
-            </div>
-          )}
         </section>
       )}
 
