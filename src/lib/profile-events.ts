@@ -3,12 +3,14 @@
 //  2. approved tryouts linked to the profile (see getTryoutsForListing),
 //  3. tryouts, camps, tournaments, scrimmages, futsal teams and special events whose optional
 //     profile_type/profile_id link points at this profile,
-//  4. a team's own schedule entries (teams.events JSON).
+//  4. a team's schedule entries only when the team runs them (tryout, camp, clinic, practice).
 // Ended events are dropped; the rest are sorted by start day, undated ones last.
 import { getListingEvents, getTryoutsForListing, getListingsLinkedToProfile, type LinkedListingRow } from "./db";
 import type { TeamEvent } from "./types";
 import { safeHttpUrl } from "./safe-url";
 import { parseDayRange, dayRangeEnded, formatDayRange, todayIso, type DayRange } from "./event-dates";
+
+const OWN_SCHEDULE_TYPES = /^(tryouts?|id camp|camps?|clinic|open practice|practice|training)$/i;
 
 export type ProfileEvent = {
   key: string;
@@ -173,8 +175,11 @@ export async function getProfileEvents(opts: {
   (opts.teamEvents || []).forEach((e, i) => {
     const name = blank(e?.name);
     if (!name) return;
-    const range = parseDayRange(e.date, yearOf(opts.teamUpdatedAt));
     const kind = blank(e.type);
+    // Only events the team runs itself. Tournaments, showcases and games on the team's
+    // schedule are events it plays in, so they never show as the team's events.
+    if (!OWN_SCHEDULE_TYPES.test(kind)) return;
+    const range = parseDayRange(e.date, yearOf(opts.teamUpdatedAt));
     out.push({
       key: `te-${i}`,
       title: name,
