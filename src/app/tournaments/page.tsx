@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { getTournaments } from "@/lib/db";
 import { PageHeader } from "@/components/ui";
 import { TournamentFilters } from "./filters";
+import { getDirectoryEventItems } from "@/lib/directory-events";
 import type { Metadata } from "next";
 
 export const revalidate = 3600;
@@ -11,6 +12,7 @@ export const metadata = pageMeta("/tournaments", "Soccer Tournaments | Soccer Ne
 
 export default async function TournamentsPage() {
   const tournaments = await getTournaments();
+  const clubEvents = await getDirectoryEventItems("tournaments"); // club/team events of this type
   return (
     <>
       <PageHeader
@@ -19,7 +21,7 @@ export default async function TournamentsPage() {
         listingCount={tournaments.length}
       />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
-        <Suspense><TournamentFilters tournaments={tournaments} /></Suspense>
+        <Suspense><TournamentFilters tournaments={tournaments} extra={clubEvents} /></Suspense>
       </div>
     </>
   );

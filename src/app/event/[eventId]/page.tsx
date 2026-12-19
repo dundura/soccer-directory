@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ShareButtons } from "@/components/profile-ui";
 import { EventEdit } from "./event-edit";
-import { parseDayRange, dayRangeEnded } from "@/lib/event-dates";
+import { parseDayRange, dayRangeEnded, formatDayRange } from "@/lib/event-dates";
+import { safeHttpUrl } from "@/lib/safe-url";
 
 export const revalidate = 3600;
 
@@ -31,6 +32,10 @@ async function getEvent(eventId: string) {
     eventDate: r.event_date as string | undefined, eventTime: r.event_time as string | undefined,
     address: r.address as string | undefined, location: r.location as string | undefined,
     website: r.website as string | undefined, contactEmail: r.contact_email as string | undefined,
+    // Typed-event fields (club/team events, 2026-12-19); absent on older rows and before the columns exist.
+    eventType: (r.event_type as string | null) || undefined, endDate: (r.end_date as string | null) || undefined,
+    price: (r.price as string | null) || undefined, ages: (r.ages as string | null) || undefined,
+    gender: (r.gender as string | null) || undefined, registerUrl: (r.register_url as string | null) || undefined,
   };
 }
 
@@ -63,7 +68,12 @@ export default async function EventPage({ params }: Props) {
   const pathPrefix = TYPE_PATHS[event.listingType] || event.listingType;
   const pageUrl = `https://www.soccer-near-me.com/event/${event.slug || event.id}`;
   // Expired events keep their URL; the page says so and points to the organizer's current events.
-  const ended = dayRangeEnded(parseDayRange(event.eventDate));
+  const range = parseDayRange(event.endDate ? `${event.eventDate || ""} ${event.endDate}` : event.eventDate);
+  const ended = dayRangeEnded(range);
+  const isoDates = /^\d{4}-\d{2}-\d{2}$/.test(event.eventDate || "");
+  const when = isoDates ? formatDayRange(range) : event.eventDate;
+  const who = [event.ages, event.gender].filter(Boolean).join(" ");
+  const registerUrl = safeHttpUrl(event.registerUrl);
   const upcomingHref = listingSlug ? `/${pathPrefix}/${listingSlug}${event.listingType === "club" || event.listingType === "team" ? "#events" : ""}` : `/${pathPrefix}`;
 
   return (
@@ -88,6 +98,10 @@ export default async function EventPage({ params }: Props) {
             <h1 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl md:text-4xl font-extrabold text-primary uppercase tracking-tight leading-tight mb-4">
               {event.title}
             </h1>
+            <p className="text-sm text-muted -mt-2 mb-4">
+              {event.eventType && <span className="font-semibold text-primary">{event.eventType} · </span>}
+              Hosted by <a href={`/${pathPrefix}/${listingSlug}`} className="font-semibold text-accent hover:underline">{listingName}</a>
+            </p>
             {ended && (
               <p className="mb-5 rounded-xl bg-[#f3f7fb] border border-border px-4 py-3 text-sm text-primary">
                 <strong>This event has ended.</strong>{" "}
@@ -100,7 +114,19 @@ export default async function EventPage({ params }: Props) {
               {event.eventDate && (
                 <div className="flex items-center gap-2 text-sm">
                   <svg className="w-4 h-4 text-accent flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
-                  <span className="font-semibold text-primary">{event.eventDate}{event.eventTime ? ` at ${event.eventTime}` : ""}</span>
+                  <span className="font-semibold text-primary">{when}{event.eventTime ? ` at ${event.eventTime}` : ""}</span>
+                </div>
+              )}
+              {who && (
+                <div className="flex items-center gap-2 text-sm">
+                  <svg className="w-4 h-4 text-accent flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.36-1.86M17 20H7m10 0v-2c0-.66-.13-1.28-.36-1.86M7 20H2v-2a3 3 0 015.36-1.86M7 20v-2c0-.66.13-1.28.36-1.86m0 0a5 5 0 019.28 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                  <span className="font-semibold text-primary"><span className="sr-only">Players: </span>{who}</span>
+                </div>
+              )}
+              {event.price && (
+                <div className="flex items-center gap-2 text-sm">
+                  <svg className="w-4 h-4 text-accent flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 7h.01M7 3h5a2 2 0 011.41.59l7 7a2 2 0 010 2.82l-7 7a2 2 0 01-2.82 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z" /></svg>
+                  <span className="font-semibold text-primary"><span className="sr-only">Price: </span>{event.price}</span>
                 </div>
               )}
               {event.location && (
@@ -126,6 +152,11 @@ export default async function EventPage({ params }: Props) {
 
             {/* Action Buttons */}
             <div className="flex flex-wrap gap-3 mb-6">
+              {registerUrl && !ended && (
+                <a href={registerUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-accent text-white font-semibold text-sm hover:bg-accent-hover transition-colors">
+                  Register ↗
+                </a>
+              )}
               {event.website && (
                 <a
                   href={event.website.startsWith("http") ? event.website : `https://${event.website}`}

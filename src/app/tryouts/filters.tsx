@@ -5,19 +5,21 @@ import { Tryout, Club, Team } from "@/lib/types";
 import { DirectoryView, dirItem, uniq, type FilterDef, type DirItem } from "@/components/snm/directory-view";
 import { GridCard, SectionRow } from "@/components/snm/cards";
 
-export function TryoutFilters({ tryouts, clubs = [], teams = [] }: { tryouts: Tryout[]; clubs?: Club[]; teams?: Team[] }) {
+export function TryoutFilters({ tryouts, clubs = [], teams = [], extra = [] }: { tryouts: Tryout[]; clubs?: Club[]; teams?: Team[]; extra?: DirItem[] }) {
   const { data: session } = useSession();
   const isAdmin = (session?.user as { role?: string } | undefined)?.role === "admin";
   const bySlug = new Map(tryouts.map((t) => [t.slug, t]));
 
-  const items = tryouts.map((t) => dirItem(t, {
+  const baseItems = tryouts.map((t) => dirItem(t, {
     path: "tryouts", kind: t.tryoutType || "Tryout", icon: "calendar-check",
     facts: [[t.dates, t.time].filter(Boolean).join(" · "), t.ageGroup, t.gender],
     values: { state: t.state, gender: t.gender, past: t.isPast ? "past" : "current" },
     extraText: [t.organizerName, t.clubName, t.tryoutType, t.ageGroup],
   }));
+  // Club and team events of this type (listing_events), listed alongside the directory records.
+  const items = [...baseItems, ...extra];
   const filters: FilterDef[] = [
-    { key: "state", label: "State", allLabel: "All states", options: uniq([...tryouts.map((t) => t.state), ...clubs.map((c) => c.state), ...teams.map((t) => t.state)]) },
+    { key: "state", label: "State", allLabel: "All states", options: uniq([...tryouts.map((t) => t.state), ...extra.map((x) => x.values.state), ...clubs.map((c) => c.state), ...teams.map((t) => t.state)]) },
     { key: "gender", label: "Gender", allLabel: "Boys & girls", options: ["Boys", "Girls"] },
   ];
 

@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { getFutsalTeams } from "@/lib/db";
 import { PageHeader } from "@/components/ui";
 import { FutsalFilters } from "./filters";
+import { getDirectoryEventItems } from "@/lib/directory-events";
 import type { Metadata } from "next";
 
 export const revalidate = 3600;
@@ -11,6 +12,7 @@ export const metadata = pageMeta("/futsal", "Futsal Teams | Soccer Near Me", "Fi
 
 export default async function FutsalPage() {
   const teams = await getFutsalTeams();
+  const clubEvents = await getDirectoryEventItems("futsal"); // club/team events of this type
   return (
     <>
       <PageHeader
@@ -19,7 +21,7 @@ export default async function FutsalPage() {
         listingCount={teams.length}
       />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
-        <Suspense><FutsalFilters teams={teams} /></Suspense>
+        <Suspense><FutsalFilters teams={teams} extra={clubEvents} /></Suspense>
       </div>
     </>
   );

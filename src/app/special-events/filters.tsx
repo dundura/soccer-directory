@@ -4,20 +4,22 @@ import { useSession } from "next-auth/react";
 import { SpecialEvent } from "@/lib/types";
 import { DirectoryView, dirItem, uniq, type FilterDef, type DirItem } from "@/components/snm/directory-view";
 
-export function SpecialEventFilters({ events }: { events: SpecialEvent[] }) {
+export function SpecialEventFilters({ events, extra = [] }: { events: SpecialEvent[]; extra?: DirItem[] }) {
   const { data: session } = useSession();
   const isAdmin = (session?.user as { role?: string } | undefined)?.role === "admin";
   const bySlug = new Map(events.map((e) => [e.slug, e]));
 
-  const items = events.map((e) => dirItem(e, {
+  const baseItems = events.map((e) => dirItem(e, {
     path: "special-events", kind: e.eventType || "Event", icon: "calendar",
     facts: [e.dates, e.ageGroup, e.gender],
     values: { state: e.state, gender: e.gender, type: e.eventType, past: e.isPast ? "past" : "current" },
     extraText: [e.organizerName, e.clubName, e.eventType],
   }));
+  // Club and team events of this type (listing_events), listed alongside the directory records.
+  const items = [...baseItems, ...extra];
   const filters: FilterDef[] = [
-    { key: "state", label: "State", allLabel: "All states", options: uniq(events.map((e) => e.state)) },
-    { key: "type", label: "Event type", allLabel: "All event types", options: uniq(events.map((e) => e.eventType)) },
+    { key: "state", label: "State", allLabel: "All states", options: uniq([...events.map((e) => e.state), ...extra.map((x) => x.values.state)]) },
+    { key: "type", label: "Event type", allLabel: "All event types", options: uniq([...events.map((e) => e.eventType), ...extra.map((x) => x.values.type)]) },
     { key: "gender", label: "Gender", allLabel: "Boys & girls", options: uniq(events.map((e) => e.gender)) },
   ];
 

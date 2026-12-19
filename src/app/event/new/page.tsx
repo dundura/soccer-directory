@@ -4,6 +4,11 @@ import { Suspense, useState, useEffect } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ImageUpload } from "@/components/image-upload";
+import { EVENT_TYPES, EVENT_DIRECTORY, isEventType } from "@/lib/event-types";
+
+const DIRECTORY_LABELS: Record<string, string> = {
+  tryouts: "Tryouts", camps: "Camps", tournaments: "Tournaments", scrimmages: "Scrimmages", futsal: "Futsal", "special-events": "Special events",
+};
 
 const TYPE_PATHS: Record<string, string> = {
   club: "clubs", team: "teams", trainer: "trainers", camp: "camps", tournament: "tournaments",
@@ -19,6 +24,8 @@ export default function NewEventPage() {
   return <Suspense><NewEventForm /></Suspense>;
 }
 
+const field = "w-full px-4 py-3 rounded-xl border border-border text-sm bg-white focus:outline-none focus:ring-2 focus:ring-accent/30";
+
 function NewEventForm() {
   const { data: session, status } = useSession();
   const router = useRouter();
@@ -27,6 +34,8 @@ function NewEventForm() {
   const listingType = searchParams.get("type") || "";
   const listingId = searchParams.get("id") || "";
   const listingSlug = searchParams.get("slug") || "";
+  // Clubs and teams create typed events; the type decides which directory page lists it.
+  const typed = listingType === "club" || listingType === "team";
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -37,6 +46,12 @@ function NewEventForm() {
   const [location, setLocation] = useState("");
   const [website, setWebsite] = useState("");
   const [contactEmail, setContactEmail] = useState("");
+  const [eventType, setEventType] = useState("");
+  const [endDate, setEndDate] = useState("");
+  const [ages, setAges] = useState("");
+  const [gender, setGender] = useState("");
+  const [price, setPrice] = useState("");
+  const [registerUrl, setRegisterUrl] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
@@ -55,6 +70,9 @@ function NewEventForm() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!title.trim()) return;
+    if (typed && !eventType) { setError("Choose an event type."); return; }
+    if (endDate && eventDate && endDate < eventDate) { setError("The end date can't be before the start date."); return; }
+    if (endDate && !eventDate) { setError("Add a start date before the end date."); return; }
     setSubmitting(true);
     setError("");
     try {
@@ -64,13 +82,17 @@ function NewEventForm() {
         body: JSON.stringify({
           action: "create", listingType, listingId, title, description, previewImage,
           eventDate, eventTime, address, location, website, contactEmail,
+          ...(typed ? { eventType, endDate, ages, gender, price, registerUrl, requireType: true } : {}),
         }),
       });
-      if (!res.ok) throw new Error("Failed to create event");
+      if (!res.ok) {
+        const j = await res.json().catch(() => ({}));
+        throw new Error(j?.error || "Something went wrong. Please try again.");
+      }
       const pathPrefix = TYPE_PATHS[listingType] || listingType;
       router.push(`/${pathPrefix}/${listingSlug}`);
-    } catch {
-      setError("Something went wrong. Please try again.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
     }
     setSubmitting(false);
   }
@@ -79,13 +101,24 @@ function NewEventForm() {
     <div className="max-w-[800px] mx-auto px-6 py-10">
       <div className="mb-8">
         <a href={`/${TYPE_PATHS[listingType] || listingType}/${listingSlug}`} className="text-sm text-muted hover:text-primary transition-colors">&larr; Back to listing</a>
-        <h1 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-extrabold text-primary uppercase tracking-tight mt-3">Create Special Event</h1>
+        <h1 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-extrabold text-primary uppercase tracking-tight mt-3">{typed ? "Add event" : "Create Special Event"}</h1>
+        {typed && <p className="text-sm text-muted mt-2">The event shows on your profile, on its own page and on the matching directory page until its last day has passed.</p>}
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-5 bg-white rounded-2xl p-6 md:p-8 border border-border">
+        {typed && (
+          <div>
+            <label htmlFor="ev-type" className="block text-sm font-semibold text-primary mb-2">Event type *</label>
+            <select id="ev-type" value={eventType} onChange={(e) => setEventType(e.target.value)} required className={field}>
+              <option value="">Choose a type</option>
+              {EVENT_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
+            </select>
+            {isEventType(eventType) && <p className="text-xs text-muted mt-1.5">Also listed on {DIRECTORY_LABELS[EVENT_DIRECTORY[eventType]]}.</p>}
+          </div>
+        )}
         <div>
           <label className="block text-sm font-semibold text-primary mb-2">Event Title *</label>
-          <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Summer Showcase 2026" className="w-full px-4 py-3 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-accent/30" required />
+          <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={typed ? "e.g. Open Tryout" : "e.g. Summer Showcase 2026"} className="w-full px-4 py-3 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-accent/30" required />
         </div>
 
         <div>
@@ -93,16 +126,44 @@ function NewEventForm() {
           <textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Tell people about this event..." rows={4} className="w-full px-4 py-3 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-accent/30 resize-none" />
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className={`grid gap-4 ${typed ? "grid-cols-1 sm:grid-cols-3" : "grid-cols-2"}`}>
           <div>
-            <label className="block text-sm font-semibold text-primary mb-2">Date</label>
+            <label className="block text-sm font-semibold text-primary mb-2">{typed ? "Start date" : "Date"}</label>
             <input type="date" value={eventDate} onChange={(e) => setEventDate(e.target.value)} className="w-full px-4 py-3 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-accent/30" />
           </div>
+          {typed && (
+            <div>
+              <label className="block text-sm font-semibold text-primary mb-2">End date <span className="font-normal text-muted">(optional, last day)</span></label>
+              <input type="date" value={endDate} min={eventDate || undefined} onChange={(e) => setEndDate(e.target.value)} className={field} />
+            </div>
+          )}
           <div>
             <label className="block text-sm font-semibold text-primary mb-2">Time</label>
             <input type="time" value={eventTime} onChange={(e) => setEventTime(e.target.value)} className="w-full px-4 py-3 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-accent/30" />
           </div>
         </div>
+
+        {typed && (
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label className="block text-sm font-semibold text-primary mb-2">Ages</label>
+              <input type="text" value={ages} onChange={(e) => setAges(e.target.value)} placeholder="e.g. U10–U12 or 2014–2016" maxLength={120} className={field} />
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-primary mb-2">Gender</label>
+              <select value={gender} onChange={(e) => setGender(e.target.value)} className={field}>
+                <option value="">Any</option>
+                <option>Boys</option>
+                <option>Girls</option>
+                <option>Boys &amp; Girls</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-primary mb-2">Price</label>
+              <input type="text" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="e.g. Free or $40" maxLength={120} className={field} />
+            </div>
+          </div>
+        )}
 
         <div>
           <label className="block text-sm font-semibold text-primary mb-2">Location / Venue</label>
@@ -115,7 +176,14 @@ function NewEventForm() {
         </div>
 
         <div>
-          <label className="block text-sm font-semibold text-primary mb-2">Website / Registration URL</label>
+          {typed && (
+            <div className="mb-5">
+              <label className="block text-sm font-semibold text-primary mb-2">Registration link</label>
+              <input type="url" value={registerUrl} onChange={(e) => setRegisterUrl(e.target.value)} placeholder="https://..." className={field} />
+              <p className="text-xs text-muted mt-1.5">Shows a Register button next to Contact.</p>
+            </div>
+          )}
+          <label className="block text-sm font-semibold text-primary mb-2">{typed ? "Event website" : "Website / Registration URL"}</label>
           <input type="url" value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="https://..." className="w-full px-4 py-3 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-accent/30" />
         </div>
 
@@ -140,7 +208,7 @@ function NewEventForm() {
 
         <div className="flex gap-3 pt-2">
           <button type="submit" disabled={submitting || !title.trim()} className="px-8 py-3 rounded-xl bg-accent text-white font-semibold hover:bg-accent-hover transition-colors disabled:opacity-50">
-            {submitting ? "Creating..." : "Create Special Event"}
+            {submitting ? "Creating..." : typed ? "Add event" : "Create Special Event"}
           </button>
           <a href={`/${TYPE_PATHS[listingType] || listingType}/${listingSlug}`} className="px-8 py-3 rounded-xl border border-border font-medium hover:bg-surface transition-colors text-sm flex items-center">
             Cancel

@@ -2,6 +2,7 @@ import { pageMeta } from "@/lib/og";
 import { Suspense } from "react";
 import { getSpecialEvents } from "@/lib/db";
 import { SpecialEventFilters } from "./filters";
+import { getDirectoryEventItems } from "@/lib/directory-events";
 import type { Metadata } from "next";
 
 export const revalidate = 3600;
@@ -10,5 +11,6 @@ export const metadata = pageMeta("/special-events", "Soccer Events Near Me | Soc
 
 export default async function SpecialEventsPage() {
   const events = await getSpecialEvents();
-  return <Suspense><SpecialEventFilters events={events} /></Suspense>;
+  const clubEvents = await getDirectoryEventItems("special-events"); // club/team events of this type
+  return <Suspense><SpecialEventFilters events={events} extra={clubEvents} /></Suspense>;
 }

@@ -1,9 +1,11 @@
 // Current events for a club or team profile, gathered from the records the site already has:
 //  1. listing_events rows the owner added with "Add event" (linked by listing type + id),
 //  2. approved tryouts linked to the profile (see getTryoutsForListing),
-//  3. a team's own schedule entries (teams.events JSON).
+//  3. tryouts, camps, tournaments, scrimmages, futsal teams and special events whose optional
+//     profile_type/profile_id link points at this profile,
+//  4. a team's own schedule entries (teams.events JSON).
 // Ended events are dropped; the rest are sorted by start day, undated ones last.
-import { getListingEvents, getTryoutsForListing } from "./db";
+import { getListingEvents, getTryoutsForListing, getListingsLinkedToProfile, type LinkedListingRow } from "./db";
 import type { TeamEvent } from "./types";
 import { safeHttpUrl } from "./safe-url";
 import { parseDayRange, dayRangeEnded, formatDayRange, todayIso, type DayRange } from "./event-dates";
@@ -66,6 +68,15 @@ function joinWho(age?: string, gender?: string) {
   return `${a} ${g}`;
 }
 
+const LINKED: Record<LinkedListingRow["table"], { path: string; name: string; kind: string; kindField?: string }> = {
+  tryouts: { path: "tryouts", name: "name", kind: "Tryout", kindField: "tryout_type" },
+  camps: { path: "camps", name: "name", kind: "Camp", kindField: "camp_type" },
+  tournaments: { path: "tournaments", name: "name", kind: "Tournament" },
+  scrimmages: { path: "scrimmages", name: "team_name", kind: "Scrimmage" },
+  futsal_teams: { path: "futsal", name: "name", kind: "Futsal" },
+  special_events: { path: "special-events", name: "name", kind: "Event", kindField: "event_type" },
+};
+
 export async function getProfileEvents(opts: {
   listingType: "club" | "team";
   listingId: string;
@@ -76,25 +87,63 @@ export async function getProfileEvents(opts: {
   teamUpdatedAt?: string;
 }): Promise<ProfileEvent[]> {
   const today = todayIso();
-  const [owned, tryouts] = await Promise.all([
+  const [owned, tryouts, linked] = await Promise.all([
     getListingEvents(opts.listingType, String(opts.listingId)).catch(() => []),
     getTryoutsForListing(opts.name, opts.state, opts.ownerId).catch(() => []),
+    getListingsLinkedToProfile(opts.listingType, String(opts.listingId)).catch(() => [] as LinkedListingRow[]),
   ]);
 
   const out: (ProfileEvent & { range: DayRange })[] = [];
 
   for (const e of owned) {
-    const range = parseDayRange(e.eventDate, yearOf(e.createdAt));
-    const iso = /^\d{4}-\d{2}-\d{2}$/.test((e.eventDate || "").trim());
+    const start = (e.eventDate || "").trim();
+    const end = (e.endDate || "").trim();
+    const range = parseDayRange(end ? `${start} ${end}` : start, yearOf(e.createdAt));
+    const iso = /^\d{4}-\d{2}-\d{2}$/.test(start);
+    const title = eventTitle(e.title, opts.name);
+    const kind = blank(e.eventType);
     out.push({
       key: `le-${e.id}`,
-      title: eventTitle(e.title, opts.name),
+      title,
       href: `/event/${e.slug || e.id}`,
+      kind: kind && kind !== "Other" && !title.toLowerCase().includes(kind.toLowerCase()) ? kind : undefined,
+      who: joinWho(e.ages, e.gender),
       when: iso ? formatDayRange(range) : blank(e.eventDate),
       time: blank(e.eventTime),
+      price: blank(e.price),
       location: [blank(e.location), blank(e.address)].filter(Boolean).join(", ") || undefined,
       description: plain(e.description),
+      registerUrl: webUrl(e.registerUrl) || undefined,
       website: webUrl(e.website) || undefined,
+      range,
+    });
+  }
+
+  // Directory listings explicitly linked to this profile (profile_type/profile_id).
+  const seenTryouts = new Set(tryouts.map((t) => t.id));
+  for (const { table, row } of linked) {
+    const g = (k: string) => (row[k] === null || row[k] === undefined ? undefined : String(row[k]));
+    if (table === "tryouts" && seenTryouts.has(String(row.id))) continue;
+    if (row.is_past === true) continue;
+    const meta = LINKED[table];
+    const name = g(meta.name) || "";
+    if (!name) continue;
+    const range = parseDayRange(g("dates"), yearOf(g("created_at")));
+    const title = eventTitle(name, opts.name);
+    const kind = (meta.kindField && blank(g(meta.kindField))) || meta.kind;
+    out.push({
+      key: `${table}-${String(row.id)}`,
+      title,
+      href: `/${meta.path}/${g("slug")}`,
+      kind: title.toLowerCase().includes(kind.toLowerCase()) ? undefined : kind,
+      who: joinWho(g("age_group") || g("age_groups") || g("age_range"), g("gender")),
+      when: blank(g("dates")) || blank(g("availability")),
+      time: blank(g("time")),
+      price: blank(g("cost") || g("price") || g("entry_fee")),
+      location: blank(g("location")) || [blank(g("city")), blank(g("state"))].filter(Boolean).join(", "),
+      description: plain(g("description")),
+      registerUrl: webUrl(g("registration_url")) || undefined,
+      website: webUrl(g("website")) || undefined,
       range,
     });
   }

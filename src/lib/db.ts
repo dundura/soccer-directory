@@ -4847,15 +4847,30 @@ export interface ListingEvent {
   slug?: string;
   description?: string;
   previewImage?: string;
-  eventDate?: string;
+  eventDate?: string;      // start day (YYYY-MM-DD from the form; older rows may hold free text)
   eventTime?: string;
   address?: string;
   location?: string;
   website?: string;
   contactEmail?: string;
+  // Added 2026-12-19 (lazy, additive). Undefined on rows saved before, or before the columns exist.
+  eventType?: string;      // one of EVENT_TYPES; null = legacy event, profile only
+  endDate?: string;        // inclusive last day, YYYY-MM-DD
+  price?: string;
+  ages?: string;
+  gender?: string;
+  registerUrl?: string;
   sortOrder: number;
   createdAt: string;
 }
+
+export type ListingEventInput = {
+  title?: string; slug?: string; description?: string; previewImage?: string; eventDate?: string; eventTime?: string;
+  address?: string; location?: string; website?: string; contactEmail?: string;
+  eventType?: string; endDate?: string; price?: string; ages?: string; gender?: string; registerUrl?: string;
+};
+
+const opt = (v: unknown) => (v === null || v === undefined || v === "" ? undefined : String(v));
 
 function mapListingEvent(r: Record<string, unknown>): ListingEvent {
   return {
@@ -4865,13 +4880,49 @@ function mapListingEvent(r: Record<string, unknown>): ListingEvent {
     eventDate: r.event_date as string | undefined, eventTime: r.event_time as string | undefined,
     address: r.address as string | undefined, location: r.location as string | undefined,
     website: r.website as string | undefined, contactEmail: r.contact_email as string | undefined,
+    eventType: opt(r.event_type), endDate: opt(r.end_date), price: opt(r.price), ages: opt(r.ages),
+    gender: opt(r.gender), registerUrl: opt(r.register_url),
     sortOrder: r.sort_order as number, createdAt: r.created_at as string,
   };
+}
+
+/** Additive columns for profile events and listing-to-profile links (approved by Neil 2026-12-19).
+ *  Run lazily on the event write path; every read tolerates them being absent. Once per instance. */
+let eventColumnsReady: Promise<void> | null = null;
+export function ensureEventColumns(): Promise<void> {
+  if (!eventColumnsReady) {
+    eventColumnsReady = (async () => {
+      await sql`ALTER TABLE listing_events ADD COLUMN IF NOT EXISTS event_type TEXT`;
+      await sql`ALTER TABLE listing_events ADD COLUMN IF NOT EXISTS end_date TEXT`;
+      await sql`ALTER TABLE listing_events ADD COLUMN IF NOT EXISTS price TEXT`;
+      await sql`ALTER TABLE listing_events ADD COLUMN IF NOT EXISTS ages TEXT`;
+      await sql`ALTER TABLE listing_events ADD COLUMN IF NOT EXISTS gender TEXT`;
+      await sql`ALTER TABLE listing_events ADD COLUMN IF NOT EXISTS register_url TEXT`;
+      await sql`ALTER TABLE tryouts ADD COLUMN IF NOT EXISTS profile_type TEXT`;
+      await sql`ALTER TABLE tryouts ADD COLUMN IF NOT EXISTS profile_id TEXT`;
+      await sql`ALTER TABLE camps ADD COLUMN IF NOT EXISTS profile_type TEXT`;
+      await sql`ALTER TABLE camps ADD COLUMN IF NOT EXISTS profile_id TEXT`;
+      await sql`ALTER TABLE tournaments ADD COLUMN IF NOT EXISTS profile_type TEXT`;
+      await sql`ALTER TABLE tournaments ADD COLUMN IF NOT EXISTS profile_id TEXT`;
+      await sql`ALTER TABLE scrimmages ADD COLUMN IF NOT EXISTS profile_type TEXT`;
+      await sql`ALTER TABLE scrimmages ADD COLUMN IF NOT EXISTS profile_id TEXT`;
+      await sql`ALTER TABLE futsal_teams ADD COLUMN IF NOT EXISTS profile_type TEXT`;
+      await sql`ALTER TABLE futsal_teams ADD COLUMN IF NOT EXISTS profile_id TEXT`;
+      await sql`ALTER TABLE special_events ADD COLUMN IF NOT EXISTS profile_type TEXT`;
+      await sql`ALTER TABLE special_events ADD COLUMN IF NOT EXISTS profile_id TEXT`;
+    })().catch((e) => { eventColumnsReady = null; throw e; });
+  }
+  return eventColumnsReady;
 }
 
 export async function getListingEvents(listingType: string, listingId: string): Promise<ListingEvent[]> {
   const rows = await sql`SELECT * FROM listing_events WHERE listing_type = ${listingType} AND listing_id = ${listingId} ORDER BY sort_order ASC, created_at DESC`;
   return rows.map(mapListingEvent);
+}
+
+export async function getListingEventById(id: string): Promise<ListingEvent | null> {
+  const rows = await sql`SELECT * FROM listing_events WHERE id = ${id} LIMIT 1`;
+  return rows[0] ? mapListingEvent(rows[0]) : null;
 }
 
 export async function getListingEventBySlug(listingType: string, listingId: string, eventSlug: string): Promise<ListingEvent | null> {
@@ -4880,21 +4931,76 @@ export async function getListingEventBySlug(listingType: string, listingId: stri
   return rows[0] ? mapListingEvent(rows[0]) : null;
 }
 
-export async function createListingEvent(listingType: string, listingId: string, data: { title: string; description?: string; previewImage?: string; eventDate?: string; eventTime?: string; address?: string; location?: string; website?: string; contactEmail?: string }): Promise<string> {
+/** /event/<slug> is global, so a repeated title ("Open Tryout") gets a short id suffix. */
+async function uniqueEventSlug(title: string, id: string, keep?: string): Promise<string> {
+  const base = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80) || "event";
+  if (keep === base) return base;
+  const taken = await sql`SELECT id FROM listing_events WHERE slug = ${base} AND id <> ${id} LIMIT 1`;
+  return taken.length ? `${base}-${id.slice(0, 6)}` : base;
+}
+
+export async function createListingEvent(listingType: string, listingId: string, data: ListingEventInput & { title: string }): Promise<string> {
   const id = genId();
-  const slug = data.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const slug = await uniqueEventSlug(data.title, id);
   await sql`INSERT INTO listing_events (id, listing_type, listing_id, title, slug, description, preview_image, event_date, event_time, address, location, website, contact_email) VALUES (${id}, ${listingType}, ${listingId}, ${data.title}, ${slug}, ${data.description || null}, ${data.previewImage || null}, ${data.eventDate || null}, ${data.eventTime || null}, ${data.address || null}, ${data.location || null}, ${data.website || null}, ${data.contactEmail || null})`;
+  const extra = data.eventType || data.endDate || data.price || data.ages || data.gender || data.registerUrl;
+  if (extra) {
+    await ensureEventColumns();
+    await sql`UPDATE listing_events SET event_type = ${data.eventType || null}, end_date = ${data.endDate || null}, price = ${data.price || null}, ages = ${data.ages || null}, gender = ${data.gender || null}, register_url = ${data.registerUrl || null} WHERE id = ${id}`;
+  }
   return id;
 }
 
-export async function updateListingEvent(id: string, data: { title?: string; slug?: string; description?: string; previewImage?: string; eventDate?: string; eventTime?: string; address?: string; location?: string; website?: string; contactEmail?: string }): Promise<boolean> {
+export async function updateListingEvent(id: string, data: ListingEventInput): Promise<boolean> {
   const rows = await sql`UPDATE listing_events SET title = COALESCE(${data.title || null}, title), slug = COALESCE(${data.slug || null}, slug), description = ${data.description ?? null}, preview_image = ${data.previewImage ?? null}, event_date = ${data.eventDate ?? null}, event_time = ${data.eventTime ?? null}, address = ${data.address ?? null}, location = ${data.location ?? null}, website = ${data.website ?? null}, contact_email = ${data.contactEmail ?? null}, updated_at = NOW() WHERE id = ${id} RETURNING id`;
+  if (rows.length && (data.eventType !== undefined || data.endDate !== undefined || data.price !== undefined || data.ages !== undefined || data.gender !== undefined || data.registerUrl !== undefined)) {
+    await ensureEventColumns();
+    await sql`UPDATE listing_events SET event_type = ${data.eventType || null}, end_date = ${data.endDate || null}, price = ${data.price || null}, ages = ${data.ages || null}, gender = ${data.gender || null}, register_url = ${data.registerUrl || null} WHERE id = ${id}`;
+  }
   return rows.length > 0;
 }
 
 export async function deleteListingEvent(id: string): Promise<boolean> {
   const rows = await sql`DELETE FROM listing_events WHERE id = ${id} RETURNING id`;
   return rows.length > 0;
+}
+
+/** Typed club/team events for a directory page, with the host profile's place for the filters.
+ *  Reads event_type through to_jsonb so it works before the column exists (no rows then). */
+export type DirectoryEventRow = ListingEvent & { hostType: string; hostName: string; hostSlug: string; city?: string; state?: string; logo?: string; image?: string };
+export async function getDirectoryListingEvents(types: string[]): Promise<DirectoryEventRow[]> {
+  if (!types.length) return [];
+  const rows = await sql`
+    SELECT e.*, COALESCE(c.name, t.name) AS host_name, COALESCE(c.slug, t.slug) AS host_slug,
+      COALESCE(c.city, t.city) AS host_city, COALESCE(c.state, t.state) AS host_state,
+      COALESCE(c.logo, t.logo) AS host_logo, COALESCE(c.image_url, t.image_url, c.team_photo, t.team_photo) AS host_image
+    FROM listing_events e
+    LEFT JOIN clubs c ON e.listing_type = 'club' AND c.id = e.listing_id AND c.status = 'approved'
+    LEFT JOIN teams t ON e.listing_type = 'team' AND t.id = e.listing_id AND t.status = 'approved'
+    WHERE e.listing_type IN ('club', 'team') AND COALESCE(c.id, t.id) IS NOT NULL
+      AND (to_jsonb(e) ->> 'event_type') = ANY(${types})
+    ORDER BY e.event_date ASC NULLS LAST`;
+  return rows.map((r) => ({
+    ...mapListingEvent(r), hostType: r.listing_type as string, hostName: r.host_name as string, hostSlug: r.host_slug as string,
+    city: opt(r.host_city), state: opt(r.host_state), logo: opt(r.host_logo), image: opt(r.host_image),
+  }));
+}
+
+/** Directory listings (tryouts, camps ...) explicitly linked to a club/team profile through the
+ *  optional profile_type/profile_id columns. to_jsonb keeps this working before the columns exist. */
+export const PROFILE_LINK_TABLES = ["tryouts", "camps", "tournaments", "scrimmages", "futsal_teams", "special_events"] as const;
+export type LinkedListingRow = { table: (typeof PROFILE_LINK_TABLES)[number]; row: Record<string, unknown> };
+export async function getListingsLinkedToProfile(profileType: string, profileId: string): Promise<LinkedListingRow[]> {
+  const [tr, ca, to, sc, fu, sp] = await Promise.all([
+    sql`SELECT * FROM tryouts x WHERE x.status = 'approved' AND to_jsonb(x) ->> 'profile_type' = ${profileType} AND to_jsonb(x) ->> 'profile_id' = ${profileId}`,
+    sql`SELECT * FROM camps x WHERE x.status = 'approved' AND to_jsonb(x) ->> 'profile_type' = ${profileType} AND to_jsonb(x) ->> 'profile_id' = ${profileId}`,
+    sql`SELECT * FROM tournaments x WHERE x.status = 'approved' AND to_jsonb(x) ->> 'profile_type' = ${profileType} AND to_jsonb(x) ->> 'profile_id' = ${profileId}`,
+    sql`SELECT * FROM scrimmages x WHERE x.status = 'approved' AND to_jsonb(x) ->> 'profile_type' = ${profileType} AND to_jsonb(x) ->> 'profile_id' = ${profileId}`,
+    sql`SELECT * FROM futsal_teams x WHERE x.status = 'approved' AND to_jsonb(x) ->> 'profile_type' = ${profileType} AND to_jsonb(x) ->> 'profile_id' = ${profileId}`,
+    sql`SELECT * FROM special_events x WHERE x.status = 'approved' AND to_jsonb(x) ->> 'profile_type' = ${profileType} AND to_jsonb(x) ->> 'profile_id' = ${profileId}`,
+  ]);
+  const tag = (table: LinkedListingRow["table"], rows: Record<string, unknown>[]) => rows.map((row) => ({ table, row }));
+  return [...tag("tryouts", tr), ...tag("camps", ca), ...tag("tournaments", to), ...tag("scrimmages", sc), ...tag("futsal_teams", fu), ...tag("special_events", sp)];
 }
 
 // ── Book Media Appearances ──────────────────────────────────

@@ -1,0 +1,51 @@
+// Club and team events for the directory pages (/tryouts, /camps, /tournaments, /scrimmages,
+// /futsal, /special-events). Read straight from listing_events at request time; nothing is copied
+// into the other tables. Ended events are left out; untyped (legacy) events never appear here.
+import { getDirectoryListingEvents, type DirectoryEventRow } from "./db";
+import { eventTypesFor, type DirectoryKey } from "./event-types";
+import { parseDayRange, dayRangeEnded, formatDayRange, todayIso } from "./event-dates";
+import type { DirItem } from "@/components/snm/directory-view";
+
+const ICONS: Record<DirectoryKey, string> = {
+  tryouts: "calendar-check", camps: "tent-tree", tournaments: "trophy", scrimmages: "flag", futsal: "target", "special-events": "calendar",
+};
+
+function toItem(e: DirectoryEventRow, dir: DirectoryKey): DirItem | null {
+  const start = (e.eventDate || "").trim();
+  const range = parseDayRange(e.endDate ? `${start} ${e.endDate}` : start, e.createdAt ? new Date(e.createdAt).getFullYear() : undefined);
+  if (dayRangeEnded(range, todayIso())) return null;
+  const when = /^\d{4}-\d{2}-\d{2}$/.test(start) ? formatDayRange(range) : start;
+  const who = [e.ages, e.gender].filter(Boolean).join(" ");
+  const place = [e.city, e.state].filter(Boolean).join(", ");
+  const snippet = (e.description || "").replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim().split(" ").slice(0, 30).join(" ");
+  return {
+    id: `event-${e.id}`,
+    href: `/event/${e.slug || e.id}`,
+    name: e.title,
+    kind: `${e.eventType} · ${e.hostName}`,
+    place,
+    facts: [[when, e.eventTime].filter(Boolean).join(" · "), who, e.price].filter(Boolean).slice(0, 3),
+    snippet,
+    image: e.previewImage || null,
+    logo: e.logo || null,
+    featured: false,
+    icon: ICONS[dir],
+    text: [e.title, e.hostName, e.eventType, e.city, e.state, e.location, e.ages].filter(Boolean).join(" ").toLowerCase(),
+    values: {
+      state: e.state, city: e.city, gender: e.gender, past: "current",
+      // Camps filter on `type`, special events on `type` too: use the event type there.
+      type: e.eventType,
+      age: e.ages,
+      region: "US",
+    },
+  };
+}
+
+export async function getDirectoryEventItems(dir: DirectoryKey): Promise<DirItem[]> {
+  try {
+    const rows = await getDirectoryListingEvents(eventTypesFor(dir));
+    return rows.map((r) => toItem(r, dir)).filter((x): x is DirItem => !!x);
+  } catch {
+    return [];
+  }
+}
