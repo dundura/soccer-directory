@@ -61,6 +61,14 @@ function sortFeaturedFirst<T extends { featured?: boolean }>(items: T[]): T[] {
   return [...featured, ...rest];
 }
 
+/** Feed titles sometimes arrive with HTML entities (e.g. "What We&#8217;re Reading"). */
+function decode(text?: string) {
+  return (text || "")
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+    .replace(/&quot;/g, '"').replace(/&apos;|&#39;/g, "'").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&");
+}
+
 function fmtDate(d: Date) {
   return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 }
@@ -191,8 +199,8 @@ export default async function HomePage() {
               <div className="sn-visual"><img src={leadNews.imageUrl} alt="" loading="lazy" /></div>
               <div className="sn-cardbody">
                 <span className="sn-source">{leadNews.source} <time dateTime={leadNews.publishedAt.toISOString()}>{fmtDate(leadNews.publishedAt)}</time></span>
-                <h3>{leadNews.title}</h3>
-                {leadNews.description && <p className="sn-snippet">{leadNews.description}</p>}
+                <h3>{decode(leadNews.title)}</h3>
+                {leadNews.description && <p className="sn-snippet">{decode(leadNews.description)}</p>}
               </div>
             </a>
             <div className="sn-news-list">
@@ -201,7 +209,7 @@ export default async function HomePage() {
                   <div className="sn-visual"><img src={a.imageUrl} alt="" loading="lazy" /></div>
                   <div className="min-w-0">
                     <span className="sn-source">{a.source} <time dateTime={a.publishedAt.toISOString()}>{fmtDate(a.publishedAt)}</time></span>
-                    <h3>{a.title}</h3>
+                    <h3>{decode(a.title)}</h3>
                   </div>
                 </a>
               ))}
@@ -212,7 +220,7 @@ export default async function HomePage() {
               {[...restNews.slice(5), ...newsLinks].slice(0, 8).map((a, i) => (
                 <a key={i} href={a.link} target="_blank" rel="noopener noreferrer">
                   <span className="sn-source shrink-0">{a.source}</span>
-                  <span className="flex-1">{a.title}</span>
+                  <span className="flex-1">{decode(a.title)}</span>
                   <small>{fmtDate(a.publishedAt)}</small>
                 </a>
               ))}
