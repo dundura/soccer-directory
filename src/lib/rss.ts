@@ -4,6 +4,14 @@ export interface RssEpisode {
   url: string;
   pubDate: string;
   duration?: string;
+  /** Audio enclosure (for the on-page player) and episode artwork, when the feed has them. */
+  audio?: string;
+  image?: string;
+}
+
+function getAttr(xml: string, tag: string, attr: string): string {
+  const m = xml.match(new RegExp(`<${tag}\\b[^>]*\\b${attr}=["']([^"']+)["']`, "i"));
+  return m ? m[1].replace(/&amp;/g, "&") : "";
 }
 
 function extractCDATA(text: string): string {
@@ -27,6 +35,7 @@ export async function fetchRssEpisodes(feedUrl: string, limit = 10): Promise<Rss
     const xml = await res.text();
 
     const items: RssEpisode[] = [];
+    const channelImage = getAttr(xml.split(/<item>/i)[0], "itunes:image", "href");
     const itemRegex = /<item>([\s\S]*?)<\/item>/gi;
     let match;
 
@@ -39,8 +48,11 @@ export async function fetchRssEpisodes(feedUrl: string, limit = 10): Promise<Rss
       const pubDate = getTagContent(itemXml, "pubDate");
       const duration = getTagContent(itemXml, "itunes:duration");
 
+      const audio = getAttr(itemXml, "enclosure", "url");
+      const image = getAttr(itemXml, "itunes:image", "href") || channelImage;
+
       if (title && url) {
-        items.push({ title, description, url, pubDate, duration });
+        items.push({ title, description, url, pubDate, duration, ...(audio ? { audio } : {}), ...(image ? { image } : {}) });
       }
     }
 
