@@ -1226,7 +1226,7 @@ const FIELDS: Record<ListingType, FieldDef[]> = {
   ],
 };
 
-// Camps, tryouts, tournaments, scrimmages, showcases and special events are now events a club or
+// Camps, tryouts, tournaments, scrimmages, college showcases and special events are now events a club or
 // team adds from its profile (Add event), so they are no longer new listing types (Neil 2026-12-19).
 // Existing listings of these types still open and edit as before.
 const EVENT_TYPES = new Set<string>(["camp", "showcase", "tournament", "tryout", "scrimmage", "specialevent"]);
@@ -1614,7 +1614,7 @@ export function ListingForm({ onSuccess, onCancel, mode = "create", defaultType,
           )}
           {!isEdit && (
             <p className="text-sm text-primary bg-[#f3f7fb] border border-border rounded-lg px-3 py-2 mb-3">
-              Hosting a camp, tryout, tournament, scrimmage or showcase? Add it as an <strong>event</strong> from your club or team profile (Add event), so it shows on your profile and on the camps, tryouts or tournaments pages.
+              Hosting a camp, tryout, tournament, scrimmage or college showcase? Add it as an <strong>event</strong> from your soccer organization's profile (Add event), so it shows on your profile and on the camps, tryouts or tournaments pages.
             </p>
           )}
           <div className="grid grid-cols-3 gap-2">
@@ -1629,7 +1629,7 @@ export function ListingForm({ onSuccess, onCancel, mode = "create", defaultType,
                     : "bg-white border-border text-muted hover:border-primary/30"
                 }`}
               >
-                {t === "club" ? "Club or Team" : TYPE_LABELS[t]}
+                {t === "club" ? "Soccer Organization" : TYPE_LABELS[t]}
               </button>
             ))}
           </div>

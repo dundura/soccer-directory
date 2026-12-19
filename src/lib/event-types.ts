@@ -18,7 +18,7 @@ export const EVENT_DIRECTORY: Record<EventType, DirectoryKey> = {
   Futsal: "futsal",
   "Open practice": "special-events",
   Clinic: "special-events",
-  Showcase: "special-events",
+  Showcase: "camps", // listed under College Showcases (/camps?type=College+Showcase)
   Other: "special-events",
 };
 

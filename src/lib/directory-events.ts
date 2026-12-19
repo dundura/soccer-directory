@@ -34,7 +34,7 @@ function toItem(e: DirectoryEventRow, dir: DirectoryKey): DirItem | null {
     values: {
       state: e.state, city: e.city, gender: e.gender, past: "current",
       // Camps filter on `type`, special events on `type` too: use the event type there.
-      type: e.eventType,
+      type: e.eventType === "Showcase" ? "College Showcase" : e.eventType,
       age: e.ages,
       region: "US",
     },

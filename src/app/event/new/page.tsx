@@ -118,9 +118,9 @@ function NewEventForm() {
             <label htmlFor="ev-type" className="block text-sm font-semibold text-primary mb-2">Event type *</label>
             <select id="ev-type" value={eventType} onChange={(e) => setEventType(e.target.value)} required className={field}>
               <option value="">Choose a type</option>
-              {EVENT_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
+              {EVENT_TYPES.map((t) => <option key={t} value={t}>{t === "Showcase" ? "College showcase" : t}</option>)}
             </select>
-            {isEventType(eventType) && <p className="text-xs text-muted mt-1.5">Also listed on {DIRECTORY_LABELS[EVENT_DIRECTORY[eventType]]}.</p>}
+            {isEventType(eventType) && <p className="text-xs text-muted mt-1.5">Also listed on {eventType === "Showcase" ? "College Showcases" : DIRECTORY_LABELS[EVENT_DIRECTORY[eventType]]}.</p>}
           </div>
         )}
         <div>
