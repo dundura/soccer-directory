@@ -46,7 +46,8 @@ export default async function RoundupPage({ params }: Props) {
     const k = r.groupBy?.[p.slug] || stateOf(p);
     groups.set(k, [...(groups.get(k) || []), p]);
   }
-  const order = [...groups.keys()].sort((a, b) => (a === "International trips" ? 1 : b === "International trips" ? -1 : a.localeCompare(b)));
+  // Roundups with their own sections keep the order they are listed in.
+  const order = r.groupBy ? [...groups.keys()] : [...groups.keys()].sort((a, b) => (a === "International trips" ? 1 : b === "International trips" ? -1 : a.localeCompare(b)));
   const open = posts.filter((p) => !p.filledAt && !hasEnded({ endsAt: p.endsAt, dates: p.eventDates })).length;
 
   return (
