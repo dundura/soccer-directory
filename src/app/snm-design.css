@@ -399,3 +399,8 @@
    The design uses sentence-case headings; old templates add `uppercase` to them. */
 .snm-site :is(h1, h2, h3, h4).uppercase { text-transform: none; letter-spacing: -.025em; }
 @media (prefers-reduced-motion: reduce) { .snm-site * { transition: none !important; } }
+
+/* Owner inline-edit buttons on profile titles: float over the corner instead of taking a line,
+   so the title and tagline sit close together (Neil 2026-12-19). */
+.sn-intro .group\/inline > button { position: absolute; top: 0; right: 0; margin: 0; background: #fff; padding: 2px 6px; border-radius: 6px; }
+.sn-intro .sn-tagline { margin-top: 4px; }
