@@ -195,11 +195,13 @@ export function TeamListingView(props: {
             Guest Play Events list have Request to play on each event card; community team
             posts (no events list) keep the button here. */}
         {/* The image sits under the banner, next to the details (Neil 2026-12-17). */}
-        {open && !props.eventsList && (
-          <div className="shrink-0 grid w-full sm:w-[260px] gap-3 [&_a]:!w-full">
-            <MgpButton href="#request-spot">Request to play</MgpButton>
-          </div>
-        )}
+        <div className="shrink-0 grid w-full sm:w-[260px] gap-3">
+          {open && !props.eventsList && <div className="[&_a]:!w-full"><MgpButton href="#request-spot">Request to play</MgpButton></div>}
+          {/* Sponsor line on every listing, under Request to play (Neil 2026-12-20). */}
+          <a href="https://www.anytime-soccer.com/?utm_source=myguestplayers&utm_medium=listing&utm_campaign=sponsor" target="_blank" rel="noopener sponsored" className="text-center text-[13px] text-white/75 hover:text-white">
+            Sponsored by <span className="font-semibold text-white underline underline-offset-2">Anytime Soccer Training</span>
+          </a>
+        </div>
       </div>
     </MgpHero>
   );
