@@ -5,6 +5,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { MGP_BLOG_CATEGORY } from "@/lib/mgp-blog";
 import type { Metadata } from "next";
 import { SkillMovesBox } from "@/components/skill-moves-box";
+import { splitMiddle } from "@/lib/split-middle";
 
 export const revalidate = 3600;
 
@@ -60,7 +61,11 @@ export default async function BlogDetailPage({ params }: Props) {
           {/* Article Content */}
           <div className="max-w-none mb-12">
             {post.content ? (
-              <div className="blog-article-body" dangerouslySetInnerHTML={{ __html: post.content }} />
+              (() => { const h = splitMiddle(post.content); return h ? (<>
+                <div className="blog-article-body" dangerouslySetInnerHTML={{ __html: h[0] }} />
+                <div className="my-10"><SkillMovesBox site="snm" /></div>
+                <div className="blog-article-body" dangerouslySetInnerHTML={{ __html: h[1] }} />
+              </>) : <div className="blog-article-body" dangerouslySetInnerHTML={{ __html: post.content }} />; })()
             ) : (
               <div className="prose prose-lg max-w-none">
                 <p className="text-muted text-lg leading-relaxed">{post.excerpt}</p>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { SkillMovesBox } from "@/components/skill-moves-box";
+import { splitMiddle } from "@/lib/split-middle";
 import { notFound } from "next/navigation";
 import { getBlogPostBySlug, getBlogPosts } from "@/lib/db";
 import { MgpPage, MgpButton } from "@/components/mgp/mgp-ui";
@@ -93,7 +94,11 @@ function ArticleView({ a }: { a: MgpArticle }) {
         </p>
         <img src={a.image} alt={a.imageAlt} width={a.imageWidth} height={a.imageHeight} fetchPriority="high" decoding="async"
           sizes="(min-width: 1000px) 952px, 100vw" className="mt-6 h-auto w-full rounded-2xl" /* whole image, no crop (Neil, 2026-12-17) */ />
-        <div className="mgp-article blog-article-body mt-8" dangerouslySetInnerHTML={{ __html: a.html }} />
+        {(() => { const h = splitMiddle(a.html); return h ? (<>
+          <div className="mgp-article blog-article-body mt-8" dangerouslySetInnerHTML={{ __html: h[0] }} />
+          <div className="my-10"><SkillMovesBox site="mgp" /></div>
+          <div className="mgp-article blog-article-body" dangerouslySetInnerHTML={{ __html: h[1] }} />
+        </>) : <div className="mgp-article blog-article-body mt-8" dangerouslySetInnerHTML={{ __html: a.html }} />; })()}
       </article>
       {/* Skill Moves free account at the end of every article (Neil 2026-12-20) */}
       <SkillMovesBox site="mgp" />
@@ -128,10 +133,15 @@ export default async function MgpBlogPostPage({ params }: Props) {
       {post.coverImage && <img src={post.coverImage} alt="" className="mt-6 w-full rounded-2xl object-cover" />}
       <div className="mt-8">
         {post.content
-          ? <div className="blog-article-body" dangerouslySetInnerHTML={{ __html: post.content }} />
+          ? (() => { const h = splitMiddle(post.content); return h ? (<>
+            <div className="blog-article-body" dangerouslySetInnerHTML={{ __html: h[0] }} />
+            <div className="my-10"><SkillMovesBox site="mgp" /></div>
+            <div className="blog-article-body" dangerouslySetInnerHTML={{ __html: h[1] }} />
+          </>) : <div className="blog-article-body" dangerouslySetInnerHTML={{ __html: post.content }} />; })()
           : <p className="text-lg text-primary">{post.excerpt}</p>}
       </div>
       </div>
+      <SkillMovesBox site="mgp" />
       <BottomCta />
       {more.length > 0 && (
         <div className="mt-10 border-t border-gray-200 pt-8">
