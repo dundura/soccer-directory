@@ -81,6 +81,7 @@ export function NewListingForm({ adminQuickAdd = false, editSlug = "" }: { admin
     return (
       <MgpPage>
         <h1 className="text-4xl sm:text-[44px] font-bold text-primary">Post a listing</h1>
+        <a href="https://www.anytime-soccer.com/?utm_source=myguestplayers&utm_medium=post-listing&utm_campaign=sponsor" target="_blank" rel="noopener sponsored" className="mt-1 inline-block text-[14px] text-primary/70 hover:text-primary">Sponsored by <span className="font-semibold underline underline-offset-2">Anytime Soccer Training</span></a>
         <p className="mt-3 text-lg text-primary">Sign in to post a listing. It only takes a minute to create an account.</p>
         <a href={`/dashboard?next=${encodeURIComponent(`/guest-play/posts/new?kind=${kind}`)}`} className="mt-6 inline-flex rounded-lg bg-accent px-8 py-3.5 text-[17px] font-bold text-white hover:bg-accent-hover">Sign in / Sign up</a>
       </MgpPage>
@@ -155,6 +156,8 @@ export function NewListingForm({ adminQuickAdd = false, editSlug = "" }: { admin
   return (
     <MgpPage>
       <h1 className="text-4xl sm:text-[44px] font-bold text-primary">{editSlug ? "Edit your listing" : adminQuickAdd ? "Add listing for someone" : "Post a listing"}</h1>
+      {/* Sponsor line (Neil 2026-12-20). */}
+      <div><a href="https://www.anytime-soccer.com/?utm_source=myguestplayers&utm_medium=post-listing&utm_campaign=sponsor" target="_blank" rel="noopener sponsored" className="mt-1 inline-block text-[14px] text-primary/70 hover:text-primary">Sponsored by <span className="font-semibold underline underline-offset-2">Anytime Soccer Training</span></a></div>
       {adminQuickAdd && (
         <p className="mt-2 text-[16px] text-primary">Type the listing in from the poster&apos;s post, with their permission. It is published as &quot;Added by MyGuestPlayers&quot; with a link to the original post. Nothing is imported from Facebook.</p>
       )}
