@@ -52,7 +52,7 @@ export type DetailItem = { label: string; value?: string | null };
 /** Details on the left, the listing's image (or the standard image) on the right.
  *  Stacks details first, then the image, on mobile. Empty / "None" values are not shown. */
 /** action: shown under the details (player posts put Contact here). */
-export function DetailsWithImage({ items, image, fallbackImage, alt, originalPostUrl, websiteUrl, action }: { items: DetailItem[]; image?: string | null; fallbackImage: string; alt: string; originalPostUrl?: string | null; websiteUrl?: string | null; action?: ReactNode }) {
+export function DetailsWithImage({ items, image, fallbackImage, alt, originalPostUrl, originalPoster, websiteUrl, action }: { items: DetailItem[]; image?: string | null; fallbackImage: string; alt: string; originalPostUrl?: string | null; originalPoster?: string | null; websiteUrl?: string | null; action?: ReactNode }) {
   const shown = items
     .map((i) => ({ label: i.label, value: displayValue(i.value) }))
     .filter((i): i is { label: string; value: string } => !!i.value);
@@ -70,7 +70,7 @@ export function DetailsWithImage({ items, image, fallbackImage, alt, originalPos
         {originalPostUrl && (
           <div className="py-3.5 first:pt-0 last:pb-0">
             <dt className="text-[17px] text-muted">Original post</dt>
-            <dd className="mt-1 text-xl sm:text-[23px] font-bold"><OriginalPostLink url={originalPostUrl} /></dd>
+            <dd className="mt-1 text-xl sm:text-[23px] font-bold"><OriginalPostLink url={originalPostUrl} by={originalPoster} /></dd>
           </div>
         )}
         {websiteUrl && (
@@ -97,7 +97,7 @@ export function ageLevelItem(age?: string | null, level?: string | null): Detail
 }
 
 /** Listing details, full width (the image is in About). Compact row for listings with several events. */
-export function DetailsGrid({ items, originalPostUrl, websiteUrl, compact }: { items: DetailItem[]; originalPostUrl?: string | null; websiteUrl?: string | null; compact?: boolean }) {
+export function DetailsGrid({ items, originalPostUrl, originalPoster, websiteUrl, compact }: { items: DetailItem[]; originalPostUrl?: string | null; originalPoster?: string | null; websiteUrl?: string | null; compact?: boolean }) {
   const shown = items
     .map((i) => ({ label: i.label, value: displayValue(i.value) }))
     .filter((i): i is { label: string; value: string } => !!i.value);
@@ -115,7 +115,7 @@ export function DetailsGrid({ items, originalPostUrl, websiteUrl, compact }: { i
       {originalPostUrl && (
         <div>
           <dt className={dt}>Original post</dt>
-          <dd className={dd.replace("text-primary", "")}><OriginalPostLink url={originalPostUrl} /></dd>
+          <dd className={dd.replace("text-primary", "")}><OriginalPostLink url={originalPostUrl} by={originalPoster} /></dd>
         </div>
       )}
       {websiteUrl && (
@@ -147,6 +147,7 @@ export function TeamListingView(props: {
   photos?: string[];
   videoUrl?: string;
   originalPostUrl?: string;
+  originalPoster?: string;
   websiteUrl?: string;
   ownerControls?: ReactNode;
   requestForm: ReactNode;
@@ -226,6 +227,7 @@ export function TeamListingView(props: {
           fallbackImage={props.image || defaultListingImage(props.sharePath, "inner")}
           alt={props.titleText}
           originalPostUrl={props.originalPostUrl}
+          originalPoster={props.originalPoster}
           websiteUrl={props.websiteUrl}
         />
       ) : (
@@ -238,6 +240,7 @@ export function TeamListingView(props: {
           { label: "Positions needed", value: props.positions },
         ]}
         originalPostUrl={props.originalPostUrl}
+        originalPoster={props.originalPoster}
           websiteUrl={props.websiteUrl}
       />
       )}

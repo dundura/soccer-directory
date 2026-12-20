@@ -3805,6 +3805,7 @@ function mapGuestPost(r: Record<string, unknown>): GuestPost {
     level: str(r.level), photos: photos && photos.length ? photos : undefined,
     videoUrl: safeHttpUrl(r.video_url) || undefined,
     originalPostUrl: safeHttpUrl(r.original_post_url) || undefined,
+    originalPoster: str(r.original_poster),
     playerProfileId: str(r.player_profile_id),
     tryout: r.is_tryout === true,
     birthMonth: str(r.birth_month),

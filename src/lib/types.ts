@@ -487,6 +487,8 @@ export interface GuestPost {
   photos?: string[];
   videoUrl?: string;
   originalPostUrl?: string;
+  /** Who posted it in the Facebook group (listings added from the group). */
+  originalPoster?: string;
   tryout?: boolean;
   birthMonth?: string;
   playerProfileId?: string;

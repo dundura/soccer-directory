@@ -85,6 +85,7 @@ export default async function GuestPostDetailPage({ params }: Props) {
           photos={post.photos?.slice(1)}
           videoUrl={post.videoUrl}
           originalPostUrl={post.originalPostUrl}
+          originalPoster={post.originalPoster}
           websiteUrl={post.websiteUrl}
           requestForm={<RequestSpotForm kind="post" slug={slug} teamName={post.title} tournament={post.eventName || post.title} />}
         >
@@ -145,6 +146,7 @@ export default async function GuestPostDetailPage({ params }: Props) {
           ]}
           image={post.photos?.[0]}
           originalPostUrl={post.originalPostUrl}
+          originalPoster={post.originalPoster}
           fallbackImage={DEFAULT_PLAYER_LISTING_IMAGE}
           alt={post.title}
           action={isPlayerPost ? (
@@ -160,7 +162,7 @@ export default async function GuestPostDetailPage({ params }: Props) {
       </div>
 
       {!isListing && post.originalPostUrl && (
-        <div className="border-t border-gray-200 pt-6 pb-2 text-[17px] font-bold"><OriginalPostLink url={post.originalPostUrl} /></div>
+        <div className="border-t border-gray-200 pt-6 pb-2 text-[17px] font-bold"><OriginalPostLink url={post.originalPostUrl} by={post.originalPoster} /></div>
       )}
       {profile && (
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-end gap-4 border-t border-gray-200 pt-6 pb-2">

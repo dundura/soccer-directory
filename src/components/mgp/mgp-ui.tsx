@@ -103,14 +103,18 @@ export function MgpButton({ href, children, disabled, disabledLabel }: { href: s
 const FACEBOOK_HOST = /(^|\.)(facebook\.com|fb\.com|fb\.me)$/i;
 
 /** The poster's original post (e.g. Facebook), shown as the last entry of the details column. */
-export function OriginalPostLink({ url }: { url?: string | null }) {
+export function OriginalPostLink({ url, by }: { url?: string | null; by?: string | null }) {
   if (!url || !/^https?:\/\//i.test(url)) return null;
   let host = "";
   try { host = new URL(url).hostname; } catch { return null; }
   return (
-    <a href={url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-2 text-accent hover:underline">
-      {FACEBOOK_HOST.test(host) ? "View on Facebook" : "View original post"} <span aria-hidden="true">↗</span>
-    </a>
+    <>
+      <a href={url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-2 text-accent hover:underline">
+        {FACEBOOK_HOST.test(host) ? "View on Facebook" : "View original post"} <span aria-hidden="true">↗</span>
+      </a>
+      {/* Who posted it in the group, so the poster can be found (Neil 2026-12-20). */}
+      {by && <span className="mt-1 block text-[15px] font-semibold text-muted">Posted by {by}</span>}
+    </>
   );
 }
 
