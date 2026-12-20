@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SkillMovesBox } from "@/components/skill-moves-box";
 import { notFound } from "next/navigation";
 import { getBlogPostBySlug, getBlogPosts } from "@/lib/db";
 import { MgpPage, MgpButton } from "@/components/mgp/mgp-ui";
@@ -94,6 +95,8 @@ function ArticleView({ a }: { a: MgpArticle }) {
           sizes="(min-width: 1000px) 952px, 100vw" className="mt-6 h-auto w-full rounded-2xl" /* whole image, no crop (Neil, 2026-12-17) */ />
         <div className="mgp-article blog-article-body mt-8" dangerouslySetInnerHTML={{ __html: a.html }} />
       </article>
+      {/* Skill Moves free account at the end of every article (Neil 2026-12-20) */}
+      <SkillMovesBox site="mgp" />
       <BottomCta coach={a.category === "Coaching"} />
       {more.length > 0 && (
         <nav aria-label="More articles" className="mt-12">

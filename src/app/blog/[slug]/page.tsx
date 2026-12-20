@@ -1,9 +1,10 @@
 import { getBlogPostBySlug, getBlogPostSlugs, getBlogPosts } from "@/lib/db";
-import { Badge, AnytimeInlineCTA } from "@/components/ui";
+import { Badge } from "@/components/ui";
 import { InternalLinkBlock } from "@/components/internal-link-block";
 import { notFound, permanentRedirect } from "next/navigation";
 import { MGP_BLOG_CATEGORY } from "@/lib/mgp-blog";
 import type { Metadata } from "next";
+import { SkillMovesBox } from "@/components/skill-moves-box";
 
 export const revalidate = 3600;
 
@@ -70,8 +71,8 @@ export default async function BlogDetailPage({ params }: Props) {
           {/* Internal links to directory pages */}
           <InternalLinkBlock category={post.category} />
 
-          {/* Anytime CTA at end of article */}
-          <AnytimeInlineCTA />
+          {/* Skill Moves free account at the end of every article (Neil 2026-12-20) */}
+          <SkillMovesBox site="snm" />
 
           {/* Related Posts */}
           <div className="mt-12 pt-12 border-t border-border">
