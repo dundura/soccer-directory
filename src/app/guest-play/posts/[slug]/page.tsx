@@ -14,6 +14,7 @@ import { Suspense } from "react";
 import { GuestPostComments } from "./guest-post-comments";
 import { RequestSpotForm } from "../../[slug]/request-spot-form";
 import { guestPostMeta } from "@/lib/mgp-page-meta";
+import { AmazonPicksStrip } from "@/components/amazon-picks-strip";
 
 export const revalidate = 3600;
 
@@ -181,6 +182,7 @@ export default async function GuestPostDetailPage({ params }: Props) {
           <Suspense fallback={null}><AlertSignup defaultKind="player" compact /></Suspense>
         </div>
       )}
+      <AmazonPicksStrip site="mgp" placement="inline" />
       {commentsBlock}
     </MgpPage>
   );
