@@ -175,7 +175,7 @@ export async function createTeamFromListing(d: { name: string; state: string; ag
 /** Open MyGuestPlayers listings for a team (its "Looking for guest players" box on Soccer Near Me). */
 export async function getOpenGuestPostsForTeam(teamId: string): Promise<GuestPost[]> {
   const rows = await sql`SELECT t.*, u.name as user_name, 0 as comment_count FROM guest_posts t JOIN users u ON u.id = t.user_id
-    WHERE t.team_id = ${teamId} AND t.filled_at IS NULL AND (t.ends_at IS NULL OR t.ends_at >= CURRENT_DATE) ORDER BY t.created_at DESC LIMIT 10`;
+    WHERE t.team_id = ${teamId} AND t.hidden_at IS NULL AND t.filled_at IS NULL AND (t.ends_at IS NULL OR t.ends_at >= CURRENT_DATE) ORDER BY t.created_at DESC LIMIT 10`;
   return rows.map(mapGuestPost);
 }
 
@@ -3745,15 +3745,15 @@ export async function createGuestPost(input: GuestPostInput, userId: string): Pr
 export async function getGuestPosts(category?: string): Promise<GuestPost[]> {
   let rows: Record<string, unknown>[];
   if (category) {
-    rows = await sql`SELECT t.*, u.name as user_name, (SELECT COUNT(*)::int FROM guest_post_comments c WHERE c.post_id = t.id) as comment_count FROM guest_posts t JOIN users u ON u.id = t.user_id WHERE t.category = ${category} ORDER BY t.is_pinned DESC, t.updated_at DESC`;
+    rows = await sql`SELECT t.*, u.name as user_name, (SELECT COUNT(*)::int FROM guest_post_comments c WHERE c.post_id = t.id) as comment_count FROM guest_posts t JOIN users u ON u.id = t.user_id WHERE t.category = ${category} AND t.hidden_at IS NULL ORDER BY t.is_pinned DESC, t.updated_at DESC`;
   } else {
-    rows = await sql`SELECT t.*, u.name as user_name, (SELECT COUNT(*)::int FROM guest_post_comments c WHERE c.post_id = t.id) as comment_count FROM guest_posts t JOIN users u ON u.id = t.user_id ORDER BY t.is_pinned DESC, t.updated_at DESC`;
+    rows = await sql`SELECT t.*, u.name as user_name, (SELECT COUNT(*)::int FROM guest_post_comments c WHERE c.post_id = t.id) as comment_count FROM guest_posts t JOIN users u ON u.id = t.user_id WHERE t.hidden_at IS NULL ORDER BY t.is_pinned DESC, t.updated_at DESC`;
   }
   return rows.map(mapGuestPost);
 }
 
 export async function getGuestPostBySlug(slug: string): Promise<GuestPost | null> {
-  const rows = await sql`SELECT t.*, u.name as user_name, (SELECT COUNT(*)::int FROM guest_post_comments c WHERE c.post_id = t.id) as comment_count FROM guest_posts t JOIN users u ON u.id = t.user_id WHERE t.slug = ${slug} LIMIT 1`;
+  const rows = await sql`SELECT t.*, u.name as user_name, (SELECT COUNT(*)::int FROM guest_post_comments c WHERE c.post_id = t.id) as comment_count FROM guest_posts t JOIN users u ON u.id = t.user_id WHERE t.slug = ${slug} AND t.hidden_at IS NULL LIMIT 1`;
   return rows[0] ? mapGuestPost(rows[0]) : null;
 }
 
