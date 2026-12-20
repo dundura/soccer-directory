@@ -1,5 +1,6 @@
 // Screen 3 (team listing): used for guest opportunities (/guest-play/[slug]) and
 // for "team seeking players" community posts (/guest-play/posts/[slug]).
+import { defaultListingImage } from "@/lib/mgp-default-images";
 import type { ReactNode } from "react";
 import { MgpBackLink, MgpButton, MgpEyebrow, MgpHero, MgpPage, MgpVideo, OriginalPostLink, PostPhotos } from "./mgp-ui";
 import { displayValue } from "@/lib/listing-text";
@@ -211,7 +212,9 @@ export function TeamListingView(props: {
       <Suspense fallback={null}><ListingLivePanel path={props.sharePath} title={props.titleText} /></Suspense>
       {/* Guest Play Events first, right under the navy card. */}
       {props.eventsList}
-      {props.image ? (
+      {/* No picture of their own: a default soccer photo (MyGuestPlayers-Inner-Images, Neil 2026-12-20),
+          the same one as the listing's thumbnail. Listings with an events list keep the compact grid. */}
+      {props.image || !props.eventsList ? (
         <DetailsWithImage
           items={[
             { label: "Dates", value: props.dates },
@@ -220,7 +223,7 @@ export function TeamListingView(props: {
             { label: "Positions needed", value: props.positions },
           ]}
           image={props.image}
-          fallbackImage={props.image}
+          fallbackImage={props.image || defaultListingImage(props.sharePath, "inner")}
           alt={props.titleText}
           originalPostUrl={props.originalPostUrl}
           websiteUrl={props.websiteUrl}
