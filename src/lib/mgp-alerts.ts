@@ -139,7 +139,9 @@ async function send(to: string, subject: string, html: string) {
   const key = process.env.RESEND_API_KEY;
   if (!key) throw new Error("RESEND_API_KEY missing");
   const { Resend } = await import("resend");
-  await new Resend(key).emails.send({ from: "MyGuestPlayers <notifications@soccer-near-me.com>", to, subject, html });
+  // Neil gets a BCC of every alert (2026-12-20).
+  const bcc = to.toLowerCase() === "neil@anytime-soccer.com" ? undefined : ["neil@anytime-soccer.com"];
+  await new Resend(key).emails.send({ from: "MyGuestPlayers <notifications@soccer-near-me.com>", to, bcc, subject, html });
 }
 
 async function sendConfirmationEmail(email: string, confirmToken: string) {
