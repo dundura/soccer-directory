@@ -9,6 +9,7 @@ import type { ReactNode } from "react";
 import { useSelectedLayoutSegment } from "next/navigation";
 import AnnouncementBanner from "@/components/announcement-banner";
 import { SiteHeader } from "@/components/snm/site-header";
+import { AmazonPicksStrip } from "@/components/amazon-picks-strip";
 
 export const MGP_SEGMENT = "mgp";
 
@@ -23,6 +24,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
         <AnnouncementBanner />
         <SiteHeader />
         {children}
+        <AmazonPicksStrip site="snm" />
         <Footer />
       </div>
     </>

@@ -1,0 +1,1481 @@
+{
+  "tag": "anytimeamazon-20",
+  "categories": [
+    {
+      "id": "balls",
+      "title": "Soccer Balls",
+      "icon": "⚽"
+    },
+    {
+      "id": "training",
+      "title": "Training Equipment",
+      "icon": "🔶"
+    },
+    {
+      "id": "goals",
+      "title": "Goals & Rebounders",
+      "icon": "🥅"
+    },
+    {
+      "id": "indoor",
+      "title": "Ball Mastery & Indoor",
+      "icon": "🏠"
+    },
+    {
+      "id": "keeper",
+      "title": "Goalkeeper Gear",
+      "icon": "🧤"
+    },
+    {
+      "id": "footwear",
+      "title": "Cleats & Shin Guards",
+      "icon": "👟"
+    },
+    {
+      "id": "bags",
+      "title": "Bags & Sideline",
+      "icon": "🎒"
+    },
+    {
+      "id": "fitness",
+      "title": "Fitness & Recovery",
+      "icon": "💪"
+    },
+    {
+      "id": "books",
+      "title": "Books",
+      "icon": "📚"
+    },
+    {
+      "id": "tech",
+      "title": "Tech & Coaching",
+      "icon": "📋"
+    }
+  ],
+  "products": [
+    {
+      "name": "Adidas MLS Training Soccer Ball",
+      "cat": "balls",
+      "q": "adidas mls training soccer ball",
+      "why": "Tough, true-flying ball for daily touches at home.",
+      "best": "Everyday training",
+      "kw": [
+        "ball",
+        "touch",
+        "juggl",
+        "mastery",
+        "dribbl",
+        "shoot",
+        "first touch"
+      ],
+      "href": "https://amzn.to/4q6yUY3",
+      "image": "https://media.anytime-soccer.com/wp-content/uploads/2026/01/adidas-mls-soccer-ball.jpg",
+      "top": true
+    },
+    {
+      "name": "Size One Soccer Ball",
+      "cat": "balls",
+      "q": "size 1 mini soccer ball skills",
+      "why": "A small ball forces softer, quicker touches.",
+      "best": "Skills & little kids",
+      "kw": [
+        "young",
+        "u6",
+        "u7",
+        "u8",
+        "toddler",
+        "beginner",
+        "little",
+        "skill",
+        "mastery",
+        "juggl"
+      ],
+      "href": "https://amzn.to/4aM3st9",
+      "image": "https://media.anytime-soccer.com/wp-content/uploads/2026/01/size_one-soccer-balls.jpg"
+    },
+    {
+      "name": "Size 3 Soccer Ball",
+      "cat": "balls",
+      "q": "size 3 soccer ball kids",
+      "why": "The right size for U8 and younger.",
+      "best": "Ages 5-8",
+      "kw": [
+        "u6",
+        "u7",
+        "u8",
+        "young",
+        "kindergarten",
+        "recreational"
+      ]
+    },
+    {
+      "name": "Size 4 Soccer Ball",
+      "cat": "balls",
+      "q": "size 4 soccer ball youth",
+      "why": "The match size for most club players 8-12.",
+      "best": "Ages 8-12",
+      "kw": [
+        "u9",
+        "u10",
+        "u11",
+        "u12",
+        "club",
+        "travel"
+      ]
+    },
+    {
+      "name": "Size 5 Match Soccer Ball",
+      "cat": "balls",
+      "q": "size 5 match soccer ball",
+      "why": "Full-size ball for teens and high school.",
+      "best": "Ages 13+",
+      "kw": [
+        "u13",
+        "u14",
+        "u15",
+        "high school",
+        "college",
+        "teen"
+      ]
+    },
+    {
+      "name": "Futsal Ball (Low Bounce)",
+      "cat": "balls",
+      "q": "futsal ball low bounce size 4",
+      "why": "Low bounce keeps the ball glued to the foot indoors.",
+      "best": "Indoor & futsal",
+      "kw": [
+        "futsal",
+        "indoor",
+        "gym",
+        "winter",
+        "close control"
+      ]
+    },
+    {
+      "name": "Soccer Ball Multi-Pack (Set of 6)",
+      "cat": "balls",
+      "q": "soccer balls bulk pack of 6",
+      "why": "Enough balls for a team practice or a busy backyard.",
+      "best": "Coaches & siblings",
+      "kw": [
+        "coach",
+        "sibling",
+        "brother",
+        "sister"
+      ]
+    },
+    {
+      "name": "Soft Foam Soccer Ball",
+      "cat": "balls",
+      "q": "foam soccer ball indoor kids",
+      "why": "Safe to kick in the living room.",
+      "best": "Indoor & toddlers",
+      "kw": [
+        "living room",
+        "indoor",
+        "toddler",
+        "house",
+        "apartment"
+      ]
+    },
+    {
+      "name": "Glow-in-the-Dark Soccer Ball",
+      "cat": "balls",
+      "q": "light up glow in the dark soccer ball",
+      "why": "Keeps training going after sunset.",
+      "best": "Evening sessions",
+      "kw": [
+        "night",
+        "dark",
+        "winter",
+        "fun",
+        "evening"
+      ],
+      "icon": "✨"
+    },
+    {
+      "name": "Weighted Skills Ball",
+      "cat": "balls",
+      "q": "weighted soccer skills training ball",
+      "why": "Builds strike strength and clean technique.",
+      "best": "Shooting power",
+      "kw": [
+        "shoot",
+        "power",
+        "strike",
+        "strength"
+      ]
+    },
+    {
+      "name": "Soccer Ball Kick Trainer (Return Belt)",
+      "cat": "balls",
+      "q": "soccer kick trainer return belt",
+      "why": "The ball comes back every time, so kids get far more touches alone.",
+      "best": "Solo practice",
+      "kw": [
+        "solo",
+        "alone",
+        "juggl",
+        "by yourself",
+        "touch"
+      ]
+    },
+    {
+      "name": "Ball Net Carry Bag",
+      "cat": "balls",
+      "q": "soccer ball net carry bag",
+      "why": "Carries 10+ balls to the field in one hand.",
+      "best": "Coaches",
+      "kw": [
+        "coach",
+        "ball bag"
+      ]
+    },
+    {
+      "name": "Disc Training Cones (Set of 40)",
+      "cat": "training",
+      "q": "soccer disc cones set of 40",
+      "why": "The one item every drill uses.",
+      "best": "Every player",
+      "kw": [
+        "cone",
+        "dribbl",
+        "drill",
+        "agility",
+        "practice",
+        "session",
+        "backyard",
+        "at home"
+      ],
+      "href": "https://amzn.to/4soWKzv",
+      "image": "https://media.anytime-soccer.com/wp-content/uploads/2026/01/training-cones.jpg",
+      "top": true,
+      "icon": "🔺"
+    },
+    {
+      "name": "Agility Ladder Set",
+      "cat": "training",
+      "q": "agility ladder soccer",
+      "why": "Quick feet and coordination in 10 minutes a day.",
+      "best": "Footwork & speed",
+      "kw": [
+        "agility",
+        "speed",
+        "quick",
+        "footwork",
+        "fitness",
+        "faster"
+      ],
+      "href": "https://amzn.to/4spLHX1",
+      "image": "https://media.anytime-soccer.com/wp-content/uploads/2026/01/soccer_agility_ladder.jpg",
+      "icon": "🪜"
+    },
+    {
+      "name": "Tall Training Cones (12 in)",
+      "cat": "training",
+      "q": "12 inch soccer training cones",
+      "why": "Easy to see and great as defenders for dribbling.",
+      "best": "Dribbling gates",
+      "kw": [
+        "dribbl",
+        "1v1",
+        "defender",
+        "gate"
+      ],
+      "icon": "🔺"
+    },
+    {
+      "name": "Speed Hurdles (Set of 6)",
+      "cat": "training",
+      "q": "speed hurdles agility training set",
+      "why": "Builds explosive steps and knee drive.",
+      "best": "Speed & power",
+      "kw": [
+        "speed",
+        "fast",
+        "explosive",
+        "fitness"
+      ],
+      "icon": "🏃"
+    },
+    {
+      "name": "Agility Poles with Bases",
+      "cat": "training",
+      "q": "soccer agility poles slalom",
+      "why": "Slalom dribbling like the pros train.",
+      "best": "Dribbling",
+      "kw": [
+        "dribbl",
+        "slalom",
+        "change of direction",
+        "close control"
+      ],
+      "icon": "🚧"
+    },
+    {
+      "name": "Mannequin Defender Dummy",
+      "cat": "training",
+      "q": "soccer free kick mannequin dummy",
+      "why": "Practice free kicks and passing around a wall.",
+      "best": "Free kicks",
+      "kw": [
+        "free kick",
+        "set piece",
+        "shoot",
+        "wall"
+      ],
+      "icon": "🧍"
+    },
+    {
+      "name": "Speed Parachute",
+      "cat": "training",
+      "q": "speed training resistance parachute",
+      "why": "Resistance sprints that build acceleration.",
+      "best": "Ages 10+",
+      "kw": [
+        "speed",
+        "sprint",
+        "fast",
+        "acceleration"
+      ],
+      "icon": "🪂"
+    },
+    {
+      "name": "Resistance Running Harness",
+      "cat": "training",
+      "q": "resistance running harness speed training",
+      "why": "Partner sprints for strength and first step.",
+      "best": "Ages 10+",
+      "kw": [
+        "speed",
+        "strength",
+        "sprint"
+      ],
+      "icon": "🏃"
+    },
+    {
+      "name": "Reaction Ball",
+      "cat": "training",
+      "q": "reaction ball agility training",
+      "why": "Unpredictable bounces sharpen reactions.",
+      "best": "Keepers & reactions",
+      "kw": [
+        "reaction",
+        "keeper",
+        "goalkeeper",
+        "quick"
+      ],
+      "icon": "🎾"
+    },
+    {
+      "name": "Agility Ring Set",
+      "cat": "training",
+      "q": "agility rings footwork training set",
+      "why": "Flat rings for footwork patterns, safe on any surface.",
+      "best": "Young players",
+      "kw": [
+        "footwork",
+        "young",
+        "agility",
+        "coordination"
+      ],
+      "icon": "⭕"
+    },
+    {
+      "name": "Training Pinnies / Scrimmage Vests (12)",
+      "cat": "training",
+      "q": "soccer pinnies scrimmage vests youth",
+      "why": "Instant teams for practice and backyard games.",
+      "best": "Coaches",
+      "kw": [
+        "coach",
+        "team",
+        "scrimmage",
+        "game",
+        "recreational"
+      ],
+      "icon": "🎽"
+    },
+    {
+      "name": "Field Marker Spots (Flat Dots)",
+      "cat": "training",
+      "q": "flat field marker spots soccer",
+      "why": "Mark grids without anything to trip on.",
+      "best": "Coaches & indoor",
+      "kw": [
+        "coach",
+        "grid",
+        "indoor",
+        "gym"
+      ],
+      "icon": "🔴"
+    },
+    {
+      "name": "Corner Flags (Set of 4)",
+      "cat": "training",
+      "q": "soccer corner flags set of 4",
+      "why": "Make the backyard feel like a real field.",
+      "best": "Backyard field",
+      "kw": [
+        "backyard",
+        "field",
+        "game"
+      ],
+      "icon": "🚩"
+    },
+    {
+      "name": "Coach Whistle with Lanyard",
+      "cat": "training",
+      "q": "coach whistle lanyard loud",
+      "why": "Small, loud and lasts for seasons.",
+      "best": "Coaches",
+      "kw": [
+        "coach",
+        "recreational",
+        "referee"
+      ],
+      "icon": "📣"
+    },
+    {
+      "name": "Sports Stopwatch",
+      "cat": "training",
+      "q": "sports stopwatch timer",
+      "why": "Time drills and track progress week to week.",
+      "best": "Timed challenges",
+      "kw": [
+        "timer",
+        "challenge",
+        "progress",
+        "track"
+      ],
+      "icon": "⏱️"
+    },
+    {
+      "name": "Training Mesh Equipment Bag",
+      "cat": "training",
+      "q": "mesh equipment bag drawstring large",
+      "why": "Holds cones, pinnies and markers together.",
+      "best": "Coaches",
+      "kw": [
+        "coach",
+        "equipment",
+        "gear"
+      ],
+      "icon": "🎒"
+    },
+    {
+      "name": "PUGG Pop-Up Soccer Goals (Set of 2)",
+      "cat": "goals",
+      "q": "pugg pop up soccer goals",
+      "why": "Folds flat, pops up in seconds anywhere.",
+      "best": "Backyard games",
+      "kw": [
+        "goal",
+        "shoot",
+        "finish",
+        "score",
+        "small sided",
+        "backyard",
+        "game"
+      ],
+      "href": "https://amzn.to/4qA1Kj9",
+      "image": "https://media.anytime-soccer.com/wp-content/uploads/2026/01/popup-goals.jpg",
+      "top": true
+    },
+    {
+      "name": "Soccer Rebounder",
+      "cat": "goals",
+      "q": "soccer rebounder net",
+      "why": "Returns every pass so kids can train alone.",
+      "best": "Solo passing",
+      "kw": [
+        "rebound",
+        "passing",
+        "pass",
+        "wall",
+        "alone",
+        "solo",
+        "by yourself",
+        "first touch"
+      ],
+      "href": "https://amzn.to/4qFkfD1",
+      "image": "https://media.anytime-soccer.com/wp-content/uploads/2026/01/soccer-rebounder.jpg",
+      "top": true
+    },
+    {
+      "name": "QuickPlay REPLAY Station",
+      "cat": "goals",
+      "q": "quickplay replay station rebounder",
+      "why": "Solid rebound board that packs away easily.",
+      "best": "Wall passing",
+      "kw": [
+        "rebound",
+        "wall",
+        "passing",
+        "first touch"
+      ],
+      "href": "https://amzn.to/4mQFcsT",
+      "image": "https://media.anytime-soccer.com/wp-content/uploads/2025/09/replay-station-xl-best-rebound-board-soccer_1482x1482.webp"
+    },
+    {
+      "name": "SteelRebound HDPE Rebound Board",
+      "cat": "goals",
+      "q": "steelrebound soccer rebound board",
+      "why": "Budget board with a true, hard return.",
+      "best": "Budget rebounder",
+      "kw": [
+        "rebound",
+        "wall",
+        "passing",
+        "budget"
+      ],
+      "href": "https://amzn.to/4njgP73",
+      "image": "https://media.anytime-soccer.com/wp-content/uploads/2025/09/s-l1600-1.webp"
+    },
+    {
+      "name": "Portable Rebound Net",
+      "cat": "goals",
+      "q": "portable soccer rebound net",
+      "why": "Simple and affordable return net.",
+      "best": "Getting started",
+      "kw": [
+        "rebound",
+        "net",
+        "passing"
+      ],
+      "href": "https://amzn.to/465vYSw"
+    },
+    {
+      "name": "Backyard Steel Soccer Goal (12x6)",
+      "cat": "goals",
+      "q": "backyard soccer goal 12x6",
+      "why": "A real goal to shoot at every day.",
+      "best": "Shooting",
+      "kw": [
+        "shoot",
+        "goal",
+        "finish",
+        "backyard"
+      ]
+    },
+    {
+      "name": "Mini Folding Goals (4x3)",
+      "cat": "goals",
+      "q": "mini folding soccer goals 4x3",
+      "why": "Small targets for accurate finishing.",
+      "best": "Finishing",
+      "kw": [
+        "finish",
+        "accuracy",
+        "small sided",
+        "goal"
+      ]
+    },
+    {
+      "name": "Goal Target Corner Panels",
+      "cat": "goals",
+      "q": "soccer goal target corner sheet",
+      "why": "Clip-on targets that reward picking a corner.",
+      "best": "Shooting accuracy",
+      "kw": [
+        "shoot",
+        "accuracy",
+        "finish",
+        "corner"
+      ]
+    },
+    {
+      "name": "Ball Return Backstop Net",
+      "cat": "goals",
+      "q": "soccer backstop net barrier",
+      "why": "Saves the chase after every missed shot.",
+      "best": "Backyards",
+      "kw": [
+        "backyard",
+        "shoot",
+        "neighbor"
+      ]
+    },
+    {
+      "name": "Goal Ground Anchors",
+      "cat": "goals",
+      "q": "soccer goal ground anchors",
+      "why": "Keeps goals from tipping. Safety first.",
+      "best": "Any goal",
+      "kw": [
+        "goal",
+        "safety"
+      ]
+    },
+    {
+      "name": "Indoor Ball Mastery Mat",
+      "cat": "indoor",
+      "q": "soccer training mat indoor footwork",
+      "why": "Footwork patterns printed right on the mat.",
+      "best": "Living room",
+      "kw": [
+        "living room",
+        "indoor",
+        "mastery",
+        "footwork",
+        "winter",
+        "house"
+      ]
+    },
+    {
+      "name": "Mini Rebounder for Indoors",
+      "cat": "indoor",
+      "q": "mini indoor soccer rebounder",
+      "why": "Small enough for a hallway or garage.",
+      "best": "Indoor passing",
+      "kw": [
+        "indoor",
+        "garage",
+        "living room",
+        "passing"
+      ]
+    },
+    {
+      "name": "Soccer Juggling Trainer Strap",
+      "cat": "indoor",
+      "q": "soccer juggling trainer",
+      "why": "Takes the frustration out of learning to juggle.",
+      "best": "Learning to juggle",
+      "kw": [
+        "juggl",
+        "keepy",
+        "touch"
+      ]
+    },
+    {
+      "name": "Sock Ball / Indoor Soft Ball Set",
+      "cat": "indoor",
+      "q": "indoor soft soccer ball set kids",
+      "why": "Quiet, soft balls for indoor touches.",
+      "best": "Apartments",
+      "kw": [
+        "indoor",
+        "apartment",
+        "living room",
+        "quiet"
+      ]
+    },
+    {
+      "name": "Balance Board",
+      "cat": "indoor",
+      "q": "balance board kids",
+      "why": "Builds the balance behind every move.",
+      "best": "Balance & core",
+      "kw": [
+        "balance",
+        "core",
+        "injury",
+        "coordination"
+      ],
+      "icon": "🛹"
+    },
+    {
+      "name": "Foldable Futsal Goals (Indoor)",
+      "cat": "indoor",
+      "q": "indoor mini soccer goals foldable",
+      "why": "Small goals for the garage or basement.",
+      "best": "Garage & basement",
+      "kw": [
+        "indoor",
+        "garage",
+        "basement",
+        "futsal"
+      ]
+    },
+    {
+      "name": "Garage Wall Pass Target",
+      "cat": "indoor",
+      "q": "soccer wall target passing",
+      "why": "Turns any wall into an accuracy drill.",
+      "best": "Wall passing",
+      "kw": [
+        "wall",
+        "passing",
+        "accuracy",
+        "target"
+      ]
+    },
+    {
+      "name": "Indoor Turf Mat Roll",
+      "cat": "indoor",
+      "q": "artificial turf mat roll indoor",
+      "why": "Real turf feel in a garage or basement.",
+      "best": "Home training space",
+      "kw": [
+        "indoor",
+        "garage",
+        "basement",
+        "turf"
+      ]
+    },
+    {
+      "name": "Youth Goalkeeper Gloves",
+      "cat": "keeper",
+      "q": "youth goalkeeper gloves finger protection",
+      "why": "Grip and finger protection for young keepers.",
+      "best": "Ages 6-12",
+      "kw": [
+        "goalkeeper",
+        "keeper",
+        "goalie",
+        "glove",
+        "save"
+      ]
+    },
+    {
+      "name": "Pro-Grip Goalkeeper Gloves",
+      "cat": "keeper",
+      "q": "goalkeeper gloves adult latex",
+      "why": "Match-day grip for older keepers.",
+      "best": "Ages 13+",
+      "kw": [
+        "goalkeeper",
+        "keeper",
+        "goalie",
+        "glove"
+      ]
+    },
+    {
+      "name": "Padded Goalkeeper Shirt",
+      "cat": "keeper",
+      "q": "padded goalkeeper jersey youth",
+      "why": "Elbow padding for diving practice.",
+      "best": "Keepers",
+      "kw": [
+        "goalkeeper",
+        "keeper",
+        "goalie",
+        "dive"
+      ],
+      "icon": "🎽"
+    },
+    {
+      "name": "Padded Goalkeeper Pants",
+      "cat": "keeper",
+      "q": "padded goalkeeper pants youth",
+      "why": "Hip and knee padding on hard ground.",
+      "best": "Keepers",
+      "kw": [
+        "goalkeeper",
+        "keeper",
+        "goalie",
+        "dive"
+      ]
+    },
+    {
+      "name": "Goalkeeper Training Rebounder",
+      "cat": "keeper",
+      "q": "goalkeeper rebounder training",
+      "why": "Unpredictable returns for reflex saves.",
+      "best": "Keeper reflexes",
+      "kw": [
+        "goalkeeper",
+        "keeper",
+        "reflex",
+        "save"
+      ]
+    },
+    {
+      "name": "Glove Wash & Grip Spray",
+      "cat": "keeper",
+      "q": "goalkeeper glove wash grip",
+      "why": "Keeps gloves tacky for longer.",
+      "best": "Glove care",
+      "kw": [
+        "goalkeeper",
+        "keeper",
+        "glove"
+      ]
+    },
+    {
+      "name": "Goalkeeper Bag with Glove Pocket",
+      "cat": "keeper",
+      "q": "goalkeeper bag glove compartment",
+      "why": "Keeps gloves separate and fresh.",
+      "best": "Keepers",
+      "kw": [
+        "goalkeeper",
+        "keeper",
+        "bag"
+      ],
+      "icon": "🎒"
+    },
+    {
+      "name": "Keeper Training Book & Drills Cards",
+      "cat": "keeper",
+      "q": "goalkeeper training drills book youth",
+      "why": "Session ideas for parents of keepers.",
+      "best": "Keeper parents",
+      "kw": [
+        "goalkeeper",
+        "keeper",
+        "goalie",
+        "drills"
+      ]
+    },
+    {
+      "name": "Youth Firm Ground Cleats",
+      "cat": "footwear",
+      "q": "youth firm ground soccer cleats",
+      "why": "Grass-field cleats that fit growing feet.",
+      "best": "Grass fields",
+      "kw": [
+        "cleat",
+        "boot",
+        "shoe",
+        "game",
+        "season"
+      ]
+    },
+    {
+      "name": "Turf Soccer Shoes",
+      "cat": "footwear",
+      "q": "youth turf soccer shoes",
+      "why": "Better grip and comfort on artificial turf.",
+      "best": "Turf fields",
+      "kw": [
+        "turf",
+        "shoe",
+        "winter",
+        "indoor"
+      ]
+    },
+    {
+      "name": "Indoor Futsal Shoes",
+      "cat": "footwear",
+      "q": "kids indoor soccer shoes futsal",
+      "why": "Flat soles for gym floors and futsal.",
+      "best": "Indoor & futsal",
+      "kw": [
+        "futsal",
+        "indoor",
+        "gym",
+        "winter"
+      ]
+    },
+    {
+      "name": "Youth Shin Guards with Ankle Sleeve",
+      "cat": "footwear",
+      "q": "youth shin guards ankle sleeve",
+      "why": "Slip-on protection that stays put.",
+      "best": "Ages 4-10",
+      "kw": [
+        "shin",
+        "guard",
+        "safety",
+        "game",
+        "young"
+      ]
+    },
+    {
+      "name": "Slip-In Shin Guards + Sleeves",
+      "cat": "footwear",
+      "q": "slip in shin guards with sleeves",
+      "why": "Light guards older players prefer.",
+      "best": "Ages 11+",
+      "kw": [
+        "shin",
+        "guard",
+        "game"
+      ]
+    },
+    {
+      "name": "Grip Socks (Anti-Slip)",
+      "cat": "footwear",
+      "q": "soccer grip socks anti slip",
+      "why": "Stops feet sliding inside the cleat.",
+      "best": "All players",
+      "kw": [
+        "sock",
+        "grip",
+        "game",
+        "cleat"
+      ],
+      "icon": "🧦"
+    },
+    {
+      "name": "Soccer Socks Multi-Pack",
+      "cat": "footwear",
+      "q": "youth soccer socks multi pack",
+      "why": "Because one pair always goes missing.",
+      "best": "Every family",
+      "kw": [
+        "sock",
+        "uniform",
+        "game",
+        "season"
+      ],
+      "icon": "🧦"
+    },
+    {
+      "name": "Cleat Bag",
+      "cat": "footwear",
+      "q": "soccer cleat bag ventilated",
+      "why": "Keeps muddy cleats out of the car seat.",
+      "best": "Every family",
+      "kw": [
+        "cleat",
+        "bag",
+        "mud",
+        "car"
+      ],
+      "icon": "🎒"
+    },
+    {
+      "name": "Shoe Deodorizer Inserts",
+      "cat": "footwear",
+      "q": "shoe deodorizer inserts cedar",
+      "why": "Fixes the cleat smell. Parents will thank you.",
+      "best": "Every family",
+      "kw": [
+        "cleat",
+        "smell",
+        "shoe"
+      ],
+      "icon": "👟"
+    },
+    {
+      "name": "Shin Guard Straps / Stays",
+      "cat": "footwear",
+      "q": "shin guard stays straps",
+      "why": "Keeps shin guards in place all game.",
+      "best": "Game day",
+      "kw": [
+        "shin",
+        "game"
+      ]
+    },
+    {
+      "name": "Soccer Backpack with Ball Holder",
+      "cat": "bags",
+      "q": "soccer backpack with ball compartment",
+      "why": "Ball, cleats and water in one bag.",
+      "best": "Every player",
+      "kw": [
+        "bag",
+        "backpack",
+        "practice",
+        "game",
+        "travel",
+        "tournament"
+      ],
+      "icon": "🎒"
+    },
+    {
+      "name": "Portable Ball Pump",
+      "cat": "bags",
+      "q": "portable ball pump with needles",
+      "why": "A flat ball ends a session. Keep one in the bag.",
+      "best": "Every bag",
+      "kw": [
+        "pump",
+        "equipment",
+        "gear",
+        "bag",
+        "kit"
+      ],
+      "href": "https://amzn.to/3YZtSQU",
+      "image": "https://media.anytime-soccer.com/wp-content/uploads/2026/01/portable_ball_pump.jpg"
+    },
+    {
+      "name": "Insulated Water Bottle (32 oz)",
+      "cat": "bags",
+      "q": "insulated water bottle 32 oz kids sports",
+      "why": "Cold water through a whole tournament day.",
+      "best": "Game day",
+      "kw": [
+        "tournament",
+        "game",
+        "summer",
+        "hydrat",
+        "water",
+        "heat"
+      ],
+      "icon": "💧"
+    },
+    {
+      "name": "Folding Sideline Chair",
+      "cat": "bags",
+      "q": "folding sports sideline chair",
+      "why": "For the parents. Saturdays are long.",
+      "best": "Soccer parents",
+      "kw": [
+        "sideline",
+        "tournament",
+        "weekend",
+        "watching"
+      ],
+      "icon": "🪑"
+    },
+    {
+      "name": "Pop-Up Sideline Canopy / Sun Shelter",
+      "cat": "bags",
+      "q": "pop up sun shelter sports sideline",
+      "why": "Shade between games at tournaments.",
+      "best": "Tournaments",
+      "kw": [
+        "tournament",
+        "summer",
+        "sideline",
+        "heat",
+        "showcase"
+      ],
+      "icon": "⛱️"
+    },
+    {
+      "name": "Collapsible Wagon",
+      "cat": "bags",
+      "q": "collapsible folding wagon sports",
+      "why": "Hauls chairs, coolers and gear from the lot.",
+      "best": "Tournament weekends",
+      "kw": [
+        "tournament",
+        "travel",
+        "weekend",
+        "wagon"
+      ],
+      "icon": "🛒"
+    },
+    {
+      "name": "Stadium Blanket",
+      "cat": "bags",
+      "q": "waterproof stadium blanket",
+      "why": "Cold fall mornings on the sideline.",
+      "best": "Fall & winter",
+      "kw": [
+        "fall",
+        "winter",
+        "cold",
+        "sideline",
+        "blanket"
+      ],
+      "icon": "🧣"
+    },
+    {
+      "name": "Rolling Cooler",
+      "cat": "bags",
+      "q": "rolling cooler wheels sports",
+      "why": "Drinks and snacks for the team.",
+      "best": "Team parents",
+      "kw": [
+        "tournament",
+        "snack",
+        "cooler",
+        "summer"
+      ],
+      "icon": "🧊"
+    },
+    {
+      "name": "Team Snack Organizer Bins",
+      "cat": "bags",
+      "q": "snack organizer bin portable",
+      "why": "Makes snack duty easy.",
+      "best": "Team parents",
+      "kw": [
+        "snack",
+        "team mom",
+        "team parent"
+      ],
+      "icon": "🍎"
+    },
+    {
+      "name": "Captain Armband",
+      "cat": "bags",
+      "q": "soccer captain armband youth",
+      "why": "A small thing that means a lot to a kid.",
+      "best": "Team leaders",
+      "kw": [
+        "captain",
+        "leader",
+        "team"
+      ],
+      "icon": "©️"
+    },
+    {
+      "name": "Foam Roller",
+      "cat": "fitness",
+      "q": "foam roller medium density",
+      "why": "Loosens tight legs after training.",
+      "best": "Ages 12+",
+      "kw": [
+        "recover",
+        "sore",
+        "injury",
+        "stretch",
+        "muscle"
+      ],
+      "icon": "💪"
+    },
+    {
+      "name": "Massage Ball Set",
+      "cat": "fitness",
+      "q": "massage ball set lacrosse ball",
+      "why": "Targets tight calves and feet.",
+      "best": "Recovery",
+      "kw": [
+        "recover",
+        "sore",
+        "foot",
+        "calf"
+      ],
+      "icon": "💪"
+    },
+    {
+      "name": "Resistance Bands Set",
+      "cat": "fitness",
+      "q": "resistance bands set mini loop",
+      "why": "Strength and injury prevention at home.",
+      "best": "Strength",
+      "kw": [
+        "strength",
+        "injury",
+        "acl",
+        "fitness",
+        "conditioning"
+      ],
+      "icon": "💪"
+    },
+    {
+      "name": "Jump Rope",
+      "cat": "fitness",
+      "q": "speed jump rope kids adjustable",
+      "why": "Light feet and conditioning for pennies.",
+      "best": "Footwork & fitness",
+      "kw": [
+        "fitness",
+        "footwork",
+        "conditioning",
+        "quick"
+      ],
+      "icon": "🪢"
+    },
+    {
+      "name": "Yoga Mat",
+      "cat": "fitness",
+      "q": "thick yoga exercise mat",
+      "why": "Stretching, core and mobility work.",
+      "best": "Mobility",
+      "kw": [
+        "stretch",
+        "core",
+        "mobility",
+        "yoga",
+        "flexib"
+      ],
+      "icon": "🧘"
+    },
+    {
+      "name": "Plyo Box (Soft Foam)",
+      "cat": "fitness",
+      "q": "soft foam plyo box",
+      "why": "Safe jump training for power.",
+      "best": "Ages 12+",
+      "kw": [
+        "power",
+        "jump",
+        "explosive",
+        "strength"
+      ],
+      "icon": "📦"
+    },
+    {
+      "name": "Ice Packs / Cold Therapy Wrap",
+      "cat": "fitness",
+      "q": "reusable ice pack wrap knee ankle",
+      "why": "For the knocks every season brings.",
+      "best": "Every family",
+      "kw": [
+        "injury",
+        "ankle",
+        "knee",
+        "sore",
+        "recover"
+      ],
+      "icon": "🧊"
+    },
+    {
+      "name": "Kinesiology Tape",
+      "cat": "fitness",
+      "q": "kinesiology tape",
+      "why": "Support for minor strains.",
+      "best": "Ages 12+",
+      "kw": [
+        "injury",
+        "ankle",
+        "knee",
+        "support"
+      ],
+      "icon": "🩹"
+    },
+    {
+      "name": "Electrolyte Drink Mix",
+      "cat": "fitness",
+      "q": "electrolyte drink mix kids",
+      "why": "Helps on hot tournament days.",
+      "best": "Summer & tournaments",
+      "kw": [
+        "hydrat",
+        "heat",
+        "summer",
+        "tournament",
+        "nutrition"
+      ],
+      "icon": "💧"
+    },
+    {
+      "name": "Healthy Sports Snack Variety Pack",
+      "cat": "fitness",
+      "q": "healthy snack variety pack kids sports",
+      "why": "Easy fuel between games.",
+      "best": "Game day",
+      "kw": [
+        "nutrition",
+        "snack",
+        "food",
+        "eat",
+        "tournament"
+      ],
+      "icon": "🍎"
+    },
+    {
+      "name": "England or Bust! (The Driveway Dream)",
+      "cat": "books",
+      "q": "england or bust driveway dream",
+      "why": "Neil's own soccer book series for young players.",
+      "best": "Young readers",
+      "kw": [
+        "book",
+        "read",
+        "story",
+        "dream",
+        "motivation"
+      ],
+      "href": "https://www.soccer-near-me.com/books-and-authors/england-or-bust-book-series-the-driveway-dream",
+      "own": true
+    },
+    {
+      "name": "Soccer IQ by Dan Blank",
+      "cat": "books",
+      "q": "soccer iq dan blank",
+      "why": "Smart, simple lessons on reading the game.",
+      "best": "Ages 12+ & coaches",
+      "kw": [
+        "iq",
+        "smart",
+        "decision",
+        "tactic",
+        "position",
+        "book"
+      ]
+    },
+    {
+      "name": "Changing the Game by John O'Sullivan",
+      "cat": "books",
+      "q": "changing the game john o'sullivan",
+      "why": "The soccer-parent book: how to support without pressure.",
+      "best": "Parents",
+      "kw": [
+        "parent",
+        "pressure",
+        "support",
+        "burnout",
+        "car ride",
+        "dad",
+        "mom"
+      ]
+    },
+    {
+      "name": "The Talent Code by Daniel Coyle",
+      "cat": "books",
+      "q": "the talent code daniel coyle",
+      "why": "Why focused practice builds skill.",
+      "best": "Parents & coaches",
+      "kw": [
+        "practice",
+        "talent",
+        "deliberate",
+        "skill",
+        "development"
+      ]
+    },
+    {
+      "name": "Mindset by Carol Dweck",
+      "cat": "books",
+      "q": "mindset carol dweck",
+      "why": "Growth mindset for kids who get frustrated.",
+      "best": "Parents",
+      "kw": [
+        "mindset",
+        "confidence",
+        "frustrat",
+        "mental",
+        "fail"
+      ]
+    },
+    {
+      "name": "Grit by Angela Duckworth",
+      "cat": "books",
+      "q": "grit angela duckworth",
+      "why": "Why effort and consistency win over time.",
+      "best": "Parents",
+      "kw": [
+        "consisten",
+        "effort",
+        "habit",
+        "motivation",
+        "grit"
+      ]
+    },
+    {
+      "name": "Bounce by Matthew Syed",
+      "cat": "books",
+      "q": "bounce matthew syed",
+      "why": "The myth of natural talent, from a former pro athlete.",
+      "best": "Parents & teens",
+      "kw": [
+        "talent",
+        "practice",
+        "hours",
+        "development"
+      ]
+    },
+    {
+      "name": "Peak by Anders Ericsson",
+      "cat": "books",
+      "q": "peak anders ericsson",
+      "why": "The science of getting better at anything.",
+      "best": "Parents & coaches",
+      "kw": [
+        "practice",
+        "deliberate",
+        "hours",
+        "expert"
+      ]
+    },
+    {
+      "name": "Inverting the Pyramid by Jonathan Wilson",
+      "cat": "books",
+      "q": "inverting the pyramid jonathan wilson",
+      "why": "The history of soccer tactics.",
+      "best": "Coaches & teens",
+      "kw": [
+        "tactic",
+        "formation",
+        "coach",
+        "position",
+        "history"
+      ]
+    },
+    {
+      "name": "Why Soccer Matters by Pelé",
+      "cat": "books",
+      "q": "why soccer matters pele",
+      "why": "The game's love story, told by a legend.",
+      "best": "Teens & parents",
+      "kw": [
+        "pele",
+        "legend",
+        "history",
+        "inspir",
+        "world cup"
+      ]
+    },
+    {
+      "name": "Bluetooth Speaker",
+      "cat": "tech",
+      "q": "portable waterproof bluetooth speaker",
+      "why": "Music makes training feel like play.",
+      "best": "Home sessions",
+      "kw": [
+        "music",
+        "motivation",
+        "fun",
+        "bored",
+        "boring"
+      ],
+      "href": "https://amzn.to/4sGL2Rc",
+      "image": "https://media.anytime-soccer.com/wp-content/uploads/2026/01/blue_tooth_speaker.jpg",
+      "icon": "🔊"
+    },
+    {
+      "name": "Phone Tripod with Remote",
+      "cat": "tech",
+      "q": "phone tripod with bluetooth remote",
+      "why": "Film training to spot what to fix.",
+      "best": "Video review",
+      "kw": [
+        "video",
+        "film",
+        "record",
+        "highlight",
+        "recruit"
+      ],
+      "icon": "📱"
+    },
+    {
+      "name": "Tablet Stand for Follow-Along Videos",
+      "cat": "tech",
+      "q": "adjustable tablet stand floor",
+      "why": "Keeps the training video at eye level.",
+      "best": "App training",
+      "kw": [
+        "app",
+        "follow-along",
+        "follow along",
+        "youtube",
+        "tablet"
+      ],
+      "icon": "📱"
+    },
+    {
+      "name": "Coach Tactics Whiteboard",
+      "cat": "tech",
+      "q": "soccer coaching whiteboard magnetic",
+      "why": "Draw plays and positions at half-time.",
+      "best": "Coaches",
+      "kw": [
+        "coach",
+        "tactic",
+        "position",
+        "formation",
+        "recreational"
+      ],
+      "icon": "📋"
+    },
+    {
+      "name": "Kids Fitness Tracker Watch",
+      "cat": "tech",
+      "q": "kids fitness tracker watch",
+      "why": "Tracks steps and active minutes.",
+      "best": "Ages 8+",
+      "kw": [
+        "track",
+        "fitness",
+        "active",
+        "progress"
+      ],
+      "icon": "⌚"
+    },
+    {
+      "name": "Action Camera",
+      "cat": "tech",
+      "q": "action camera 4k waterproof",
+      "why": "Capture games and build a highlight reel.",
+      "best": "Highlights & recruiting",
+      "kw": [
+        "highlight",
+        "recruit",
+        "college",
+        "video",
+        "film"
+      ],
+      "icon": "🎥"
+    }
+  ]
+}
