@@ -13,6 +13,7 @@ import type { Metadata } from "next";
 import { SponsorsSection } from "@/components/sponsors-section";
 import { ListingEventsSection } from "@/components/listing-events-section";
 import { HeroImage } from "@/components/hero-image";
+import { AmazonPicksStrip } from "@/components/amazon-picks-strip";
 
 export const revalidate = 3600;
 
@@ -232,6 +233,7 @@ export default async function TripDetailPage({ params }: Props) {
             </section>
 
             <Suspense fallback={<div className="bg-white rounded-2xl p-6 shadow-sm"><div className="h-5 w-24 bg-gray-200 rounded animate-pulse mb-4" /><div className="h-20 bg-gray-200 rounded animate-pulse" /></div>}>
+              <AmazonPicksStrip site="snm" placement="inline" />
               <ReviewSection listingType="trip" listingId={trip.id} />
             </Suspense>
 

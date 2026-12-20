@@ -12,6 +12,7 @@ import { ListingPostsSidebar } from "@/components/listing-posts";
 import { getProfileEvents, webUrl, type ProfileEvent } from "@/lib/profile-events";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import { AmazonPicksStrip } from "@/components/amazon-picks-strip";
 
 const DEFAULT_VIDEO = "https://youtu.be/JqombeGBALU"; // Anytime Soccer Training video for profiles without their own
 
@@ -176,6 +177,9 @@ export default async function ClubDetailPage({ params }: Props) {
             {(club.announcementHeading3 || club.announcementText3 || club.announcementImage3) && <AnnouncementSection listingName={club.name} heading={club.announcementHeading3} text={club.announcementText3} image={club.announcementImage3} ctaUrl={normalizeUrl(club.announcementCtaUrl3 || club.website)} ctaLabel={club.announcementCta3 || "Learn More →"} />}
           </div>
         )}
+
+
+        <AmazonPicksStrip site="snm" placement="inline" />
 
 
         <ProfileMedia

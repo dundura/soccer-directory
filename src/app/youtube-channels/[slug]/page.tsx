@@ -12,6 +12,7 @@ import { AnytimeInlineCTA } from "@/components/ui";
 import { InternalLinkBlock } from "@/components/internal-link-block";
 import { SponsorsSection } from "@/components/sponsors-section";
 import { ListingEventsSection, ListingEventsSidebar } from "@/components/listing-events-section";
+import { AmazonPicksStrip } from "@/components/amazon-picks-strip";
 
 export const revalidate = 3600;
 
@@ -287,6 +288,7 @@ export default async function YoutubeChannelPage({ params }: Props) {
           )}
 
           {/* Reviews */}
+          <AmazonPicksStrip site="snm" placement="inline" />
           <ReviewSection listingType="youtube" listingId={channel.id} />
 
           {/* ====== Sponsors ====== */}

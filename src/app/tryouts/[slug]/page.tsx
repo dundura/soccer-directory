@@ -18,6 +18,7 @@ import { ContactTryoutForm } from "./contact-form";
 import { SponsorsSection } from "@/components/sponsors-section";
 import { ListingPostsSidebar } from "@/components/listing-posts";
 import { ListingEventsSection, ListingEventsSidebar } from "@/components/listing-events-section";
+import { AmazonPicksStrip } from "@/components/amazon-picks-strip";
 
 export const revalidate = 3600;
 
@@ -192,6 +193,7 @@ export default async function TryoutDetailPage({ params }: Props) {
       </section>
 
       <Suspense fallback={<div className="h-24 bg-[var(--sn-ice)] rounded-2xl animate-pulse" />}>
+        <AmazonPicksStrip site="snm" placement="inline" />
         <ReviewSection listingType="tryout" listingId={tryout.id} />
       </Suspense>
 

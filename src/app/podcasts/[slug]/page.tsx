@@ -17,6 +17,7 @@ import { InternalLinkBlock } from "@/components/internal-link-block";
 import { SponsorsSection } from "@/components/sponsors-section";
 import { PodcastTopicsSection } from "@/components/podcast-topics";
 import { ListingEventsSection, ListingEventsSidebar } from "@/components/listing-events-section";
+import { AmazonPicksStrip } from "@/components/amazon-picks-strip";
 
 export const revalidate = 3600;
 
@@ -215,6 +216,7 @@ export default async function PodcastPage({ params }: Props) {
         </section>
 
         <div className="wrap pod-below sn-flatcards pt-10">
+          <AmazonPicksStrip site="snm" placement="inline" />
           <ReviewSection listingType="podcast" listingId={podcast.id} />
           {podcast.sponsors && podcast.sponsors.length > 0 && <SponsorsSection sponsors={podcast.sponsors} />}
           <FeaturedArticles />

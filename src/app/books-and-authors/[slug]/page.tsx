@@ -15,6 +15,7 @@ import { SponsorsSection } from "@/components/sponsors-section";
 import { ListingEventsSection } from "@/components/listing-events-section";
 import { BookMediaSection } from "@/components/book-media-section";
 import { BookSeriesSection } from "@/components/book-series-section";
+import { AmazonPicksStrip } from "@/components/amazon-picks-strip";
 
 export const revalidate = 3600;
 
@@ -310,6 +311,7 @@ export default async function ServiceDetailPage({ params }: Props) {
         </div>
 
         <Suspense fallback={<div className="bg-white rounded-2xl p-6 shadow-sm"><div className="h-5 w-24 bg-gray-200 rounded animate-pulse mb-4" /><div className="h-20 bg-gray-200 rounded animate-pulse" /></div>}>
+          <AmazonPicksStrip site="snm" placement="inline" />
           <ReviewSection listingType="soccerbook" listingId={service.id} />
         </Suspense>
 

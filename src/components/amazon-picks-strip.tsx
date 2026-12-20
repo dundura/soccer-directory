@@ -6,6 +6,9 @@
 // Products come from the shared 100-pick list (src/data/amazon-picks.json) and are
 // matched to the page's path, so a futsal page shows futsal gear and a guest-play
 // listing shows game-day gear. Same path, same picks: no reshuffle on reload.
+// Neil 2026-12-20 "products higher": listing pages render it inline right under
+// the listing details (placement="inline"); the footer copy then stays away from
+// those pages, and from account / form pages altogether.
 import { usePathname } from "next/navigation";
 import { pickFor, pickHref, pickIcon, isAmazon } from "@/lib/amazon-picks";
 
@@ -23,25 +26,36 @@ const SECTION_WORDS: [RegExp, string][] = [
   [/gear|shop/, "ball cone goal rebound"],
 ];
 
-export function AmazonPicksStrip({ site }: { site: "snm" | "mgp" }) {
+// Listing pages that carry the inline copy (see INLINE insertions in app/*/[slug]).
+const INLINE_ROUTES = /^\/(camps|blogs|books-and-authors|college-recruiting|consultants|ebooks|facebook-groups|futsal|gear|giveaways|international-trips|photo-video-services|podcasts|scrimmages|services|shop|special-events|tournaments|trainers|training-apps|tryouts|youtube-channels|clubs|teams|players|guest-play(\/posts)?)\/[^/]+$/;
+// Account and form pages: no products at all.
+const NO_PICKS = /^\/(dashboard|admin|reset-password|get-listed)(\/|$)|\/(new|edit)$|^\/guest-play\/(team|admin)(\/|$)/;
+
+export function AmazonPicksStrip({ site, placement = "footer" }: { site: "snm" | "mgp"; placement?: "footer" | "inline" }) {
   // myguestplayers.com pages are rewrites into app/mgp: the server render sees
   // "/mgp/..." while the browser sees "/...". Drop the prefix so both pick the
   // same products (otherwise React hydration mismatch on the MGP home page).
   const path = (usePathname() || "/").replace(/^\/mgp(?=\/|$)/, "") || "/";
+  if (NO_PICKS.test(path)) return null;
+  if (placement === "footer" && INLINE_ROUTES.test(path)) return null;
   const words = path.replace(/[\/\-_]+/g, " ");
   const extra = SECTION_WORDS.filter(([re]) => re.test(path)).map(([, w]) => w).join(" ");
   const siteWords = site === "mgp" ? "game tournament bag travel water" : "";
   const picks = pickFor(`${words} ${extra} ${siteWords}`, 4, `${site}${path}`);
 
-  const heading = site === "mgp" ? "Game-day gear for guest players" : "Gear for the season";
+  const heading =
+    placement === "inline" ? (site === "mgp" ? "Pack for game day" : "Gear for this") : site === "mgp" ? "Game-day gear for guest players" : "Gear for the season";
   const sub =
     site === "mgp"
       ? "What we pack for guest games and tournaments."
       : "Picks from Anytime Soccer Training coaches and parents.";
 
   return (
-    <section aria-label="Recommended soccer gear" className="bg-white border-t border-[#dce4eb]">
-      <div className="max-w-[1160px] mx-auto px-5 py-10">
+    <section
+      aria-label="Recommended soccer gear"
+      className={placement === "inline" ? "my-8 rounded-2xl border border-[#dce4eb] bg-white" : "bg-white border-t border-[#dce4eb]"}
+    >
+      <div className={placement === "inline" ? "p-4 sm:p-6" : "max-w-[1160px] mx-auto px-5 py-10"}>
         <div className="flex flex-wrap items-end justify-between gap-3 mb-5">
           <div>
             <h2 className="text-xl sm:text-2xl font-extrabold text-[#0f3154] m-0">{heading}</h2>

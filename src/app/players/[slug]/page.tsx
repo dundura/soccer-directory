@@ -11,6 +11,7 @@ import { ListingPostsSidebar } from "@/components/listing-posts";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ListingEventsSection } from "@/components/listing-events-section";
+import { AmazonPicksStrip } from "@/components/amazon-picks-strip";
 
 export const revalidate = 3600;
 
@@ -137,6 +138,8 @@ export default async function PlayerDetailPage({ params }: Props) {
           </section>
         )}
       </div>
+
+      <AmazonPicksStrip site="mgp" placement="inline" />
 
       {/* ====== More about the player (existing sections, shown only when filled in) ====== */}
       <div className="space-y-8 border-t border-gray-200 pt-7">

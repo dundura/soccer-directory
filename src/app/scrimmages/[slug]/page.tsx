@@ -12,6 +12,7 @@ import type { Metadata } from "next";
 import { SponsorsSection } from "@/components/sponsors-section";
 import { ListingPostsSidebar } from "@/components/listing-posts";
 import { ListingEventsSection, ListingEventsSidebar } from "@/components/listing-events-section";
+import { AmazonPicksStrip } from "@/components/amazon-picks-strip";
 
 export const revalidate = 3600;
 
@@ -235,6 +236,7 @@ export default async function ScrimmageDetailPage({ params }: Props) {
             )}
 
             {/* Reviews */}
+            <AmazonPicksStrip site="snm" placement="inline" />
             <ReviewSection listingType="scrimmage" listingId={s.id} />
 
             <InternalLinkBlock type="scrimmage" />

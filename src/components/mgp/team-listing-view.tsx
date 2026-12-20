@@ -9,6 +9,7 @@ import { ListingLivePanel } from "./share";
 import { AlertSignup } from "./alert-signup";
 import { TripPill, ShowcasePill, LinkedText, WebsiteLink } from "./mgp-ui";
 import { MgpBoardLink } from "./mgp-host";
+import { AmazonPicksStrip } from "@/components/amazon-picks-strip";
 
 export type ListingStatus = "filled" | "ended" | undefined;
 
@@ -268,6 +269,7 @@ export function TeamListingView(props: {
       <div className="mt-8">
         <Suspense fallback={null}><AlertSignup defaultKind="team" compact /></Suspense>
       </div>
+      <AmazonPicksStrip site="mgp" placement="inline" />
       {props.children}
     </MgpPage>
   );

@@ -10,6 +10,7 @@ import { SponsorsSection } from "@/components/sponsors-section";
 import { getProfileEvents, webUrl, type ProfileEvent } from "@/lib/profile-events";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import { AmazonPicksStrip } from "@/components/amazon-picks-strip";
 
 const DEFAULT_VIDEO = "https://youtu.be/JqombeGBALU"; // Anytime Soccer Training video for profiles without their own
 
@@ -181,6 +182,9 @@ export default async function TeamDetailPage({ params }: Props) {
           {(team.announcementHeading3 || team.announcementText3 || team.announcementImage3) && <AnnouncementSection heading={team.announcementHeading3} text={team.announcementText3} image={team.announcementImage3} ctaUrl={normalizeUrl(team.announcementCtaUrl3 || club?.website)} ctaLabel={team.announcementCta3 || "Learn More →"} />}
         </div>
       )}
+
+
+      <AmazonPicksStrip site="snm" placement="inline" />
 
 
       <ProfileMedia
