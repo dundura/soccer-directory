@@ -18,7 +18,7 @@ export type AstArticle = {
   url: string;
 };
 
-const FEED = "https://www.anytime-soccer.com/api/article-summaries?v=2";
+const FEED = "https://www.anytime-soccer.com/api/article-summaries?v=3";
 
 export async function getAstArticles(): Promise<AstArticle[]> {
   try {
