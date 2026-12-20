@@ -11,7 +11,7 @@ import { pickFor, pickHref, pickIcon, isAmazon } from "@/lib/amazon-picks";
 
 // Extra words per section so short paths still match the right kind of gear.
 const SECTION_WORDS: [RegExp, string][] = [
-  [/guest-play|players|quick-posts|tryouts|browse|mgp/, "game tournament bag cleat shin water travel"],
+  [/guest-play|players|quick-posts|tryouts|browse/, "game tournament bag cleat shin water travel"],
   [/futsal/, "futsal indoor"],
   [/camps|special-events|international-trips/, "summer heat water bag travel"],
   [/college-recruiting|showcase/, "highlight recruit college video"],
@@ -24,7 +24,10 @@ const SECTION_WORDS: [RegExp, string][] = [
 ];
 
 export function AmazonPicksStrip({ site }: { site: "snm" | "mgp" }) {
-  const path = usePathname() || "/";
+  // myguestplayers.com pages are rewrites into app/mgp: the server render sees
+  // "/mgp/..." while the browser sees "/...". Drop the prefix so both pick the
+  // same products (otherwise React hydration mismatch on the MGP home page).
+  const path = (usePathname() || "/").replace(/^\/mgp(?=\/|$)/, "") || "/";
   const words = path.replace(/[\/\-_]+/g, " ");
   const extra = SECTION_WORDS.filter(([re]) => re.test(path)).map(([, w]) => w).join(" ");
   const siteWords = site === "mgp" ? "game tournament bag travel water" : "";
