@@ -10,13 +10,15 @@ export type AstArticle = {
   excerpt: string;
   intro: string;
   headings: string[];
+  /** Key points, when the article has no outline to show. */
+  points?: string[];
   date: string;
   categories: string[];
   image: string | null;
   url: string;
 };
 
-const FEED = "https://www.anytime-soccer.com/api/article-summaries";
+const FEED = "https://www.anytime-soccer.com/api/article-summaries?v=2";
 
 export async function getAstArticles(): Promise<AstArticle[]> {
   try {

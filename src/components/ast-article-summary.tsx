@@ -8,6 +8,7 @@ import { articleDateLabel, fullArticleUrl, type AstArticle } from "@/lib/ast-art
 export function AstArticleSummary({ article, site, related }: { article: AstArticle; site: "soccer-near-me" | "myguestplayers"; related: AstArticle[] }) {
   const href = fullArticleUrl(article, site);
   const date = articleDateLabel(article.date);
+  const list = article.headings.length ? article.headings : article.points ?? [];
   const ld = {
     "@context": "https://schema.org",
     "@type": "Article",
@@ -36,11 +37,11 @@ export function AstArticleSummary({ article, site, related }: { article: AstArti
       {article.excerpt && <p className="mt-2 text-lg leading-relaxed">{article.excerpt}</p>}
       {article.intro && article.intro !== article.excerpt && <p className="mt-3 leading-relaxed text-slate-700">{article.intro}</p>}
 
-      {article.headings.length > 0 && (
+      {list.length > 0 && (
         <>
-          <h2 className="mt-8 text-xl font-bold">What the full article covers</h2>
+          <h2 className="mt-8 text-xl font-bold">{article.headings.length ? "What the full article covers" : "Key points"}</h2>
           <ul className="mt-3 space-y-2">
-            {article.headings.map((h) => (
+            {list.map((h) => (
               <li key={h} className="flex gap-3 leading-snug">
                 <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#dc373e]" aria-hidden="true" />
                 <span>{h}</span>
