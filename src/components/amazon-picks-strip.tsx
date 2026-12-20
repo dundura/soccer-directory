@@ -80,12 +80,12 @@ export function AmazonPicksStrip({ site, placement = "footer" }: { site: "snm" |
               rel={isAmazon(p) ? "nofollow sponsored noopener noreferrer" : "noopener"}
               className="group flex flex-col bg-white border border-[#dce4eb] rounded-xl overflow-hidden hover:border-[#90a5bb] hover:-translate-y-0.5 transition-all no-underline"
             >
-              <div className="relative aspect-square bg-[#f6f9fc] flex items-center justify-center">
+              <div className={`relative ${placement === "inline" ? "aspect-[4/3]" : "aspect-square"} bg-[#f6f9fc] flex items-center justify-center`}>
                 {p.image ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={p.image} alt={p.name} loading="lazy" className="w-full h-full object-contain p-4 bg-white" />
                 ) : (
-                  <span className="text-5xl sm:text-6xl" aria-hidden="true">{pickIcon(p)}</span>
+                  <span className={placement === "inline" ? "text-4xl sm:text-5xl" : "text-5xl sm:text-6xl"} aria-hidden="true">{pickIcon(p)}</span>
                 )}
                 <span className="absolute top-2 left-2 bg-[#0f3154] text-white text-[11px] font-semibold px-2 py-0.5 rounded-full">
                   {p.best}
