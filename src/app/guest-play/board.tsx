@@ -6,6 +6,16 @@ import { AGE_GROUPS, GENDERS, POSITIONS, matchesPosition } from "@/lib/guest-com
 import { TripPill, ShowcasePill } from "@/components/mgp/mgp-ui";
 import { useIsMgpHost } from "@/components/mgp/mgp-host";
 
+// Listings without their own picture get one of the soccer photos (Soccer-Listing-Photos, Neil 2026-12-20),
+// always the same one for the same listing.
+const DEFAULT_THUMBS = ["01-girls-futsal.webp", "02-boys-futsal-keeper.webp", "03-girls-futsal-duel.webp", "04-boys-futsal-shot.webp", "05-boys-dribble.webp", "06-girls-strike.webp", "07-boys-duel.webp", "08-girls-goalkeeper.webp", "09-girls-celebration.webp", "10-coach-and-players.webp", "11-team-huddle.webp", "12-boys-high-five.webp", "13-cleat-and-ball.webp", "14-juggling.webp", "15-cone-drill.webp", "16-goal-net.webp", "17-boys-goalkeeper.webp", "18-girls-duel.webp", "19-header.webp", "20-corner-kick.webp"];
+function defaultThumb(key: string): string {
+  let h = 0;
+  for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
+  return "/myguestplayers-assets/listing-thumbs/" + DEFAULT_THUMBS[h % DEFAULT_THUMBS.length];
+}
+
+
 export interface BoardItem {
   /** A past tryout: still listed (people can contact them) but clearly old (Neil 2026-12-17). */
   past?: boolean;
@@ -89,7 +99,7 @@ export function Column({ heading, items: all, emptyText, striped = false, pageSi
               <a href={item.href} className={`group flex flex-1 min-w-0 items-center justify-between gap-4 py-4 pr-2 ${striped ? "pl-3" : "pl-0.5"}`}>
                 <span className="flex min-w-0 items-start gap-4">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={item.image || "/myguestplayers-assets/brand/ring-mark.png"} alt="" width={64} height={64} loading="lazy" className="w-16 h-16 shrink-0 rounded-xl border border-gray-200 bg-white object-contain p-1" />
+                  <img src={item.image || defaultThumb(String(item.id))} alt="" width={64} height={64} loading="lazy" className={`w-16 h-16 shrink-0 rounded-xl border border-gray-200 bg-white ${item.image ? "object-contain p-1" : "object-cover"}`} />
                   <span className="min-w-0">
                     {item.trip && <TripPill />}{item.showcase && <ShowcasePill />}
                     {item.past && <span className="mb-1 inline-block rounded-full bg-gray-200 px-2.5 py-0.5 text-[12px] font-bold uppercase tracking-wide text-gray-600">Past tryout</span>}
