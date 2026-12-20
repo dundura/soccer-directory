@@ -43,6 +43,9 @@ export default async function MgpBlogPage() {
             ))}
           </ul>
         )}
+        <p className="mt-8 text-center">
+          <a href="/articles" className="font-bold text-[#dc373e]">More soccer articles for parents and players →</a>
+        </p>
       </div>
     </MgpPage>
   );

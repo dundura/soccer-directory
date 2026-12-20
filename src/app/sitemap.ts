@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { getAstArticles } from "@/lib/ast-articles";
 import {
   getClubSlugs, getTeamSlugs, getTrainerSlugs, getConsultantSlugs,
   getRecruiterSlugs, getCampSlugs, getTryoutSlugs, getSpecialEventSlugs,
@@ -35,7 +36,7 @@ const STATIC_PAGES: MetadataRoute.Sitemap = [
     "tryouts", "guest-play", "international-trips",
     "tournaments", "trainers", "consultants", "college-recruiting", "training-apps",
     "books-and-authors", "photo-video-services", "services", "rankings",
-    "blog", "blogs", "podcasts", "youtube-channels", "facebook-groups",
+    "blog", "articles", "blogs", "podcasts", "youtube-channels", "facebook-groups",
     "instagram-pages", "tiktok-pages", "forum", "fundraiser", "club-reviews",
     "ebooks", "giveaways", "shop", "why-list", "contact", "privacy", "terms", "faq", "free",
   ].map((path) => ({
@@ -126,5 +127,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...listing("ebooks", ebookSlugs, d.marketplace),
     ...listing("giveaways", giveawaySlugs, d.marketplace),
     ...rankings,
+    // Short versions of anytime-soccer.com articles (Neil 2026-12-20)
+    ...(await getAstArticles()).map((a) => ({ url: `${BASE}/articles/${a.slug}`, lastModified: a.date.slice(0, 10), changeFrequency: "monthly" as const, priority: 0.4 })),
   ];
 }

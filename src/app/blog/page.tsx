@@ -26,8 +26,13 @@ export default async function BlogPage() {
   }));
 
   return (
-    <Suspense>
-      <BlogHub posts={posts} />
-    </Suspense>
+    <>
+      <Suspense>
+        <BlogHub posts={posts} />
+      </Suspense>
+      <div className="max-w-5xl mx-auto px-4 pb-12 text-center">
+        <a href="/articles" className="font-bold text-[#dc373e]">More youth soccer articles from Anytime Soccer Training →</a>
+      </div>
+    </>
   );
 }

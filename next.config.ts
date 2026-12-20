@@ -28,6 +28,8 @@ const nextConfig: NextConfig = {
         { source: "/tryouts/:slug", has: onMgp, destination: "/mgp/tryouts/:slug" },
         { source: "/blog", has: onMgp, destination: "/mgp/blog" },
         { source: "/blog/:slug", has: onMgp, destination: "/mgp/blog/:slug" },
+        { source: "/articles", has: onMgp, destination: "/mgp/articles" },
+        { source: "/articles/:slug", has: onMgp, destination: "/mgp/articles/:slug" },
         { source: "/sitemap.xml", has: onMgp, destination: "/mgp/sitemap.xml" },
         { source: "/robots.txt", has: onMgp, destination: "/mgp/robots.txt" },
         { source: "/quick-posts/:path*", has: onMgp, destination: "/mgp/quick-posts/:path*" },

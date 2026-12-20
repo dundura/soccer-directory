@@ -6,11 +6,13 @@ import { getLiveQuickPosts } from "@/lib/mgp-quick-posts";
 import { MGP_BLOG_CATEGORY } from "@/lib/mgp-blog";
 import { getMgpArticles } from "@/lib/mgp-blog-posts";
 import { MGP_ORIGIN } from "@/lib/mgp-metadata";
+import { getAstArticles } from "@/lib/ast-articles";
 
 export const revalidate = 3600; // listings join within the hour
 
 export async function GET() {
   const articles = getMgpArticles();
+  const astArticles = await getAstArticles();
   const fileSlugs = new Set(articles.map((a) => a.slug));
   const dbPosts = (await getBlogPosts().catch(() => [])).filter((p) => p.category === MGP_BLOG_CATEGORY && !fileSlugs.has(p.slug));
   // Every live listing page (Neil, 2026-12-17): the same set the board shows (open events, unfilled and
@@ -48,6 +50,9 @@ export async function GET() {
     { loc: `${MGP_ORIGIN}/tryouts`, freq: "daily", pri: "0.7" },
     { loc: `${MGP_ORIGIN}/blog`, lastmod: articles[0]?.date, freq: "weekly", pri: "0.7" },
     ...articles.map((a) => ({ loc: `${MGP_ORIGIN}/blog/${a.slug}`, lastmod: a.date, freq: "monthly", pri: "0.6" })),
+    // Short versions of anytime-soccer.com articles (Neil 2026-12-20)
+    { loc: `${MGP_ORIGIN}/articles`, freq: "weekly", pri: "0.5" },
+    ...astArticles.map((a) => ({ loc: `${MGP_ORIGIN}/articles/${a.slug}`, lastmod: a.date.slice(0, 10), freq: "monthly", pri: "0.4" })),
     ...dbPosts.map((p) => ({ loc: `${MGP_ORIGIN}/blog/${p.slug}`, freq: "monthly", pri: "0.5" })),
     ...[...listingUrls].map(([path, lastmod]) => ({ loc: `${MGP_ORIGIN}${path}`, lastmod, freq: "daily", pri: "0.8" })),
   ];
