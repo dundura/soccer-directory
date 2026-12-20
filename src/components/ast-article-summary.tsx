@@ -8,6 +8,9 @@ import { articleDateLabel, fullArticleUrl, type AstArticle } from "@/lib/ast-art
 export function AstArticleSummary({ article, site, related }: { article: AstArticle; site: "soccer-near-me" | "myguestplayers"; related: AstArticle[] }) {
   const href = fullArticleUrl(article, site);
   const date = articleDateLabel(article.date);
+  // The intro often repeats the excerpt's opening; show it only when it adds something.
+  const norm = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().slice(0, 60);
+  const showIntro = !!article.intro && (!article.excerpt || norm(article.intro) !== norm(article.excerpt));
   const list = article.headings.length ? article.headings : article.points ?? [];
   const ld = {
     "@context": "https://schema.org",
@@ -35,7 +38,7 @@ export function AstArticleSummary({ article, site, related }: { article: AstArti
 
       <h2 className="mt-8 text-xl font-bold">Quick summary</h2>
       {article.excerpt && <p className="mt-2 text-lg leading-relaxed">{article.excerpt}</p>}
-      {article.intro && article.intro !== article.excerpt && <p className="mt-3 leading-relaxed text-slate-700">{article.intro}</p>}
+      {showIntro && <p className="mt-3 leading-relaxed text-slate-700">{article.intro}</p>}
 
       {list.length > 0 && (
         <>
