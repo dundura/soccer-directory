@@ -3753,7 +3753,7 @@ export async function getGuestPosts(category?: string): Promise<GuestPost[]> {
 }
 
 export async function getGuestPostBySlug(slug: string): Promise<GuestPost | null> {
-  const rows = await sql`SELECT t.*, u.name as user_name, (SELECT COUNT(*)::int FROM guest_post_comments c WHERE c.post_id = t.id) as comment_count FROM guest_posts t JOIN users u ON u.id = t.user_id WHERE t.slug = ${slug} AND t.hidden_at IS NULL LIMIT 1`;
+  const rows = await sql`SELECT t.*, u.name as user_name, (SELECT COUNT(*)::int FROM guest_post_comments c WHERE c.post_id = t.id) as comment_count FROM guest_posts t JOIN users u ON u.id = t.user_id WHERE t.slug = ${slug} LIMIT 1`;
   return rows[0] ? mapGuestPost(rows[0]) : null;
 }
 
