@@ -13,6 +13,8 @@ export const metadata: Metadata = {
   title: "Find a team. Find a guest player. | MyGuestPlayers",
   description: MGP_TAGLINE,
   applicationName: "MyGuestPlayers",
+  // Google Search Console: myguestplayers.com property (2026-12-20). Keep the tag, or the property unverifies.
+  verification: { google: "rm_Zsy1W9g5YuwdoOpIdgM6w3JR9wlFcC-0EdzqeSqw" },
   icons: {
     icon: [
       { url: `${ICONS}/favicon.svg`, type: "image/svg+xml" },
