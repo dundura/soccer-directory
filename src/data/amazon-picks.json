@@ -106,7 +106,8 @@
         "young",
         "kindergarten",
         "recreational"
-      ]
+      ],
+      "image": "https://www.anytime-soccer.com/picks/balls/size-3.jpg"
     },
     {
       "name": "Size 4 Soccer Ball",
@@ -121,7 +122,8 @@
         "u12",
         "club",
         "travel"
-      ]
+      ],
+      "image": "https://www.anytime-soccer.com/picks/balls/size-4.jpg"
     },
     {
       "name": "Size 5 Match Soccer Ball",
@@ -136,7 +138,8 @@
         "high school",
         "college",
         "teen"
-      ]
+      ],
+      "image": "https://www.anytime-soccer.com/picks/balls/size-5-match.jpg"
     },
     {
       "name": "Futsal Ball (Low Bounce)",
@@ -150,7 +153,8 @@
         "gym",
         "winter",
         "close control"
-      ]
+      ],
+      "image": "https://www.anytime-soccer.com/picks/balls/futsal.jpg"
     },
     {
       "name": "Soccer Ball Multi-Pack (Set of 6)",
@@ -163,7 +167,8 @@
         "sibling",
         "brother",
         "sister"
-      ]
+      ],
+      "image": "https://www.anytime-soccer.com/picks/balls/multi-pack.jpg"
     },
     {
       "name": "Soft Foam Soccer Ball",
@@ -177,7 +182,8 @@
         "toddler",
         "house",
         "apartment"
-      ]
+      ],
+      "image": "https://www.anytime-soccer.com/picks/balls/foam.jpg"
     },
     {
       "name": "Glow-in-the-Dark Soccer Ball",
@@ -192,7 +198,8 @@
         "fun",
         "evening"
       ],
-      "icon": "✨"
+      "icon": "✨",
+      "image": "https://www.anytime-soccer.com/picks/balls/glow.jpg"
     },
     {
       "name": "Weighted Skills Ball",
@@ -205,7 +212,8 @@
         "power",
         "strike",
         "strength"
-      ]
+      ],
+      "image": "https://www.anytime-soccer.com/picks/balls/weighted-skills.jpg"
     },
     {
       "name": "Soccer Ball Kick Trainer (Return Belt)",
@@ -219,7 +227,8 @@
         "juggl",
         "by yourself",
         "touch"
-      ]
+      ],
+      "image": "https://www.anytime-soccer.com/picks/balls/return-belt.jpg"
     },
     {
       "name": "Ball Net Carry Bag",
@@ -230,7 +239,8 @@
       "kw": [
         "coach",
         "ball bag"
-      ]
+      ],
+      "image": "https://www.anytime-soccer.com/picks/balls/carry-bag.jpg"
     },
     {
       "name": "Disc Training Cones (Set of 40)",
