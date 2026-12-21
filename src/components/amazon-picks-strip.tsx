@@ -46,7 +46,7 @@ export function AmazonPicksStrip({ site, placement = "footer" }: { site: "snm" |
   const picks = pickFor(`${words} ${extra} ${siteWords}`, 4, `${site}${path}`);
 
   const heading =
-    placement === "inline" ? (site === "mgp" ? "Pack for game day" : "Gear for this") : site === "mgp" ? "Game-day gear for guest players" : "Gear for the season";
+    placement === "inline" ? (site === "mgp" ? "Pack for game day" : "Recommended gear") : site === "mgp" ? "Game-day gear for guest players" : "Gear for the season";
   const sub =
     site === "mgp"
       ? "What we pack for guest games and tournaments."
