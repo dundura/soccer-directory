@@ -37,9 +37,12 @@ function actionHtml(a: SiteAction): string {
 }
 
 /** Up to `n` catalog products that match the article's own words (no filler when nothing matches). */
-export function matchedPicks(text: string, n: number, min = 1): Pick[] {
+export function matchedPicks(text: string, n: number, min = 1, title = ""): Pick[] {
   const hay = ` ${words(text).join(" ")} `;
-  return PICKS.map((p) => ({ p, s: p.kw.reduce((s, k) => (hay.includes(` ${k.toLowerCase()}`) ? s + 1 : s), 0) }))
+  const head = ` ${words(title).join(" ")} `;
+  // A product named in the title ("soccer balls", "rebounders") ranks first.
+  const named = (p: Pick) => (words(p.name).some((w) => w.length > 3 && head.includes(` ${w.replace(/s$/, "")}`)) ? 2 : 0);
+  return PICKS.map((p) => ({ p, s: p.kw.reduce((s, k) => (hay.includes(` ${k.toLowerCase()}`) ? s + 1 : s), 0) + named(p) }))
     .filter((x) => x.s >= min)
     .sort((a, b) => b.s - a.s || Number(!!b.p.image && !b.p.stock) - Number(!!a.p.image && !a.p.stock))
     .slice(0, n)
@@ -91,7 +94,7 @@ export function BlogArticle(p: BlogArticleProps) {
   const prep = p.prepared;
   // Calls to action inside the body: resources (or gear picks on gear posts), then the site's own
   // action, then matched products on long non-gear posts. Each at least a section apart.
-  const picks = matchedPicks(p.topicText, 2, p.gear ? 1 : 2);
+  const picks = matchedPicks(p.topicText, 2, p.gear ? 1 : 2, p.title);
   const queue: string[] = [];
   if (p.gear && picks.length) queue.push(gearHtml(picks));
   else queue.push(ctaHtml("resources"));
