@@ -179,7 +179,6 @@ export default async function ClubDetailPage({ params }: Props) {
         )}
 
 
-        <AmazonPicksStrip site="snm" placement="inline" />
 
 
         <ProfileMedia
@@ -189,6 +188,8 @@ export default async function ClubDetailPage({ params }: Props) {
           photos={clubPhotos.length > 0 ? <div className="grid grid-cols-2 gap-2"><PhotoGrid photos={clubPhotos} alt={`${club.name}${club.city ? ` ${club.city}` : ""} youth soccer, photo`} /></div> : null}
           video={null}
         />
+
+        <AmazonPicksStrip site="snm" placement="inline" />
 
         {club.openPositions && club.openPositions.length > 0 && (
           <section className="sp-block">
