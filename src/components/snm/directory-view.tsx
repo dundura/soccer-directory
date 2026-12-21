@@ -4,7 +4,7 @@
 // list or grid results and numbered pages. Filtering stays client-side on the same records the
 // page already loads. Query parameter names are the existing ones (search, state, specialty,
 // category, type ...), read on load and kept in the address bar as filters change.
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { Icon } from "./icon";
 import { GridCard, RowCard, Crumbs, ListCTA, type CardListing } from "./cards";
@@ -31,9 +31,7 @@ export type TabDef = { key: string; label: string; match: (item: DirItem) => boo
 
 const PER_PAGE = 12;
 
-export function DirectoryView({
-  title, intro, items, filters, noun, nounPlural, featuredTitle, tabs, searchPlaceholder, aboveResults, belowResults, rowExtra,
-}: {
+type DirectoryProps = {
   title: string;
   intro?: string;
   items: DirItem[];
@@ -47,7 +45,42 @@ export function DirectoryView({
   belowResults?: ReactNode;
   /** Extra controls under a result row (e.g. the admin-only "Move to past" button on tryouts). */
   rowExtra?: (item: DirItem) => ReactNode;
-}) {
+};
+
+// useSearchParams makes the page render client-side only, so without a fallback the server HTML
+// had no <h1> and no listing links (Ahrefs: "H1 missing", "Orphan page"). The fallback is the
+// server-rendered version: heading plus a plain link to every listing. The full view replaces it on load.
+export function DirectoryView(props: DirectoryProps) {
+  return (
+    <Suspense fallback={<DirectoryFallback {...props} />}>
+      <DirectoryViewInner {...props} />
+    </Suspense>
+  );
+}
+
+function DirectoryFallback({ title, intro, items, nounPlural }: DirectoryProps) {
+  return (
+    <div className="sn-page">
+      <div className="sn-wrap sn-heading">
+        <Crumbs items={[[title]]} />
+        <h1>{title}</h1>
+        {intro && <p>{intro}</p>}
+      </div>
+      <div className="sn-wrap pb-16">
+        <h2 className="sr-only">All {nounPlural}</h2>
+        <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {items.map((it) => (
+            <li key={it.id}><a href={it.href} className="font-semibold text-primary hover:underline">{it.name}</a>{it.place ? <span className="text-muted"> · {it.place}</span> : null}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+function DirectoryViewInner({
+  title, intro, items, filters, noun, nounPlural, featuredTitle, tabs, searchPlaceholder, aboveResults, belowResults, rowExtra,
+}: DirectoryProps) {
   const params = useSearchParams();
   const [search, setSearch] = useState(params.get("search") || params.get("q") || "");
   const [values, setValues] = useState<Record<string, string>>(() =>

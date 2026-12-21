@@ -1,6 +1,7 @@
 import { pageMeta } from "@/lib/og";
 import { Suspense } from "react";
 import { getBlogs, getBlogPosts, getMemberArticles } from "@/lib/db";
+import { MGP_BLOG_CATEGORY } from "@/lib/mgp-blog";
 import { BlogFilters } from "./filters";
 import type { Metadata } from "next";
 
@@ -10,7 +11,7 @@ export const metadata = pageMeta("/blogs", "Soccer Blogs | Soccer Near Me", "Dis
 
 export default async function BlogsPage() {
   const [blogs, blogPosts, memberArticles] = await Promise.all([getBlogs(), getBlogPosts(), getMemberArticles()]);
-  const recentPosts = blogPosts.slice(0, 6).map((p) => ({
+  const recentPosts = blogPosts.filter((p) => p.category !== MGP_BLOG_CATEGORY).slice(0, 6).map((p) => ({
     id: p.id,
     slug: p.slug,
     title: p.title,

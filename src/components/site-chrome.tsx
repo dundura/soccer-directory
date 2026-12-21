@@ -65,8 +65,8 @@ function Footer() {
           </a>
           <p>Helping families find youth soccer.</p>
           <p>
-            <a href="https://anytime-soccer.com" target="_blank" rel="noopener">Anytime Soccer Training</a>
-            <a href="https://anytime-soccer.com/podcast" target="_blank" rel="noopener">The Inside Scoop Podcast</a>
+            <a href="https://www.anytime-soccer.com" target="_blank" rel="noopener">Anytime Soccer Training</a>
+            <a href="https://www.anytime-soccer.com/podcast" target="_blank" rel="noopener">The Inside Scoop Podcast</a>
           </p>
         </div>
         {FOOTER_COLUMNS.map((col) => (
@@ -79,6 +79,7 @@ function Footer() {
       <div className="sn-wrap sn-bottom">
         <span>© 2026 Soccer Near Me</span>
         <a href="/privacy">Privacy</a>
+        <a href="/site-map">Site map</a>
         <a href="/terms">Terms</a>
         <a href="/contact">Contact</a>
       </div>

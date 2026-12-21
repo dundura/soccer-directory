@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { AGES, FREE_ROWS, GENDERS, ageLabel, genderLabel, isAge, isGender, loadIndex, loadNational } from '@/lib/usys-rankings';
 import { NationalTable } from './national-table';
+import { ogMeta } from '@/lib/og';
 
 type Params = { gender: string; age: string };
 
@@ -16,13 +17,8 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const { gender, age } = await params;
   if (!isGender(gender) || !isAge(age)) return {};
   const title = `${ageLabel(age)} ${genderLabel(gender)} National Youth Soccer Rankings | Soccer Near Me`;
-  const description = `National rankings for ${ageLabel(age)} ${genderLabel(gender).toLowerCase()} club soccer teams across ECNL, MLS NEXT, Girls Academy and National League, with records, strength of schedule and ratings. Updated weekly.`;
-  return {
-    title,
-    description,
-    alternates: { canonical: `https://www.soccer-near-me.com/rankings/national/${gender}/${age}` },
-    openGraph: { title, description, type: 'website' },
-  };
+  const description = `${ageLabel(age)} ${genderLabel(gender).toLowerCase()} club soccer rankings across ECNL, MLS NEXT, Girls Academy and National League: records, strength of schedule and ratings. Updated weekly.`;
+  return ogMeta(title, description, null, `/rankings/national/${gender}/${age}`);
 }
 
 export default async function NationalRankingsPage({ params }: { params: Promise<Params> }) {

@@ -10,59 +10,59 @@ const FAQ_DATA: FAQCategory[] = [
     title: "Getting Started",
     icon: "🚀",
     items: [
-      { question: "Welcome to Anytime Soccer Training: Your First Steps", href: "https://anytime-soccer.com/how-to-get-started-with-anytime-soccer-training-a-quick-guide-for-parents-and-players/" },
-      { question: "Quick Start Guide for Parents and Players", href: "https://anytime-soccer.com/quick-start-guide-for-parents-and-players/" },
-      { question: "Introducing Anytime Soccer Training", href: "https://anytime-soccer.com/introducing-anytime-soccer-training" },
-      { question: "Getting to Know Anytime Soccer Training", href: "https://anytime-soccer.com/getting-to-know-anytime-soccer-training" },
-      { question: "Start Training With Anytime Soccer Training", href: "https://anytime-soccer.com/start-training-with-anytime-soccer-training" },
-      { question: "Your First Month With Anytime Soccer Training", href: "https://anytime-soccer.com/your-first-month-with-anytime-soccer-training" },
-      { question: "Answering the Top 6 Questions About Starting Anytime Soccer Training", href: "https://anytime-soccer.com/6-most-common-questions-answered/" },
-      { question: "Answers to Frequently Asked Questions", href: "https://anytime-soccer.com/frequently-asked-questions/" },
+      { question: "Welcome to Anytime Soccer Training: Your First Steps", href: "https://www.anytime-soccer.com/how-to-get-started-with-anytime-soccer-training-a-quick-guide-for-parents-and-players" },
+      { question: "Quick Start Guide for Parents and Players", href: "https://www.anytime-soccer.com/quick-start-guide-for-parents-and-players" },
+      { question: "Introducing Anytime Soccer Training", href: "https://www.anytime-soccer.com/introducing-anytime-soccer-training" },
+      { question: "Getting to Know Anytime Soccer Training", href: "https://www.anytime-soccer.com/getting-to-know-anytime-soccer-training" },
+      { question: "Start Training With Anytime Soccer Training", href: "https://www.anytime-soccer.com/pricing" },
+      { question: "Your First Month With Anytime Soccer Training", href: "https://www.anytime-soccer.com/your-first-month-with-anytime-soccer-training" },
+      { question: "Answering the Top 6 Questions About Starting Anytime Soccer Training", href: "https://www.anytime-soccer.com/6-most-common-questions-answered" },
+      { question: "Answers to Frequently Asked Questions", href: "https://www.anytime-soccer.com/frequently-asked-questions" },
     ],
   },
   {
     title: "Teams & Coaches",
     icon: "⚽",
     items: [
-      { question: "Getting Your Team Started with Anytime Soccer Training", href: "https://anytime-soccer.com/getting-started-with-anytime-soccer-training-3/" },
-      { question: "Coaches Getting Started With Anytime Soccer Training", href: "https://anytime-soccer.com/coaches-getting-started-with-anytime-soccer-training" },
-      { question: "Creating a Team with Anytime Soccer Training", href: "https://anytime-soccer.com/learn-how-to-create-a-team-with-anytime-soccer-training" },
-      { question: "Joining a Team In Anytime Soccer Training", href: "https://anytime-soccer.com/learn-how-to-join-a-team-in-anytime-soccer-training/" },
-      { question: "Requesting to Join a Team On Anytime Soccer Training", href: "https://anytime-soccer.com/request-to-join-team-on-anytime-soccer-training/" },
-      { question: "Accepting a Team Invitation on Anytime Soccer Training", href: "https://anytime-soccer.com/accepting-a-team-invitation-on-anytime-soccer-training/" },
-      { question: "Apply a Team Code to an Existing Account", href: "https://anytime-soccer.com/apply-a-team-code-to-an-existing-account/" },
-      { question: "Applying a Team Code to New and Existing Accounts", href: "https://anytime-soccer.com/applying-a-team-code-to-new-and-existing-accounts/" },
+      { question: "Getting Your Team Started with Anytime Soccer Training", href: "https://www.anytime-soccer.com/getting-started-with-anytime-soccer-training-3" },
+      { question: "Coaches Getting Started With Anytime Soccer Training", href: "https://www.anytime-soccer.com/coaches-getting-started-with-anytime-soccer-training" },
+      { question: "Creating a Team with Anytime Soccer Training", href: "https://www.anytime-soccer.com/learn-how-to-create-a-team-with-anytime-soccer-training" },
+      { question: "Joining a Team In Anytime Soccer Training", href: "https://www.anytime-soccer.com/learn-how-to-join-a-team-in-anytime-soccer-training" },
+      { question: "Requesting to Join a Team On Anytime Soccer Training", href: "https://www.anytime-soccer.com/request-to-join-team-on-anytime-soccer-training" },
+      { question: "Accepting a Team Invitation on Anytime Soccer Training", href: "https://www.anytime-soccer.com/accepting-a-team-invitation-on-anytime-soccer-training" },
+      { question: "Apply a Team Code to an Existing Account", href: "https://www.anytime-soccer.com/apply-a-team-code-to-an-existing-account" },
+      { question: "Applying a Team Code to New and Existing Accounts", href: "https://www.anytime-soccer.com/applying-a-team-code-to-new-and-existing-accounts" },
     ],
   },
   {
     title: "Training & Homework",
     icon: "📋",
     items: [
-      { question: "Getting Started with Anytime Soccer Training Homework", href: "https://anytime-soccer.com/getting-started-with-anytime-soccer-training-homework/" },
-      { question: "How Coaches Can Assign Homework in Anytime Soccer Training", href: "https://anytime-soccer.com/how-coaches-can-assign-homework-in-anytime-soccer-training/" },
-      { question: "How to Use the Next Up Folder for Soccer Training Homework", href: "https://anytime-soccer.com/how-to-use-the-next-up-folder-in-anytime-soccer-training/" },
-      { question: "How to Use Weekly Soccer Training Plans to Stay Organized", href: "https://anytime-soccer.com/how-to-use-weekly-plans-to-stay-organized-and-get-better-faster/" },
-      { question: "Getting Started: First Homework for Your Team", href: "https://anytime-soccer.com/getting-started-first-homework-for-your-team" },
-      { question: "5 Soccer Homework Sessions for 2014 Players", href: "https://anytime-soccer.com/5-tailored-soccer-homework-sessions-for-pre-academy-players-a-guide-for-coaches/" },
-      { question: "How to Motivate Kids to Train at Home (and Make It Fun with Team Contests)", href: "https://anytime-soccer.com/how-to-motivate-kids-to-train-at-home-and-make-it-fun-with-team-contests/" },
+      { question: "Getting Started with Anytime Soccer Training Homework", href: "https://www.anytime-soccer.com/getting-started-with-anytime-soccer-training-homework" },
+      { question: "How Coaches Can Assign Homework in Anytime Soccer Training", href: "https://www.anytime-soccer.com/how-coaches-can-assign-homework-in-anytime-soccer-training" },
+      { question: "How to Use the Next Up Folder for Soccer Training Homework", href: "https://www.anytime-soccer.com/how-to-use-the-next-up-folder-in-anytime-soccer-training" },
+      { question: "How to Use Weekly Soccer Training Plans to Stay Organized", href: "https://www.anytime-soccer.com/how-to-use-weekly-plans-to-stay-organized-and-get-better-faster" },
+      { question: "Getting Started: First Homework for Your Team", href: "https://www.anytime-soccer.com/getting-started-first-homework-for-your-team" },
+      { question: "5 Soccer Homework Sessions for 2014 Players", href: "https://www.anytime-soccer.com/5-tailored-soccer-homework-sessions-for-pre-academy-players-a-guide-for-coaches" },
+      { question: "How to Motivate Kids to Train at Home (and Make It Fun with Team Contests)", href: "https://www.anytime-soccer.com/how-to-motivate-kids-to-train-at-home-and-make-it-fun-with-team-contests" },
     ],
   },
   {
     title: "Account & Settings",
     icon: "⚙️",
     items: [
-      { question: "Updating Your Screen Name on Anytime Soccer Training", href: "https://anytime-soccer.com/updating-your-screen-name/" },
-      { question: "Anytime Soccer Training Account Management Tips", href: "https://anytime-soccer.com/account-management-tips/" },
-      { question: "Understanding Parent/Coach & Player Account Roles", href: "https://anytime-soccer.com/understanding-parent-player-account-roles/" },
+      { question: "Updating Your Screen Name on Anytime Soccer Training", href: "https://www.anytime-soccer.com/updating-your-screen-name" },
+      { question: "Anytime Soccer Training Account Management Tips", href: "https://www.anytime-soccer.com/account-management-tips" },
+      { question: "Understanding Parent/Coach & Player Account Roles", href: "https://www.anytime-soccer.com/understanding-parent-player-account-roles" },
     ],
   },
   {
     title: "Tips & Guides",
     icon: "💡",
     items: [
-      { question: "Simple Soccer Training Tips for Busy Parents", href: "https://anytime-soccer.com/simple-soccer-training-tips-for-busy-parents-and-how-anytime-soccer-training-makes-it-easier/" },
-      { question: "6 Tips on Using Anytime Soccer Training", href: "https://anytime-soccer.com/6-tips-on-using-anytime-soccer-training" },
-      { question: "Learn How Anytime Soccer Training's Video Format Improves Player Development", href: "https://anytime-soccer.com/learn-how-anytime-soccer-trainings-video-format-improves-player-development" },
+      { question: "Simple Soccer Training Tips for Busy Parents", href: "https://www.anytime-soccer.com/simple-soccer-training-tips-for-busy-parents-and-how-anytime-soccer-training-makes-it-easier" },
+      { question: "6 Tips on Using Anytime Soccer Training", href: "https://www.anytime-soccer.com/6-tips-on-using-anytime-soccer-training" },
+      { question: "Learn How Anytime Soccer Training's Video Format Improves Player Development", href: "https://www.anytime-soccer.com/blog/anytime-soccer-trainings-video-format" },
     ],
   },
 ];
@@ -183,7 +183,7 @@ export function FAQPage() {
             <p className="text-muted mb-6">Can&apos;t find what you&apos;re looking for? Reach out to the Anytime Soccer Training team.</p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <a
-                href="https://anytime-soccer.com/contact/"
+                href="https://www.anytime-soccer.com/contact"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-2 bg-accent text-white px-6 py-3 rounded-lg font-semibold hover:bg-accent-hover transition-colors"

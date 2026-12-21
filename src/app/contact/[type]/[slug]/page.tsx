@@ -26,7 +26,8 @@ const TYPE_PATHS: Record<string, string> = {
   soccerbook: "books-and-authors", photovideo: "photo-video-services",
   tryout: "tryouts",
   trainingapp: "training-apps", ebook: "ebooks", giveaway: "giveaways",
-  blog: "blogs",
+  blog: "blogs", consultant: "consultants", podcast: "podcasts", recruiter: "college-recruiting",
+  specialevent: "special-events", scrimmage: "scrimmages",
 };
 
 const inputClass = "w-full px-4 py-3 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent";

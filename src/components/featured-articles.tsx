@@ -1,4 +1,5 @@
 import { getBlogPosts, getBlogPostBySlug } from "@/lib/db";
+import { MGP_BLOG_CATEGORY } from "@/lib/mgp-blog";
 
 const PINNED_SLUG = "best-soccer-training-apps-for-kids-2027";
 const FALLBACK_PINNED_SLUG = "top-7-soccer-training-apps-train-smarter-at-home";
@@ -10,7 +11,7 @@ export async function FeaturedArticles() {
     getBlogPostBySlug(FALLBACK_PINNED_SLUG),
   ]);
   const pinned = newPinned ?? oldPinned;
-  const others = posts.filter((p) => p.slug !== pinned?.slug);
+  const others = posts.filter((p) => p.slug !== pinned?.slug && p.category !== MGP_BLOG_CATEGORY); // Guest Play posts redirect to MyGuestPlayers
   // Pick 2 random articles from the remaining posts
   const shuffled = others.sort(() => Math.random() - 0.5);
   const random2 = shuffled.slice(0, 2);

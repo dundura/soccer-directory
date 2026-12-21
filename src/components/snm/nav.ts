@@ -17,7 +17,7 @@ export const MAIN_NAV: NavMenu[] = [
           { label: "Clubs", href: "/clubs", icon: "shield" },
           { label: "Teams", href: "/teams", icon: "shirt" },
           { label: "Tryouts", href: "/tryouts", icon: "calendar-check" },
-          { label: "Guest play", href: "/guest-play", icon: "user-round-plus" },
+          { label: "Guest play", href: "https://myguestplayers.com/", icon: "user-round-plus" },
           { label: "Futsal", href: "/futsal", icon: "target" },
           { label: "Scrimmages", href: "/scrimmages", icon: "flag" },
         ],

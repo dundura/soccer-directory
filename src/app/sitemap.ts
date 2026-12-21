@@ -8,7 +8,7 @@ import {
   getTournamentSlugs, getFutsalTeamSlugs, getScrimmageSlugs, getBlogPostSlugs,
   getServiceSlugs, getSoccerBookSlugs, getPhotoVideoServiceSlugs,
   getTrainingAppSlugs, getBlogSlugs, getEbookSlugs, getGiveawaySlugs,
-  getSlugUpdatedAt,
+  getSlugUpdatedAt, getMgpBlogSlugs,
 } from "@/lib/db";
 import { AGES, GENDERS, loadNational } from "@/lib/usys-rankings";
 
@@ -33,12 +33,12 @@ const STATIC_PAGES: MetadataRoute.Sitemap = [
   { url: BASE, changeFrequency: "daily", priority: 1.0 },
   ...[
     "clubs", "teams", "futsal", "camps", "special-events", "scrimmages",
-    "tryouts", "guest-play", "international-trips",
+    "tryouts", "international-trips",
     "tournaments", "trainers", "consultants", "college-recruiting", "training-apps",
     "books-and-authors", "photo-video-services", "services", "rankings",
     "blog", "articles", "blogs", "podcasts", "youtube-channels", "facebook-groups",
     "instagram-pages", "tiktok-pages", "forum", "fundraiser", "club-reviews",
-    "ebooks", "giveaways", "shop", "why-list", "contact", "privacy", "terms", "faq", "free",
+    "ebooks", "giveaways", "shop", "why-list", "contact", "privacy", "terms", "faq", "free", "site-map",
   ].map((path) => ({
     url: `${BASE}/${path}`,
     changeFrequency: "weekly" as const,
@@ -88,6 +88,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     slugs(getServiceSlugs), slugs(getSoccerBookSlugs), slugs(getPhotoVideoServiceSlugs),
     slugs(getTrainingAppSlugs), slugs(getBlogSlugs), slugs(getEbookSlugs), slugs(getGiveawaySlugs),
   ]);
+  // Guest Play posts 308 to myguestplayers.com/blog, so they belong in that sitemap, not this one.
+  const mgpBlog = new Set(await slugs(getMgpBlogSlugs));
   const rankings = await rankingsPages();
   const tables = ["clubs", "teams", "trainers", "consultants", "recruiters", "camps", "tryouts",
     "special_events", "guest_opportunities", "player_profiles", "podcasts", "youtube_channels",
@@ -118,7 +120,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...listing("tournaments", tournamentSlugs, d.tournaments),
     ...listing("futsal", futsalSlugs, d.futsal_teams),
     ...listing("scrimmages", scrimmageSlugs, d.scrimmages),
-    ...listing("blog", blogPostSlugs, d.blog_posts),
+    ...listing("blog", blogPostSlugs.filter((s) => !mgpBlog.has(s)), d.blog_posts),
     ...listing("services", serviceSlugs, d.services),
     ...listing("books-and-authors", bookSlugs, d.books),
     ...listing("photo-video-services", photoVideoSlugs, d.photo_video_services),

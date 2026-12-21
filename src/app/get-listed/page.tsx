@@ -175,7 +175,7 @@ export default function GetListedPage() {
           </h2>
           <p className="text-muted leading-relaxed mb-4">
             Soccer Near Me was created by the team behind{" "}
-            <a href="https://anytime-soccer.com" target="_blank" rel="noopener" className="text-accent hover:underline font-medium">
+            <a href="https://www.anytime-soccer.com" target="_blank" rel="noopener" className="text-accent hover:underline font-medium">
               Anytime Soccer Training
             </a>{" "}
             — a platform with over 5,000 follow-along training videos used by more than 100,000 soccer families worldwide.
