@@ -167,3 +167,29 @@
   .bl .bl-story table{font-size:15px}
 }
 @media(prefers-reduced-motion:no-preference){.bl-rec img{transition:outline-color .15s}}
+
+/* Shared photo header (Neil 2026-12-21, "Blog Headers - Soccer Near Me" pack, header.css): navy panel
+   with the category and the post's own title as the H1, widescreen photo on the right; stacks with the
+   photo on top at 700px and below. Fonts reuse the self-hosted Oswald 700 / Inter 700 above. */
+.bl-head-banner .bl-crumbs{margin-bottom:14px}
+.bl .soccer-header{--accent:var(--red);--tint:.05;display:grid;grid-template-columns:41% 59%;background:var(--navy);color:#fff;position:relative;isolation:isolate;container-type:inline-size;overflow:hidden;margin:0 0 20px}
+.bl .soccer-header .copy{align-self:center;padding:4cqw 1cqw 4cqw 4cqw;z-index:1;min-width:0}
+.bl .soccer-header .section{display:flex;align-items:center;gap:1em;font:700 clamp(11px,1.1cqw,16px)/1.3 var(--sans);letter-spacing:.15em;text-transform:uppercase;color:#fff;text-decoration:none}
+.bl .soccer-header a.section:hover{text-decoration:underline}
+.bl .soccer-header .section:before{content:"";flex:none;background:var(--accent);height:4px;width:3em;transform:skew(-16deg)}
+.bl .soccer-header h1{font:700 4.65cqw/1.1 var(--disp);color:#fff;text-transform:uppercase;letter-spacing:-.022em;margin:.42em 0 0;overflow-wrap:anywhere;text-wrap:balance}
+.bl .soccer-header h1.long{font-size:3.65cqw}
+.bl .soccer-header .art{position:relative;aspect-ratio:16/9;align-self:center;background:var(--navy);width:100%;min-width:0}
+.bl .soccer-header img{width:100%;height:100%;max-width:none;display:block;opacity:calc(1 - var(--tint));object-fit:cover;clip-path:polygon(9% 0,100% 0,100% 100%,0 100%)}
+.bl .soccer-header .art:after{content:"";position:absolute;inset:0;background:var(--accent);clip-path:polygon(7.6% 0,8.4% 0,2.3% 68%,1.5% 68%)}
+.bl .soccer-header:after{content:"";position:absolute;bottom:0;right:0;width:9%;height:2%;background:var(--accent);transform:skew(-18deg)}
+@media(max-width:700px){
+  .bl .soccer-header{grid-template-columns:100%}
+  .bl .soccer-header .art{grid-row:1}
+  .bl .soccer-header img{clip-path:none}
+  .bl .soccer-header .art:after{display:none}
+  .bl .soccer-header .copy{padding:6cqw}
+  .bl .soccer-header h1{font-size:9.4cqw}
+  .bl .soccer-header h1.long{font-size:7.6cqw}
+}
+@media(max-width:600px){.bl .soccer-header{width:calc(100% + 40px);margin:0 -20px 18px}}

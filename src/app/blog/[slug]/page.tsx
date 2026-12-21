@@ -8,6 +8,7 @@ import { buildRecommendations } from "@/lib/blog/recommendations";
 import { isGearPost, isoDate, snmAction } from "@/lib/blog/site-meta";
 import { getMgpArticles } from "@/lib/mgp-blog-posts";
 import { MGP_ORIGIN } from "@/lib/mgp-metadata";
+import { SNM_HEADERS, headerBanner, isGenericCover } from "@/data/blog-headers";
 
 export const revalidate = 3600;
 
@@ -29,12 +30,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = await getBlogPostBySlug(slug);
   if (!post) return {};
   const { ogMeta } = await import("@/lib/og");
-  return ogMeta(
+  const meta = ogMeta(
     `${post.title} | Soccer Near Me Blog`,
     post.excerpt,
     post.coverImage,
     `/blog/${slug}`,
   );
+  // Posts with only a stock cover share their header photo instead (Neil 2026-12-21).
+  const banner = headerBanner(SNM_HEADERS, slug, SITE);
+  if (!banner || !isGenericCover(post.coverImage)) return meta;
+  const image = { url: banner.ldSrc, width: 1600, height: 900, alt: banner.alt };
+  return { ...meta, openGraph: { ...meta.openGraph, images: [image] }, twitter: { ...meta.twitter, images: [image] } };
 }
 
 // Every Soccer Near Me post renders through the shared magazine template (Neil 2026-12-21).
@@ -72,6 +78,7 @@ export default async function BlogDetailPage({ params }: Props) {
       datePublished={isoDate(post.date)}
       readTime={post.readTime}
       hero={hero ? { src: hero, alt: post.title } : null}
+      banner={headerBanner(SNM_HEADERS, slug, SITE)}
       prepared={prepared}
       description={post.excerpt}
       canonical={canonical}

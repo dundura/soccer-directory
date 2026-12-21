@@ -10,6 +10,7 @@ import { isoDate, mgpAction, mgpAudience } from "@/lib/blog/site-meta";
 import { MGP_BLOG_CATEGORY } from "@/lib/mgp-blog";
 import { getMgpArticle, getMgpArticles, type MgpArticle } from "@/lib/mgp-blog-posts";
 import { MGP_ORIGIN, mgpMetadata } from "@/lib/mgp-metadata";
+import { MGP_HEADERS, headerBanner, isGenericCover } from "@/data/blog-headers";
 
 export const revalidate = 600;
 const SNM = "https://www.soccer-near-me.com";
@@ -41,9 +42,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = await getBlogPostBySlug(slug).catch(() => null);
   if (!post || post.category !== MGP_BLOG_CATEGORY) return {};
   const meta = mgpMetadata({ host: "mgp", path: `/blog/${slug}`, title: post.title, description: post.excerpt, image: "home" });
-  return post.coverImage
-    ? { ...meta, openGraph: { ...meta.openGraph, images: [{ url: post.coverImage, alt: post.title }] }, twitter: { ...meta.twitter, images: [{ url: post.coverImage, alt: post.title }] } }
-    : meta;
+  // A stock cover gives way to the header photo (Neil 2026-12-21).
+  const banner = headerBanner(MGP_HEADERS, slug, MGP_ORIGIN);
+  const image = banner && isGenericCover(post.coverImage)
+    ? { url: banner.ldSrc, width: 1600, height: 900, alt: banner.alt }
+    : post.coverImage ? { url: post.coverImage, alt: post.title } : null;
+  return image ? { ...meta, openGraph: { ...meta.openGraph, images: [image] }, twitter: { ...meta.twitter, images: [image] } } : meta;
 }
 
 function mgpRecs(title: string, category: string, extra: string, currentSlug: string, audience: "coaches" | "parents", dbPosts: BlogPost[], snmPosts: BlogPost[]) {
@@ -88,6 +92,7 @@ export default async function MgpBlogPostPage({ params }: Props) {
           datePublished={a.date}
           readTime={a.readTime}
           hero={{ src: a.image, ldSrc: `${MGP_ORIGIN}${a.image}`, alt: a.imageAlt, width: a.imageWidth, height: a.imageHeight }}
+          banner={headerBanner(MGP_HEADERS, a.slug, MGP_ORIGIN)}
           prepared={prepared}
           description={a.metaDescription}
           canonical={url}
@@ -119,6 +124,7 @@ export default async function MgpBlogPostPage({ params }: Props) {
         datePublished={isoDate(post.date)}
         readTime={post.readTime}
         hero={hero ? { src: hero, alt: post.title } : null}
+        banner={headerBanner(MGP_HEADERS, slug, MGP_ORIGIN)}
         prepared={prepared}
         description={post.excerpt}
         canonical={url}

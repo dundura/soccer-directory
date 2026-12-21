@@ -67,6 +67,9 @@ export type BlogArticleProps = {
   dateModified?: string | null;
   readTime?: string;
   hero: { src: string; ldSrc?: string; alt: string; width?: number; height?: number } | null;
+  /** Shared photo header (Neil 2026-12-21): navy title panel + widescreen photo. Replaces the lead
+   *  image and the plain H1 when the post has a mapped photo (src/data/blog-headers.ts). */
+  banner?: { src: string; src960: string; ldSrc: string; alt: string } | null;
   prepared: PreparedArticle;
   description: string;
   canonical: string;
@@ -80,6 +83,11 @@ export type BlogArticleProps = {
   topicText: string;
   backLabel?: string;
 };
+
+// Visible length of a title (entities count as one character), for the header's .long size.
+function titleLength(t: string): number {
+  return t.replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, "x").trim().length;
+}
 
 export function dateLabel(iso: string | null): string {
   if (!iso) return "";
@@ -114,7 +122,7 @@ export function BlogArticle(p: BlogArticleProps) {
         "@id": `${p.canonical}#article`,
         headline: p.title.slice(0, 110),
         description: p.description,
-        ...(p.hero ? { image: [p.hero.ldSrc ?? p.hero.src] } : {}),
+        ...(p.banner ? { image: [p.banner.ldSrc] } : p.hero ? { image: [p.hero.ldSrc ?? p.hero.src] } : {}),
         ...(p.datePublished ? { datePublished: p.datePublished, dateModified: p.dateModified || p.datePublished } : {}),
         author: { "@type": p.author.type, name: p.author.name, ...(p.author.url ? { url: p.author.url } : {}) },
         publisher: { "@type": "Organization", name: p.publisher.name, url: p.publisher.url, logo: { "@type": "ImageObject", url: p.publisher.logo } },
@@ -140,13 +148,33 @@ export function BlogArticle(p: BlogArticleProps) {
       <TocFocus />
       <div className="bl-wrap">
         <article className="bl-article">
-          <header className="bl-head">
-            <nav className="bl-crumbs" aria-label="Breadcrumb">
-              <a href={p.blogHref}>{p.backLabel ?? "Blog"}</a>
-              <span aria-hidden="true">/</span>
-              {p.categoryHref ? <a className="bl-tab" href={p.categoryHref}>{p.category}</a> : <span className="bl-tab">{p.category}</span>}
-            </nav>
-            <h1 className="bl-h1">{p.title}</h1>
+          <header className={`bl-head${p.banner ? " bl-head-banner" : ""}`}>
+            {p.banner ? (
+              <>
+                <nav className="bl-crumbs" aria-label="Breadcrumb">
+                  <a href={p.blogHref}><span aria-hidden="true">‹ </span>{p.backLabel ?? "Blog"}</a>
+                </nav>
+                <div className="soccer-header">
+                  <div className="copy">
+                    {p.category && (p.categoryHref ? <a className="section" href={p.categoryHref}>{p.category}</a> : <span className="section">{p.category}</span>)}
+                    <h1 className={titleLength(p.title) > 44 ? "long" : undefined}>{p.title}</h1>
+                  </div>
+                  <div className="art">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={p.banner.src} srcSet={`${p.banner.src960} 960w, ${p.banner.src} 1600w`} sizes="(max-width: 700px) 100vw, 640px" width={1600} height={900} alt={p.banner.alt} fetchPriority="high" decoding="async" />
+                  </div>
+                </div>
+              </>
+            ) : (
+              <>
+                <nav className="bl-crumbs" aria-label="Breadcrumb">
+                  <a href={p.blogHref}>{p.backLabel ?? "Blog"}</a>
+                  <span aria-hidden="true">/</span>
+                  {p.categoryHref ? <a className="bl-tab" href={p.categoryHref}>{p.category}</a> : <span className="bl-tab">{p.category}</span>}
+                </nav>
+                <h1 className="bl-h1">{p.title}</h1>
+              </>
+            )}
             {prep.dek && <p className="bl-dek">{prep.dek}</p>}
             <p className="bl-meta">
               <span>By {p.author.url ? <a href={p.author.url}>{p.author.name}</a> : p.author.name}</span>
@@ -157,7 +185,7 @@ export function BlogArticle(p: BlogArticleProps) {
             {needsTopDisclosure && <p className="bl-earn bl-earn-top">{DISCLOSURE}</p>}
           </header>
 
-          {p.hero && (
+          {p.hero && !p.banner && (
             <figure className="bl-cover">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={p.hero.src} alt={p.hero.alt} width={p.hero.width ?? 1280} height={p.hero.height ?? 720} fetchPriority="high" decoding="async" />
