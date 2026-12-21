@@ -49,7 +49,8 @@ export function pickEpisode(topic: Map<string, number>): Episode {
   let best = EPISODES[0];
   let bestScore = -1;
   for (const e of EPISODES) {
-    const s = score(topic, `${e.title} ${e.title} ${e.summary}`);
+    // Small preference for artwork hosted on anytime-soccer.com (optimized WebP) over the 3000px originals.
+    const s = score(topic, `${e.title} ${e.title} ${e.summary}`) + (e.image.includes("anytime-soccer.com/") ? 0.5 : 0);
     if (s > bestScore) { best = e; bestScore = s; } // ties keep the newer episode (list is newest first)
   }
   return best;
@@ -76,9 +77,11 @@ export function pickArticles(topic: Map<string, number>, currentSlug: string, pr
   const seen = new Set<string>();
   for (const a of [...rank(primary), ...rank(backup)]) {
     const key = a.title.toLowerCase().replace(/[^a-z0-9]+/g, "");
-    if (seen.has(key) || seen.has(a.href)) continue;
+    // Skip duplicates, and a second article showing the very same thumbnail.
+    if (seen.has(key) || seen.has(a.href) || seen.has(a.image as string)) continue;
     seen.add(key);
     seen.add(a.href);
+    seen.add(a.image as string);
     out.push(a);
     if (out.length === 2) break;
   }

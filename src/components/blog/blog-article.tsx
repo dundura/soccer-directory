@@ -177,7 +177,7 @@ export function BlogArticle(p: BlogArticleProps) {
                 </ol>
               </nav>
             )}
-            <div className={`bl-story${p.site === "mgp" ? " mgp-article" : ""}`} data-picks={showsPicks ? "1" : undefined} dangerouslySetInnerHTML={{ __html: story }} />
+            <div className="bl-story" data-picks={showsPicks ? "1" : undefined} dangerouslySetInnerHTML={{ __html: story }} />
           </div>
         </article>
 
