@@ -13,6 +13,15 @@ export function metaDescription(html: string, max = 160): string {
   return (lastSpace > max * 0.6 ? cut.slice(0, lastSpace) : text.slice(0, max)).replace(/[\s,;:\-–—]+$/, "");
 }
 
+// <title>: at most ~60 characters so search results don't cut it off. Fixes "City , State" spacing,
+// then drops the trailing brand part ("| Soccer Near Me", "| Soccer Near Me Blog") if the title is
+// still too long. Descriptive parts like "| Soccer Camp in Austin, Texas" are kept.
+export function seoTitle(title: string, max = 60): string {
+  const t = title.replace(/\s+,/g, ",").replace(/\s{2,}/g, " ").trim();
+  if (t.length <= max) return t;
+  return t.replace(/ \| Soccer Near Me[^|]*$/, "");
+}
+
 function isValidOgImage(url?: string | null): string | null {
   if (!url) return null;
   if (url.includes("fbcdn.net") || url.includes("facebook.com/photo")) return null;
@@ -23,7 +32,7 @@ export function ogMeta(title: string, description: string, image?: string | null
   const ogImage = isValidOgImage(image) || FALLBACK_IMAGE;
   const cleanDesc = metaDescription(description);
   return {
-    title,
+    title: seoTitle(title),
     description: cleanDesc,
     ...(url ? { alternates: { canonical: `${SITE}${url}` } } : {}),
     openGraph: {
@@ -46,8 +55,8 @@ export function ogMeta(title: string, description: string, image?: string | null
 // Static index pages: canonical + og:url for the page itself (otherwise they inherit the homepage og:url).
 export function pageMeta(path: string, title: string, description: string): Metadata {
   return {
-    title,
-    description,
+    title: seoTitle(title),
+    description: metaDescription(description),
     alternates: { canonical: `${SITE}${path}` },
     openGraph: { title, description, url: `${SITE}${path}`, siteName: "Soccer Near Me", type: "website", images: [{ url: FALLBACK_IMAGE, width: 1200, height: 630 }] },
     twitter: { card: "summary_large_image", title, description, images: [FALLBACK_IMAGE] },

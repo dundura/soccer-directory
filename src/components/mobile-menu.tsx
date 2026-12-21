@@ -35,7 +35,7 @@ const navGroups: NavGroup[] = [
       {
         label: "Guest Play",
         links: [
-          { label: "Guest Play", href: "/guest-play" },
+          { label: "Guest Play", href: "https://myguestplayers.com/" },
         ],
       },
       {

@@ -4,6 +4,7 @@
 import type { ReactNode } from "react";
 import { ReadMore } from "./read-more";
 import { getBlogPosts, getBlogPostBySlug } from "@/lib/db";
+import { MGP_BLOG_CATEGORY } from "@/lib/mgp-blog";
 import type { ProfileEvent } from "@/lib/profile-events";
 import { Crumbs, realImage, DIRECTORY_ART } from "./cards";
 import { SaveButton } from "./saved";
@@ -238,7 +239,7 @@ export async function ProfileResources() {
   let articles: { slug: string; title: string; category?: string; coverImage?: string }[] = [];
   try {
     const pinned = (await Promise.all(PINNED.map((s) => getBlogPostBySlug(s).catch(() => null)))).filter((p): p is NonNullable<typeof p> => !!p);
-    const fill = pinned.length < 3 ? (await getBlogPosts()).filter((p) => !pinned.some((l) => l.slug === p.slug)) : [];
+    const fill = pinned.length < 3 ? (await getBlogPosts()).filter((p) => p.category !== MGP_BLOG_CATEGORY && !pinned.some((l) => l.slug === p.slug)) : [];
     articles = [...pinned, ...fill].slice(0, 3);
   } catch {
     articles = [];

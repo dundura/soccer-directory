@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { ageLabel, genderLabel, loadIndex, loadTeam, loadNational, type RankedTeam } from '@/lib/usys-rankings';
+import { ogMeta } from '@/lib/og';
 
 export const revalidate = 86400;
 export const dynamicParams = true;
@@ -16,9 +17,9 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const t = await loadTeam(id);
   if (!t) return {};
   const where = t.detail?.meta?.split(' · ')[2] || t.ranked.state;
-  const title = `${t.ranked.name} | ${ageLabel(t.age)} ${genderLabel(t.gender)} Soccer Ranking, Record & Results`;
-  const description = `${t.ranked.name} (${t.ranked.club}, ${where}) is ranked #${t.ranked.rank} nationally in ${ageLabel(t.age)} ${genderLabel(t.gender).toLowerCase()} club soccer, with a ${t.ranked.w}-${t.ranked.l}-${t.ranked.t} record. See results, strength of schedule and rank history.`;
-  return { title, description, alternates: { canonical: `https://www.soccer-near-me.com/rankings/teams/${id}` }, openGraph: { title, description } };
+  const title = `${t.ranked.name} | ${ageLabel(t.age)} ${genderLabel(t.gender)} Soccer Ranking`;
+  const description = `${t.ranked.name} (${t.ranked.club}, ${where}) is ranked #${t.ranked.rank} in ${ageLabel(t.age)} ${genderLabel(t.gender).toLowerCase()} club soccer (${t.ranked.w}-${t.ranked.l}-${t.ranked.t}). Results, schedule strength and rank history.`;
+  return ogMeta(title, description, null, `/rankings/teams/${id}`);
 }
 
 function Stat({ label, value, sub }: { label: string; value: React.ReactNode; sub?: React.ReactNode }) {

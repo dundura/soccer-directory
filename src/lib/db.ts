@@ -1,6 +1,7 @@
 import { neon } from "@neondatabase/serverless";
 import { joinParts } from "./listing-text";
 import { checkOptionalHttpUrl, safeHttpUrl } from "./safe-url";
+import { MGP_BLOG_CATEGORY } from "./mgp-blog";
 import type { Club, Team, TeamEvent, Trainer, Recruiter, Camp, Tryout, SpecialEvent, GuestOpportunity, BlogPost, Tournament, FutsalTeam, InternationalTrip, MarketplaceItem, PlayerProfile, Podcast, TopEpisode, FacebookGroup, InstagramPage, TikTokPage, Service, TrainingApp, Blog, FeaturedPost, YoutubeChannel, FeaturedVideo, ProfileFields, MediaLink, Sponsor, Review, ReviewerRole, ReviewStatus, ForumTopic, ForumCategory, ForumComment, GuestPost, GuestPostCategory, GuestPostComment, Scrimmage, SoccerBook, PhotoVideoService } from "./types";
 
 const sql = neon(process.env.DATABASE_URL!);
@@ -970,6 +971,12 @@ export async function getBlogPostBySlug(slug: string): Promise<BlogPost | null> 
 
 export async function getBlogPostSlugs(): Promise<string[]> {
   const rows = await sql`SELECT slug FROM blog_posts`;
+  return rows.map((r) => r.slug as string);
+}
+
+/** Guest Play posts: they redirect to myguestplayers.com/blog (see MGP_BLOG_CATEGORY). */
+export async function getMgpBlogSlugs(): Promise<string[]> {
+  const rows = await sql`SELECT slug FROM blog_posts WHERE category = ${MGP_BLOG_CATEGORY}`;
   return rows.map((r) => r.slug as string);
 }
 
