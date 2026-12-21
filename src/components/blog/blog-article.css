@@ -1,0 +1,158 @@
+/* Shared magazine blog template (Soccer Near Me + MyGuestPlayers), Neil 2026-12-21.
+   Reference: Blog Redesign design files, article.css + calls.css. Same palette on both sites as
+   Anytime Soccer Training: white page, navy #0F3154, red #DC373E. Every rule is scoped to .bl. */
+.bl{--navy:#0f3154;--red:#dc373e;--red-text:#bd2432;--ink:#24374b;--muted:#52657a;--line:#d5dfe6;--soft:#eef3f8;
+  --disp:var(--bl-display),Oswald,Impact,"Arial Narrow",sans-serif;--sans:var(--bl-body),Inter,Arial,sans-serif;
+  background:#fff;color:var(--ink);font:400 18px/1.68 var(--sans);overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
+.bl *,.bl *::before,.bl *::after{box-sizing:border-box}
+.bl :focus-visible{outline:3px solid #175b9c;outline-offset:3px}
+.bl-wrap{max-width:1144px;margin:0 auto;padding:0 32px 64px}
+
+/* Header: breadcrumb with the angled category tab, one H1, byline */
+.bl-head{padding-top:30px}
+.bl-crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:14px;font-weight:700;line-height:1.4}
+.bl-crumbs>a:first-child{color:var(--navy);text-decoration:none}.bl-crumbs>a:first-child:hover{text-decoration:underline}
+.bl-crumbs>span[aria-hidden]{color:#9aabbd}
+.bl .bl-tab{display:inline-block;background:var(--red);color:#fff;font:700 13px/1.4 var(--sans);letter-spacing:1.1px;text-transform:uppercase;padding:6px 14px;transform:skewX(-7deg);text-decoration:none}
+.bl a.bl-tab:hover{background:#c32933;color:#fff}
+.bl .bl-h1{font:700 clamp(40px,4.6vw,57px)/1.04 var(--disp);text-transform:uppercase;letter-spacing:-.012em;color:var(--navy);margin:16px 0 14px;text-wrap:balance;max-width:1000px}
+.bl .bl-dek{margin:-4px 0 14px;max-width:820px;font-size:20px;line-height:1.4;font-weight:400;color:#394f65}
+.bl-meta{margin:0;color:#394f65;font-weight:700;font-size:15px;line-height:1.5}
+.bl-meta a{color:inherit}
+.bl-earn{margin:0 0 8px;color:#475569;font:400 13px/1.45 var(--sans)}
+.bl-earn-top{margin-top:8px}
+
+/* Lead image: the post's existing artwork, uncropped in a 16:9 frame */
+.bl-cover{margin:22px 0 32px;aspect-ratio:16/9;background:var(--soft);box-shadow:0 5px 0 var(--red);overflow:hidden}
+.bl-cover img{display:block;width:100%;height:100%;object-fit:contain}
+
+/* Body: on desktop the numbered contents sit left of the opening and the sections */
+.bl-body{max-width:720px;margin:0 auto}
+.bl .bl-lead{font-size:21px;font-weight:700;line-height:1.5;color:var(--navy);margin:0 0 6px}
+.bl .bl-lead a{color:var(--red-text)}
+@media(min-width:960px){
+  .bl-body{max-width:none;display:grid;grid-template-columns:minmax(205px,1fr) minmax(0,2.45fr);grid-template-rows:auto auto 1fr;column-gap:48px;align-items:start}
+  .bl-body>.bl-lead,.bl-body>.bl-first,.bl-body>.bl-story{grid-column:2;min-width:0}
+  .bl-body>.bl-toc{grid-column:1;grid-row:1/4;position:sticky;top:20px;max-height:calc(100vh - 40px);overflow:auto}
+  .bl-body.bl-notoc{grid-template-columns:minmax(0,720px);justify-content:center}
+  .bl-body.bl-notoc>*{grid-column:1}
+}
+
+/* Contents: numbered, both digits kept together */
+.bl-toc{font-size:15px;line-height:1.45;padding:14px 0 10px;margin:8px 0 18px;border-top:4px solid var(--red);border-bottom:1px solid var(--line)}
+.bl-toc>b{display:block;font:700 27px/1.1 var(--disp);text-transform:uppercase;color:var(--navy);margin-bottom:4px}
+.bl-toc ol{list-style:none;margin:0;padding:0;counter-reset:toc}
+.bl-toc li{counter-increment:toc}
+.bl-toc a{display:flex;flex-flow:row nowrap;align-items:baseline;gap:12px;min-height:44px;padding:10px 2px;font-weight:700;color:var(--navy);text-decoration:none;border-bottom:1px solid var(--line)}
+.bl-toc li:last-child a{border-bottom:0}
+.bl-toc a::before{content:counter(toc,decimal-leading-zero);flex:0 0 auto;min-inline-size:2.2ch;white-space:nowrap;font:700 18px/1 var(--disp);color:var(--red);font-variant-numeric:tabular-nums}
+.bl-toc a:hover{text-decoration:underline;text-underline-offset:4px}
+
+/* Calls to action: white row, thumbnail, bold title, red text link, fine dividers */
+.bl-cta{container-type:inline-size;max-width:720px;margin:24px 0;background:#fff}
+.bl .bl-cta a.bl-cta-link{display:flex;align-items:center;gap:18px;padding:10px 0;border-block:1px solid var(--line);text-decoration:none !important;color:var(--navy) !important;background:#fff}
+.bl-cta-link img{width:110px;height:62px;object-fit:cover;flex:none;border-radius:4px;margin:0 !important}
+.bl-cta[data-kind=picks] img{object-fit:contain}
+.bl .bl-cta-link b{font:700 25px/1.12 var(--disp) !important;letter-spacing:-.01em;text-transform:uppercase;text-wrap:balance;color:var(--navy) !important;margin:0}
+.bl .bl-cta-link>span{margin-left:auto;color:var(--red-text) !important;font:700 14px/1.35 var(--sans);white-space:nowrap}
+.bl-cta-link:is(:hover,:focus-visible)>span{text-decoration:underline;text-underline-offset:4px}
+.bl-act .bl-cta-link{min-height:64px}
+.bl-act .bl-cta-link b{font-size:22px !important}
+@container (max-width:515px){
+  .bl .bl-cta a.bl-cta-link{display:grid;grid-template-columns:84px 1fr;gap:4px 12px;padding:9px 0}
+  .bl-cta-link img{grid-row:1/3;width:84px;height:54px}
+  .bl .bl-cta-link b{align-self:end;font-size:19px !important}
+  .bl .bl-cta-link>span{align-self:start;margin:0;font-size:13px;white-space:normal}
+  .bl-act a.bl-cta-link{grid-template-columns:1fr}
+  .bl-act .bl-cta-link b{font-size:19px !important}
+}
+@container (max-width:330px){.bl .bl-cta a.bl-cta-link{grid-template-columns:70px 1fr}.bl-cta-link img{width:70px}.bl .bl-cta-link b{font-size:17px !important}}
+.bl-first .bl-cta{margin:16px 0 20px}
+
+/* Gear picks: disclosure, the Our Gear Picks row, two matching products */
+.bl-gear{margin:28px 0}
+.bl-gear .bl-cta{margin:0 0 6px}
+.bl-products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.bl .bl-product{display:flex;align-items:center;gap:12px;padding:8px 0;font-size:14px;line-height:1.45;color:var(--muted) !important;text-decoration:none !important}
+.bl-product img{width:84px;height:84px;object-fit:contain;flex:none;background:#fff;margin:0 !important;border-radius:0 !important}
+.bl-product b{display:block;color:var(--navy);font-size:16px;margin-bottom:2px}
+.bl-product em{display:block;margin-top:4px;font-style:normal;font-weight:700;color:var(--red-text)}
+.bl-product:hover em{text-decoration:underline}
+
+/* Story: the post's own HTML. Legacy pasted widgets keep their tables and layout, but take the
+   magazine type, colours and white panels (no dark promo panels, button fills or shadows). */
+.bl-story{min-width:0;font-family:var(--sans)}
+.bl .bl-story :is([class*="-widget"],.post-content-text,.blog-content,.nc-camps-article){font-family:inherit !important;color:var(--ink) !important;line-height:inherit !important;max-width:100% !important}
+.bl .bl-story :is(p,li,td,dd,blockquote){font-family:var(--sans) !important;font-size:inherit;line-height:1.68 !important}
+.bl .bl-story p{margin:0 0 18px !important;color:var(--ink)}
+.bl .bl-story :is(ul,ol){margin:0 0 20px;padding-left:1.4em}
+.bl .bl-story ul{list-style:disc}.bl .bl-story ol{list-style:decimal}
+.bl .bl-story li{margin:0 0 8px !important}
+.bl .bl-story li::marker{color:var(--red)}
+.bl .bl-story strong,.bl .bl-story b{font-weight:700}
+.bl .bl-story a:not(.bl-cta-link):not(.bl-product){color:var(--red-text) !important;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.bl .bl-story a:not(.bl-cta-link):not(.bl-product):hover{color:#9c1d28 !important}
+.bl .bl-story h2{display:flex;flex-flow:row nowrap;align-items:baseline;gap:14px;font:700 36px/1.09 var(--disp) !important;letter-spacing:-.012em;color:var(--navy) !important;text-transform:none !important;margin:46px 0 14px !important;padding:0 !important;border:0 !important;background:none !important;scroll-margin-top:20px;text-wrap:balance}
+.bl .bl-story h2:focus{outline:none}
+.bl .bl-story h2:focus-visible{outline:3px solid #175b9c;outline-offset:4px}
+.bl .bl-num{flex:0 0 auto;min-inline-size:1.9em;text-align:center;white-space:nowrap;font:700 27px/1 var(--disp);font-variant-numeric:tabular-nums;color:#fff;background:var(--red);padding:6px 10px;transform:skew(-7deg);border-radius:3px}
+.bl-h2t{min-width:0}
+.bl .bl-story :is(h3,h4,h5){font-family:var(--sans) !important;color:var(--navy) !important;font-weight:700 !important;line-height:1.3 !important;letter-spacing:-.01em;margin:30px 0 10px !important}
+.bl .bl-story h3{font-size:22px !important}.bl .bl-story h4{font-size:19px !important}.bl .bl-story h5{font-size:17px !important}
+.bl .bl-story img{max-width:100%;height:auto;border-radius:8px;margin:22px auto}
+.bl .bl-story :is(iframe,video,embed){max-width:100%;border:0}
+.bl .bl-story :is(figure){margin:24px 0}
+.bl .bl-story figcaption,.bl .bl-story .image-caption{font-size:14px;color:var(--muted);margin-top:6px}
+.bl .bl-story blockquote{margin:26px 0;padding:4px 0 4px 20px;border-left:4px solid var(--red);background:none;color:var(--navy);font-style:normal}
+.bl .bl-story hr{border:0;border-top:1px solid var(--line);margin:36px 0}
+.bl .bl-story .bl-table{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:24px 0}
+.bl .bl-story table{width:100%;border-collapse:collapse;font-size:16px;margin:0 !important}
+.bl .bl-story :is(th,td){padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+.bl .bl-story th{background:var(--navy);color:#fff;font-weight:700}
+/* Hidden: a pasted category tag (the template shows the category) and pasted contents boxes (the
+   template's numbered contents replaces them). */
+.bl .bl-story :is(.category-tag,.snm-toc,.toc){display:none !important}
+/* Legacy boxes and promo panels become white editorial notes with a thin red rule. */
+.bl .bl-story :is([class*="-box"],.cta-box,.ast-cta,.feature-card,.stat-card,.camp-card,.app-card,.pricing-card,.step-box,.snm-quick,.snm-facts,.snm-note,.snm-answer,.snm-final,.snm-about,.mgp-callout,.mgp-intro,.mgp-pick,.author-bio,.benchmark-section){background:#fff !important;background-image:none !important;box-shadow:none !important;border:0 !important;border-left:3px solid var(--red) !important;border-radius:0 !important;color:var(--ink) !important;padding:2px 0 2px 18px !important;margin:26px 0 !important;text-align:left !important}
+.bl .bl-story :is([class*="-box"],.cta-box,.ast-cta,.feature-card,.stat-card,.camp-card,.app-card,.pricing-card) :is(p,li,span,div,strong,em,small){color:inherit !important}
+.bl .bl-story :is([class*="-box"],.cta-box,.ast-cta) :is(h2,h3,h4){color:var(--navy) !important;margin-top:6px !important}
+/* Pasted buttons become red text links. */
+.bl .bl-story :is(.cta-button,.snm-btn,.amazon-button,.ast-cta>a,.cta-box a,.secondary){display:inline-block !important;background:none !important;background-image:none !important;border:0 !important;box-shadow:none !important;border-radius:0 !important;padding:6px 0 !important;color:var(--red-text) !important;font-weight:700 !important;text-decoration:none !important;transform:none !important;width:auto !important}
+.bl .bl-story :is(.cta-button,.snm-btn,.amazon-button):not(:has(+ *))::after{content:" →"}
+.bl .bl-story :is(.cta-button,.snm-btn,.amazon-button,.ast-cta>a,.cta-box a):hover{text-decoration:underline !important}
+
+/* You may also like: one episode, two articles, one free resource */
+.bl-related{margin-top:46px;padding-top:18px;border-top:5px solid var(--red)}
+.bl .bl-related h2{font:700 34px/1.1 var(--disp);text-transform:uppercase;color:var(--navy);margin:0 0 18px;letter-spacing:-.01em}
+.bl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 18px}
+@media(min-width:960px){.bl-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.bl .bl-rec{display:block;padding:0 0 14px;color:var(--navy);text-decoration:none;font-weight:700;font-size:18px;line-height:1.3}
+.bl-rec img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;border-radius:10px;background:var(--soft)}
+.bl-rec small{display:block;margin:10px 0 6px;color:var(--red-text);font-size:12px;letter-spacing:1.1px;text-transform:uppercase;font-weight:700}
+.bl-rec:hover span{text-decoration:underline;text-underline-offset:4px}
+.bl-rec:hover img{outline:3px solid var(--red)}
+
+/* Phones */
+@media(max-width:600px){
+  .bl{font-size:17px;line-height:1.62}
+  .bl-wrap{padding:0 20px 44px}
+  .bl-head{padding-top:20px}
+  .bl .bl-tab{font-size:11px;padding:5px 9px;letter-spacing:.6px}
+  .bl .bl-h1{font-size:clamp(31px,8.7vw,48px);margin:14px 0 12px}
+  .bl-meta{font-size:13px}
+  .bl .bl-dek{font-size:17px}
+  .bl-cover{width:calc(100% + 40px);margin:18px -20px 24px}
+  .bl .bl-lead{font-size:18px}
+  .bl .bl-story h2{font-size:27px !important;gap:10px;margin-top:36px !important}
+  .bl .bl-num{font-size:21px;padding:5px 7px}
+  .bl .bl-story h3{font-size:20px !important}
+  .bl-toc a{font-size:15px;gap:10px}
+  .bl-products{grid-template-columns:1fr}
+  .bl .bl-related h2{font-size:29px}
+  .bl-grid{display:block}
+  .bl .bl-rec{display:flex;gap:14px;align-items:flex-start;padding:14px 0;font-size:15px;border-bottom:1px solid var(--line)}
+  .bl-rec img{width:39%;flex:none}
+  .bl-rec small{margin:0 0 5px;font-size:10px}
+  .bl .bl-story table{font-size:15px}
+}
+@media(prefers-reduced-motion:no-preference){.bl-rec img{transition:outline-color .15s}}

@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const MGP_HOST = "(?:www\\.)?myguestplayers\\.com";
+const VERCEL_PREVIEW_HOST = ".+\\.vercel\\.app";
 
 const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
@@ -62,8 +63,11 @@ const nextConfig: NextConfig = {
       { source: "/browse", missing: [{ type: "host", value: MGP_HOST }], destination: "https://myguestplayers.com/browse", permanent: true },
       // MyGuestPlayers training-apps article renamed to 2027 (Neil, 2026-12-17).
       { source: "/blog/best-soccer-training-apps-2026", has: [{ type: "host", value: MGP_HOST }], destination: "/blog/best-soccer-training-apps-2027", permanent: true },
-      { source: "/mgp", destination: "https://myguestplayers.com/", permanent: true },
-      { source: "/mgp/:path*", destination: "https://myguestplayers.com/:path*", permanent: true },
+      // Vercel preview URLs (*.vercel.app) may open /mgp/* directly so MyGuestPlayers pages can be
+      // checked before release (the myguestplayers.com host rewrite can't reach a preview URL).
+      // The production domains are not *.vercel.app, so they still redirect.
+      { source: "/mgp", missing: [{ type: "host", value: VERCEL_PREVIEW_HOST }], destination: "https://myguestplayers.com/", permanent: true },
+      { source: "/mgp/:path*", missing: [{ type: "host", value: VERCEL_PREVIEW_HOST }], destination: "https://myguestplayers.com/:path*", permanent: true },
     ];
   },
 };

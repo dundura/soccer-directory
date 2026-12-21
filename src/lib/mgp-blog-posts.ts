@@ -60,13 +60,8 @@ function parse(file: string): MgpArticle {
   html = html.replace(/<a href="(https?:\/\/[^"]+)"/g, '<a href="$1" target="_blank" rel="noopener"');
   // GFM task list: a printable checklist, not clickable boxes.
   html = html.replace(/<li><input disabled="" type="checkbox">\s*/g, '<li class="mgp-check">');
-  // Easier reading: the text before the first section is an intro box, and each "##"
-  // section (heading + its text) sits in its own white card on the page's light background.
-  {
-    const parts = html.split(/(?=<h2[\s>])/);
-    const intro = parts[0].trim() && !parts[0].startsWith("<h2") ? `<div class="mgp-intro">${parts.shift()}</div>` : "";
-    html = intro + parts.map((sec) => `<section class="mgp-sec">${sec}</section>`).join("");
-  }
+  // (2026-12-21) The section cards and intro box were dropped: the shared magazine template
+  // (components/blog/blog-article.tsx) lays out every blog post on both sites.
   const s = (k: string) => String(fm[k] ?? "");
   return {
     slug: s("slug").replace(/^\/?blog\//, ""),
