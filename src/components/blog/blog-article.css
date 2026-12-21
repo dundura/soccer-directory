@@ -1,7 +1,12 @@
 /* Shared magazine blog template (Soccer Near Me + MyGuestPlayers), Neil 2026-12-21.
    Reference: Blog Redesign design files, article.css + calls.css. Same palette on both sites as
    Anytime Soccer Training: white page, navy #0F3154, red #DC373E. Every rule is scoped to .bl. */
-.bl{--navy:#0f3154;--red:#dc373e;--red-text:#bd2432;--ink:#24374b;--muted:#52657a;--line:#d5dfe6;--soft:#eef3f8;
+/* Self-hosted fonts (no build-time Google Fonts fetch): Oswald 700 from the design pack (OFL),
+   Inter 400/700 already served for MyGuestPlayers. */
+@font-face{font-family:"BL Oswald";src:url(/blog-fonts/oswald-700.ttf) format("truetype");font-weight:700;font-display:swap}
+@font-face{font-family:"BL Inter";src:url(/myguestplayers-assets/v2/fonts/inter-400.woff) format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:"BL Inter";src:url(/myguestplayers-assets/v2/fonts/inter-700.woff) format("woff");font-weight:700;font-display:swap}
+.bl{--bl-display:"BL Oswald";--bl-body:"BL Inter";--navy:#0f3154;--red:#dc373e;--red-text:#bd2432;--ink:#24374b;--muted:#52657a;--line:#d5dfe6;--soft:#eef3f8;
   --disp:var(--bl-display),Oswald,Impact,"Arial Narrow",sans-serif;--sans:var(--bl-body),Inter,Arial,sans-serif;
   background:#fff;color:var(--ink);font:400 18px/1.68 var(--sans);overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
 .bl *,.bl *::before,.bl *::after{box-sizing:border-box}

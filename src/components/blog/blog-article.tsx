@@ -5,15 +5,12 @@
 // Reading order: category tab, one H1, byline + dates, the existing 16:9 lead image, the opening
 // answer, one Free Skill Moves row, the numbered contents, the numbered sections (with at most one
 // resource/gear row and one site action between them, never stacked), then "You may also like".
-import { Inter, Oswald } from "next/font/google";
 import { PICKS, pickHref, isAmazon, type Pick } from "@/lib/amazon-picks";
 import { escapeHtml, fillSlots, planSlots, type PreparedArticle } from "@/lib/blog/article-html";
 import { words, type Rec } from "@/lib/blog/recommendations";
 import { TocFocus } from "./toc-focus";
 import "./blog-article.css";
 
-const display = Oswald({ weight: "700", subsets: ["latin"], variable: "--bl-display", display: "swap" });
-const body = Inter({ weight: ["400", "700"], subsets: ["latin"], variable: "--bl-body", display: "swap" });
 
 const AST = "https://www.anytime-soccer.com";
 export const DISCLOSURE = "As an Amazon Associate we earn from qualifying purchases.";
@@ -138,7 +135,7 @@ export function BlogArticle(p: BlogArticleProps) {
   const modified = p.dateModified && p.dateModified !== p.datePublished ? dateLabel(p.dateModified) : "";
 
   return (
-    <div className={`bl bl-${p.site} ${display.variable} ${body.variable}`}>
+    <div className={`bl bl-${p.site}`}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <TocFocus />
       <div className="bl-wrap">
