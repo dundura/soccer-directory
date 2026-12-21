@@ -1,0 +1,207 @@
+// Shared magazine article template for every blog post on Soccer Near Me and MyGuestPlayers
+// (Neil 2026-12-21, "Blog Redesign" standards). Both sites render posts through this one component;
+// each keeps its own header, footer, logo and analytics from its page frame.
+//
+// Reading order: category tab, one H1, byline + dates, the existing 16:9 lead image, the opening
+// answer, one Free Skill Moves row, the numbered contents, the numbered sections (with at most one
+// resource/gear row and one site action between them, never stacked), then "You may also like".
+import { Inter, Oswald } from "next/font/google";
+import { PICKS, pickHref, isAmazon, type Pick } from "@/lib/amazon-picks";
+import { escapeHtml, fillSlots, planSlots, type PreparedArticle } from "@/lib/blog/article-html";
+import { words, type Rec } from "@/lib/blog/recommendations";
+import { TocFocus } from "./toc-focus";
+import "./blog-article.css";
+
+const display = Oswald({ weight: "700", subsets: ["latin"], variable: "--bl-display", display: "swap" });
+const body = Inter({ weight: ["400", "700"], subsets: ["latin"], variable: "--bl-body", display: "swap" });
+
+const AST = "https://www.anytime-soccer.com";
+export const DISCLOSURE = "As an Amazon Associate we earn from qualifying purchases.";
+
+type CtaKind = "skill" | "resources" | "picks";
+const CTAS: Record<CtaKind, [string, string, string, string]> = {
+  skill: ["<em class=\"bl-num1001\">1,001</em> Free Skill Moves", "Watch moves", `${AST}/moves`, "/blog-cta/skill-moves.webp"],
+  resources: ["Free Soccer Resources", "Explore", `${AST}/free-resource-hub`, "/blog-cta/free-resources.webp"],
+  picks: ["Our Gear Picks", "View picks", `${AST}/our-picks`, "/blog-cta/gear-picks.webp"],
+};
+
+/** One compact row: thumbnail, bold title, red action. The whole row is one link. */
+export function ctaHtml(kind: CtaKind): string {
+  const [label, verb, href, img] = CTAS[kind];
+  return `<aside class="bl-cta" data-kind="${kind}"><a class="bl-cta-link" href="${href}"><img src="${img}" alt="" width="110" height="62" loading="lazy" decoding="async"><b>${label}</b><span>${verb} <span aria-hidden="true">→</span></span></a></aside>`;
+}
+
+export type SiteAction = { title: string; label: string; href: string };
+function actionHtml(a: SiteAction): string {
+  return `<aside class="bl-cta bl-act" data-kind="action"><a class="bl-cta-link" href="${escapeHtml(a.href)}"><b>${escapeHtml(a.title)}</b><span>${escapeHtml(a.label)} <span aria-hidden="true">→</span></span></a></aside>`;
+}
+
+/** Up to `n` catalog products that match the article's own words (no filler when nothing matches). */
+export function matchedPicks(text: string, n: number, min = 1, title = ""): Pick[] {
+  const hay = ` ${words(text).join(" ")} `;
+  const head = ` ${words(title).join(" ")} `;
+  // A product named in the title ("soccer balls", "rebounders") ranks first.
+  const named = (p: Pick) => (words(p.name).some((w) => w.length > 3 && head.includes(` ${w.replace(/s$/, "")}`)) ? 2 : 0);
+  return PICKS.map((p) => ({ p, s: p.kw.reduce((s, k) => (hay.includes(` ${k.toLowerCase()}`) ? s + 1 : s), 0) + named(p) }))
+    .filter((x) => x.s >= min)
+    .sort((a, b) => b.s - a.s || Number(!!b.p.image && !b.p.stock) - Number(!!a.p.image && !a.p.stock))
+    .slice(0, n)
+    .map((x) => x.p);
+}
+
+function gearHtml(picks: Pick[]): string {
+  const items = picks
+    .map((p) => {
+      const rel = isAmazon(p) ? "sponsored nofollow noopener" : "noopener";
+      const img = p.image ? `<img src="${escapeHtml(p.image)}" alt="" width="84" height="84" loading="lazy" decoding="async">` : "";
+      return `<a class="bl-product" href="${escapeHtml(pickHref(p))}" target="_blank" rel="${rel}">${img}<span><b>${escapeHtml(p.name)}</b>${escapeHtml(p.why)}<em>${isAmazon(p) ? "View on Amazon" : "See the book"} <span aria-hidden="true">→</span></em></span></a>`;
+    })
+    .join("");
+  return `<aside class="bl-gear" aria-label="Recommended gear"><p class="bl-earn">${DISCLOSURE}</p>${ctaHtml("picks")}<div class="bl-products">${items}</div></aside>`;
+}
+
+export type BlogArticleProps = {
+  site: "snm" | "mgp";
+  title: string;
+  category: string;
+  categoryHref?: string;
+  author: { name: string; type: "Person" | "Organization"; url?: string };
+  datePublished: string | null; // YYYY-MM-DD
+  dateModified?: string | null;
+  readTime?: string;
+  hero: { src: string; ldSrc?: string; alt: string; width?: number; height?: number } | null;
+  prepared: PreparedArticle;
+  description: string;
+  canonical: string;
+  blogHref: string;
+  breadcrumbs: { name: string; url: string }[];
+  publisher: { name: string; url: string; logo: string };
+  recs: Rec[];
+  action: SiteAction;
+  gear: boolean;
+  /** Words used to match catalog products to the post. */
+  topicText: string;
+  backLabel?: string;
+};
+
+export function dateLabel(iso: string | null): string {
+  if (!iso) return "";
+  const d = new Date(`${iso}T12:00:00Z`);
+  return isNaN(d.getTime()) ? "" : d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+}
+
+export function BlogArticle(p: BlogArticleProps) {
+  const prep = p.prepared;
+  // Calls to action inside the body: resources (or gear picks on gear posts), then the site's own
+  // action, then matched products on long non-gear posts. Each at least a section apart.
+  const picks = matchedPicks(p.topicText, 2, p.gear ? 1 : 2, p.title);
+  const queue: string[] = [];
+  if (p.gear && picks.length) queue.push(gearHtml(picks));
+  else queue.push(ctaHtml("resources"));
+  queue.push(actionHtml(p.action));
+  if (!p.gear && picks.length) queue.push(gearHtml(picks));
+  // Shorter posts carry at most two in-body rows.
+  if (prep.words < 900) queue.length = Math.min(queue.length, 2);
+  const slots = planSlots(prep, queue.length);
+  const fill: Record<number, string> = {};
+  slots.forEach((s, i) => (fill[s] = queue[i]));
+  const story = fillSlots(prep.body, fill);
+  const showsPicks = slots.some((_, i) => queue[i].includes("bl-gear"));
+  const needsTopDisclosure = prep.hasAffiliateLinks && !prep.hasDisclosure;
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BlogPosting",
+        "@id": `${p.canonical}#article`,
+        headline: p.title.slice(0, 110),
+        description: p.description,
+        ...(p.hero ? { image: [p.hero.ldSrc ?? p.hero.src] } : {}),
+        ...(p.datePublished ? { datePublished: p.datePublished, dateModified: p.dateModified || p.datePublished } : {}),
+        author: { "@type": p.author.type, name: p.author.name, ...(p.author.url ? { url: p.author.url } : {}) },
+        publisher: { "@type": "Organization", name: p.publisher.name, url: p.publisher.url, logo: { "@type": "ImageObject", url: p.publisher.logo } },
+        mainEntityOfPage: { "@type": "WebPage", "@id": p.canonical },
+        url: p.canonical,
+        articleSection: p.category,
+        wordCount: prep.words,
+        inLanguage: "en-US",
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: p.breadcrumbs.map((b, i) => ({ "@type": "ListItem", position: i + 1, name: b.name, item: b.url })),
+      },
+    ],
+  };
+
+  const published = dateLabel(p.datePublished);
+  const modified = p.dateModified && p.dateModified !== p.datePublished ? dateLabel(p.dateModified) : "";
+
+  return (
+    <div className={`bl bl-${p.site} ${display.variable} ${body.variable}`}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <TocFocus />
+      <div className="bl-wrap">
+        <article className="bl-article">
+          <header className="bl-head">
+            <nav className="bl-crumbs" aria-label="Breadcrumb">
+              <a href={p.blogHref}>{p.backLabel ?? "Blog"}</a>
+              <span aria-hidden="true">/</span>
+              {p.categoryHref ? <a className="bl-tab" href={p.categoryHref}>{p.category}</a> : <span className="bl-tab">{p.category}</span>}
+            </nav>
+            <h1 className="bl-h1">{p.title}</h1>
+            {prep.dek && <p className="bl-dek">{prep.dek}</p>}
+            <p className="bl-meta">
+              <span>By {p.author.url ? <a href={p.author.url}>{p.author.name}</a> : p.author.name}</span>
+              {published && (<><span aria-hidden="true"> · </span><span>Published <time dateTime={p.datePublished!}>{published}</time></span></>)}
+              {modified && (<><span aria-hidden="true"> · </span><span>Updated <time dateTime={p.dateModified!}>{modified}</time></span></>)}
+              {p.readTime && (<><span aria-hidden="true"> · </span><span>{p.readTime.replace(/\s*read$/i, "")} read</span></>)}
+            </p>
+            {needsTopDisclosure && <p className="bl-earn bl-earn-top">{DISCLOSURE}</p>}
+          </header>
+
+          {p.hero && (
+            <figure className="bl-cover">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={p.hero.src} alt={p.hero.alt} width={p.hero.width ?? 1280} height={p.hero.height ?? 720} fetchPriority="high" decoding="async" />
+            </figure>
+          )}
+
+          <div className={`bl-body${prep.toc.length ? "" : " bl-notoc"}`}>
+            {prep.lead && <p className="bl-lead" dangerouslySetInnerHTML={{ __html: prep.lead }} />}
+            <div className="bl-first" dangerouslySetInnerHTML={{ __html: ctaHtml("skill") }} />
+            {prep.toc.length > 0 && (
+              <nav className="bl-toc" aria-labelledby="bl-toc-title">
+                <b id="bl-toc-title">In this article</b>
+                <ol>
+                  {prep.toc.map((t) => (
+                    <li key={t.id}><a href={`#${t.id}`}>{t.label}</a></li>
+                  ))}
+                </ol>
+              </nav>
+            )}
+            <div className="bl-story" data-picks={showsPicks ? "1" : undefined} dangerouslySetInnerHTML={{ __html: story }} />
+          </div>
+        </article>
+
+        {p.recs.length > 0 && (
+          <nav className="bl-related" aria-labelledby="bl-related-title">
+            <h2 id="bl-related-title">You may also like</h2>
+            <div className="bl-grid">
+              {p.recs.map((r) => (
+                <a key={r.href} className="bl-rec" href={r.href} {...(r.external ? { target: "_blank", rel: "noopener" } : {})}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={r.image} alt="" width={384} height={216} loading="lazy" decoding="async" />
+                  <span>
+                    <small>{r.kind}</small>
+                    {r.title}
+                  </span>
+                </a>
+              ))}
+            </div>
+          </nav>
+        )}
+      </div>
+    </div>
+  );
+}
