@@ -3,7 +3,7 @@
 // start date. Fields we don't have are left out. Player pages get breadcrumbs only (youth players:
 // no Person data).
 import { getGuestBySlug, getGuestPostBySlug, getPlayerProfileBySlug } from "@/lib/db";
-import { MGP_ORIGIN, metaDescription } from "@/lib/mgp-metadata";
+import { MGP_ORIGIN, metaDescription, mgpOgImage } from "@/lib/mgp-metadata";
 import { TEAM_SEEKING_PLAYERS } from "@/lib/types";
 import { displayValue, listingHeadlineText } from "@/lib/listing-text";
 import { listingImage } from "@/lib/safe-url";
@@ -51,6 +51,8 @@ function place(city?: string, state?: string, country?: string): object | undefi
   };
 }
 
+const MGP_ORG = { "@type": "Organization", name: "MyGuestPlayers", url: MGP_ORIGIN };
+
 function sportsEvent(o: { name: string; startDate: string; endDate?: string; url: string; description?: string; location?: object; team?: string; image?: string }): object {
   return {
     "@context": "https://schema.org",
@@ -64,7 +66,13 @@ function sportsEvent(o: { name: string; startDate: string; endDate?: string; url
     url: o.url,
     ...(o.description ? { description: o.description } : {}),
     ...(o.location ? { location: o.location } : {}),
-    ...(o.image ? { image: [o.image] } : {}),
+    // Search Console (2026-12-21) asked for image, organizer, performer and offers on every event:
+    // the site's share image when the listing has none, the team (or MyGuestPlayers) as organizer
+    // and performer, and a free offer, since applying to guest play through the site costs nothing.
+    image: [o.image || mgpOgImage("mgp", "home").url],
+    organizer: o.team ? { "@type": "SportsTeam", name: o.team } : MGP_ORG,
+    performer: o.team ? { "@type": "SportsTeam", name: o.team } : MGP_ORG,
+    offers: { "@type": "Offer", price: 0, priceCurrency: "USD", availability: "https://schema.org/InStock", url: o.url, validFrom: o.startDate },
     ...(o.team ? { competitor: { "@type": "SportsTeam", name: o.team } } : {}),
   };
 }
