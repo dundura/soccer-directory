@@ -72,7 +72,7 @@ function sportsEvent(o: { name: string; startDate: string; endDate?: string; url
     image: [o.image || mgpOgImage("mgp", "home").url],
     organizer: o.team ? { "@type": "SportsTeam", name: o.team } : MGP_ORG,
     performer: o.team ? { "@type": "SportsTeam", name: o.team } : MGP_ORG,
-    offers: { "@type": "Offer", price: 0, priceCurrency: "USD", availability: "https://schema.org/InStock", url: o.url, validFrom: o.startDate },
+    offers: { "@type": "Offer", price: 0, priceCurrency: "USD", availability: "https://schema.org/InStock", url: o.url },
     ...(o.team ? { competitor: { "@type": "SportsTeam", name: o.team } } : {}),
   };
 }
