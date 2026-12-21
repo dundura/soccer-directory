@@ -20,7 +20,7 @@ export const DISCLOSURE = "As an Amazon Associate we earn from qualifying purcha
 
 type CtaKind = "skill" | "resources" | "picks";
 const CTAS: Record<CtaKind, [string, string, string, string]> = {
-  skill: ["Free Skill Moves", "Watch moves", `${AST}/moves`, "/blog-cta/skill-moves.webp"],
+  skill: ["<em class=\"bl-num1001\">1,001</em> Free Skill Moves", "Watch moves", `${AST}/moves`, "/blog-cta/skill-moves.webp"],
   resources: ["Free Soccer Resources", "Explore", `${AST}/free-resource-hub`, "/blog-cta/free-resources.webp"],
   picks: ["Our Gear Picks", "View picks", `${AST}/our-picks`, "/blog-cta/gear-picks.webp"],
 };
