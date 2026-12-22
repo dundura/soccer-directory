@@ -178,6 +178,14 @@
  .mg-cards{gap:18px}.mg-card-text{padding:17px}
  .mg-fmain{grid-template-columns:1fr 1fr 1fr;}.mg-fmain>div:first-child{grid-column:1/-1}.mg-fmain>.mg-fcontact{grid-column:1/-1;max-width:560px}
 }
+/* Five page links (Tournaments, Futsal added 2026-12-22): the menu button takes over below 1240px. */
+@media (max-width:1240px){
+ .mg-navlist,.mg-access{display:none}.mg-mob{display:grid;place-items:center;min-width:44px;height:44px}
+ .mg-drawer{position:absolute;top:100%;left:0;display:block;background:#fff;box-shadow:0 15px 20px #132a431f;width:100%;padding-bottom:12px}
+ .mg-drawer[hidden]{display:none}
+ .mg-drawer .mg-wrap{display:grid;grid-template-columns:repeat(2,1fr);gap:0 20px}
+ .mg-drawer .mg-wrap>*{display:flex;align-items:center;gap:8px;text-align:left;min-height:50px;border-top:1px solid var(--line);font-weight:700;font-size:15px;color:var(--navy)}
+}
 @media (max-width:1020px){
  .mg-navbar{height:72px}.mg-navlist,.mg-access{display:none}.mg-mob{display:grid;place-items:center;min-width:44px;height:44px}
  .mg-navend{gap:14px}

@@ -54,9 +54,10 @@ export default async function MgpFutsalPage() {
         action={<a className="mg-btn mg-secondary" href="/guest-play/posts/new"><MgpIcon name="plus" size={18} />Post a listing</a>} />
       <div className="mg-wrap mg-page mg-dir">
         <nav className="mg-seg" aria-label="Futsal">
-          <a href="#openings" aria-current="page">Teams</a>
-          <a href="#players">Players</a>
+          {openings.length > 0 && <a href="#openings">Teams</a>}
+          {futsalPlayers.length > 0 && <a href="#players">Players</a>}
           <a href="#events">Tournaments</a>
+          <a href="/browse?tab=futsal">Browse futsal</a>
         </nav>
         {nothing && <MgpEmpty title="No futsal listings yet" text="Put futsal in your listing title and it shows here." icon="users" />}
         <Section id="openings" title="Futsal teams looking for players" items={openings} />
