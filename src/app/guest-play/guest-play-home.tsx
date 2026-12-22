@@ -11,6 +11,7 @@ import { buildBoardItems, homePicks } from "@/lib/board-items";
 import { mgpHomeJsonLd } from "@/lib/mgp-home-faq";
 import { getMgpArticle } from "@/lib/mgp-blog-posts";
 import { AGE_GROUPS } from "@/lib/guest-community";
+import { snmTripCards } from "@/lib/shared-listings";
 
 /** Three blog posts under the listings (Neil 2026-12-18). */
 const HOME_POSTS = ["best-soccer-training-apps-2027", "what-is-a-guest-player-youth-soccer", "how-to-find-a-guest-player-spot"];
@@ -32,17 +33,18 @@ function Choice({ label, name, icon, options, empty }: { label: string; name: st
 }
 
 export async function GuestPlayHome({ mgp = false }: { mgp?: boolean }) {
-  const [all, allPosts, filledThisMonth, players] = await Promise.all([
+  const [all, allPosts, filledThisMonth, players, snmTrips] = await Promise.all([
     getGuestOpportunities(),
     getGuestPosts().catch(() => []),
     getFilledThisMonth(),
     getPlayerProfiles().catch(() => []),
+    snmTripCards(),
   ]);
   const items = await buildBoardItems(all, allPosts, players);
   const picks = homePicks(items);
   const teams = picks.filter((i) => i.kind === "team");
   // International trips get their own home section below guest play (Neil 2026-12-19): featured first, then newest.
-  const trips = [...items.filter((i) => i.trip && !i.past)]
+  const trips = [...items.filter((i) => i.trip && !i.past), ...snmTrips]
     .sort((x, y) => Number(!!y.featured) - Number(!!x.featured) || (y.createdAt || "").localeCompare(x.createdAt || ""))
     .slice(0, 3).map((i) => ({ ...i, blurb: undefined }));
   const playersPicked = picks.filter((i) => i.kind === "player");

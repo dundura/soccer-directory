@@ -8,14 +8,16 @@ import { metaLine, MgpPage } from "@/components/mgp/mgp-ui";
 import { MgpBanner, MgpEmpty } from "@/components/mgp/mgp-cards";
 import { MgpCardGrid } from "@/components/mgp/mgp-card-grid";
 import { MgpIcon } from "@/components/mgp/mgp-icon";
+import { FindTeamTabs } from "@/components/mgp/find-team-tabs";
 import type { BoardItem } from "@/app/guest-play/board";
 import type { FutsalTeam } from "@/lib/types";
+import { dedupeByTitle, snmEventCards } from "@/lib/shared-listings";
 
 export const revalidate = 300;
 export const metadata: Metadata = {
   title: { absolute: "Futsal Guest Players, Teams and Tournaments | MyGuestPlayers" },
   description: "Futsal teams looking for guest players, futsal players open to guest play, and upcoming futsal tournaments.",
-  alternates: { canonical: "https://myguestplayers.com/futsal" },
+  alternates: { canonical: "https://myguestplayers.com/find-a-team?type=futsal" },
 };
 
 function futsalTeamCard(t: FutsalTeam): BoardItem {
@@ -39,24 +41,35 @@ function Section({ id, title, items, empty }: { id: string; title: string; items
 }
 
 export default async function MgpFutsalPage() {
-  const [opps, posts, players, tournaments, teams] = await Promise.all([
+  const [opps, posts, players, tournaments, teams, snmFutsal, snmTourneys] = await Promise.all([
     getGuestOpportunities(), getGuestPosts().catch(() => []), getPlayerProfiles().catch(() => []),
     getTournaments().catch(() => []), getFutsalTeams().catch(() => []),
+    snmEventCards("futsal"), snmEventCards("tournaments"),
   ]);
   const board = (await buildBoardItems(opps, posts, players)).filter((i) => i.futsal);
-  const openings = [...board.filter((i) => i.kind === "team"), ...teams.filter((t) => t.lookingForPlayers).map(futsalTeamCard)];
+  // Soccer Near Me futsal events (club/team "Futsal" events) are openings too; one card per title.
+  const baseOpenings = [...board.filter((i) => i.kind === "team"), ...teams.filter((t) => t.lookingForPlayers).map(futsalTeamCard)];
+  const openings = [...baseOpenings, ...dedupeByTitle(snmFutsal, (i) => i.title, baseOpenings.map((i) => i.title))];
   const futsalPlayers = board.filter((i) => i.kind === "player");
-  const events = splitTournaments(tournaments.filter(isFutsalTournament)).upcoming.map(tournamentCard);
-  const nothing = !openings.length && !futsalPlayers.length && !events.length;
+  // Every other Soccer Near Me futsal team, so each SNM futsal listing shows here too.
+  const otherTeams = teams.filter((t) => !t.lookingForPlayers).map(futsalTeamCard);
+  const futsalTourneys = tournaments.filter(isFutsalTournament);
+  const events = [
+    ...splitTournaments(futsalTourneys).upcoming.map(tournamentCard),
+    ...dedupeByTitle(snmTourneys.filter((e) => e.futsal), (e) => e.title, futsalTourneys.map((t) => t.name)),
+  ];
+  const nothing = !openings.length && !futsalPlayers.length && !events.length && !otherTeams.length;
   return (
     <MgpPage bare>
       <MgpBanner title="Futsal" text="Futsal teams looking for guest players, futsal players and futsal tournaments."
         action={<a className="mg-btn mg-secondary" href="/guest-play/posts/new"><MgpIcon name="plus" size={18} />Post a listing</a>} />
+      <FindTeamTabs current="futsal" />
       <div className="mg-wrap mg-page mg-dir">
         <nav className="mg-seg" aria-label="Futsal">
           {openings.length > 0 && <a href="#openings">Teams</a>}
           {futsalPlayers.length > 0 && <a href="#players">Players</a>}
           <a href="#events">Tournaments</a>
+          {otherTeams.length > 0 && <a href="#clubs">More teams</a>}
           <a href="/browse?tab=futsal">Browse futsal</a>
         </nav>
         {nothing && <MgpEmpty title="No futsal listings yet" text="Put futsal in your listing title and it shows here." icon="users" />}
@@ -64,6 +77,7 @@ export default async function MgpFutsalPage() {
         <Section id="players" title="Futsal players" items={futsalPlayers} />
         <Section id="events" title="Futsal tournaments" items={events}
           empty={nothing ? undefined : <MgpEmpty title="No futsal tournaments yet" text="Running one? Add it free." href="/tournaments/new" cta="Add a tournament" icon="trophy" />} />
+        <Section id="clubs" title="More futsal teams" items={otherTeams} />
       </div>
     </MgpPage>
   );

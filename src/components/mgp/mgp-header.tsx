@@ -1,5 +1,5 @@
 "use client";
-// MyGuestPlayers header from the redesign (Neil 2026-12-19): logo, Find opportunities / Find players / Tryouts,
+// MyGuestPlayers header from the redesign (Neil 2026-12-19): logo, Find a team / Find players (2026-12-22),
 // a Resources menu, Sign in or My account, and Post a listing. Phones get one menu button.
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
@@ -47,16 +47,15 @@ export function MgpHeader() {
 
   const path = pathname.replace(/^\/mgp(?=\/|$)/, "") || "/";
   const onBrowse = path === "/browse";
+  const onFindTeam = /^\/(find-a-team|tryouts|tournaments|futsal)(\/|$)/.test(path) && path !== "/tournaments/new";
   const cur = (on: boolean) => (on ? { "aria-current": "page" as const } : {});
   const signedIn = status === "authenticated";
   const isAdmin = (session?.user as { role?: string } | undefined)?.role === "admin";
   const pages = (
     <>
-      <a href="/browse?tab=teams" {...cur(onBrowse && (tab === "teams" || !tab))}>Find opportunities</a>
+      {/* Two items (Neil 2026-12-22): Find a team has tabs for guest play, tryouts, tournaments and futsal. */}
+      <a href="/find-a-team" {...cur(onFindTeam || (onBrowse && tab !== "players"))}>Find a team</a>
       <a href="/browse?tab=players" {...cur(onBrowse && tab === "players")}>Find players</a>
-      <a href="/tryouts" {...cur(path === "/tryouts")}>Tryouts</a>
-      <a href="/tournaments" {...cur(path.startsWith("/tournaments"))}>Tournaments</a>
-      <a href="/futsal" {...cur(path === "/futsal")}>Futsal</a>
     </>
   );
   const resources = RESOURCES.map(([href, label, icon]) => (

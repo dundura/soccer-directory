@@ -9,27 +9,33 @@ import type { BoardItem } from "@/app/guest-play/board";
 import { MgpBanner, MgpEmpty } from "@/components/mgp/mgp-cards";
 import { MgpCardGrid } from "@/components/mgp/mgp-card-grid";
 import { MgpIcon } from "@/components/mgp/mgp-icon";
+import { FindTeamTabs } from "@/components/mgp/find-team-tabs";
+import { dedupeByTitle, snmEventCards } from "@/lib/shared-listings";
 
 export const revalidate = 300;
 export const metadata: Metadata = {
   title: { absolute: "Tryouts | MyGuestPlayers" },
   description: "Youth soccer clubs and teams holding tryouts for permanent roster spots.",
-  alternates: { canonical: "https://myguestplayers.com/tryouts" },
+  alternates: { canonical: "https://myguestplayers.com/find-a-team?type=tryouts" },
 };
 
 export default async function MgpTryoutsPage() {
-  const [tryouts, opps, posts] = await Promise.all([getTryouts().catch(() => []), getGuestOpportunities(), getGuestPosts().catch(() => [])]);
+  const [tryouts, opps, posts, snmEvents] = await Promise.all([getTryouts().catch(() => []), getGuestOpportunities(), getGuestPosts().catch(() => []), snmEventCards("tryouts")]);
   // Tryout events and team posts marked "We offer tryouts" come first.
   const mgpTryouts = await buildBoardItems(opps, posts, [], { tryouts: true });
   // Upcoming first, then a "Previous tryouts" section (Neil 2026-12-17). Cards open the MyGuestPlayers tryout page.
   const isPast = isPastTryout;
   const toItem = tryoutCard;
-  const items: BoardItem[] = [...mgpTryouts, ...tryouts.filter((t) => !isPast(t)).map(toItem)];
+  // Plus club/team tryout events posted on Soccer Near Me (one card per title).
+  const base: BoardItem[] = [...mgpTryouts, ...tryouts.filter((t) => !isPast(t)).map(toItem)];
+  const key = (i: BoardItem) => `${i.title} ${i.region}`;
+  const items: BoardItem[] = [...base, ...dedupeByTitle(snmEvents, key, base.map(key))];
   const previous: BoardItem[] = tryouts.filter(isPast).map((t) => ({ ...toItem(t), past: true }));
   return (
     <MgpPage bare>
       <MgpBanner variant="try" title="Soccer tryouts" text="Clubs and teams offering permanent roster spots. Holding tryouts? Post them on Soccer Near Me and they show here too."
         action={<a className="mg-btn mg-secondary" href={SNM_POST_TRYOUT_URL}>Post a tryout <MgpIcon name="external-link" size={16} /></a>} />
+      <FindTeamTabs current="tryouts" />
       <div className="mg-wrap mg-page mg-dir">
         <nav className="mg-seg" aria-label="Tryouts">
           <a href="#upcoming" aria-current="page">Upcoming</a>

@@ -2,8 +2,10 @@ import { pageMeta } from "@/lib/og";
 import { getInternationalTrips } from "@/lib/db";
 import { PageHeader, ListingCard, AnytimeInlineCTA } from "@/components/ui";
 import type { Metadata } from "next";
+import { GridCard } from "@/components/snm/cards";
+import { dedupeByTitle, mgpCardsForSnm } from "@/lib/shared-listings";
 
-export const revalidate = 3600;
+export const revalidate = 300; // MyGuestPlayers trips show within 5 minutes
 
 export const metadata = pageMeta("/international-trips", "International Soccer Trips | Soccer Near Me", "Find international soccer trip opportunities for youth players. Train abroad, compete internationally, and experience soccer culture around the world.");
 
@@ -28,7 +30,9 @@ function isExpired(dateStr: string): boolean {
 }
 
 export default async function InternationalTripsPage() {
-  const all = await getInternationalTrips();
+  const [all, mgpAll] = await Promise.all([getInternationalTrips(), mgpCardsForSnm("trips")]);
+  // Trips abroad posted on MyGuestPlayers (one record, both sites); cards open myguestplayers.com.
+  const mgpTrips = dedupeByTitle(mgpAll, (x) => x.name, all.map((t) => t.tripName));
   const trips = all.filter((t) => !isExpired(t.dates));
   const sorted = [...trips].sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
 
@@ -39,7 +43,7 @@ export default async function InternationalTripsPage() {
         description="Train abroad, compete internationally, and experience soccer culture around the world."
       />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-16">
-        {sorted.length === 0 ? (
+        {sorted.length === 0 && mgpTrips.length > 0 ? null : sorted.length === 0 ? (
           <div className="text-center py-16">
             <p className="text-muted text-lg">No upcoming international trips at the moment.</p>
             <p className="text-muted text-sm mt-2">Check back soon or list your own trip!</p>
@@ -70,6 +74,14 @@ export default async function InternationalTripsPage() {
               />
             ))}
           </div>
+        )}
+        {mgpTrips.length > 0 && (
+          <section className="mt-12" aria-labelledby="mgp-trips">
+            <h2 id="mgp-trips" className="text-2xl font-bold text-primary mb-6">Teams taking guest players abroad</h2>
+            <div className="sn-cards">
+              {mgpTrips.map((l) => <GridCard key={l.id} l={l} />)}
+            </div>
+          </section>
         )}
         <div className="mt-12"><AnytimeInlineCTA /></div>
       </div>
