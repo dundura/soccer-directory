@@ -278,6 +278,16 @@ export async function POST(req: Request) {
       }
     }
 
+    // A player open to guest play: coaches with player alerts in that state hear about it (Neil 2026-12-22).
+    if (type === "player" && data.availableForGuestPlay === "true") {
+      const g = String(data.gender || "");
+      await alertSubscribersAboutListing({
+        kind: "player", title: String(data.playerName || "New guest player"), url: `${MGP_ORIGIN}/players/${slug}`,
+        ageGroup: data.birthYear || undefined, gender: /^m/i.test(g) ? "Boys" : /^f/i.test(g) ? "Girls" : g || undefined,
+        state: data.state || undefined, city: data.city || undefined,
+      });
+    }
+
     // Send notifications (don't block the response)
     notifyNewListing(type, data, slug).catch(() => {});
     // The owner's welcome goes out on its own now; awaited so the function is not frozen before it sends.

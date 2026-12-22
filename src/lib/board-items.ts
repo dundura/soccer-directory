@@ -7,6 +7,7 @@ import { hasEnded, parseEndDate } from "@/lib/listing-dates";
 import { metaLine } from "@/components/mgp/mgp-ui";
 import { PLAYER_SEEKING_TEAM, TEAM_SEEKING_PLAYERS, type GuestOpportunity, type GuestPost, type PlayerProfile } from "@/lib/types";
 import type { BoardItem } from "@/app/guest-play/board";
+import { isFutsalText } from "@/lib/mgp-tournaments";
 
 function shortDate(iso: string): string {
   const d = new Date(iso);
@@ -53,6 +54,7 @@ export async function buildBoardItems(all: GuestOpportunity[], allPosts: GuestPo
         image: opp.logo || undefined, // team logo only; the MyGuestPlayers mark when none (Neil 2026-12-17)
         logo: !!opp.logo,
         tryout: wantTryouts,
+        futsal: isFutsalText(ev.name, opp.teamName, opp.tournament, opp.level, opp.description),
         blurb: short(opp.description),
         sortKey: (opp.featured ? "1" : "0") + (opp.createdAt ? new Date(opp.createdAt).toISOString() : "") + String(99 - open.indexOf(ev)).padStart(2, "0"),
         follow: { listingId: opp.id, name: opp.teamName, href: `/guest-play/${opp.slug}#follow` },
@@ -84,6 +86,7 @@ export async function buildBoardItems(all: GuestOpportunity[], allPosts: GuestPo
       featured: !!post.isPinned,
       image: post.photos?.[0] || undefined,
       tryout: wantTryouts,
+      futsal: isFutsalText(post.title, post.eventName, post.level, post.body),
       blurb: short(post.body),
       sortKey: (post.isPinned ? "1" : "0") + new Date(post.createdAt).toISOString(),
       createdAt: new Date(post.createdAt).toISOString(),
@@ -107,6 +110,7 @@ export async function buildBoardItems(all: GuestOpportunity[], allPosts: GuestPo
       region: locationRegion(loc),
       position: pl.position || "",
       featured: !!pl.featured,
+      futsal: isFutsalText(pl.league, pl.level, pl.lookingFor, pl.description),
       image: pl.teamPhoto || pl.previewImage || undefined,
       blurb: short(pl.description),
       sortKey: (pl.featured ? "1" : "0") + created,

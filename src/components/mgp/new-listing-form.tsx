@@ -50,7 +50,7 @@ export function NewListingForm({ adminQuickAdd = false, editSlug = "" }: { admin
   useEffect(() => {
     setForm((f) => (kind === "player" && !f.body ? { ...f, body: PLAYER_BODY } : kind === "team" && f.body === PLAYER_BODY ? { ...f, body: "" } : f));
   }, [kind]); // eslint-disable-line react-hooks/exhaustive-deps
-  // Players: email alerts for new team opportunities in the states they pick (Neil 2026-12-17).
+  // Players: email alerts for new team opportunities in the states they pick (Neil 2026-12-17); teams: new players.
   const [alerts, setAlerts] = useState(true);
   const [alertStates, setAlertStates] = useState<string[]>([]);
   const [showPhotos, setShowPhotos] = useState(false);
@@ -128,11 +128,11 @@ export function NewListingForm({ adminQuickAdd = false, editSlug = "" }: { admin
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error);
-      if (kind === "player" && !adminQuickAdd && alerts) {
-        const email = form.parentEmail || session?.user?.email || "";
+      if (!adminQuickAdd && alerts) {
+        const email = (kind === "player" ? form.parentEmail : "") || session?.user?.email || "";
         await Promise.all(alertStates.map((state) => fetch("/api/guest-play/alerts", {
           method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, kind: "team", ageGroups: form.ageGroup ? [form.ageGroup] : [], gender: form.gender, state, city: "" }),
+          body: JSON.stringify({ email, kind: kind === "player" ? "team" : "player", ageGroups: form.ageGroup ? [form.ageGroup] : [], gender: form.gender, state, city: "" }),
         }).catch(() => null)));
       }
       window.location.href = `/guest-play/posts/${json.slug}?published=1`;
@@ -151,6 +151,28 @@ export function NewListingForm({ adminQuickAdd = false, editSlug = "" }: { admin
     >
       {text}
     </button>
+  );
+
+  // Players get team-opening alerts; teams (coaches) get new-player alerts (Neil 2026-12-22). Same states picker.
+  const alertsField = (legend: string) => (
+    <fieldset>
+      <legend className={labelCls}>{legend}</legend>
+      <div className="flex gap-6 text-[16px] font-semibold text-primary">
+        <label className="inline-flex items-center gap-2"><input type="radio" name="alerts" checked={alerts} onChange={() => setAlerts(true)} /> Yes</label>
+        <label className="inline-flex items-center gap-2"><input type="radio" name="alerts" checked={!alerts} onChange={() => setAlerts(false)} /> No</label>
+      </div>
+      {alerts && (
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          {alertStates.map((st) => (
+            <button key={st} type="button" onClick={() => setAlertStates(alertStates.filter((x) => x !== st))} className="rounded-full bg-primary px-3 py-1.5 text-[14px] font-bold text-white" aria-label={`Remove ${st}`}>{st} ×</button>
+          ))}
+          <select aria-label="Add a state" value="" onChange={(e) => e.target.value && setAlertStates([...alertStates, e.target.value])} className={`${field} !w-auto`}>
+            <option value="">{alertStates.length ? "+ Add another state" : "Pick your state(s)"}</option>
+            {US_STATE_NAMES.filter((n) => !alertStates.includes(n)).map((n) => <option key={n}>{n}</option>)}
+          </select>
+        </div>
+      )}
+    </fieldset>
   );
 
   return (
@@ -186,24 +208,7 @@ export function NewListingForm({ adminQuickAdd = false, editSlug = "" }: { admin
             <label htmlFor="parentEmail" className={labelCls}>Parent or guardian email</label>
             <input id="parentEmail" type="email" required value={form.parentEmail || (session?.user?.email ?? "")} onChange={set("parentEmail")} className={field} placeholder="parent@email.com" />
           </div>
-          {!editSlug && <fieldset>
-            <legend className={labelCls}>Email me new team opportunities</legend>
-            <div className="flex gap-6 text-[16px] font-semibold text-primary">
-              <label className="inline-flex items-center gap-2"><input type="radio" name="alerts" checked={alerts} onChange={() => setAlerts(true)} /> Yes</label>
-              <label className="inline-flex items-center gap-2"><input type="radio" name="alerts" checked={!alerts} onChange={() => setAlerts(false)} /> No</label>
-            </div>
-            {alerts && (
-              <div className="mt-3 flex flex-wrap items-center gap-2">
-                {alertStates.map((st) => (
-                  <button key={st} type="button" onClick={() => setAlertStates(alertStates.filter((x) => x !== st))} className="rounded-full bg-primary px-3 py-1.5 text-[14px] font-bold text-white" aria-label={`Remove ${st}`}>{st} ×</button>
-                ))}
-                <select aria-label="Add a state" value="" onChange={(e) => e.target.value && setAlertStates([...alertStates, e.target.value])} className={`${field} !w-auto`}>
-                  <option value="">{alertStates.length ? "+ Add another state" : "Pick your state(s)"}</option>
-                  {US_STATE_NAMES.filter((n) => !alertStates.includes(n)).map((n) => <option key={n}>{n}</option>)}
-                </select>
-              </div>
-            )}
-          </fieldset>}
+          {!editSlug && alertsField("Email me new team opportunities")}
           </>
         )}
 
@@ -214,6 +219,7 @@ export function NewListingForm({ adminQuickAdd = false, editSlug = "" }: { admin
           <TeamNamePicker value={form.teamName} teamId={form.teamId} inputClass={field} labelClass={labelCls}
             onChange={(teamName, teamId) => setForm((f) => ({ ...f, teamName, teamId }))} />
         )}
+        {kind === "team" && !adminQuickAdd && !editSlug && alertsField("Email me when players post")}
         {kind === "team" && <div>
           <label htmlFor="title" className={labelCls}>Post title</label>
           <input id="title" required maxLength={LIMITS.title} value={form.title} onChange={set("title")} className={field} aria-describedby="title-count"

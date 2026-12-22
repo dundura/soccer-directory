@@ -21,9 +21,11 @@ export function mgpDateRange(start?: string, end?: string): string {
 }
 
 function kindTag(item: BoardItem, showPlayer: boolean): { label: string; icon: string; past?: boolean } | null {
-  if (item.past) return { label: "Past tryout", icon: "flag", past: true };
+  if (item.past) return item.tournament ? { label: "Past tournament", icon: "trophy", past: true } : { label: "Past tryout", icon: "flag", past: true };
   if (item.kind === "player") return showPlayer ? { label: "Player", icon: "user-round" } : null;
   if (item.tryout) return { label: "Tryout", icon: "flag" };
+  if (item.tournament) return { label: item.futsal ? "Futsal tournament" : "Tournament", icon: "trophy" };
+  if (item.futsal) return { label: "Futsal", icon: "users" };
   if (item.trip) return { label: "International trip", icon: "plane" };
   if (item.showcase) return { label: "Showcase", icon: "star" };
   return { label: "Team opening", icon: "users" };

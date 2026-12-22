@@ -19,6 +19,10 @@ export interface BoardItem {
   logo?: boolean;
   /** A tryout (Tryouts page card tag). */
   tryout?: boolean;
+  /** A tournament (Tournaments page card tag, Neil 2026-12-22). */
+  tournament?: boolean;
+  /** Mentions futsal: listed in the Futsal section and the Browse Futsal tab (Neil 2026-12-22). */
+  futsal?: boolean;
   id: string;
   kind: "team" | "player";
   href: string;

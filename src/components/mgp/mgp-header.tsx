@@ -13,6 +13,8 @@ const RESOURCES: [string, string, string][] = [
   ["/blog", "Blog", "book-open"],
   ["/quick-posts/new", "Make a quick post", "zap"],
   ["#alerts", "Listing alerts", "bell"],
+  ["#alerts-players", "Coaches: player alerts", "bell"],
+  ["/tournaments/new", "Add a tournament", "trophy"],
   ["#contact", "Contact us", "mail"],
 ];
 
@@ -53,6 +55,8 @@ export function MgpHeader() {
       <a href="/browse?tab=teams" {...cur(onBrowse && (tab === "teams" || !tab))}>Find opportunities</a>
       <a href="/browse?tab=players" {...cur(onBrowse && tab === "players")}>Find players</a>
       <a href="/tryouts" {...cur(path === "/tryouts")}>Tryouts</a>
+      <a href="/tournaments" {...cur(path.startsWith("/tournaments"))}>Tournaments</a>
+      <a href="/futsal" {...cur(path === "/futsal")}>Futsal</a>
     </>
   );
   const resources = RESOURCES.map(([href, label, icon]) => (

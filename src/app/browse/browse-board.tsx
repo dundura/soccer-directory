@@ -16,6 +16,7 @@ export const BROWSE_TABS = [
   { id: "teams", label: "Opportunities" },
   { id: "trips", label: "International trips" },
   { id: "players", label: "Players" },
+  { id: "futsal", label: "Futsal" },
   { id: "all", label: "All listings" },
 ] as const;
 type Tab = (typeof BROWSE_TABS)[number]["id"];
@@ -24,6 +25,7 @@ const COPY: Record<Tab, [string, string]> = {
   teams: ["Guest play opportunities", "Tournaments, showcases and teams looking for guest players."],
   trips: ["International trips", "Teams and organizations taking guest players on trips abroad."],
   players: ["Find guest players", "Players open to guest play, by age, location and position."],
+  futsal: ["Futsal", "Futsal teams and players looking for guest play."],
   all: ["All listings", "Team openings and player listings in one place, newest first."],
 };
 const PAGE = 15; // listings per page (numbered pages, Neil 2026-12-19)
@@ -32,6 +34,7 @@ const HOME_KEY = "mgp-home-state";
 function inTab(i: BoardItem, tab: Tab): boolean {
   if (tab === "all") return true;
   if (tab === "players") return i.kind === "player";
+  if (tab === "futsal") return !!i.futsal;
   if (tab === "trips") return i.kind === "team" && !!i.trip;
   return i.kind === "team" && !i.trip;
 }
@@ -106,7 +109,7 @@ function Select({ label, value, onChange, options, empty }: { label: string; val
 
 function BrowseBoardView({ items, states, ages, params, set, limit }: { items: BoardItem[]; states: string[]; ages: string[]; params: Pick<URLSearchParams, "get">; set: (patch: Record<string, string>) => void; limit: number }) {
   const tabParam = params.get("tab");
-  const tab: Tab = tabParam === "players" || tabParam === "all" || tabParam === "trips" ? tabParam : "teams";
+  const tab: Tab = tabParam === "players" || tabParam === "all" || tabParam === "trips" || tabParam === "futsal" ? tabParam : "teams";
   const state = params.get("state") || "";
   const age = params.get("age") || "";
   const gender = params.get("gender") || "";
@@ -146,7 +149,7 @@ function BrowseBoardView({ items, states, ages, params, set, limit }: { items: B
     .filter((i) => !q || q.toLowerCase().split(/\s+/).every((w) => `${i.title} ${i.meta} ${i.location} ${i.blurb || ""}`.toLowerCase().includes(w)));
   // Sort: Recent posts (All tab default), Soonest date, Name A–Z. Teams keep the board order by default.
   // Opportunities and trips: soonest date first with month dividers (Neil 2026-12-19). Players: featured.
-  const sort = sortParam || (tab === "all" ? "recent" : tab === "players" ? "featured" : "date");
+  const sort = sortParam || (tab === "all" || tab === "futsal" ? "recent" : tab === "players" ? "featured" : "date");
   if (sort === "recent") shown.sort((a, b) => ((a.createdAt || "") < (b.createdAt || "") ? 1 : -1));
   else if (sort === "date") shown.sort((a, b) => (a.startDate || a.endDate || "9999").localeCompare(b.startDate || b.endDate || "9999"));
   else if (sort === "az") shown.sort((a, b) => a.title.localeCompare(b.title));
@@ -175,7 +178,7 @@ function BrowseBoardView({ items, states, ages, params, set, limit }: { items: B
   return (
     <>
       <MgpBanner title={title} text={text}
-        action={<a className="mg-btn mg-secondary" href="#alerts"><MgpIcon name="bell" size={18} />Get alerts</a>} />
+        action={<a className="mg-btn mg-secondary" href={tab === "players" ? "#alerts-players" : "#alerts"}><MgpIcon name="bell" size={18} />Get alerts</a>} />
       <div className="mg-wrap mg-page mg-dir">
         <nav className="mg-seg" aria-label="Listing type">
           {BROWSE_TABS.map((t) => (
@@ -234,7 +237,7 @@ function BrowseBoardView({ items, states, ages, params, set, limit }: { items: B
                     </button>
                   </li>
                 )}
-                {!(byMonth && (closed.has(monthKey(i)) || (limit > 0 && rank[n] >= MONTH_SHOW + (monthMore[monthKey(i)] || 0)))) && <MgpListRow item={i} showPlayerTag={tab === "all"} eager={n < 4} />}
+                {!(byMonth && (closed.has(monthKey(i)) || (limit > 0 && rank[n] >= MONTH_SHOW + (monthMore[monthKey(i)] || 0)))) && <MgpListRow item={i} showPlayerTag={tab === "all" || tab === "futsal"} eager={n < 4} />}
                 {byMonth && limit > 0 && !closed.has(monthKey(i)) && (n === list.length - 1 || monthKey(list[n + 1]) !== monthKey(i)) && rank[n] + 1 > MONTH_SHOW + (monthMore[monthKey(i)] || 0) && (
                   <li className="mg-monthmore">
                     <button type="button" onClick={() => setMonthMore((m) => ({ ...m, [monthKey(i)]: (m[monthKey(i)] || 0) + 6 }))}>

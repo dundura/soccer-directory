@@ -74,6 +74,14 @@ export function AlertSignup({ defaultKind = "both", compact = false }: { default
   const [done, setDone] = useState(false);
   const [error, setError] = useState("");
   const [open, setOpen] = useState(!compact);
+  // Coaches: "#alerts-players" (or the banner's coach button) opens the form set to new players (Neil 2026-12-22).
+  const openFor = (k: "team" | "player" | "both") => { setKind(k); setBannerOpen(true); setOpen(true); };
+  useEffect(() => {
+    const check = () => { if (window.location.hash !== "#alerts-players") return; openFor("player"); setTimeout(() => document.getElementById("alerts")?.scrollIntoView({ block: "start" }), 60); };
+    check();
+    window.addEventListener("hashchange", check);
+    return () => window.removeEventListener("hashchange", check);
+  }, []);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -93,7 +101,10 @@ export function AlertSignup({ defaultKind = "both", compact = false }: { default
     return (
       <section id="alerts" className="scroll-mt-24 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-xl bg-primary px-5 py-4 sm:px-6 sm:py-5">
         <h2 className="text-lg sm:text-xl font-bold text-white">Get alerts for new listings near you</h2>
-        <button type="button" onClick={() => setBannerOpen(true)} className="shrink-0 rounded-lg bg-accent px-6 py-2.5 text-[16px] font-bold text-white hover:bg-accent-hover">Set up alerts</button>
+        <div className="flex flex-col min-[420px]:flex-row gap-2 shrink-0">
+          <button type="button" onClick={() => setBannerOpen(true)} className="rounded-lg bg-accent px-6 py-2.5 text-[16px] font-bold text-white hover:bg-accent-hover">Set up alerts</button>
+          <button type="button" onClick={() => openFor("player")} className="rounded-lg border-2 border-white px-5 py-2 text-[16px] font-bold text-white hover:bg-white hover:text-primary">Coaches: alert me when players post</button>
+        </div>
       </section>
     );
   }
@@ -117,10 +128,10 @@ export function AlertSignup({ defaultKind = "both", compact = false }: { default
                 placeholder={session?.user?.email || "you@example.com"} className={field} autoComplete="email" />
             </div>
             <div>
-              <label htmlFor="alert-kind" className={label}>Listings</label>
+              <label htmlFor="alert-kind" className={label}>Alert me about</label>
               <select id="alert-kind" value={kind} onChange={(e) => setKind(e.target.value as typeof kind)} className={field}>
                 <option value="team">Teams needing players</option>
-                <option value="player">Players looking for a team</option>
+                <option value="player">New players (for coaches)</option>
                 <option value="both">Both</option>
               </select>
             </div>

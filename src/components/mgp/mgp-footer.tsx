@@ -13,8 +13,11 @@ const COLUMNS: { heading: string; links: { label: string; href: string }[] }[] =
       { label: "Find guest players", href: "/browse?tab=players" },
       { label: "Search all listings", href: "/browse" },
       { label: "Tryouts", href: "/tryouts" },
+      { label: "Tournaments", href: "/tournaments" },
+      { label: "Futsal", href: "/futsal" },
       { label: "Quick Posts", href: "/quick-posts" },
       { label: "Get listing alerts", href: "#alerts" },
+      { label: "Coaches: new player alerts", href: "#alerts-players" },
     ],
   },
   {
@@ -22,6 +25,7 @@ const COLUMNS: { heading: string; links: { label: string; href: string }[] }[] =
     links: [
       { label: "Post a listing", href: "/guest-play/posts/new" },
       { label: "Post a Quick Post", href: "/quick-posts/new" },
+      { label: "Add a tournament", href: "/tournaments/new" },
       { label: "My account", href: "/dashboard" },
     ],
   },
