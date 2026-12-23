@@ -12,7 +12,7 @@ export const MGP_TAGLINE = "Guest player spots for youth tournaments, showcases 
 export type MgpHost = "mgp" | "snm";
 
 export const MGP_OG = {
-  home: { file: "og-home.jpg", alt: "MyGuestPlayers: find a team or a guest player." },
+  home: { file: "og-home.jpg", alt: "MyGuestPlayers: find your next game." },
   findTeams: { file: "og-find-teams.jpg", alt: "MyGuestPlayers: teams looking for guest players." },
   findPlayers: { file: "og-find-players.jpg", alt: "MyGuestPlayers: players seeking guest opportunities." },
   playerPost: { file: "og-player-post-default.jpg", alt: "MyGuestPlayers player post." },
