@@ -32,6 +32,14 @@ export async function createAlertSubscription(input: AlertSignup): Promise<{ id:
   const id = randomUUID();
   const confirmToken = token();
   const unsubscribeToken = token();
+  // Picking several states makes one row per state (Neil 2026-12-23): send only ONE confirmation email for the
+  // batch; confirming it confirms every state picked in the same sign-up (see confirmAlertSubscription).
+  let alreadyMailed = false;
+  try {
+    const recent = await sql`SELECT 1 FROM mgp_alert_subscriptions WHERE email = ${input.email.toLowerCase()} AND confirmed_at IS NULL
+      AND unsubscribed_at IS NULL AND created_at > NOW() - INTERVAL '10 minutes' LIMIT 1`;
+    alreadyMailed = recent.length > 0;
+  } catch { /* table missing: handled by the insert below */ }
   try {
     await sql`INSERT INTO mgp_alert_subscriptions (id, email, user_id, listing_kind, age_groups, gender, state, city, confirm_token, unsubscribe_token)
       VALUES (${id}, ${input.email.toLowerCase()}, ${input.userId || null}, ${input.kind}, ${input.ageGroups.join(",")}, ${input.gender || null}, ${normalizeState(input.state)}, ${input.city || null}, ${confirmToken}, ${unsubscribeToken})`;
@@ -39,15 +47,20 @@ export async function createAlertSubscription(input: AlertSignup): Promise<{ id:
     if (isMissingSchema(err)) throw new MigrationPendingError();
     throw err;
   }
-  if (alertsSendingEnabled()) await sendConfirmationEmail(input.email, confirmToken).catch((e) => console.error("[mgp-alerts] confirm email failed", e));
+  if (alreadyMailed) console.log('[mgp-alerts] same sign-up batch; one confirmation email already sent');
+  else if (alertsSendingEnabled()) await sendConfirmationEmail(input.email, confirmToken).catch((e) => console.error("[mgp-alerts] confirm email failed", e));
   else console.log("[mgp-alerts] sign-up stored; confirmation email NOT sent (MGP_ALERTS_SEND is off)");
   return { id, confirmToken, unsubscribeToken };
 }
 
 export async function confirmAlertSubscription(confirmToken: string): Promise<boolean> {
   try {
-    const rows = await sql`UPDATE mgp_alert_subscriptions SET confirmed_at = COALESCE(confirmed_at, NOW()) WHERE confirm_token = ${confirmToken} AND unsubscribed_at IS NULL RETURNING id`;
-    return rows.length > 0;
+    const rows = await sql`UPDATE mgp_alert_subscriptions SET confirmed_at = COALESCE(confirmed_at, NOW()) WHERE confirm_token = ${confirmToken} AND unsubscribed_at IS NULL RETURNING id, email, created_at`;
+    if (!rows.length) return false;
+    // Same sign-up, other states: rows for this email made within 10 minutes of this one.
+    await sql`UPDATE mgp_alert_subscriptions SET confirmed_at = NOW() WHERE email = ${rows[0].email} AND confirmed_at IS NULL AND unsubscribed_at IS NULL
+      AND created_at BETWEEN ${rows[0].created_at}::timestamptz - INTERVAL '10 minutes' AND ${rows[0].created_at}::timestamptz + INTERVAL '10 minutes'`;
+    return true;
   } catch (err) {
     if (isMissingSchema(err)) return false;
     throw err;
