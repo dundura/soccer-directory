@@ -37,7 +37,7 @@ export function isGenericEcnlArt(src?: string | null): boolean {
  *  clubs with a guide. The art already carries the club name, so these clubs get no text overlay. */
 export function ecnlClubArt(side: EcnlSide, c: EcnlProfile): { header: string; social: string } | null {
   if (!c.g) return null;
-  const base = `/blog-ecnl/guides/${c.g.replace(/-guest-play-2026-27$/, "")}`;
+  const base = `/blog-ecnl/guides/${c.g.replace(/-guest-play-2026-27$/, "")}-v2`; // pack 192 (titled + crest)
   return { header: `${base}.jpg`, social: `${base}-social.jpg` };
 }
 

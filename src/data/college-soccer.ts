@@ -6,8 +6,8 @@ const COLLEGE_ART: Record<string, string> = {
   "college-soccer-guide-2026-27": "college-soccer-guide-v2",
   "college-soccer-recruiting-timeline-2026-27": "recruiting-timeline-v2",
   "d1-vs-d2-vs-d3-vs-naia-vs-juco-soccer-2026-27": "college-levels-v2",
-  "how-to-email-college-soccer-coaches-2026-27": "email-coaches",
-  "ncaa-d1-soccer-programs-list-2026-27": "d1-programs-list",
+  "how-to-email-college-soccer-coaches-2026-27": "email-coaches-v2",
+  "ncaa-d1-soccer-programs-list-2026-27": "d1-programs-list-v2",
 };
 
 /** Page hero: the titled 1200x630 art (Neil 2026-12-24: the hero must show the title; the 1600x900 header has no text). */

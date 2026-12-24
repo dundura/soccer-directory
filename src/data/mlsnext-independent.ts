@@ -41,16 +41,16 @@ const BY_GUIDE_SLUGS = new Set(INDEP_CLUBS.filter((c) => c.g).map((c) => c.g!));
  *  and one header per top-10 guide, each with a 1200x630 "-social.jpg" twin for sharing. */
 const ART = "/blog-mlsnext";
 export const INDEP_PILLAR_ART = {
-  header: `${ART}/best-independent-mls-next-academies-hero.jpg`,
-  w960: `${ART}/best-independent-mls-next-academies-hero-960.jpg`,
-  social: `${ART}/best-independent-mls-next-academies-social.jpg`,
+  header: `${ART}/best-independent-mls-next-academies-hero-v2.jpg`, // pack 192 (-v2 files)
+  w960: `${ART}/best-independent-mls-next-academies-hero-v2-960.jpg`,
+  social: `${ART}/best-independent-mls-next-academies-social-v2.jpg`,
 };
 /** Header + share image for the pillar or a top-10 guide; null for any other post. */
 export function indepArt(postSlug: string): { header: string; social: string } | null {
   if (postSlug === INDEP_PILLAR_SLUG) return { header: INDEP_PILLAR_ART.header, social: INDEP_PILLAR_ART.social };
   const m = postSlug.match(/^(.+)-mls-next-academy-guide-2026-27$/);
   if (!m || !BY_GUIDE_SLUGS.has(postSlug)) return null;
-  return { header: `${ART}/${m[1]}-mls-next-guide.jpg`, social: `${ART}/${m[1]}-mls-next-guide-social.jpg` };
+  return { header: `${ART}/${m[1]}-mls-next-guide-v2.jpg`, social: `${ART}/${m[1]}-mls-next-guide-v2-social.jpg` };
 }
 /** Share image for the club profile pages that have no art of their own. */
 export const INDEP_SHARE = INDEP_PILLAR_ART.social;

@@ -10,11 +10,12 @@ import { getMgpArticle, getMgpArticles, type MgpArticle } from "@/lib/mgp-blog-p
 import { MGP_AUTHOR, MGP_LOGO, MGP_ORIGIN, mgpMetadata } from "@/lib/mgp-metadata";
 import { MGP_HEADERS, headerBanner, isGenericCover } from "@/data/blog-headers";
 import { mlsAcademyMode, mlsSocialImage } from "@/data/mls-academies";
-import { ECNL, ecnlPillar } from "@/data/ecnl-clubs";
+import { ecnlPillar } from "@/data/ecnl-clubs";
 import { TOURNAMENT_ART, TOURNAMENT_PILLAR } from "@/data/tournaments";
 import { ECNL_LABEL, ecnlClubArt, ecnlPlace, ecnlProfileForGuide, ecnlProfilePath, linkEcnlPillarRows } from "@/data/ecnl-profiles";
 import { worldAcademyMode } from "@/data/world-academies";
 import { collegeHeader, collegeSocialImage } from "@/data/college-soccer";
+import { PILLAR_ART, guideSocialImage } from "@/data/guide-banners";
 import { CAMP_ART, CAMP_PILLAR } from "@/data/camps";
 import { GA_ART, isGaPillar, linkGaPillarRows } from "@/data/ga-profiles";
 import { INDEP_PILLAR_SLUG, addIndepCrests, indepArt, indepForGuide, indepMode, indepProfilePath } from "@/data/mlsnext-independent";
@@ -71,7 +72,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const indepSocial = indepShare ? { url: `${MGP_ORIGIN}${indepShare.social}`, width: 1200, height: 630 } : null;
   // Youth soccer camps pillar: Neil's 1200x630 titled share art.
   const campCard = slug === CAMP_PILLAR ? { url: `${MGP_ORIGIN}${CAMP_ART.social}`, width: 1200, height: 630 } : null;
-  const social = mlsSocialImage(slug) ?? indepSocial ?? collegeSocialImage(slug) ?? ecnlCard ?? tourneyCard ?? campCard ?? (ecnlSide ? { url: ECNL[ecnlSide].social, width: 1200, height: 630 } : null) ?? worldSocial ?? gaSocial;
+  const social = mlsSocialImage(slug) ?? indepSocial ?? collegeSocialImage(slug) ?? ecnlCard ?? tourneyCard ?? campCard ?? (ecnlSide ? { url: (ecnlSide === "girls" ? PILLAR_ART.ecnlGirls : PILLAR_ART.ecnlBoys).social, width: 1200, height: 630 } : null) ?? worldSocial ?? gaSocial ?? guideSocialImage(slug);
   const image = social
     ? { ...social, alt: post.title }
     : banner && isGenericCover(post.coverImage)
