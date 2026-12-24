@@ -4,8 +4,10 @@ import { ecnlProfiles } from "./ecnl-profiles";
 /** One club on the ECNL pillar maps (Neil 2026-12-24). Built offline from the pillar tables:
  *  city/state -> Census Gazetteer 2024 coordinates -> Albers USA (d3 geoAlbersUsa, 975x610).
  *  r rank, n name, l "City, ST", c conference, x/y map position, g club guide path,
- *  s Soccer Near Me path, sl its link label in the table, p the club profile page path. */
-export type EcnlMapClub = { r: number; n: string; l: string; c: string; x: number; y: number; g?: string; s?: string; sl?: string; p?: string };
+ *  s Soccer Near Me path, sl its link label in the table, p the club profile page path,
+ *  k the club crest ("" = none yet: initials; the Girls Academy and independent MLS NEXT maps set it),
+ *  ki initials shown when there is no crest. */
+export type EcnlMapClub = { r: number; n: string; l: string; c: string; x: number; y: number; g?: string; s?: string; sl?: string; p?: string; k?: string; ki?: string };
 export type EcnlMapSide = "girls" | "boys";
 
 const PILLARS: Record<string, EcnlMapSide> = {

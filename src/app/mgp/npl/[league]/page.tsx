@@ -8,7 +8,7 @@ import { MgpPage } from "@/components/mgp/mgp-ui";
 import { NplSearch } from "@/components/blog/npl-search";
 import { NplCrest } from "@/components/blog/npl-crest";
 import {
-  NPL_CHECKED, NPL_LEAGUE_BG, NPL_LEAGUE_SOCIAL, NPL_LEAGUES, NPL_PILLAR_SLUG, SNM_TEAM, nplLeague, nplLeagueClubs, nplLeaguePath,
+  NPL_CHECKED, NPL_LEAGUE_BG, NPL_LEAGUES, nplLeagueSocial, NPL_PILLAR_SLUG, SNM_TEAM, nplLeague, nplLeagueClubs, nplLeaguePath,
 } from "@/data/npl";
 import { MGP_ORIGIN } from "@/lib/mgp-metadata";
 import "@/components/blog/blog-article.css";
@@ -30,10 +30,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const l = nplLeague(league);
   if (!l) return {};
   const url = `${MGP_ORIGIN}${nplLeaguePath(l.slug)}`;
-  const title = `${l.n}: Clubs, Results & 2026-27 Status | MyGuestPlayers`;
+  const title = `${l.n} (Now N1): Clubs, Results & 2026-27 | MyGuestPlayers`;
   const n1 = l.n1.length ? ` Now ${l.n1.length > 1 ? "N1 districts" : "N1"} ${l.n1.join(", ")}.` : "";
   const description = `${l.n} (${l.region}): ${l.nc ? `${plural(l.nc, "club")} from the league's published list, ` : ""}NPL Finals results and where its teams play in 2026-27.${n1} Guest play tips.`.slice(0, 300);
-  const image = { url: `${MGP_ORIGIN}${NPL_LEAGUE_SOCIAL}`, width: 1200, height: 630, alt: `${l.n} 2026-27` };
+  const image = { url: `${MGP_ORIGIN}${nplLeagueSocial(l.slug)}`, width: 1200, height: 630, alt: `${l.n} 2026-27` };
   return {
     title: { absolute: title },
     description,
@@ -85,7 +85,7 @@ export default async function NplLeaguePage({ params }: Props) {
         "@type": "BreadcrumbList",
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "MyGuestPlayers", item: MGP_ORIGIN },
-          { "@type": "ListItem", position: 2, name: "NPL soccer 2026-27", item: `${MGP_ORIGIN}${PILLAR}` },
+          { "@type": "ListItem", position: 2, name: "NPL is now N1 (2026-27)", item: `${MGP_ORIGIN}${PILLAR}` },
           { "@type": "ListItem", position: 3, name: l.n, item: url },
         ],
       },
@@ -107,7 +107,7 @@ export default async function NplLeaguePage({ params }: Props) {
               </picture>
             </div>
             <div className="ech-in">
-              <p className="ech-kicker">NPL league · 2026–27</p>
+              <p className="ech-kicker">Former NPL league · now National 1 (N1)</p>
               <p className={`ech-name${l.short.length > 17 ? " ech-l" : ""}`}>{l.short}<span>.</span></p>
               <p className="ech-line">{line}</p>
               <NplSearch current={l.slug} />
@@ -118,7 +118,7 @@ export default async function NplLeaguePage({ params }: Props) {
         <div className="ecp-wrap">
           <nav className="ecp-crumbs" aria-label="Breadcrumb">
             <a href="/">MyGuestPlayers</a><span aria-hidden="true">/</span>
-            <a href={PILLAR}>NPL soccer</a><span aria-hidden="true">/</span>
+            <a href={PILLAR}>NPL to N1</a><span aria-hidden="true">/</span>
             <span>{l.short}</span>
           </nav>
           <div className="ecp-h1row"><NplCrest slug={l.slug} name={l.short} size={64} /><h1 className="ecp-h1">{l.n}: clubs, results and 2026-27 status</h1></div>
@@ -186,7 +186,7 @@ export default async function NplLeaguePage({ params }: Props) {
               </ul>
               <p><a href="/guest-play/posts/new?kind=player">Post a free guest player profile</a> so coaches can find your child, or <a href="/browse">browse teams looking for guest players</a>.</p>
 
-              <h2 className="ecp-h2">Other NPL leagues</h2>
+              <h2 className="ecp-h2">Other former NPL leagues</h2>
               <ul className="ecp-list">
                 {others.map((o) => (
                   <li key={o.slug}><span className="npl-cl"><NplCrest slug={o.slug} name={o.short} size={24} /><a href={nplLeaguePath(o.slug)}>{o.n}</a></span> <small>{o.region}</small></li>
@@ -218,14 +218,15 @@ export default async function NplLeaguePage({ params }: Props) {
                     <span><i className="ecp-me" />2026 NPL Finals</span>
                     <span><i className="ecp-mate" />Other clubs</span>
                   </p>
-                  <p><a href={`${PILLAR}#em-title`}>Open the full NPL map ›</a></p>
+                  <p><a href={`${PILLAR}#em-title`}>Open the full map of former NPL clubs ›</a></p>
                 </section>
               )}
 
               <section className="ecp-card" aria-labelledby="ecp-links">
                 <h2 id="ecp-links">Links</h2>
                 <ul className="ecp-links">
-                  <li><a href={PILLAR}>NPL soccer 2026-27: every league</a></li>
+                  <li><a href={PILLAR}>NPL is now N1: every former NPL league and club</a></li>
+                  <li><a href="/blog/us-soccer-pyramid-explained-2026-27">US soccer pyramid explained: youth to pro</a></li>
                   <li><a href="/blog/national-1-league-explained-guest-play-2026-27">National 1 League explained</a></li>
                   <li><a href="/blog/youth-soccer-levels-of-competition-guest-play-2026-27">Youth soccer levels explained</a></li>
                   <li><a href="https://www.soccer-near-me.com/rankings">Soccer Near Me club rankings</a></li>

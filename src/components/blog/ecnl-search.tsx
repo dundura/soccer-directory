@@ -6,6 +6,7 @@
 // the pillar post when the search sits on a profile page.
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { EcnlClub } from "@/data/ecnl-clubs";
+import { ClubCrest } from "./club-crest";
 import "./academy-search.css";
 
 const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
@@ -37,7 +38,9 @@ function jump(id: string) {
   }
 }
 
-export function EcnlSearch({ clubs, rankingId, label, side, pillarHref }: { clubs: EcnlClub[]; rankingId: string; label: string; side: "girls" | "boys"; pillarHref?: string }) {
+/** hrefBase: where a picked club opens (default /ecnl/<side>); the Girls Academy pages pass /girls-academy.
+ *  crestBase: folder of <slug>.webp crests shown in the rows (initials for noCrest slugs or a failed load). */
+export function EcnlSearch({ clubs, rankingId, label, side, pillarHref, hrefBase, crestBase, noCrest }: { clubs: EcnlClub[]; rankingId: string; label: string; side: "girls" | "boys"; pillarHref?: string; hrefBase?: string; crestBase?: string; noCrest?: string[] }) {
   const id = useId();
   const listId = `${id}-list`;
   const formRef = useRef<HTMLFormElement>(null);
@@ -57,7 +60,7 @@ export function EcnlSearch({ clubs, rankingId, label, side, pillarHref }: { club
   function pick(c: EcnlClub) {
     setText(c[1]);
     setOpen(false);
-    window.location.href = `/ecnl/${side}/${c[4]}`;
+    window.location.href = `${hrefBase ?? `/ecnl/${side}`}/${c[4]}`;
   }
 
   function find() {
@@ -84,7 +87,7 @@ export function EcnlSearch({ clubs, rankingId, label, side, pillarHref }: { club
   }
 
   return (
-    <form ref={formRef} className="ac-search" role="search" aria-label={`Find an ${label} club`} onSubmit={(e) => { e.preventDefault(); find(); }}>
+    <form ref={formRef} className="ac-search" role="search" aria-label={`Find ${/^[AEIOU]/.test(label) ? "an" : "a"} ${label} club`} onSubmit={(e) => { e.preventDefault(); find(); }}>
       <div className="ac-field">
         <svg className="ac-shield" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
           <path d="M12 2.5 4.5 5.4v5.8c0 4.6 3.1 8.6 7.5 10.3 4.4-1.7 7.5-5.7 7.5-10.3V5.4L12 2.5Z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
@@ -128,6 +131,7 @@ export function EcnlSearch({ clubs, rankingId, label, side, pillarHref }: { club
                 onClick={() => pick(c)}
               >
                 <span className="ac-rank ec-rank">#{c[0]}</span>
+                {crestBase && <ClubCrest className="wh-crest" src={noCrest?.includes(c[4]) ? "" : `${crestBase}/${c[4]}.webp`} name={c[1]} size={24} />}
                 <span className="ac-name">{c[1]}</span>
                 <small className="ec-meta">{[c[2], c[3]].filter(Boolean).join(" · ")}</small>
               </li>

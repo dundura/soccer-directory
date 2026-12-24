@@ -4,21 +4,17 @@
 import { ECNL, type EcnlGender } from "@/data/ecnl-clubs";
 import { EcnlSearch } from "./ecnl-search";
 import "./academy-search.css";
+// Since 2026-12-24 (pack 192) the photo + styled headline is Neil's titled art, shown whole, with the search on a band under it.
+import { TitledHeroArt } from "./titled-hero-art";
+import { PILLAR_ART } from "@/data/guide-banners";
 
 export function EcnlHero({ gender }: { gender: EcnlGender }) {
   const s = ECNL[gender];
   return (
     <section className="ac-hero" aria-label={`${s.label} clubs search`}>
-      <div className="ac-top">
-        <picture className="ac-bg">
-          <source media="(max-width: 700px)" srcSet={s.bg.phone} />
-          <source srcSet={`${s.bg.w960} 960w, ${s.bg.wide} 1920w`} sizes="100vw" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={s.bg.wide} alt="" width={1920} height={846} fetchPriority="high" decoding="async" />
-        </picture>
-        <div className="ac-in">
-          <p className="ac-kicker">2026–27 Season</p>
-          <p className="ac-title">{s.label}<br />Clubs<span>.</span></p>
+      <TitledHeroArt art={gender === "girls" ? PILLAR_ART.ecnlGirls : PILLAR_ART.ecnlBoys} />
+      <div className="ih-band">
+        <div className="ih-in">
           <p className="ac-sub">Full list + rankings for all {s.clubs.length} clubs.</p>
           <EcnlSearch clubs={s.clubs} rankingId={s.rankingId} label={s.label} side={gender} />
         </div>

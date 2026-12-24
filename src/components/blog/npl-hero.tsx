@@ -19,8 +19,8 @@ export function NplHero() {
         </picture>
         <div className="ac-in">
           <p className="ac-kicker">2026–27 Season</p>
-          <p className="ac-title">NPL<br />Soccer<span>.</span></p>
-          <p className="ac-sub">All {NPL_LEAGUES.length} leagues, {NPL_CLUBS.length.toLocaleString("en-US")} clubs and what replaced NPL.</p>
+          <p className="ac-title">NPL<br />to N1<span>.</span></p>
+          <p className="ac-sub">NPL is now the National 1 League (N1). All {NPL_LEAGUES.length} former NPL leagues and {NPL_CLUBS.length.toLocaleString("en-US")} clubs.</p>
           <NplSearch />
         </div>
       </div>
