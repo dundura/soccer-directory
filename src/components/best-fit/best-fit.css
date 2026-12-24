@@ -189,7 +189,7 @@
 .mgp-fit-girls{--bf-photo:url(/best-fit/card-girls-1200.webp)}
 .mgp-fit aside .mgp-fit-k{display:flex;align-items:center;gap:10px;font:700 11px/16px "MGP Inter","BL Inter",Inter,Arial,sans-serif;letter-spacing:1.9px;text-transform:uppercase;color:#0f3154;margin:0}
 .mgp-fit aside .mgp-fit-k:before{content:"";width:28px;height:3px;background:#dc373e}
-.mgp-fit aside .mgp-fit-h{font:400 6.45cqw/1.06 "BF Anton",Anton,Impact,sans-serif;text-transform:uppercase;margin:12px 0 19px;color:#0f3154;max-width:62%;text-wrap:balance;letter-spacing:0}
+.mgp-fit aside .mgp-fit-h{font:400 6.45cqw/1.06 "BF Anton",Anton,Impact,sans-serif;text-transform:uppercase;margin:12px 0 19px;color:#0f3154;max-width:50%;text-wrap:balance;letter-spacing:0}
 .mgp-fit aside button{padding:0 22px;min-height:46px;border:0;border-radius:40px;background:#dc373e;color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:16px;cursor:pointer;font:700 16px/1.25 "MGP Inter","BL Inter",Inter,Arial,sans-serif;margin:0}
 .mgp-fit aside button:hover{background:#be292f}
 .mgp-fit aside button:focus-visible{outline:3px solid #0f3154;outline-offset:3px}
