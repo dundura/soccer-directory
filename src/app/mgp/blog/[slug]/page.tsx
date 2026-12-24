@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getBlogPostBySlug, getBlogPosts } from "@/lib/db";
+import { getBlogPostBySlug } from "@/lib/db";
 import { MgpPage } from "@/components/mgp/mgp-ui";
-import type { BlogPost } from "@/lib/types";
 import { BlogArticle } from "@/components/blog/blog-article";
 import { prepareArticleHtml } from "@/lib/blog/article-html";
-import { buildRecommendations } from "@/lib/blog/recommendations";
 import { isoDate, mgpAction, mgpAudience } from "@/lib/blog/site-meta";
 import { MGP_BLOG_CATEGORY } from "@/lib/mgp-blog";
 import { getMgpArticle, getMgpArticles, type MgpArticle } from "@/lib/mgp-blog-posts";
@@ -22,7 +20,6 @@ import { GA_ART, isGaPillar, linkGaPillarRows } from "@/data/ga-profiles";
 import { INDEP_PILLAR_SLUG, addIndepCrests, indepArt, indepForGuide, indepMode, indepProfilePath } from "@/data/mlsnext-independent";
 
 export const revalidate = 600;
-const SNM = "https://www.soccer-near-me.com";
 type Props = { params: Promise<{ slug: string }> };
 
 // The launch articles are built at deploy time; DB "Guest Play" posts render on request.
@@ -83,16 +80,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return image ? { ...meta, openGraph: { ...meta.openGraph, images: [image] }, twitter: { ...meta.twitter, images: [image] } } : meta;
 }
 
-function mgpRecs(title: string, category: string, extra: string, currentSlug: string, audience: "coaches" | "parents", dbPosts: BlogPost[], snmPosts: BlogPost[]) {
-  return buildRecommendations({
-    title, category, extra, currentSlug, audience,
-    primary: [
-      ...getMgpArticles().map((a) => ({ slug: a.slug, title: a.title, excerpt: a.excerpt, category: a.category, image: a.image, href: `/blog/${a.slug}` })),
-      ...dbPosts.map((p) => ({ slug: p.slug, title: p.title, excerpt: p.excerpt, category: p.category, image: p.coverImage?.startsWith("http") ? p.coverImage : null, href: `/blog/${p.slug}` })),
-    ],
-    backup: snmPosts.map((p) => ({ slug: p.slug, title: p.title, excerpt: p.excerpt, category: p.category, image: p.coverImage?.startsWith("http") ? p.coverImage : null, href: `${SNM}/blog/${p.slug}`, external: true })),
-  });
-}
+// The bottom of every post is one card to the blog hub, not a long list of posts (Neil 2026-12-24).
+const HUB = { href: "/blog", title: "More guest-play guides", text: "Tips for guest playing, tournaments, showcases and clubs.", cta: "Browse the blog" };
 
 const PUBLISHER = { name: "MyGuestPlayers", url: MGP_ORIGIN, logo: MGP_LOGO };
 
@@ -100,9 +89,6 @@ const PUBLISHER = { name: "MyGuestPlayers", url: MGP_ORIGIN, logo: MGP_LOGO };
 // shared magazine template (Neil 2026-12-21), inside the MyGuestPlayers header and footer.
 export default async function MgpBlogPostPage({ params }: Props) {
   const { slug } = await params;
-  const all = await getBlogPosts().catch(() => [] as BlogPost[]);
-  const dbMgp = all.filter((p) => p.category === MGP_BLOG_CATEGORY);
-  const snmPosts = all.filter((p) => p.category !== MGP_BLOG_CATEGORY);
   const url = `${MGP_ORIGIN}/blog/${slug}`;
   const crumbs = (title: string) => [
     { name: "MyGuestPlayers", url: MGP_ORIGIN },
@@ -132,7 +118,8 @@ export default async function MgpBlogPostPage({ params }: Props) {
           blogHref="/blog"
           breadcrumbs={crumbs(a.title)}
           publisher={PUBLISHER}
-          recs={mgpRecs(a.title, a.category, `${a.excerpt} ${toc}`, a.slug, audience, dbMgp, snmPosts)}
+          recs={[]}
+          hub={HUB}
           action={mgpAction(audience)}
           gear={false}
           topicText={`${a.title} ${a.category} ${toc}`}
@@ -192,7 +179,8 @@ export default async function MgpBlogPostPage({ params }: Props) {
         blogHref="/blog"
         breadcrumbs={crumbs(post.title)}
         publisher={PUBLISHER}
-        recs={mgpRecs(post.title, "Guest Play", `${post.excerpt ?? ""} ${toc}`, slug, audience, dbMgp, snmPosts)}
+        recs={[]}
+          hub={HUB}
         action={mgpAction(audience)}
         gear={false}
         topicText={`${post.title} guest play ${toc}`}

@@ -129,6 +129,8 @@ export type BlogArticleProps = {
   breadcrumbs: { name: string; url: string }[];
   publisher: { name: string; url: string; logo: string };
   recs: Rec[];
+  /** One card to the blog hub in place of the "You may also like" grid (MyGuestPlayers, Neil 2026-12-24). */
+  hub?: { href: string; title: string; text: string; cta: string } | null;
   action: SiteAction;
   gear: boolean;
   /** Words used to match catalog products to the post. */
@@ -343,7 +345,14 @@ export function BlogArticle(p: BlogArticleProps) {
           </div>
         </article>
 
-        {p.recs.length > 0 && (
+        {p.hub ? (
+          <nav className="bl-hub" aria-label="Blog">
+            <a href={p.hub.href}>
+              <span><b>{p.hub.title}</b><small>{p.hub.text}</small></span>
+              <span className="bl-hub-go">{p.hub.cta} ›</span>
+            </a>
+          </nav>
+        ) : p.recs.length > 0 && (
           <nav className="bl-related" aria-labelledby="bl-related-title">
             <h2 id="bl-related-title">You may also like</h2>
             <div className="bl-grid">
