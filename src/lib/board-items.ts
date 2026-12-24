@@ -7,7 +7,7 @@ import { hasEnded, parseEndDate } from "@/lib/listing-dates";
 import { metaLine } from "@/components/mgp/mgp-ui";
 import { PLAYER_SEEKING_TEAM, TEAM_SEEKING_PLAYERS, type GuestOpportunity, type GuestPost, type PlayerProfile } from "@/lib/types";
 import type { BoardItem } from "@/app/guest-play/board";
-import { mgpAvatarSrc } from "@/lib/mgp-avatars";
+import { playerAvatarSrc } from "@/lib/mgp-avatars";
 
 function shortDate(iso: string): string {
   const d = new Date(iso);
@@ -83,9 +83,10 @@ export async function buildBoardItems(all: GuestOpportunity[], allPosts: GuestPo
       trip: /^abroad$/i.test((post.location || "").trim()),
       showcase: kind === "team" && /showcase/i.test(`${post.eventName || ""} ${post.title || ""}`),
       featured: !!post.isPinned,
-      // Player with no photo: the avatar they picked (Neil 2026-12-23); neither -> the card's default photo.
-      image: post.photos?.[0] || (kind === "player" ? mgpAvatarSrc(post.avatarId) : undefined),
-      avatar: !post.photos?.[0] && kind === "player" && !!mgpAvatarSrc(post.avatarId),
+      // Player with no photo: the avatar they picked, else the one matching the post's gender (Neil 2026-12-23);
+      // neither -> the card's default photo. Teams keep the default photo.
+      image: post.photos?.[0] || (kind === "player" ? playerAvatarSrc(post) : undefined),
+      avatar: !post.photos?.[0] && kind === "player" && !!playerAvatarSrc(post),
       tryout: wantTryouts,
       blurb: short(post.body),
       sortKey: (post.isPinned ? "1" : "0") + new Date(post.createdAt).toISOString(),
@@ -110,7 +111,8 @@ export async function buildBoardItems(all: GuestOpportunity[], allPosts: GuestPo
       region: locationRegion(loc),
       position: pl.position || "",
       featured: !!pl.featured,
-      image: pl.teamPhoto || pl.previewImage || undefined,
+      image: pl.teamPhoto || pl.previewImage || playerAvatarSrc({ gender: pl.gender }),
+      avatar: !(pl.teamPhoto || pl.previewImage) && !!playerAvatarSrc({ gender: pl.gender }),
       blurb: short(pl.description),
       sortKey: (pl.featured ? "1" : "0") + created,
       createdAt: created,

@@ -83,7 +83,7 @@
 .mg-photo.mg-logo{background:#fff;border-bottom:1px solid var(--line)}
 .mg-photo.mg-logo img{object-fit:contain;padding:18px 22%}
 .mg-athlete .mg-photo img{object-position:center top}
-.mg-photo img.mg-av,.mg-rowthumb img.mg-av{object-fit:cover;object-position:50% 51%}
+.mg-photo img.mg-av,.mg-rowthumb img.mg-av{object-fit:contain;object-position:50% 50%;background:#edf7ff} /* avatar: whole head shows on wide cards and rows */
 .mg-nophoto{display:grid;place-items:center;background:linear-gradient(135deg,#dae9f8,#f1f6fc);color:#45688e}
 .mg-card-open:hover .mg-photo img{transform:scale(1.035)}
 .mg-tag{position:absolute;top:15px;left:15px;background:#fffffff5;border-radius:7px;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:6px 10px;box-shadow:0 2px 12px #0c203314;color:var(--navy)}

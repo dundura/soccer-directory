@@ -53,7 +53,7 @@ export type DetailItem = { label: string; value?: string | null };
 /** Details on the left, the listing's image (or the standard image) on the right.
  *  Stacks details first, then the image, on mobile. Empty / "None" values are not shown. */
 /** action: shown under the details (player posts put Contact here). */
-export function DetailsWithImage({ items, image, fallbackImage, alt, originalPostUrl, originalPoster, websiteUrl, action }: { items: DetailItem[]; image?: string | null; fallbackImage: string; alt: string; originalPostUrl?: string | null; originalPoster?: string | null; websiteUrl?: string | null; action?: ReactNode }) {
+export function DetailsWithImage({ items, image, fallbackImage, alt, originalPostUrl, originalPoster, websiteUrl, action, avatar = false }: { items: DetailItem[]; image?: string | null; fallbackImage: string; alt: string; originalPostUrl?: string | null; originalPoster?: string | null; websiteUrl?: string | null; action?: ReactNode; avatar?: boolean }) {
   const shown = items
     .map((i) => ({ label: i.label, value: displayValue(i.value) }))
     .filter((i): i is { label: string; value: string } => !!i.value);
@@ -84,7 +84,8 @@ export function DetailsWithImage({ items, image, fallbackImage, alt, originalPos
       {action && <div className="mt-5">{action}</div>}
       </div>
       <div className="overflow-hidden rounded-xl bg-gray-100">
-        <img src={src} alt={image ? alt : ""} className="w-full aspect-[4/3] object-cover" />
+        {/* Player avatar: whole silhouette on its own light-blue background, head never cropped. */}
+        <img src={src} alt={image ? alt : ""} className={`w-full aspect-[4/3] ${avatar ? "object-contain bg-[#edf7ff]" : "object-cover"}`} />
       </div>
     </div>
   );

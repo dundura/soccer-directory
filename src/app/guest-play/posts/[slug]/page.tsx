@@ -15,7 +15,7 @@ import { GuestPostComments } from "./guest-post-comments";
 import { RequestSpotForm } from "../../[slug]/request-spot-form";
 import { guestPostMeta } from "@/lib/mgp-page-meta";
 import { AmazonPicksStrip } from "@/components/amazon-picks-strip";
-import { mgpAvatarSrc } from "@/lib/mgp-avatars";
+import { playerAvatarSrc } from "@/lib/mgp-avatars";
 
 export const revalidate = 3600;
 
@@ -146,7 +146,8 @@ export default async function GuestPostDetailPage({ params }: Props) {
             { label: isPlayerPost ? "Birth year" : "Age group", value: metaLine([ageGender(post.ageGroup, isPlayerPost ? (post.gender === "Boys" ? "Male" : post.gender === "Girls" ? "Female" : post.gender) : post.gender)]) },
             { label: "Playing level", value: post.level },
           ]}
-          image={post.photos?.[0] || (isPlayerPost ? mgpAvatarSrc(post.avatarId) : undefined)}
+          image={post.photos?.[0] || (isPlayerPost ? playerAvatarSrc(post) : undefined)}
+          avatar={!post.photos?.[0] && isPlayerPost && !!playerAvatarSrc(post)}
           originalPostUrl={post.originalPostUrl}
           originalPoster={post.originalPoster}
           fallbackImage={DEFAULT_PLAYER_LISTING_IMAGE}
