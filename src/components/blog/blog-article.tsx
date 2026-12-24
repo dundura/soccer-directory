@@ -14,6 +14,8 @@ import { AcademyHero } from "./academy-hero";
 import { AcademySearch } from "./academy-search";
 import { EcnlHero } from "./ecnl-hero";
 import type { EcnlGender } from "@/data/ecnl-clubs";
+import { EcnlMap } from "./ecnl-map";
+import { ecnlMapClubs, ecnlMapSide } from "@/data/ecnl-map";
 import "./blog-article.css";
 
 
@@ -137,6 +139,8 @@ export function dateLabel(iso: string | null): string {
 
 export function BlogArticle(p: BlogArticleProps) {
   const prep = p.prepared;
+  // ECNL clubs pillars (MGP): interactive club map above the article body.
+  const mapSide = p.site === "mgp" ? ecnlMapSide(p.canonical) : null;
   // Calls to action inside the body: resources (or gear picks on gear posts), then the site's own
   // action, then matched products on long non-gear posts. Each at least a section apart.
   const picks = matchedPicks(p.topicText, 2, p.gear ? 1 : 2, p.title);
@@ -247,6 +251,8 @@ export function BlogArticle(p: BlogArticleProps) {
               <AcademySearch compact current={p.academy.slug} />
             </div>
           )}
+
+          {mapSide && <EcnlMap clubs={ecnlMapClubs(mapSide)} gender={mapSide} />}
 
           <div className={`bl-body${prep.toc.length ? "" : " bl-notoc"}`}>
             {prep.lead && <p className="bl-lead" dangerouslySetInnerHTML={{ __html: prep.lead }} />}

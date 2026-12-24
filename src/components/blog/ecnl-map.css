@@ -1,0 +1,49 @@
+/* ECNL clubs pillar map (Neil 2026-12-24). Lives inside .bl, so it shares the blog fonts/colors. */
+.em{margin:18px 0 34px;font-family:var(--sans);color:var(--ink)}
+.em-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 20px;margin:0 0 10px}
+.bl .em-title{font:700 clamp(26px,3vw,34px)/1.1 var(--disp);color:var(--navy);margin:0;letter-spacing:-.01em}
+.em-filter{display:flex;align-items:center;gap:8px;font:700 14px/1.2 var(--sans);color:var(--muted)}
+.em-filter select{min-height:40px;border:1.5px solid var(--line);border-radius:8px;background:#fff;color:var(--navy);font:700 15px/1.2 var(--sans);padding:6px 10px;cursor:pointer;max-width:62vw}
+.em-filter select:focus-visible{outline:3px solid #175b9c;outline-offset:1px}
+.em-map{position:relative;width:100%;aspect-ratio:975/610;background:#f6f9fc;border:1px solid var(--line);border-radius:10px}
+.em-us{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;user-select:none}
+.em-dots{position:absolute;inset:0}
+/* 24px tap target, smaller visible dot. */
+.bl .em-dot{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;padding:0;border:0;background:transparent;cursor:pointer;border-radius:50%;-webkit-tap-highlight-color:transparent}
+.em-dot::before{content:"";position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--navy);border:1.5px solid #fff;box-shadow:0 1px 2px rgba(8,32,54,.35);transition:transform .12s}
+.em-dot.em-top::before{background:var(--red)}
+.em-dot:hover::before{transform:scale(1.35)}
+.em-dot.em-on{z-index:3}
+.em-dot.em-on::before{transform:scale(1.6);box-shadow:0 0 0 3px rgba(220,55,62,.35),0 1px 3px rgba(8,32,54,.4)}
+.bl .em-dot:focus{outline:none}
+.bl .em-dot:focus-visible{z-index:4}
+.em-dot:focus-visible::before{box-shadow:0 0 0 3px #175b9c;transform:scale(1.45)}
+
+.em-card{position:absolute;z-index:6;width:290px;box-sizing:border-box;background:#fff;border:1px solid var(--line);border-top:4px solid var(--red);border-radius:10px;box-shadow:0 14px 36px rgba(8,32,54,.25);padding:12px 16px 14px}
+.em-card.em-below{position:relative;width:auto;margin:10px 0 0;box-shadow:0 6px 18px rgba(8,32,54,.14)}
+.bl .em-card p{margin:0;color:var(--ink)}
+.bl .em-rank{font:700 14px/1.2 var(--sans);color:var(--red-text)}
+.bl .em-name{font:700 22px/1.15 var(--disp);color:var(--navy);margin:2px 34px 4px 0}
+.bl .em-meta{font-size:15px;line-height:1.4;color:var(--muted)}
+.bl .em-links{display:flex;flex-direction:column;gap:2px;margin-top:8px}
+.bl .em-links a{display:inline-flex;align-items:center;min-height:32px;font:700 15px/1.25 var(--sans);color:var(--red-text);text-decoration:underline;text-underline-offset:3px}
+.bl .em-x{position:absolute;top:6px;right:6px;width:36px;height:36px;border:0;background:transparent;border-radius:50%;font:400 26px/1 var(--sans);color:var(--muted);cursor:pointer}
+.bl .em-x:hover{background:var(--soft);color:var(--navy)}
+.bl .em-x:focus-visible{outline:3px solid #175b9c}
+.em-near{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.bl .em-near p{font:700 13px/1.3 var(--sans);color:var(--muted)}
+.bl .em-near ul{list-style:none;margin:4px 0 0;padding:0;max-height:140px;overflow:auto}
+.bl .em-near li{margin:0;padding:0}
+.bl .em-near button{display:block;width:100%;min-height:32px;text-align:left;border:0;background:transparent;padding:4px 2px;font:600 15px/1.3 var(--sans);color:var(--navy);cursor:pointer;border-radius:4px}
+.bl .em-near button:hover{background:var(--soft)}
+.bl .em-near button:focus-visible{outline:3px solid #175b9c}
+
+.bl .em-key{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin:10px 0 0;font:600 14px/1.3 var(--sans);color:var(--muted)}
+.em-key span{display:inline-flex;align-items:center;gap:7px}
+.em-k{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--navy);border:1.5px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.em-k.em-top{background:var(--red)}
+.em-tip{margin-left:auto}
+@media (max-width:600px){
+  .em-tip{margin-left:0;flex-basis:100%}
+  .em-head{align-items:flex-start;flex-direction:column}
+}
