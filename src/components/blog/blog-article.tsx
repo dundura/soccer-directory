@@ -28,6 +28,36 @@ export function ctaHtml(kind: CtaKind): string {
   return `<aside class="bl-cta" data-kind="${kind}"><a class="bl-cta-link" href="${href}"><img src="${img}" alt="" width="110" height="62" loading="lazy" decoding="async"><b>${label}</b><span>${verb} <span aria-hidden="true">→</span></span></a></aside>`;
 }
 
+/** Magazine-style promo for the Soccer Near Me youth club rankings, placed mid-article on every
+ *  post (Neil 2026-12-23). Soccer Near Me links it relatively, MyGuestPlayers to the full URL. */
+export const RANKINGS_URL = "https://www.soccer-near-me.com/rankings";
+export function rankingsHtml(href: string): string {
+  return `<aside class="bl-rank" aria-label="Youth soccer club rankings"><span class="bl-rank-kicker">Club Rankings</span><p class="bl-rank-head">How does your club rank?</p><p class="bl-rank-line">See the top youth soccer clubs near you, by age group and state.</p><a class="bl-rank-btn" href="${href}">See the rankings <span aria-hidden="true">→</span></a></aside>`;
+}
+/** True when the post already promotes the rankings in a button or box (a plain in-text link is fine). */
+export function hasRankingsCta(html: string): boolean {
+  const re = /<a\b([^>]*href=["'](?:https?:\/\/(?:www\.)?soccer-near-me\.com)?\/rankings[^"']*["'][^>]*)>/gi;
+  for (const m of html.matchAll(re)) {
+    if (/class=["'][^"']*(btn|button|cta)/i.test(m[1])) return true;
+    const before = html.slice(Math.max(0, (m.index ?? 0) - 600), m.index);
+    const box = before.search(/<(?:div|aside|section)\b[^>]*class=["'][^"']*(?:cta|callout|promo)[^"']*["'][^>]*>(?![\s\S]*<\/(?:div|aside|section)>)/i);
+    if (box >= 0) return true;
+  }
+  return false;
+}
+/** The slot closest to ~45% of the article body, so the rankings card sits mid-article. */
+function middleSlot(body: string, slots: number[]): number | null {
+  let best: number | null = null;
+  let bestD = Infinity;
+  for (const s of slots) {
+    const at = body.indexOf(`<!--bl-slot-${s}-->`);
+    if (at < 0) continue;
+    const d = Math.abs(at / body.length - 0.45);
+    if (d < bestD) { bestD = d; best = s; }
+  }
+  return best;
+}
+
 export type SiteAction = { title: string; label: string; href: string };
 function actionHtml(a: SiteAction): string {
   return `<aside class="bl-cta bl-act" data-kind="action"><a class="bl-cta-link" href="${escapeHtml(a.href)}"><b>${escapeHtml(a.title)}</b><span>${escapeHtml(a.label)} <span aria-hidden="true">→</span></span></a></aside>`;
@@ -107,10 +137,16 @@ export function BlogArticle(p: BlogArticleProps) {
   if (!p.gear && picks.length) queue.push(gearHtml(picks));
   // Shorter posts carry at most two in-body rows.
   if (prep.words < 900) queue.length = Math.min(queue.length, 2);
-  const slots = planSlots(prep, queue.length);
+  const rankHref = p.site === "snm" ? "/rankings" : RANKINGS_URL;
+  const showRank = !hasRankingsCta(prep.body) && !(prep.lead && hasRankingsCta(prep.lead));
+  const rankSlot = showRank ? middleSlot(prep.body, prep.slots) : null;
+  // The other rows keep their spacing and never share the rankings slot.
+  const slots = planSlots(rankSlot == null ? prep : { ...prep, slots: prep.slots.filter((s) => s !== rankSlot) }, queue.length);
   const fill: Record<number, string> = {};
   slots.forEach((s, i) => (fill[s] = queue[i]));
-  const story = fillSlots(prep.body, fill);
+  if (rankSlot != null) fill[rankSlot] = rankingsHtml(rankHref);
+  // Posts without a free slot between sections get the card at the end of the article.
+  const story = fillSlots(prep.body, fill) + (showRank && rankSlot == null ? rankingsHtml(rankHref) : "");
   const showsPicks = slots.some((_, i) => queue[i].includes("bl-gear"));
   const needsTopDisclosure = prep.hasAffiliateLinks && !prep.hasDisclosure;
 
