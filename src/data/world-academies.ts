@@ -5,12 +5,12 @@
 export const WORLD_PILLAR_SLUG = "worlds-top-football-academies-2026-27";
 export const WORLD_RANKING_SLUG = "best-football-academies-world-ranked-2026-27";
 export const WORLD_RANKING_ID = "world-academy-ranking";
-const MLS_CDN = "https://d2vm0l3c6tu9qp.cloudfront.net/soccer-directory/blog/mls-academies-guide-guest-play-2026-27";
-// Generic stadium photo until the world art lands (same photo as the MLS hero).
+const HERO_CDN = "https://d2vm0l3c6tu9qp.cloudfront.net/soccer-directory/blog/worlds-top-football-academies-2026-27/v2";
+// Neil's world academies hero art (2026-12-24).
 export const WORLD_HERO_BG = {
-  wide: `${MLS_CDN}/mls-academy-hero-bg.jpg`,
-  w960: `${MLS_CDN}/mls-academy-hero-bg-960.jpg`,
-  phone: `${MLS_CDN}/mls-academy-hero-bg-phone.jpg`,
+  wide: `${HERO_CDN}/world-academies-hero-bg.jpg`,
+  w960: `${HERO_CDN}/world-academies-hero-bg-960.jpg`,
+  phone: `${HERO_CDN}/world-academies-hero-bg-phone.jpg`,
 };
 export const WORLD_MAP = {
   world: { w: 1000, h: 456, src: "/world-map/world.svg" },
