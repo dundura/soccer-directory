@@ -200,3 +200,11 @@
 .bl-pager button:disabled { opacity: .35; cursor: default; }
 .bl-pager button:last-child { background: #0F3154; color: #fff; }
 .bl-pager span { color: #51657b; font-weight: 600; min-width: 110px; text-align: center; }
+/* Sortable table headers (tables marked data-sortable, Neil 2026-12-24). */
+.bl .bl-story th[aria-sort],.bl .bl-story th:has(.bl-sort){padding:0}
+.bl .bl-sort{display:flex;align-items:center;gap:6px;width:100%;min-height:44px;padding:10px 12px;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.bl .bl-sort span::after{content:"↕";opacity:.45;font-size:.85em}
+.bl th[aria-sort="ascending"] .bl-sort span::after{content:"▲";opacity:1}
+.bl th[aria-sort="descending"] .bl-sort span::after{content:"▼";opacity:1}
+.bl .bl-sort:hover{text-decoration:underline}
+.bl .bl-sort:focus-visible{outline:3px solid #175b9c;outline-offset:-3px}

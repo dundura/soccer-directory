@@ -1,0 +1,10 @@
+/* World academies map (Neil 2026-12-24): extends the ECNL map styles (ecnl-map.css). */
+.wm-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.wm-switch{display:inline-flex;border:1.5px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.bl .wm-switch button{min-height:40px;padding:6px 16px;border:0;background:#fff;color:var(--navy);font:700 15px/1.2 var(--sans);cursor:pointer}
+.bl .wm-switch button+button{border-left:1.5px solid var(--line)}
+.bl .wm-switch button[aria-pressed="true"]{background:var(--navy);color:#fff}
+.bl .wm-switch button:focus-visible{outline:3px solid #175b9c;outline-offset:-3px}
+.wm-map{aspect-ratio:auto}
+.em-dot.wm-spot::before{background:#f2b632}
+.em-k.wm-spot{background:#f2b632}
