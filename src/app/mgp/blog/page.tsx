@@ -13,6 +13,7 @@ export const revalidate = 600;
 const DESCRIPTION = "Guest playing tips for soccer families and teams: tournaments, showcases, paperwork, finding the right spots and training between events.";
 // Paged (Neil 2026-12-24): 18 posts a page at /blog, /blog?page=2, ... Each page is its own canonical.
 const PAGE_SIZE = 18;
+const PINNED = "best-soccer-training-apps-2027";
 type Props = { searchParams: Promise<{ page?: string | string[] }> };
 
 /** "?page=3" -> 3; missing -> 1; anything that isn't a whole number >= 1 -> null. */
@@ -51,10 +52,11 @@ export default async function MgpBlogPage({ searchParams }: Props) {
     ...articles.map((a) => ({ slug: a.slug, title: a.title, excerpt: a.excerpt, date: articleDate(a.date), readTime: a.readTime, category: a.category, image: a.image, imageAlt: a.imageAlt, w: a.imageWidth, h: a.imageHeight })),
     ...dbPosts.map((p) => ({ slug: p.slug, title: p.title, excerpt: p.excerpt, date: p.date, readTime: p.readTime, image: p.coverImage, imageAlt: "" })),
   ];
-  // Newest first by date for every post, launch guides included (Neil 2026-12-24: no pinning).
+  // Newest first by date for every post, launch guides included (Neil 2026-12-24).
   // Same-day posts keep their order (blog-table posts are already newest-created first).
   const when = (d?: string) => { const t = d ? Date.parse(d) : NaN; return Number.isNaN(t) ? 0 : t; };
-  cards.sort((a, b) => when(b.date) - when(a.date));
+  // Except the training apps post, which always stays first on page 1 (Neil 2026-12-24).
+  cards.sort((a, b) => Number(b.slug === PINNED) - Number(a.slug === PINNED) || when(b.date) - when(a.date));
   const pages = Math.max(1, Math.ceil(cards.length / PAGE_SIZE));
   if (page > pages) notFound();
   const shown = cards.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
