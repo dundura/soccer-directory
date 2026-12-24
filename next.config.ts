@@ -51,6 +51,7 @@ const nextConfig: NextConfig = {
         // "Find my best fit" results + confirm pages (Neil 2026-12-24).
         { source: "/best-fit", has: onMgp, destination: "/mgp/best-fit" },
         { source: "/best-fit/confirm", has: onMgp, destination: "/mgp/best-fit/confirm" },
+        { source: "/best-fit/list", has: onMgp, destination: "/mgp/best-fit/list" },
         // Club search (Neil 2026-12-24): one search on MyGuestPlayers; soccer-near-me.com/clubs keeps its own listings page.
         { source: "/clubs", has: onMgp, destination: "/mgp/clubs" },
         { source: "/articles", has: onMgp, destination: "/mgp/articles" },

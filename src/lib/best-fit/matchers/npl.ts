@@ -23,13 +23,16 @@ export function nplMatches(data: NplData, a: Answers, o: Origin, crest: (slug: s
   const notes: string[] = [];
   const league = new Map(data.leagues.map((l) => [l.slug, l]));
   const u = a.by ? uAge(a.by) : 0;
-  if (u && u < 13) notes.push(`Born ${a.by} means U${u}. Most N1 leagues start at U13; some run teams for U9-U12, and those clubs are listed first.`);
+  const young = u > 0 && u < 13;
+  if (young) notes.push(`Born ${a.by} means U${u}. Most N1 leagues start at U13; clubs marked "U9-U12 teams" are in conferences that also run younger teams.`);
   // A club listed in two leagues appears once (its first listing).
   const seen = new Set<string>();
   const clubs = data.clubs.filter((c) => c.l && (!c.bg || c.bg.toLowerCase() === a.g)).filter((c) => { const k = `${c.n.toLowerCase()}|${c.l}`; if (seen.has(k)) return false; seen.add(k); return true; });
   const strength = (c: NplClub) => (c.ft ? 0 : 200) + (c.r ?? 2000) / 10;
+  // The age rule is only a label and a tie-break (Neil 2026-12-24): it never lifts a far club above a near one.
+  const hasYoung = (c: NplClub) => YOUNGER.test(league.get(c.lg)?.ages ?? "");
   const rankOf = (c: NplClub) =>
-    (u && u < 13 && !YOUNGER.test(league.get(c.lg)?.ages ?? "") ? 1000 : 0) + (a.lvl === "strong" ? strength(c) : a.lvl === "close" ? 0 : strength(c) / 4);
+    (young && !hasYoung(c) ? 0.01 : 0) + (a.lvl === "strong" ? strength(c) : a.lvl === "close" ? 0 : strength(c) / 4);
   const cands = clubs.map((c) => candAt(c, rankOf(c), c.l, o));
   const picked = a.lvl === "close" ? pick(cands.map((c) => ({ ...c, rank: c.rank + (c.d ?? 3000) / 10 })), a.tr, o) : pick(cands, a.tr, o);
   const top = picked[0] && league.get(picked[0].item.lg);
@@ -38,7 +41,7 @@ export function nplMatches(data: NplData, a: Answers, o: Origin, crest: (slug: s
     const p = c.item;
     const lg = league.get(p.lg);
     const why = [distanceWhy(c, o), p.r ? `Ranked #${p.r} nationally` : "", p.rd, p.ft ? `2026 Finals: ${p.ft} team${p.ft === 1 ? "" : "s"}` : ""].filter(Boolean).join(" · ");
-    return { name: p.n, logo: crest(p.s), place: p.l, level: lg ? `N1 · ${n1Name(lg.short)}` : "N1", why, href: lg ? `${MGP_ORIGIN}/npl/${lg.slug}` : p.site, miles: roundMiles(c.d), ...(c.border ? { border: true } : {}) };
+    return { name: p.n, logo: crest(p.s), ...(young && hasYoung(p) ? { chips: ["U9-U12 teams"] } : {}), place: p.l, level: lg ? `N1 · ${n1Name(lg.short)}` : "N1", why, href: lg ? `${MGP_ORIGIN}/npl/${lg.slug}` : p.site, miles: roundMiles(c.d), ...(c.border ? { border: true } : {}) };
   });
   return { matches, notes };
 }

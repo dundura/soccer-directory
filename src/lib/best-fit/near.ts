@@ -2,6 +2,9 @@
 // src/data/best-fit/geo.json (Census Gazetteer centroids, built by scripts/best-fit-geo.py): the
 // visitor's zip (3-digit area) or state, and each club's "City, ST".
 import geo from "@/data/best-fit/geo.json";
+// Full 5-digit zip centroids (Census ZCTA Gazetteer 2024), so "close to home" is measured from the
+// visitor's own zip, not the middle of its 3-digit area (Neil 2026-12-24: 27519 is Cary, not Raleigh).
+import zip5 from "@/data/best-fit/zip5.json";
 import { US_STATES, isZip, type Answers } from "./shared";
 
 export type LatLng = [number, number];
@@ -14,7 +17,9 @@ export type Origin = { at: LatLng; state: string; label: string; byState: boolea
 export function resolveOrigin(loc: string): Origin | null {
   if (isZip(loc)) {
     const z = G.zip3[loc.slice(0, 3)];
-    return z ? { at: [z[0], z[1]], state: z[2], label: loc, byState: false } : null;
+    if (!z) return null;
+    const p = (zip5 as unknown as Record<string, LatLng>)[loc];
+    return { at: p ?? [z[0], z[1]], state: z[2], label: loc, byState: false };
   }
   const s = G.state[loc];
   return s ? { at: [s[0], s[1]], state: loc, label: s[2], byState: true } : null;
@@ -36,7 +41,8 @@ export type Cand<T> = { item: T; rank: number; place: string; d: number | null; 
  *  section when "Anywhere in my state" finds fewer than 10 (Neil 2026-12-24). */
 export const BORDER_MILES = 100;
 
-/** Shared travel rule: keep what fits the travel answer, best-ranked first. "Anywhere" blends rank
+/** Shared travel rule: keep what fits the travel answer, best-ranked first ("Close to home" with a zip:
+ *  nearest first). "Anywhere" blends rank
  *  and distance. "local" tops up with the nearest others (marked as a longer drive) so there are 10.
  *  "state" (mode "state", the "Anywhere in my state" answer) keeps only in-state clubs; if there are
  *  fewer than 10 it adds clubs within BORDER_MILES of the zip in other states, flagged `border`
@@ -48,7 +54,9 @@ export function pick<T>(cands: Cand<T>[], tr: Answers["tr"], o: Origin, n = 10, 
   const fits = (c: Cand<T>) =>
     tr === "any" ? true : tr === "local" && !o.byState ? c.d !== null && c.d <= radius.local : stateOnly ? c.inState : c.inState || (!o.byState && c.d !== null && c.d <= radius.region);
   const score = (c: Cand<T>) => (tr === "any" ? c.rank + (c.d ?? 3000) / 60 : c.rank);
-  const inside = cands.filter(fits).sort((a, b) => score(a) - score(b)).map((c) => ({ ...c, stretch: false, border: false }));
+  // "Close to home" with a zip (Neil 2026-12-24, "they have to be near 27519"): nearest first; rank only breaks ties.
+  const nearest = tr === "local" && !o.byState;
+  const inside = cands.filter(fits).sort((a, b) => (nearest ? (a.d ?? 1e9) - (b.d ?? 1e9) || a.rank - b.rank : score(a) - score(b))).map((c) => ({ ...c, stretch: false, border: false }));
   if (stateOnly) {
     const near = o.byState ? [] : cands.filter((c) => !c.inState && c.d !== null && c.d <= BORDER_MILES).sort((a, b) => (a.d ?? 1e9) - (b.d ?? 1e9) || a.rank - b.rank);
     return [...inside, ...near.map((c) => ({ ...c, stretch: false, border: true }))].slice(0, n);

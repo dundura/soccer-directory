@@ -16,6 +16,10 @@ email" (double opt-in), "Change my answers", guest-player CTA. The name/email ne
 - `src/app/mgp/best-fit/page.tsx`, `src/app/mgp/best-fit/confirm/page.tsx`  results + confirm pages
 - `src/app/api/best-fit/*`       submit (rate-limited, validated), resend confirm, unsubscribe
 - `src/lib/best-fit/requests.ts`, `emails.ts`, `token.ts`  DB rows, Resend emails, signed links
+- `src/app/mgp/best-fit/list/page.tsx`  `/best-fit/list?t=..` (token kind "v", no expiry): the saved,
+  confirmed list in full, no email step. The list email's "See my matches" button opens it.
+- `src/data/best-fit/zip5.json`  5-digit zip centroids (Census ZCTA Gazetteer 2024); `resolveOrigin`
+  uses it first and falls back to the zip3 area in geo.json
 - `migrations/create_best_fit_requests.sql`  table (NOT run yet; until it is, the email form says
   "not switched on yet" and everything else works)
 
@@ -81,3 +85,17 @@ show the initials badge (navy with a red ring, as the brief specifies) until log
 - **Crests**: no wizard crest file is missing (N1, HBCU, Canada, college club, independent MLS NEXT all
   resolve). But 215 N1 club crests and 47 Canada crests are navy initials badges (no logo found), so
   they look like the initials fallback. FC Athletico's badge was replaced with its FC Athletico Surf crest.
+
+## Fixes (2026-12-24, Neil's N1 test: boys 2019, 27519, strongest N1, "Close to home")
+- **List email links to the page**: "Your 10 best-fit {name} are ready" (subject and headline), one
+  answers line ("Boys, born 2019 · 27519 · close to home"), a red "See my matches" pill to
+  `/best-fit/list?t=..`, the Next step guest-play box, footer + unsubscribe. No clubs and no age note in
+  the email (the note stays on the pages).
+- **BCC**: every best-fit email (confirm + list) BCCs neil@anytime-soccer.com (Resend `bcc`).
+- **Close to home = nearest first** (`pick()` in near.ts, all guides): with a zip, the clubs inside the
+  radius are sorted by miles; rank only breaks ties. With only a state it still means "in the state".
+  Distances use the visitor's own 5-digit zip (zip5.json), not the zip3 middle.
+- **N1 age rule**: for U8-U12 it's now a label ("U9-U12 teams" chip) and a tie-break, never a 1000-point
+  jump that put far clubs first.
+- **IDF added** to npl.json: Inter Development Fútbol (IDF), Cary NC, SAPL / N1 Mid-Atlantic District 3,
+  #706 (boys U14 N1 team), idfutbol.com, crest `public/blog-npl/crests/inter-development-futbol.webp`.
