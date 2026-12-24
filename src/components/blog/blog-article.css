@@ -117,8 +117,8 @@
 .bl .bl-story blockquote{margin:26px 0;padding:4px 0 4px 20px;border-left:4px solid var(--red);background:none;color:var(--navy);font-style:normal}
 .bl .bl-story hr{border:0;border-top:1px solid var(--line);margin:36px 0}
 .bl .bl-story .bl-table{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:24px 0}
-.bl .bl-story table{width:100%;border-collapse:collapse;font-size:16px;margin:0 !important}
-.bl .bl-story :is(th,td){padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+.bl .bl-story table{width:100%;border-collapse:collapse;font-size:15px;margin:0 !important}
+.bl .bl-story :is(th,td){padding:9px 10px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
 .bl .bl-story th{background:var(--navy);color:#fff;font-weight:700}
 /* Hidden: a pasted category tag (the template shows the category) and pasted contents boxes (the
    template's numbered contents replaces them). */
@@ -206,7 +206,7 @@
 .bl-pager span { color: #51657b; font-weight: 600; min-width: 110px; text-align: center; }
 /* Sortable table headers (tables marked data-sortable, Neil 2026-12-24). */
 .bl .bl-story th[aria-sort],.bl .bl-story th:has(.bl-sort){padding:0}
-.bl .bl-sort{display:flex;align-items:center;gap:6px;width:100%;min-height:44px;padding:10px 12px;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.bl .bl-sort{display:flex;align-items:center;gap:6px;width:100%;min-height:44px;padding:9px 10px;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .bl .bl-sort span::after{content:"↕";opacity:.45;font-size:.85em}
 .bl th[aria-sort="ascending"] .bl-sort span::after{content:"▲";opacity:1}
 .bl th[aria-sort="descending"] .bl-sort span::after{content:"▼";opacity:1}
@@ -235,3 +235,9 @@
 .bl .bl-crest-i{display:inline-flex;align-items:center;justify-content:center;background:#0F3154;color:#fff;font:700 10px/1 var(--sans, system-ui);letter-spacing:.02em}
 .bl .ac-list .bl-crest{width:24px;height:24px;margin:0}
 .bl .ac-list .bl-crest-i{font-size:9px}
+
+/* Wide tables (7+ columns, TableCards sets data-wide): tighter so they fit the column on desktop. */
+.bl .bl-story table[data-wide]{font-size:13.5px}
+.bl .bl-story table[data-wide] :is(th:not(:has(.bl-sort)),td){padding:8px 7px}
+.bl .bl-story table[data-wide] th{font-size:12.5px;line-height:1.25;white-space:normal}
+.bl .bl-story table[data-wide][data-cards] .bl-sort{padding:8px 7px;white-space:normal}

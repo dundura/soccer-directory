@@ -10,6 +10,7 @@ import { escapeHtml, fillSlots, planSlots, type PreparedArticle } from "@/lib/bl
 import { words, type Rec } from "@/lib/blog/recommendations";
 import { TocFocus } from "./toc-focus";
 import { TablePager } from "./table-pager";
+import { TableCards } from "./table-cards";
 import { AcademyHero } from "./academy-hero";
 import { AcademySearch } from "./academy-search";
 import { EcnlHero } from "./ecnl-hero";
@@ -246,6 +247,7 @@ export function BlogArticle(p: BlogArticleProps) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <TocFocus />
       <TablePager />
+      <TableCards />
       {p.academy?.mode === "pillar" && <AcademyHero />}
       {p.ecnl && <EcnlHero gender={p.ecnl} />}
       {p.world && p.world.mode !== "guide" && <WorldHero mode={p.world.mode} />}
