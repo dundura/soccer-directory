@@ -14,6 +14,8 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 export const dynamic = "force-dynamic";
+// The first visit renders the list PDF in headless Chromium before the email goes.
+export const maxDuration = 60;
 
 type Props = { searchParams: Promise<{ t?: string }> };
 

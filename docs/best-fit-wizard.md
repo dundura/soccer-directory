@@ -117,3 +117,18 @@ popup and focus returns to the button. Look: `.mgp-fit` in best-fit.css, photo `
 headline font Anton (`public/best-fit/anton.woff`, OFL), text in the site's Inter. Girls photo on girls
 guides (GA, girls ECNL), boys photo on boys guides (MLS / MLS NEXT), mixed guides alternate by page.
 The top strip stays, short copy (Neil: "keep the find my best fit above").
+
+## List email v2 + PDF (Neil 2026-12-24, ChatGPT design: Downloads/To Do/211 v2-email-pdf)
+- Email (`listEmailHtml` in emails.ts): boys/girls "Your best fit" hero (`public/best-fit/email-hero-{boys|girls}.jpg`,
+  girls only for girls answers), "{first}, your 10 best-fit {noun} are ready" (subject = headline, real count + noun),
+  the full answers line, "Your list is attached as a PDF too.", red "See my matches" pill to `/best-fit/list?t=..`,
+  "Want different results? Change your answers." (`/best-fit?<answers>`), wordmark footer + unsubscribe.
+  Neil's rules over the design: no clubs in the email, no "Post your guest player" / "Find a guest player spot"
+  (guest play is a later email in the sequence).
+- PDF (`src/lib/best-fit/list-pdf.ts`): the design's letter page, filled from the saved matches: crest or initials,
+  `pdfReasons()` (miles, level, the match's own reasons), `nationalRank()` (N1 "Ranked #N nationally", ECNL/GA "#N"
+  level; blank otherwise). The design's guest-play footer band is replaced by "Your list is saved online" + "See my
+  matches". Fonts (Anton, Inter, OFL) are embedded from `src/data/best-fit/pdf`.
+- Rendering: puppeteer-core + `@sparticuz/chromium` on Vercel (Linux; ~66 MB pack, traced only into
+  `/mgp/best-fit/confirm`, `serverExternalPackages`, `maxDuration` 60); locally CHROME_PATH or installed Chrome.
+  If the PDF fails, the email still goes without it (logged).

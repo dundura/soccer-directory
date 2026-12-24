@@ -3,6 +3,7 @@
 
 export const BF_SITE = "https://myguestplayers.com";
 const LOGO = `${BF_SITE}/myguestplayers-assets/brand/homepage-ring-logo-header.png`;
+const WORDMARK = `${BF_SITE}/myguestplayers-assets/brand/wordmark-exact.png`;
 export const BF_LINKS = {
   browse: `${BF_SITE}/browse`,
   player: `${BF_SITE}/guest-play/posts/new?kind=player`,
@@ -38,13 +39,31 @@ ${button(opts.confirmUrl, "Confirm &amp; get my list")}
   return frame("Confirm your email", "One tap and your list of 10 is on its way.", body, "You're getting this because someone used the Find my best fit tool on MyGuestPlayers with this email.");
 }
 
-/** Email 2: the list is ready (sent after the confirm click): headline, answers line, "See my matches"
- *  (the saved list on the site), footer. No clubs, no next-step box (Neil 2026-12-24). */
-export function listEmailHtml(opts: { first: string; guideName: string; count: number; answersLine: string; listUrl: string; unsubscribeUrl: string }) {
-  const title = `Your ${opts.count} best-fit ${esc(opts.guideName)} are ready`;
-  const body = `<h1 class="title" style="font:bold 28px/1.2 Arial,sans-serif;margin:0 0 10px;color:#0f3154">${title}</h1>
-<p style="margin:0 0 20px;color:#42566b;font-size:15px">${esc(opts.answersLine)}</p>
-<table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:0 auto 8px"><tr><td align="center" bgcolor="#DC373E" style="border-radius:999px"><a href="${esc(opts.listUrl)}" style="display:inline-block;color:#fff;text-decoration:none;font:bold 19px/1.2 Arial;padding:17px 44px;border-radius:999px">See my matches</a></td></tr></table>`;
-  return frame(`Your best-fit ${opts.guideName}`, `Your ${opts.count} matches are ready. One tap to see them.`, body,
-    `You asked for this list on MyGuestPlayers. We'll also send occasional guest-player tips. <a href="${esc(opts.unsubscribeUrl)}" style="color:#53657b">Unsubscribe</a>`);
+/** Email 2: the list is ready (sent after the confirm click). ChatGPT design (Neil 2026-12-24, To Do 211):
+ *  boys/girls "Your best fit" hero, "{first}, your 10 best-fit clubs are ready", the answers box, the red
+ *  "See my matches" pill to the saved list (/best-fit/list), "Change your answers", footer + unsubscribe.
+ *  Neil's rules over the design: no clubs in the email (the PDF of the list is attached), no guest-play
+ *  buttons (guest play is a later email). heroSrc overrides the hosted hero (samples sent before deploy). */
+export function listEmailHtml(opts: {
+  first: string; noun: string; count: number; answersLine: string; listUrl: string; changeUrl: string; unsubscribeUrl: string;
+  g: "boys" | "girls"; pdfAttached?: boolean; heroSrc?: string;
+}) {
+  const noun = opts.count === 1 ? opts.noun.replace(/ies$/, "y").replace(/s$/, "") : opts.noun;
+  const title = `${opts.first ? `${esc(opts.first)}, your` : "Your"} ${opts.count} best-fit ${esc(noun)} ${opts.count === 1 ? "is" : "are"} ready`;
+  const hero = opts.heroSrc ?? `${BF_SITE}/best-fit/email-hero-${opts.g}.jpg`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Your best-fit ${esc(opts.noun)}</title><style>@media only screen and (max-width:520px){.copy{padding:22px 20px!important}.subject{font-size:26px!important}}</style></head>
+<body style="margin:0;padding:0;background:#f3f6fa">
+<div style="display:none;max-height:0;overflow:hidden">Your ${opts.count} matches are ready. One tap to see them.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f6fa"><tr><td align="center" style="padding:20px 0">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#ffffff;color:#0f3154;font:16px/1.5 Arial,sans-serif">
+<tr><td><a href="${esc(opts.listUrl)}"><img src="${esc(hero)}" width="600" alt="Your best fit" style="display:block;width:100%;height:auto;border:0"></a></td></tr>
+<tr><td class="copy" align="center" style="padding:26px 36px;text-align:center">
+<h1 class="subject" style="font:bold 30px/1.16 Arial,sans-serif;letter-spacing:-1px;margin:0 0 18px;color:#0f3154">${title}</h1>
+<div style="background:#eff6fd;border-left:3px solid #dc373e;padding:12px 14px;font-size:14px;text-align:left;color:#0f3154">${esc(opts.answersLine)}</div>
+${opts.pdfAttached ? `<p style="margin:18px 0 0;color:#0f3154">Your list is attached as a PDF too.</p>` : ""}
+<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:345px;margin:18px auto 0"><tr><td align="center" bgcolor="#dc373e" style="border-radius:40px"><a href="${esc(opts.listUrl)}" style="display:block;color:#ffffff;text-decoration:none;font:bold 18px/1.2 Arial,sans-serif;padding:15px 8px;border-radius:40px">See my matches</a></td></tr></table>
+<div style="font-size:13px;color:#536678;margin:22px 0 0">Want different results? <a style="color:#0f3154" href="${esc(opts.changeUrl)}">Change your answers.</a></div>
+</td></tr>
+<tr><td align="center" style="border-top:1px solid #e1e9f0;text-align:center;padding:20px;color:#516478;font:12px/1.6 Arial,sans-serif"><a href="${BF_SITE}"><img src="${WORDMARK}" width="142" alt="MyGuestPlayers" style="display:inline-block;width:142px;height:auto;border:0"></a><br>You asked for this list on MyGuestPlayers. We’ll also send occasional guest-player tips.<br><a style="color:#516478" href="${esc(opts.unsubscribeUrl)}">Unsubscribe</a></td></tr>
+</table></td></tr></table></body></html>`;
 }

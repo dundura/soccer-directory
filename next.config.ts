@@ -4,7 +4,11 @@ const MGP_HOST = "(?:www\\.)?myguestplayers\\.com";
 const VERCEL_PREVIEW_HOST = ".+\\.vercel\\.app";
 
 const nextConfig: NextConfig = {
+  // Best-fit list PDF (headless Chromium on Vercel): keep these out of the bundler.
+  serverExternalPackages: ["@sparticuz/chromium", "puppeteer-core"],
   outputFileTracingIncludes: {
+    // The confirm page sends the list email with its PDF: fonts + the Chromium binary pack.
+    "/mgp/best-fit/confirm": ["./src/data/best-fit/pdf/**/*", "./node_modules/@sparticuz/chromium/bin/**/*"],
     "/rankings/teams/[id]": ["./src/data/rankings/**/*"],
     "/api/rankings/national": ["./src/data/rankings/national/**/*"],
     "/mgp/blog": ["./src/content/mgp-blog/**/*"],

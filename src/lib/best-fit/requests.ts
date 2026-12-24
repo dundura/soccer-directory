@@ -9,7 +9,7 @@ import { neon } from "@neondatabase/serverless";
 import { createHash, randomUUID } from "crypto";
 import { MigrationPendingError, isMissingSchema } from "@/lib/mgp-engagement";
 import { BF_SITE, confirmEmailHtml, listEmailHtml } from "./emails";
-import { GUIDES, travelOf, uAge, type Answers, type Match } from "./shared";
+import { GUIDES, answersQuery, travelOf, uAge, type Answers, type Match } from "./shared";
 import { signToken } from "./token";
 
 const FROM = "MyGuestPlayers <notifications@soccer-near-me.com>";
@@ -143,12 +143,14 @@ export async function unsubscribe(id: string) {
   await sql()`UPDATE best_fit_requests SET unsubscribed_at = COALESCE(unsubscribed_at, NOW()) WHERE id = ${id}`;
 }
 
-async function send(to: string, subject: string, html: string) {
+type Attachment = { filename: string; content: Buffer; contentType?: string; contentId?: string };
+
+async function send(to: string, subject: string, html: string, attachments?: Attachment[]) {
   if (dryRun() && to.toLowerCase() !== NEIL) { console.log(`[best-fit] dry run: not emailing ${to}`); return; }
   const key = process.env.RESEND_API_KEY;
   if (!key) { console.log("[best-fit] RESEND_API_KEY missing; email not sent"); return; }
   const { Resend } = await import("resend");
-  const { error } = await new Resend(key).emails.send({ from: FROM, to, ...(to.toLowerCase() === NEIL ? {} : { bcc: NEIL }), replyTo: NEIL, subject, html });
+  const { error } = await new Resend(key).emails.send({ from: FROM, to, ...(to.toLowerCase() === NEIL ? {} : { bcc: NEIL }), replyTo: NEIL, subject, html, ...(attachments?.length ? { attachments } : {}) });
   if (error) throw new Error(`best-fit email failed: ${error.message}`);
 }
 
@@ -174,24 +176,34 @@ export function answersLine(a: Answers, guide: string): string {
 
 export const listUrl = (id: string) => `${BF_SITE}/best-fit/list?t=${encodeURIComponent(signToken("v", id))}`;
 
-/** Short answers line for the list email: "Boys, born 2019 · NC · close to home". */
-export function shortAnswersLine(a: Answers, guide: string): string {
-  const ui = GUIDES[guide];
-  if (!ui) return a.loc;
-  const who = ui.fixedG ? "" : a.g === "both" ? "Boys and girls" : a.g === "girls" ? ui.gender?.girls ?? "Girls" : ui.gender?.boys ?? "Boys";
-  const age = !a.by ? "" : ui.age?.kind === "grad" ? `class of ${a.by}` : `born ${a.by}`;
-  const first = [who, age].filter(Boolean).join(", ");
-  const tr = a.tr === "any" && ui.key === "world" ? "" : travelOf(ui)?.opts.find((o) => o.v === a.tr)?.label.toLowerCase();
-  return [first.charAt(0).toUpperCase() + first.slice(1), a.loc, tr].filter(Boolean).join(" · ");
+const nounOf = (guide: string) => GUIDES[guide]?.noun ?? "clubs";
+export const changeUrl = (r: Pick<BfRequest, "guide" | "answers" | "from_slug">) => `${BF_SITE}/best-fit?${answersQuery(r.guide, r.answers, r.from_slug ?? undefined)}`;
+export const unsubscribeUrl = (id: string) => `${BF_SITE}/api/best-fit/unsubscribe?t=${encodeURIComponent(signToken("u", id))}`;
+export const listSubject = (r: Pick<BfRequest, "first_name" | "guide" | "matches">) => {
+  const n = r.matches.length;
+  const noun = n === 1 ? nounOf(r.guide).replace(/ies$/, "y").replace(/s$/, "") : nounOf(r.guide);
+  return `${r.first_name ? `${r.first_name}, your` : "Your"} ${n} best-fit ${noun} ${n === 1 ? "is" : "are"} ready`;
+};
+
+/** Email 2 (Neil 2026-12-24, ChatGPT design To Do 211): no clubs in the email, one button to the saved
+ *  list on the site, the same list attached as a PDF. If the PDF fails the email still goes, without it. */
+export async function buildListEmail(r: BfRequest, o: { heroSrc?: string } = {}) {
+  const line = answersLine(r.answers, r.guide);
+  let pdf: Buffer | null = null;
+  try {
+    const { listPdfHtml, renderListPdf } = await import("./list-pdf");
+    pdf = await renderListPdf(await listPdfHtml({ guide: r.guide, matches: r.matches, answersLine: line, listUrl: listUrl(r.id) }));
+  } catch (e) { console.error("[best-fit] list PDF failed; sending without it", e); }
+  const html = listEmailHtml({
+    first: r.first_name, noun: nounOf(r.guide), count: r.matches.length, answersLine: line, listUrl: listUrl(r.id),
+    changeUrl: changeUrl(r), unsubscribeUrl: unsubscribeUrl(r.id), g: r.answers.g === "girls" ? "girls" : "boys",
+    pdfAttached: !!pdf, heroSrc: o.heroSrc,
+  });
+  const attachments: Attachment[] = pdf ? [{ filename: `Best-Fit-${nounOf(r.guide).charAt(0).toUpperCase()}${nounOf(r.guide).slice(1)}.pdf`, content: pdf, contentType: "application/pdf" }] : [];
+  return { subject: listSubject(r), html, attachments, pdf };
 }
 
-/** Email 2 (Neil 2026-12-24): no list in the email, one button to the saved list on the site. */
 export async function sendList(r: BfRequest) {
-  const guideName = GUIDES[r.guide]?.name ?? "clubs";
-  const count = r.matches.length;
-  const html = listEmailHtml({
-    first: r.first_name, guideName, count, answersLine: shortAnswersLine(r.answers, r.guide), listUrl: listUrl(r.id),
-    unsubscribeUrl: `${BF_SITE}/api/best-fit/unsubscribe?t=${encodeURIComponent(signToken("u", r.id))}`,
-  });
-  await send(r.email, `Your ${count} best-fit ${guideName} are ready`, html);
+  const { subject, html, attachments } = await buildListEmail(r);
+  await send(r.email, subject, html, attachments);
 }
