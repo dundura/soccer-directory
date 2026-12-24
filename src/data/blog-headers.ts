@@ -77,8 +77,6 @@ export const MGP_HEADERS: Record<string, HeaderPhoto> = {
   "player-cards-for-guest-players": { file: "soccer-teammates-smiling-after-goal-086", alt: "Three smiling teammates run together near the goal at a tournament." },
   "ecnl-mls-next-guest-player-rules": { file: "girls-soccer-team-red-jerseys-118", alt: "Players in red jerseys smile and hug one another after a game." },
   "free-soccer-moves-to-practice-before-guest-play": { file: "one-on-one-soccer-ball-control-005", alt: "A player in black controls the ball against a defender in blue." },
-  // Plain header until Neil's ChatGPT art is in (then delete this line and set PYRAMID_ART_READY = true).
-  "us-soccer-pyramid-explained-2026-27": { file: "soccer-shoulder-to-shoulder-challenge-113", alt: "Youth players compete shoulder to shoulder for the ball, one step on the US soccer pyramid." },
 };
 
 export const headerSrc = (h: HeaderPhoto) => `/blog-headers/${h.file}.webp`;
