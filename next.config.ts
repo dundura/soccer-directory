@@ -31,6 +31,8 @@ const nextConfig: NextConfig = {
         { source: "/blog/:slug", has: onMgp, destination: "/mgp/blog/:slug" },
         // ECNL club profile pages (Neil 2026-12-24): /ecnl/girls/<club>, /ecnl/boys/<club> (+ /card share image).
         { source: "/ecnl/:side(girls|boys)/:club/:rest*", has: onMgp, destination: "/mgp/ecnl/:side/:club/:rest*" },
+        // Canadian college soccer program pages (Neil 2026-12-24): /canada-college-soccer/<school>.
+        { source: "/canada-college-soccer/:school", has: onMgp, destination: "/mgp/canada-college-soccer/:school" },
         { source: "/articles", has: onMgp, destination: "/mgp/articles" },
         { source: "/articles/:slug", has: onMgp, destination: "/mgp/articles/:slug" },
         { source: "/sitemap.xml", has: onMgp, destination: "/mgp/sitemap.xml" },
@@ -71,6 +73,9 @@ const nextConfig: NextConfig = {
       { source: "/ecnl/:path*", missing: [{ type: "host", value: MGP_HOST }, { type: "host", value: VERCEL_PREVIEW_HOST }], destination: "https://myguestplayers.com/ecnl/:path*", permanent: true },
       { source: "/ecnl/girls", has: [{ type: "host", value: MGP_HOST }], destination: "/blog/ecnl-girls-clubs-list-rankings-2026-27", permanent: false },
       { source: "/ecnl/boys", has: [{ type: "host", value: MGP_HOST }], destination: "/blog/ecnl-boys-clubs-list-rankings-2026-27", permanent: false },
+      // Canadian college soccer pages live on MyGuestPlayers; the bare folder opens the pillar.
+      { source: "/canada-college-soccer/:path+", missing: [{ type: "host", value: MGP_HOST }, { type: "host", value: VERCEL_PREVIEW_HOST }], destination: "https://myguestplayers.com/canada-college-soccer/:path+", permanent: true },
+      { source: "/canada-college-soccer", has: [{ type: "host", value: MGP_HOST }], destination: "/blog/college-soccer-in-canada-2026-27", permanent: false },
       // MyGuestPlayers training-apps article renamed to 2027 (Neil, 2026-12-17).
       { source: "/blog/best-soccer-training-apps-2026", has: [{ type: "host", value: MGP_HOST }], destination: "/blog/best-soccer-training-apps-2027", permanent: true },
       // Vercel preview URLs (*.vercel.app) may open /mgp/* directly so MyGuestPlayers pages can be
