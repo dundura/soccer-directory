@@ -108,3 +108,9 @@ show the initials badge (navy with a red ring, as the brief specifies) until log
 - `/npl/south-atlantic-premier-league` club table: IDF first (`nplLeagueClubs`).
 - N1 pillar post: its national club table (DB content) gets missing npl.json clubs added at render time,
   alphabetically (`addMissingNplRows`); that's how IDF appears there. No NC/RDU prose list exists in the post.
+## "Before we dive in" card (branch wizard-popup, NOT live: waiting on Neil's ChatGPT design)
+One card per guide, just before section 01 (blog guides: `withBestFitCard()` in `src/lib/best-fit/card.ts`
+puts it before the first H2 of the prepared body; club/league/school/tournament pages: `<BestFitCard>`
+before the first `ecp-h2`). Copy: "Before we dive in" + "Which {noun} fit your player?" + red "Find my
+best fit" pill (no question count). The button has `data-bf-open`; the page's `<BestFit>` opens the popup.
+The top strip stays (Neil: "keep the find my best fit above").
