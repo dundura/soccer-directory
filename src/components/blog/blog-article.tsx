@@ -271,8 +271,7 @@ export function BlogArticle(p: BlogArticleProps) {
             </>
           )}
 
-          {p.hero && !p.banner && p.academy?.mode !== "pillar" && !p.ecnl && !p.ecnlClub && !(p.world && p.world.mode !== "guide") && !tourney && (
-          {p.hero && !p.banner && p.academy?.mode !== "pillar" && !p.ecnl && !p.ga && !p.ecnlClub && !(p.world && p.world.mode !== "guide") && (
+          {p.hero && !p.banner && p.academy?.mode !== "pillar" && !p.ecnl && !p.ga && !p.ecnlClub && !(p.world && p.world.mode !== "guide") && !tourney && (
             <figure className="bl-cover">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={p.hero.src} alt={p.hero.alt} width={p.hero.width ?? 1280} height={p.hero.height ?? 720} fetchPriority="high" decoding="async" />
@@ -295,7 +294,13 @@ export function BlogArticle(p: BlogArticleProps) {
 
           {mapSide && <EcnlMap clubs={ecnlMapClubs(mapSide)} gender={mapSide} />}
           {p.world && p.world.mode !== "guide" && <WorldMap />}
-          {p.hero && !p.banner && p.academy?.mode !== "pillar" && !p.ecnl && !p.ga && !p.ecnlClub && !(p.world && p.world.mode !== "guide") && !tourney && (
+          {tourney && (
+            <>
+              <TournamentMap dots={tournamentDots()} types={US_TYPES} />
+              <TournamentWorldList rows={TOURNAMENTS.filter((t) => t.co !== "USA").map((t) => ({ s: t.s, n: t.n, c: t.c, co: t.co, m: t.m, lg: tournamentLogo(t.s) ?? "" }))} />
+            </>
+          )}
+          {p.ga && <EcnlMap clubs={gaMapClubs()} gender="girls" label={GA_LABEL} topKey="Top 25" />}
 
           <div className={`bl-body${prep.toc.length ? "" : " bl-notoc"}`}>
             {prep.lead && <p className="bl-lead" dangerouslySetInnerHTML={{ __html: prep.lead }} />}
