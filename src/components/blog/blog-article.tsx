@@ -9,6 +9,8 @@ import { PICKS, pickHref, isAmazon, type Pick } from "@/lib/amazon-picks";
 import { escapeHtml, fillSlots, planSlots, type PreparedArticle } from "@/lib/blog/article-html";
 import { words, type Rec } from "@/lib/blog/recommendations";
 import { TocFocus } from "./toc-focus";
+import { AcademyHero } from "./academy-hero";
+import { AcademySearch } from "./academy-search";
 import "./blog-article.css";
 
 
@@ -112,6 +114,9 @@ export type BlogArticleProps = {
   /** Words used to match catalog products to the post. */
   topicText: string;
   backLabel?: string;
+  /** MLS academy posts (Neil 2026-12-23): "pillar" gets the stadium hero + search in place of the
+   *  lead image; "guide" gets the compact academy search near the top. */
+  academy?: { mode: "pillar" | "guide"; slug: string } | null;
 };
 
 // Visible length of a title (entities count as one character), for the header's .long size.
@@ -182,6 +187,7 @@ export function BlogArticle(p: BlogArticleProps) {
     <div className={`bl bl-${p.site}`}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <TocFocus />
+      {p.academy?.mode === "pillar" && <AcademyHero />}
       <div className="bl-wrap">
         <article className="bl-article">
           <header className={`bl-head${p.banner ? " bl-head-banner" : ""}`}>
@@ -221,11 +227,18 @@ export function BlogArticle(p: BlogArticleProps) {
             {needsTopDisclosure && <p className="bl-earn bl-earn-top">{DISCLOSURE}</p>}
           </header>
 
-          {p.hero && !p.banner && (
+          {p.hero && !p.banner && p.academy?.mode !== "pillar" && (
             <figure className="bl-cover">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={p.hero.src} alt={p.hero.alt} width={p.hero.width ?? 1280} height={p.hero.height ?? 720} fetchPriority="high" decoding="async" />
             </figure>
+          )}
+
+          {p.academy?.mode === "guide" && (
+            <div className="ac-guide">
+              <p className="ac-guide-label">Find another MLS academy</p>
+              <AcademySearch compact current={p.academy.slug} />
+            </div>
           )}
 
           <div className={`bl-body${prep.toc.length ? "" : " bl-notoc"}`}>

@@ -11,6 +11,7 @@ import { MGP_BLOG_CATEGORY } from "@/lib/mgp-blog";
 import { getMgpArticle, getMgpArticles, type MgpArticle } from "@/lib/mgp-blog-posts";
 import { MGP_ORIGIN, mgpMetadata } from "@/lib/mgp-metadata";
 import { MGP_HEADERS, headerBanner, isGenericCover } from "@/data/blog-headers";
+import { mlsAcademyMode } from "@/data/mls-academies";
 
 export const revalidate = 600;
 const SNM = "https://www.soccer-near-me.com";
@@ -114,6 +115,7 @@ export default async function MgpBlogPostPage({ params }: Props) {
   const prepared = prepareArticleHtml(post.content || `<p>${post.excerpt ?? ""}</p>`, { title: post.title, heroImage: hero, fallbackLead: post.excerpt });
   const audience = mgpAudience(post.title, "");
   const toc = prepared.toc.map((t) => t.label).join(" ");
+  const academy = mlsAcademyMode(slug);
   return (
     <MgpPage bare>
       <BlogArticle
@@ -135,6 +137,7 @@ export default async function MgpBlogPostPage({ params }: Props) {
         action={mgpAction(audience)}
         gear={false}
         topicText={`${post.title} guest play ${toc}`}
+        academy={academy ? { mode: academy, slug } : null}
       />
     </MgpPage>
   );
