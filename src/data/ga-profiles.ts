@@ -32,12 +32,28 @@ export const GA_RANKINGS_DATE = D.rankingsDate;
 export const GA_CONFERENCES = D.conferences;
 
 const CDN = "https://d2vm0l3c6tu9qp.cloudfront.net/soccer-directory/blog";
-/** Placeholder art until Neil's ChatGPT GA headers arrive (brief in To Do\152): the generic
- *  ECNL girls stadium photos, which carry no text or logos. Swap these paths for the GA files. */
+/** Neil's ChatGPT GA art (2026-12-24), on CloudFront next to the pillar's images. generic: behind the
+ *  club names on the 117 profile pages and their share cards; header/social: the pillar's own art. */
+const ART = `${CDN}/${GA_PILLAR}`;
 export const GA_ART = {
-  hero: { wide: `${CDN}/ecnl-girls-clubs-list-rankings-2026-27/ecnl-girls-hero-bg.jpg`, w960: `${CDN}/ecnl-girls-clubs-list-rankings-2026-27/ecnl-girls-hero-bg-960.jpg`, phone: `${CDN}/ecnl-girls-clubs-list-rankings-2026-27/ecnl-girls-hero-bg-phone.jpg` },
-  generic: `${CDN}/ecnl-girls-clubs-list-rankings-2026-27/ecnl-girls-guide-generic.jpg`,
+  hero: { wide: `${ART}/girls-academy-hero-bg.jpg`, w960: `${ART}/girls-academy-hero-bg-960.jpg`, phone: `${ART}/girls-academy-hero-bg-phone.jpg` },
+  generic: `${ART}/girls-academy-generic.jpg`,
+  header: `${ART}/girls-academy-clubs.jpg`,
+  social: `${ART}/girls-academy-clubs-social.jpg`,
 };
+/** Clubs with no crest file yet (they show initials). Every one of the 117 has a crest as of 2026-12-24. */
+const NO_CREST = new Set<string>([]);
+/** Club crest (Neil's rule: logos everywhere): 200px webp from Neil's crest art, "" when there is none. */
+export function gaCrest(slug: string): string {
+  return NO_CREST.has(slug) ? "" : `${ART}/crests/${slug}.webp`;
+}
+/** PNG twin of the crest for the og:image share cards (next/og cannot draw webp), "" when none. */
+export function gaCrestPng(slug: string): string {
+  return NO_CREST.has(slug) ? "" : `${ART}/crests/${slug}.png`;
+}
+/** Base folder for the crests (client components build `${GA_CREST_BASE}/<slug>.webp`). */
+export const GA_CREST_BASE = `${ART}/crests`;
+export const GA_NO_CREST = [...NO_CREST];
 
 export function gaProfiles(): GaProfile[] {
   return D.clubs;
@@ -79,18 +95,32 @@ export function gaMapClubs(): EcnlMapClub[] {
   return D.clubs.map((c) => ({
     r: c.r, n: c.n, l: gaPlace(c) || "Location not listed", c: c.c, x: c.x, y: c.y,
     p: gaProfilePath(c.slug),
+    k: gaCrest(c.slug),
     ...(c.g ? { g: `/blog/${c.g}` } : {}),
     ...(c.snm ? { s: c.snm.replace(/^https:\/\/www\.soccer-near-me\.com/, ""), sl: c.snl } : {}),
   }));
 }
 
-/** Pillar ranking table: each club name links to its profile page (render time; the DB row keeps
- *  plain names so the post reads fine anywhere). Rows look like <tr id="ga-club-<slug>">. */
+function initials(name: string): string {
+  const w = name.replace(/[^A-Za-z0-9 ]+/g, " ").split(/\s+/).filter((x) => x && !/^(fc|sc|the|of|and|soccer|club)$/i.test(x));
+  return (w.length ? w : name.split(/\s+/)).slice(0, 2).map((x) => x[0]).join("").toUpperCase();
+}
+
+/** Pillar ranking table: each club name gets its crest and links to its profile page (render time; the
+ *  DB row keeps plain names / a plain profile link so the post reads fine anywhere).
+ *  Rows look like <tr id="ga-club-<slug>">. */
 export function linkGaPillarRows(html: string): string {
-  return html.replace(/(<tr id="ga-club-([^"]+)"[^>]*><td[^>]*>\d+<\/td><td[^>]*>)(.*?)(<\/td>)/g, (all, open: string, slug: string, cell: string, close: string) => {
+  return html.replace(/(<tr id="ga-club-([^"]+)"[^>]*><td[^>]*>\d+<\/td><td[^>]*>)(.*?)(<\/td>)/g, (all, open: string, slug: string, raw: string, close: string) => {
     const club = BY_SLUG.get(slug);
-    if (!club || /<a\b/.test(cell)) return all;
+    if (!club || /ga-crest/.test(raw)) return all;
+    // The DB row already links the name to the profile page: unwrap that link, keep any other.
+    const cell = raw.replace(/^<a href="[^"]*\/girls-academy\/[^"]*">(.*?)<\/a>$/, "$1");
+    if (/<a\b/.test(cell)) return all;
     const guide = club.g ? ` <a class="ec-guide" href="/blog/${club.g}">Guide</a>` : "";
-    return `${open}<a href="${gaProfilePath(slug)}">${cell}</a>${guide}${close}`;
+    const src = gaCrest(slug);
+    const crest = src
+      ? `<img class="ga-crest" src="${src}" alt="" width="28" height="28" loading="lazy" decoding="async">`
+      : `<span class="ga-crest cc-init" aria-hidden="true">${initials(club.n)}</span>`;
+    return `${open}<a class="ga-club" href="${gaProfilePath(slug)}">${crest}<span>${cell}</span></a>${guide}${close}`;
   });
 }

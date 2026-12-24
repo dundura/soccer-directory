@@ -6,6 +6,7 @@
 // the pillar post when the search sits on a profile page.
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { EcnlClub } from "@/data/ecnl-clubs";
+import { ClubCrest } from "./club-crest";
 import "./academy-search.css";
 
 const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
@@ -37,8 +38,9 @@ function jump(id: string) {
   }
 }
 
-/** hrefBase: where a picked club opens (default /ecnl/<side>); the Girls Academy pages pass /girls-academy. */
-export function EcnlSearch({ clubs, rankingId, label, side, pillarHref, hrefBase }: { clubs: EcnlClub[]; rankingId: string; label: string; side: "girls" | "boys"; pillarHref?: string; hrefBase?: string }) {
+/** hrefBase: where a picked club opens (default /ecnl/<side>); the Girls Academy pages pass /girls-academy.
+ *  crestBase: folder of <slug>.webp crests shown in the rows (initials for noCrest slugs or a failed load). */
+export function EcnlSearch({ clubs, rankingId, label, side, pillarHref, hrefBase, crestBase, noCrest }: { clubs: EcnlClub[]; rankingId: string; label: string; side: "girls" | "boys"; pillarHref?: string; hrefBase?: string; crestBase?: string; noCrest?: string[] }) {
   const id = useId();
   const listId = `${id}-list`;
   const formRef = useRef<HTMLFormElement>(null);
@@ -129,6 +131,7 @@ export function EcnlSearch({ clubs, rankingId, label, side, pillarHref, hrefBase
                 onClick={() => pick(c)}
               >
                 <span className="ac-rank ec-rank">#{c[0]}</span>
+                {crestBase && <ClubCrest className="wh-crest" src={noCrest?.includes(c[4]) ? "" : `${crestBase}/${c[4]}.webp`} name={c[1]} size={24} />}
                 <span className="ac-name">{c[1]}</span>
                 <small className="ec-meta">{[c[2], c[3]].filter(Boolean).join(" · ")}</small>
               </li>

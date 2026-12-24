@@ -136,3 +136,9 @@
   .bl .ecp-facts dd{margin-bottom:8px}
   .bl .ecp-stats b{font-size:28px}
 }
+/* Club crest above the kicker (Girls Academy profiles, Neil 2026-12-24). */
+.ech-badge{margin:0 0 18px}
+.bl .ech-badge img,.bl .ech-badge .cc-init{width:96px;height:96px;border-radius:50%;object-fit:contain;display:block;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+@media (max-width:700px){.bl .ech-badge img,.bl .ech-badge .cc-init{width:72px;height:72px}}
+.bl .ecp-list .ga-li{display:inline-flex;align-items:center;gap:8px;vertical-align:middle}
+.bl .ecp-list .ga-li img,.bl .ecp-list .ga-li .cc-init{width:24px;height:24px;border-radius:50%;object-fit:contain;margin:0}

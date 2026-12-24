@@ -47,3 +47,5 @@
   .em-tip{margin-left:0;flex-basis:100%}
   .em-head{align-items:flex-start;flex-direction:column}
 }
+/* Club crest in the card (Girls Academy map, Neil 2026-12-24). */
+.bl .em-crest{float:left;width:56px;height:56px;margin:2px 12px 6px 0;border-radius:50%;object-fit:contain}

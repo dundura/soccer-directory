@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { EcnlMapClub } from "@/data/ecnl-map";
+import { ClubCrest } from "./club-crest";
 import "./ecnl-map.css";
 
 // Interactive club map on the ECNL clubs pillars (Neil 2026-12-24): one dot per club on a US map
@@ -166,6 +167,7 @@ function Card({ club, nearby, style, below, onPick, onClose }: {
   return (
     <div id="em-card" ref={ref} className={`em-card${below ? " em-below" : ""}`} style={style} role="region" aria-live="polite" aria-label={`${club.n} details`}>
       <button type="button" className="em-x" aria-label="Close" onClick={onClose}>×</button>
+      {club.k !== undefined && <ClubCrest key={club.r} className="em-crest" src={club.k} name={club.n} size={56} />}
       <p className="em-rank">#{club.r}</p>
       <p className="em-name">{club.n}</p>
       <p className="em-meta">{club.l}<br />{club.c.replace(/;\s*/g, " / ")} conference</p>

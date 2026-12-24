@@ -8,8 +8,9 @@ import { notFound } from "next/navigation";
 import { MgpPage } from "@/components/mgp/mgp-ui";
 import { EcnlClubHero } from "@/components/blog/ecnl-club-hero";
 import { EcnlSearch } from "@/components/blog/ecnl-search";
+import { ClubCrest } from "@/components/blog/club-crest";
 import {
-  GA_ART, GA_LABEL, GA_PILLAR, GA_RANKING_ID, GA_RANKINGS_DATE, gaConfId, gaEcnlLinks, gaPlace, gaProfile,
+  GA_ART, GA_CREST_BASE, GA_LABEL, GA_NO_CREST, GA_PILLAR, gaCrest, GA_RANKING_ID, GA_RANKINGS_DATE, gaConfId, gaEcnlLinks, gaPlace, gaProfile,
   gaProfilePath, gaProfiles, gaSearchClubs, gaState, type GaProfile,
 } from "@/data/ga-profiles";
 import { MGP_ORIGIN } from "@/lib/mgp-metadata";
@@ -76,6 +77,7 @@ export default async function GaClubProfilePage({ params }: Props) {
         sport: "Soccer",
         url,
         ...(place ? { address: { "@type": "PostalAddress", addressLocality: place.replace(/, [A-Z]{2}$/, ""), addressRegion: state, addressCountry: "US" } } : {}),
+        ...(gaCrest(c.slug) ? { logo: gaCrest(c.slug) } : {}),
         ...(c.site ? { sameAs: [c.site] } : {}),
         memberOf: { "@type": "SportsOrganization", name: `Girls Academy (GA), ${c.c} conference`, url: "https://girlsacademyleague.com" },
       },
@@ -103,8 +105,8 @@ export default async function GaClubProfilePage({ params }: Props) {
     <MgpPage bare>
       <div className="bl bl-mgp">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-        <EcnlClubHero variant="wide" side="girls" kicker={GA_LABEL} overlay name={c.n} line={line} art={GA_ART.generic} alt={`${c.n} Girls Academy 2026-27`}>
-          <EcnlSearch clubs={gaSearchClubs()} rankingId={GA_RANKING_ID} label={GA_LABEL} side="girls" pillarHref={pillar} hrefBase="/girls-academy" />
+        <EcnlClubHero variant="wide" side="girls" kicker={GA_LABEL} overlay name={c.n} line={line} art={GA_ART.generic} alt={`${c.n} Girls Academy 2026-27`} badge={<ClubCrest src={gaCrest(c.slug)} name={c.n} size={96} />}>
+          <EcnlSearch clubs={gaSearchClubs()} rankingId={GA_RANKING_ID} label={GA_LABEL} side="girls" pillarHref={pillar} hrefBase="/girls-academy" crestBase={GA_CREST_BASE} noCrest={GA_NO_CREST} />
         </EcnlClubHero>
 
         <div className="ecp-wrap">
@@ -169,7 +171,7 @@ export default async function GaClubProfilePage({ params }: Props) {
                   <h2 className="ecp-h2">Other GA clubs in the {c.c} conference</h2>
                   <ul className="ecp-list">
                     {mates.map((m) => (
-                      <li key={m.slug}><a href={gaProfilePath(m.slug)}>{m.n}</a> <small>#{m.r}{gaPlace(m) ? ` · ${gaPlace(m)}` : ""}</small></li>
+                      <li key={m.slug}><a className="ga-li" href={gaProfilePath(m.slug)}><ClubCrest src={gaCrest(m.slug)} name={m.n} size={24} />{m.n}</a> <small>#{m.r}{gaPlace(m) ? ` · ${gaPlace(m)}` : ""}</small></li>
                     ))}
                   </ul>
                 </>
@@ -179,7 +181,7 @@ export default async function GaClubProfilePage({ params }: Props) {
                   <h2 className="ecp-h2">More GA clubs in {state}</h2>
                   <ul className="ecp-list">
                     {sameState.map((m) => (
-                      <li key={m.slug}><a href={gaProfilePath(m.slug)}>{m.n}</a> <small>#{m.r} · {m.c}</small></li>
+                      <li key={m.slug}><a className="ga-li" href={gaProfilePath(m.slug)}><ClubCrest src={gaCrest(m.slug)} name={m.n} size={24} />{m.n}</a> <small>#{m.r} · {m.c}</small></li>
                     ))}
                   </ul>
                 </>

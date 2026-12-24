@@ -17,7 +17,7 @@ import { TOURNAMENT_ART, TOURNAMENT_PILLAR } from "@/data/tournaments";
 import { ECNL_LABEL, ecnlClubArt, ecnlPlace, ecnlProfileForGuide, ecnlProfilePath, linkEcnlPillarRows } from "@/data/ecnl-profiles";
 import { worldAcademyMode } from "@/data/world-academies";
 import { collegeHeader, collegeSocialImage } from "@/data/college-soccer";
-import { isGaPillar, linkGaPillarRows } from "@/data/ga-profiles";
+import { GA_ART, isGaPillar, linkGaPillarRows } from "@/data/ga-profiles";
 
 export const revalidate = 600;
 const SNM = "https://www.soccer-near-me.com";
@@ -59,8 +59,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // World academy posts: each cover has a 1200x630 "-social.jpg" twin next to it.
   const worldSocial = worldAcademyMode(slug) && post.coverImage?.endsWith(".jpg") ? { url: post.coverImage.replace(/\.jpg$/, "-social.jpg"), width: 1200, height: 630 } : null;
   const tourneyCard = slug === TOURNAMENT_PILLAR ? { url: `${MGP_ORIGIN}${TOURNAMENT_ART.social}`, width: 1200, height: 630 } : null;
-  // Girls Academy pillar: its share card (club-free version of the GA profile cards).
-  const gaSocial = isGaPillar(slug) ? { url: `${MGP_ORIGIN}/girls-academy/card`, width: 1200, height: 630 } : null;
+  // Girls Academy pillar: Neil's 1200x630 social art (headline baked in).
+  const gaSocial = isGaPillar(slug) ? { url: GA_ART.social, width: 1200, height: 630 } : null;
   const social = mlsSocialImage(slug) ?? collegeSocialImage(slug) ?? ecnlCard ?? tourneyCard ?? (ecnlSide ? { url: ECNL[ecnlSide].social, width: 1200, height: 630 } : null) ?? worldSocial ?? gaSocial;
   const image = social
     ? { ...social, alt: post.title }

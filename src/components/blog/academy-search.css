@@ -110,3 +110,10 @@
 .wh-top small{font-weight:400;color:#52657a}
 .bl .ac-list .wh-crest{width:24px;height:24px;flex:none;border-radius:50%;object-fit:contain}
 @media (max-width:900px){.bl .wh-top ol{grid-template-columns:repeat(2,minmax(0,1fr))}.wh-top-in{padding:12px 14px}.bl .wh-top .ec-confs-h{display:none}.bl .wh-top a{font-size:14px;gap:8px}.bl .wh-top img{width:34px;height:34px}}
+/* Club crest initials fallback (Neil's rule: logos everywhere, initials when a club has none). */
+.cc-init{display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;border-radius:50%;background:#0f3154;color:#fff;font-family:var(--sans,system-ui);font-weight:700;letter-spacing:.02em;line-height:1}
+/* Girls Academy pillar ranking table: crest before each club name. */
+.bl a.ga-club{display:inline-flex;align-items:center;gap:8px;vertical-align:middle}
+.bl .ga-crest{width:28px;height:28px;flex:none;border-radius:50%;object-fit:contain;margin:0}
+.bl span.ga-crest{font-size:11px}
+.bl .wh-top .cc-init{width:40px!important;height:40px!important;font-size:15px!important}
