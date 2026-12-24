@@ -7,7 +7,8 @@ export const PYRAMID_PILLAR_PATH = `/blog/${PYRAMID_PILLAR}`;
 const DIR = "/blog-pyramid";
 
 /** Neil's ChatGPT art (brief: chatgpt-graphics-brief.txt in the 190 folder). Flip ART_READY to true once
- *  pyramid-hero.jpg (1600x900, titled) and pyramid-social.jpg (1200x630, titled) are in public/blog-pyramid. */
+ *  pyramid-hero.jpg (1600x900, titled) and pyramid-social.jpg (1200x630, titled) are in public/blog-pyramid,
+ *  and delete the plain stand-in header line for this slug in data/blog-headers.ts (MGP_HEADERS). */
 export const PYRAMID_ART_READY = false;
 export const PYRAMID_ART = {
   hero: `${DIR}/pyramid-hero.jpg`,
