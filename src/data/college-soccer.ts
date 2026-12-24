@@ -10,9 +10,10 @@ const COLLEGE_ART: Record<string, string> = {
   "ncaa-d1-soccer-programs-list-2026-27": "d1-programs-list",
 };
 
+/** Page hero: the titled 1200x630 art (Neil 2026-12-24: the hero must show the title; the 1600x900 header has no text). */
 export function collegeHeader(slug: string): string | null {
   const art = COLLEGE_ART[slug];
-  return art ? `${CDN}/${slug}/${art}.jpg` : null;
+  return art ? `${CDN}/${slug}/${art}-social.jpg` : null;
 }
 
 export function collegeSocialImage(slug: string): { url: string; width: number; height: number } | null {

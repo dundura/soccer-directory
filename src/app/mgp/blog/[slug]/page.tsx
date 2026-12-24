@@ -164,7 +164,7 @@ export default async function MgpBlogPostPage({ params }: Props) {
         author={prepared.jsonLdAuthor ? { name: prepared.jsonLdAuthor, type: "Person" } : { name: "MyGuestPlayers", type: "Organization", url: MGP_ORIGIN }}
         datePublished={isoDate(post.date)}
         readTime={post.readTime}
-        hero={hero ? { src: hero, ldSrc: hero.startsWith("/") ? `${MGP_ORIGIN}${hero}` : hero, alt: post.title, ...(guideArt || collegeArt ? { width: 1600, height: 900 } : {}) } : null}
+        hero={hero ? { src: hero, ldSrc: hero.startsWith("/") ? `${MGP_ORIGIN}${hero}` : hero, alt: post.title, ...(guideArt ? { width: 1600, height: 900 } : collegeArt ? { width: 1200, height: 630 } : {}) } : null}
         banner={headerBanner(MGP_HEADERS, slug, MGP_ORIGIN)}
         prepared={prepared}
         description={post.excerpt}
