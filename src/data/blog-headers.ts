@@ -60,7 +60,6 @@ export const SNM_HEADERS: Record<string, HeaderPhoto> = {
   "complete-u13-soccer-development-guide": { file: "soccer-midfield-ball-control-042", alt: "A young midfielder in white guides the ball with a teammate nearby." },
   "college-soccer-recruiting-process-2026": { file: "soccer-goalkeeper-leap-crossbar-050", alt: "A goalkeeper leaps with one glove extended toward a high ball." },
   "global-youth-soccer-cost-myth": { file: "soccer-teammates-high-five-055", alt: "Two youth soccer teammates in green go for a high five." },
-  "hbcu-soccer-guide-all-programs-2026": { file: "youth-soccer-goalkeeper-catching-a-cross-106", alt: "A goalkeeper in mint catches a high ball above a crowd of players." },
   "in-home-soccer-training-parents-guide": { file: "soccer-holding-off-a-defender-062", alt: "A player in white keeps her body between a defender and the ball." },
   "soccer-coaching-licenses-usa-guide": { file: "soccer-goalkeeper-playing-from-the-back-108", alt: "A goalkeeper in yellow and black prepares to play the ball out from the back." },
   "mls-academy-rankings-mls-next-vs-ecnl-2026": { file: "soccer-teammates-celebrating-together-083", alt: "Academy teammates in white and blue gather to celebrate during a game." },
@@ -78,6 +77,8 @@ export const MGP_HEADERS: Record<string, HeaderPhoto> = {
   "player-cards-for-guest-players": { file: "soccer-teammates-smiling-after-goal-086", alt: "Three smiling teammates run together near the goal at a tournament." },
   "ecnl-mls-next-guest-player-rules": { file: "girls-soccer-team-red-jerseys-118", alt: "Players in red jerseys smile and hug one another after a game." },
   "free-soccer-moves-to-practice-before-guest-play": { file: "one-on-one-soccer-ball-control-005", alt: "A player in black controls the ball against a defender in blue." },
+  // Plain header until Neil's ChatGPT art is in (then delete this line and set PYRAMID_ART_READY = true).
+  "us-soccer-pyramid-explained-2026-27": { file: "soccer-shoulder-to-shoulder-challenge-113", alt: "Youth players compete shoulder to shoulder for the ball, one step on the US soccer pyramid." },
 };
 
 export const headerSrc = (h: HeaderPhoto) => `/blog-headers/${h.file}.webp`;

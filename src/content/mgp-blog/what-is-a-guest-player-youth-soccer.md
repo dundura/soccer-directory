@@ -2,7 +2,7 @@
 title: "What Is a Guest Player in Youth Soccer? A Plain-English Guide"
 slug: "what-is-a-guest-player-youth-soccer"
 date: "2026-12-17"
-author: "Neil Crawford"
+author: "MyGuestPlayers"
 excerpt: "A guest player joins another youth soccer team for a tournament or showcase. Here is how guest playing works, who it helps, and what to know before you try it."
 metaTitle: "Guest Player in Youth Soccer: How It Works"
 metaDescription: "A guest player joins another youth soccer team for a tournament or showcase. Here is how guest playing works, who it helps, and what to know before you try it."

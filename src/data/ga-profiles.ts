@@ -38,8 +38,8 @@ const ART = `${CDN}/${GA_PILLAR}`;
 export const GA_ART = {
   hero: { wide: `${ART}/girls-academy-hero-bg.jpg`, w960: `${ART}/girls-academy-hero-bg-960.jpg`, phone: `${ART}/girls-academy-hero-bg-phone.jpg` },
   generic: `${ART}/girls-academy-generic.jpg`,
-  header: `${ART}/girls-academy-clubs.jpg`,
-  social: `${ART}/girls-academy-clubs-social.jpg`,
+  header: `${ART}/girls-academy-clubs-v2.jpg`, // pack 192: titled art with crests
+  social: `${ART}/girls-academy-clubs-v2-social.jpg`,
 };
 /** Clubs with no crest file yet (they show initials). Every one of the 117 has a crest as of 2026-12-24. */
 const NO_CREST = new Set<string>([]);

@@ -1,0 +1,21 @@
+/* HBCU soccer (Neil 2026-12-24): map dot colors on the pillar + the program pages. Shares the ECNL
+   map and profile page styles (ecnl-map.css, ecnl-club.css). */
+.hm .em-dot::before{background:var(--navy)}
+.hm .em-dot.hm-both::before,.hm .em-k.hm-both{background:var(--red)}
+.hm .em-dot.hm-women::before,.hm .em-k.hm-women{background:var(--navy)}
+.hm .em-dot.hm-men::before,.hm .em-k.hm-men{background:#5b9bd5}
+.hb-teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin:4px 0 26px}
+.hb-team{border:1px solid var(--line);border-top:4px solid var(--red);border-radius:10px;padding:14px 16px;background:#fff}
+.bl .hb-team h3{font:700 22px/1.15 var(--disp);color:var(--navy);margin:0 0 8px}
+.bl .hb-team dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 12px;margin:0;font-size:15px;line-height:1.4}
+.bl .hb-team dt{font-weight:700;color:var(--muted);white-space:nowrap}
+.bl .hb-team dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.hb-team{min-width:0}
+.hb-none{border-top-color:#c9d5df;background:#f6f9fc}
+/* Pillar hero: every school crest A-Z (wraps on desktop, swipes on phones). */
+.bl .hh-crests ul{flex-wrap:wrap;justify-content:center;gap:12px 14px;overflow:visible}
+.bl .hh-crests img{width:56px;height:56px;border-radius:50%}
+@media (max-width:700px){.bl .hh-crests ul{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;gap:10px}.bl .hh-crests img{width:48px;height:48px}}
+/* Crest in the program page lists. */
+.bl .ecp-list .hb-li{display:inline-flex;align-items:center;gap:8px;vertical-align:middle}
+.bl .ecp-list .hb-li img{width:24px;height:24px;border-radius:50%;object-fit:contain;margin:0}

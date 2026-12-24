@@ -14,7 +14,8 @@ export const MAIN_NAV: NavMenu[] = [
       {
         title: "Play",
         links: [
-          { label: "Clubs", href: "/clubs", icon: "shield" },
+          // One club search, on MyGuestPlayers (Neil 2026-12-24, "no duplicates").
+          { label: "Clubs", href: "https://myguestplayers.com/clubs", icon: "shield" },
           { label: "Teams", href: "/teams", icon: "shirt" },
           { label: "Tryouts", href: "/tryouts", icon: "calendar-check" },
           { label: "Guest play", href: "https://myguestplayers.com/", icon: "user-round-plus" },

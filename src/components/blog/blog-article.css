@@ -216,6 +216,12 @@
 .bl .bl-tsearch input{flex:1 1 260px;min-height:44px;padding:10px 14px;border:1.5px solid #0F3154;border-radius:999px;font:inherit;font-size:16px;color:#0F3154;background:#fff}
 .bl .bl-tsearch input:focus-visible{outline:3px solid #FFC845;outline-offset:2px}
 .bl .bl-tsearch span{color:#51657b;font-weight:600;font-size:14px}
+/* Optional label + one-tap chips on a data-searchable box (HBCU soccer, Neil 2026-12-24). */
+.bl .bl-tsearch label{font:700 14px/1.2 var(--sans);color:#0F3154;flex-basis:100%}
+.bl .bl-tchips{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px}
+.bl .bl-tsearch .bl-tchips button{min-height:36px;border:1.5px solid #0F3154;background:#fff;color:#0F3154;border-radius:999px;padding:5px 14px;font:700 14px/1.2 var(--sans);cursor:pointer}
+.bl .bl-tsearch .bl-tchips button[aria-pressed="true"]{background:#0F3154;color:#fff}
+.bl .bl-tsearch .bl-tchips button:focus-visible{outline:3px solid #175b9c;outline-offset:2px}
 /* Table search box (tables marked data-filter), Neil 2026-12-24. */
 .bl-tfilter { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin: 8px 0 10px; font-size: 14px; }
 .bl-tfilter label { font-weight: 700; color: #0F3154; }

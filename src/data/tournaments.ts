@@ -26,10 +26,10 @@ const CDN_DIR = "/blog-tournaments";
 /** Neil's ChatGPT art (2026-12-24): pillar hero (1600x900 + 960 and phone cuts), pillar share card,
  *  and the generic tournament picture every event page uses (+ its 1200x630 social cut for /card). */
 export const TOURNAMENT_ART = {
-  hero: `${CDN_DIR}/tournaments-hero.jpg`,
-  hero960: `${CDN_DIR}/tournaments-hero-960.jpg`,
+  hero: `${CDN_DIR}/tournaments-hero-v2.jpg`, // pack 192: titled art with logos
+  hero960: `${CDN_DIR}/tournaments-hero-v2-960.jpg`,
   phone: `${CDN_DIR}/tournaments-hero-phone.jpg`,
-  social: `${CDN_DIR}/tournaments-social.jpg`,
+  social: `${CDN_DIR}/tournaments-social-v2.jpg`,
   generic: `${CDN_DIR}/tournament-generic.jpg`,
   genericSocial: `${CDN_DIR}/tournament-generic-social.jpg`,
 };

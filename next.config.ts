@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
     "/mgp/blog": ["./src/content/mgp-blog/**/*"],
     "/mgp/blog/[slug]": ["./src/content/mgp-blog/**/*"],
     "/mgp/sitemap.xml": ["./src/content/mgp-blog/**/*"],
+    // Club search reads the state club import when it is merged (no-op until then).
+    "/mgp/clubs": ["./src/data/state-clubs/**/*"],
   },
   // myguestplayers.com: its MyGuestPlayers routes are rewritten into app/mgp/*, which has
   // its own metadata (title, canonical, favicon, OG) and no Soccer Near Me header/footer.
@@ -31,9 +33,17 @@ const nextConfig: NextConfig = {
         { source: "/blog/:slug", has: onMgp, destination: "/mgp/blog/:slug" },
         // ECNL club profile pages (Neil 2026-12-24): /ecnl/girls/<club>, /ecnl/boys/<club> (+ /card share image).
         { source: "/ecnl/:side(girls|boys)/:club/:rest*", has: onMgp, destination: "/mgp/ecnl/:side/:club/:rest*" },
+        // Canadian college soccer program pages (Neil 2026-12-24): /canada-college-soccer/<school>.
+        { source: "/canada-college-soccer/:school", has: onMgp, destination: "/mgp/canada-college-soccer/:school" },
+        // HBCU soccer program pages (Neil 2026-12-24): /hbcu-soccer/<school>.
+        { source: "/hbcu-soccer/:school", has: onMgp, destination: "/mgp/hbcu-soccer/:school" },
+        // NPL league pages (Neil 2026-12-24): /npl/<league>; /npl opens the pillar.
+        { source: "/npl/:league", has: onMgp, destination: "/mgp/npl/:league" },
         // Youth soccer tournament pages (Neil 2026-12-24): /youth-tournaments/<slug> (+ /card share image).
         // (/tournaments on myguestplayers.com already shows the Soccer Near Me tournament listings.)
         { source: "/youth-tournaments/:slug/:rest*", has: onMgp, destination: "/mgp/youth-tournaments/:slug/:rest*" },
+        // Youth soccer camp pages (Neil 2026-12-24): /youth-soccer-camps/<slug> (+ /card share image).
+        { source: "/youth-soccer-camps/:slug/:rest*", has: onMgp, destination: "/mgp/youth-soccer-camps/:slug/:rest*" },
         // Girls Academy club profile pages (Neil 2026-12-24): /girls-academy/<club> (+ /card share image).
         { source: "/girls-academy/:club/:rest*", has: onMgp, destination: "/mgp/girls-academy/:club/:rest*" },
         // Independent MLS NEXT academy profiles (157, 2026-12-24): /mls-next/<club>.
@@ -41,6 +51,8 @@ const nextConfig: NextConfig = {
         // "Find my best fit" results + confirm pages (Neil 2026-12-24).
         { source: "/best-fit", has: onMgp, destination: "/mgp/best-fit" },
         { source: "/best-fit/confirm", has: onMgp, destination: "/mgp/best-fit/confirm" },
+        // Club search (Neil 2026-12-24): one search on MyGuestPlayers; soccer-near-me.com/clubs keeps its own listings page.
+        { source: "/clubs", has: onMgp, destination: "/mgp/clubs" },
         { source: "/articles", has: onMgp, destination: "/mgp/articles" },
         { source: "/articles/:slug", has: onMgp, destination: "/mgp/articles/:slug" },
         { source: "/sitemap.xml", has: onMgp, destination: "/mgp/sitemap.xml" },
@@ -79,11 +91,23 @@ const nextConfig: NextConfig = {
       { source: "/blog/youth-soccer-levels-of-competition-pyramid-explained", missing: [{ type: "host", value: MGP_HOST }], destination: "https://myguestplayers.com/blog/youth-soccer-levels-of-competition-guest-play-2026-27", permanent: true },
       // ECNL club profiles live on MyGuestPlayers; /ecnl/girls and /ecnl/boys open the ranking pillars.
       { source: "/ecnl/:path*", missing: [{ type: "host", value: MGP_HOST }, { type: "host", value: VERCEL_PREVIEW_HOST }], destination: "https://myguestplayers.com/ecnl/:path*", permanent: true },
+      // HBCU soccer program pages live on MyGuestPlayers; /hbcu-soccer opens the pillar.
+      { source: "/hbcu-soccer/:path*", missing: [{ type: "host", value: MGP_HOST }, { type: "host", value: VERCEL_PREVIEW_HOST }], destination: "https://myguestplayers.com/hbcu-soccer/:path*", permanent: true },
+      { source: "/hbcu-soccer", has: [{ type: "host", value: MGP_HOST }], destination: "/blog/hbcu-soccer-programs-2026-27", permanent: false },
+      { source: "/npl", has: [{ type: "host", value: MGP_HOST }], destination: "/blog/npl-soccer-leagues-clubs-2026-27", permanent: false },
       { source: "/ecnl/girls", has: [{ type: "host", value: MGP_HOST }], destination: "/blog/ecnl-girls-clubs-list-rankings-2026-27", permanent: false },
       { source: "/ecnl/boys", has: [{ type: "host", value: MGP_HOST }], destination: "/blog/ecnl-boys-clubs-list-rankings-2026-27", permanent: false },
+      // Canadian college soccer pages live on MyGuestPlayers; the bare folder opens the pillar.
+      { source: "/canada-college-soccer/:path+", missing: [{ type: "host", value: MGP_HOST }, { type: "host", value: VERCEL_PREVIEW_HOST }], destination: "https://myguestplayers.com/canada-college-soccer/:path+", permanent: true },
+      { source: "/canada-college-soccer", has: [{ type: "host", value: MGP_HOST }], destination: "/blog/college-soccer-in-canada-2026-27", permanent: false },
       // Youth tournament pages live on MyGuestPlayers; /youth-tournaments opens the pillar list.
       { source: "/youth-tournaments/:path*", missing: [{ type: "host", value: MGP_HOST }, { type: "host", value: VERCEL_PREVIEW_HOST }], destination: "https://myguestplayers.com/youth-tournaments/:path*", permanent: true },
       { source: "/youth-tournaments", has: [{ type: "host", value: MGP_HOST }], destination: "/blog/youth-soccer-tournaments-2026-27", permanent: false },
+      // Youth soccer camp pages live on MyGuestPlayers; /youth-soccer-camps opens the pillar guide.
+      { source: "/youth-soccer-camps/:path*", missing: [{ type: "host", value: MGP_HOST }, { type: "host", value: VERCEL_PREVIEW_HOST }], destination: "https://myguestplayers.com/youth-soccer-camps/:path*", permanent: true },
+      { source: "/youth-soccer-camps", has: [{ type: "host", value: MGP_HOST }], destination: "/blog/youth-soccer-camps-2026-27", permanent: false },
+      { source: "/us-soccer-pyramid", has: [{ type: "host", value: MGP_HOST }], destination: "/blog/us-soccer-pyramid-explained-2026-27", permanent: false },
+      { source: "/college-club-soccer", has: [{ type: "host", value: MGP_HOST }], destination: "/blog/college-club-soccer-guide-2026-27", permanent: false },
       // Girls Academy club profiles live on MyGuestPlayers; /girls-academy opens the GA clubs pillar.
       { source: "/girls-academy/:path*", missing: [{ type: "host", value: MGP_HOST }, { type: "host", value: VERCEL_PREVIEW_HOST }], destination: "https://myguestplayers.com/girls-academy/:path*", permanent: true },
       { source: "/girls-academy", has: [{ type: "host", value: MGP_HOST }], destination: "/blog/girls-academy-clubs-list-rankings-2026-27", permanent: false },

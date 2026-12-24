@@ -21,6 +21,14 @@ import { ecnlMapClubs, ecnlMapSide } from "@/data/ecnl-map";
 import { WorldHero } from "./world-hero";
 import { WorldSearch } from "./world-search";
 import { WorldMap } from "./world-map";
+import { CanadaHero } from "./canada-hero";
+import { CanadaMap } from "./canada-map";
+import { HbcuHero } from "./hbcu-hero";
+import { HbcuMap } from "./hbcu-map";
+import { HBCU_SCHOOLS } from "@/data/hbcu-soccer";
+import "./hbcu.css";
+import { NplHero } from "./npl-hero";
+import { NplMap } from "./npl-map";
 import { TournamentHero } from "./tournament-hero";
 import { TournamentMap, TournamentWorldList } from "./tournament-map";
 import { TOURNAMENTS, TOURNAMENT_TYPES, isTournamentPillar, tournamentDots, tournamentLogo } from "@/data/tournaments";
@@ -31,6 +39,7 @@ import { IndepSearch } from "./indep-search";
 import { indepCrest, indepMapClubs } from "@/data/mlsnext-independent";
 import { IndepCrest as ClubCrest } from "./indep-crest";
 import "./blog-article.css";
+import "./camps.css";
 
 
 const AST = "https://www.anytime-soccer.com";
@@ -113,7 +122,7 @@ export type BlogArticleProps = {
   title: string;
   category: string;
   categoryHref?: string;
-  author: { name: string; type: "Person" | "Organization"; url?: string };
+  author: { name: string; type: "Person" | "Organization"; url?: string; logo?: string };
   datePublished: string | null; // YYYY-MM-DD
   dateModified?: string | null;
   readTime?: string;
@@ -128,6 +137,8 @@ export type BlogArticleProps = {
   breadcrumbs: { name: string; url: string }[];
   publisher: { name: string; url: string; logo: string };
   recs: Rec[];
+  /** One card to the blog hub in place of the "You may also like" grid (MyGuestPlayers, Neil 2026-12-24). */
+  hub?: { href: string; title: string; text: string; cta: string } | null;
   action: SiteAction;
   gear: boolean;
   /** Words used to match catalog products to the post. */
@@ -144,6 +155,14 @@ export type BlogArticleProps = {
   /** World top academies posts (Neil 2026-12-24): the two pillars ("pillar", "ranking") get the world
    *  hero + search in place of the lead image and the academy map; each "guide" gets the compact search. */
   world?: { mode: "pillar" | "ranking" | "guide"; slug: string } | null;
+  /** College soccer in Canada pillar (Neil 2026-12-24): the Canada hero + program search in place of
+   *  the lead image, and the program map above the article body. */
+  canada?: boolean;
+  /** HBCU soccer pillar (Neil 2026-12-24): the HBCU hero + school search in place of the lead image,
+   *  and the program map above the article. */
+  hbcu?: boolean;
+  /** NPL pillar post (Neil 2026-12-24): the NPL hero + league/club search in place of the lead image, and the club map. */
+  npl?: boolean;
   /** Girls Academy clubs pillar (Neil 2026-12-24): the GA hero + club search in place of the lead
    *  image, and the GA club map above the article body. */
   ga?: boolean;
@@ -204,7 +223,7 @@ export function BlogArticle(p: BlogArticleProps) {
         description: p.description,
         ...(p.banner ? { image: [p.banner.ldSrc] } : p.hero ? { image: [p.hero.ldSrc ?? p.hero.src] } : {}),
         ...(p.datePublished ? { datePublished: p.datePublished, dateModified: p.dateModified || p.datePublished } : {}),
-        author: { "@type": p.author.type, name: p.author.name, ...(p.author.url ? { url: p.author.url } : {}) },
+        author: { "@type": p.author.type, name: p.author.name, ...(p.author.url ? { url: p.author.url } : {}), ...(p.author.logo ? { logo: { "@type": "ImageObject", url: p.author.logo } } : {}) },
         publisher: { "@type": "Organization", name: p.publisher.name, url: p.publisher.url, logo: { "@type": "ImageObject", url: p.publisher.logo } },
         mainEntityOfPage: { "@type": "WebPage", "@id": p.canonical },
         url: p.canonical,
@@ -230,6 +249,9 @@ export function BlogArticle(p: BlogArticleProps) {
       {p.academy?.mode === "pillar" && <AcademyHero />}
       {p.ecnl && <EcnlHero gender={p.ecnl} />}
       {p.world && p.world.mode !== "guide" && <WorldHero mode={p.world.mode} />}
+      {p.canada && <CanadaHero />}
+      {p.hbcu && <HbcuHero />}
+      {p.npl && <NplHero />}
       {tourney && <TournamentHero />}
       {p.ga && <GaHero />}
       {p.indep?.mode === "pillar" && <IndepHero />}
@@ -279,7 +301,7 @@ export function BlogArticle(p: BlogArticleProps) {
             </>
           )}
 
-          {p.hero && !p.banner && p.academy?.mode !== "pillar" && !p.ecnl && !p.ga && !p.ecnlClub && !(p.world && p.world.mode !== "guide") && !tourney && p.indep?.mode !== "pillar" && (
+          {p.hero && !p.banner && p.academy?.mode !== "pillar" && !p.ecnl && !p.ga && !p.ecnlClub && !(p.world && p.world.mode !== "guide") && !tourney && p.indep?.mode !== "pillar" && !p.npl && !p.hbcu && !p.canada && (
             <figure className="bl-cover">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={p.hero.src} alt={p.hero.alt} width={p.hero.width ?? 1280} height={p.hero.height ?? 720} fetchPriority="high" decoding="async" />
@@ -317,6 +339,9 @@ export function BlogArticle(p: BlogArticleProps) {
             />
           )}
           {p.world && p.world.mode !== "guide" && <WorldMap />}
+          {p.canada && <CanadaMap />}
+          {p.hbcu && <HbcuMap schools={HBCU_SCHOOLS} />}
+          {p.npl && <NplMap title="Map of N1 clubs (formerly NPL)" />}
           {tourney && (
             <>
               <TournamentMap dots={tournamentDots()} types={US_TYPES} />
@@ -342,7 +367,14 @@ export function BlogArticle(p: BlogArticleProps) {
           </div>
         </article>
 
-        {p.recs.length > 0 && (
+        {p.hub ? (
+          <nav className="bl-hub" aria-label="Blog">
+            <a href={p.hub.href}>
+              <span><b>{p.hub.title}</b><small>{p.hub.text}</small></span>
+              <span className="bl-hub-go">{p.hub.cta} ›</span>
+            </a>
+          </nav>
+        ) : p.recs.length > 0 && (
           <nav className="bl-related" aria-labelledby="bl-related-title">
             <h2 id="bl-related-title">You may also like</h2>
             <div className="bl-grid">
