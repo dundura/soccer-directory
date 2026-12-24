@@ -18,9 +18,9 @@ export function TournamentHero() {
       <div className="ac-top">
         <picture className="ac-bg">
           <source media="(max-width: 700px)" srcSet={TOURNAMENT_ART.phone} />
-          <source srcSet={`${TOURNAMENT_ART.hero960} 960w, ${TOURNAMENT_ART.hero} 1920w`} sizes="100vw" />
+          <source srcSet={`${TOURNAMENT_ART.hero960} 960w, ${TOURNAMENT_ART.hero} 1600w`} sizes="100vw" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={TOURNAMENT_ART.hero} alt="" width={1920} height={846} fetchPriority="high" decoding="async" />
+          <img src={TOURNAMENT_ART.hero} alt="" width={1600} height={900} fetchPriority="high" decoding="async" />
         </picture>
         <div className="ac-in">
           <p className="ac-kicker">2026–27 Season</p>

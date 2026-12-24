@@ -6,10 +6,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MgpPage } from "@/components/mgp/mgp-ui";
 import { TournamentSearch } from "@/components/blog/tournament-search";
+import { TournamentLogo } from "@/components/blog/tournament-logo";
 import { TOURNAMENT_TABLE_ID } from "@/components/blog/tournament-hero";
 import {
   MONTH_NAMES, TOURNAMENTS, TOURNAMENT_ART, TOURNAMENT_PILLAR_PATH, TOURNAMENT_UPDATED, hasDates, isPast, isUs, whenText,
-  nearbyTournaments, sameMonthTournaments, tournament, tournamentPath, tournamentPicks, tournamentPlace, typeInfo,
+  nearbyTournaments, sameMonthTournaments, tournament, tournamentLogo, tournamentPath, tournamentPicks, tournamentPlace, typeInfo,
   type Tournament,
 } from "@/data/tournaments";
 import { MGP_ORIGIN } from "@/lib/mgp-metadata";
@@ -105,7 +106,7 @@ export default async function TournamentPage({ params }: Props) {
         location: { "@type": "Place", name: place || t.n, address },
         ...(t.o ? { organizer: { "@type": "Organization", name: t.o, ...(t.url ? { url: t.url } : {}) } } : {}),
         ...(t.url ? { url: t.url } : {}),
-        image: `${url}/card`,
+        image: [`${url}/card`, ...(tournamentLogo(t.s) ? [`${MGP_ORIGIN}${tournamentLogo(t.s)}`] : [])],
         description: describe(t),
       }
     : null;
@@ -145,6 +146,7 @@ export default async function TournamentPage({ params }: Props) {
               <img src={TOURNAMENT_ART.generic} alt="" width={1600} height={900} fetchPriority="high" decoding="async" />
             </div>
             <div className="ech-in">
+              <TournamentLogo src={tournamentLogo(t.s)} name={t.n} size={96} className="tm-herologo" eager />
               <p className="ech-kicker">{single} · 2026–27</p>
               <p className={`ech-name${t.n.length > 26 ? " ech-xl" : t.n.length > 17 ? " ech-l" : ""}`}>{t.n}<span>.</span></p>
               {line && <p className="ech-line">{line}</p>}
@@ -228,7 +230,7 @@ export default async function TournamentPage({ params }: Props) {
                   <h2 className="ecp-h2">Tournaments near {t.c || t.n}</h2>
                   <ul className="ecp-list">
                     {near.map((x) => (
-                      <li key={x.s}><a href={tournamentPath(x.s)}>{x.n}</a> <small>{[tournamentPlace(x), x.m].filter(Boolean).join(" · ")}</small></li>
+                      <li key={x.s} className="tm-li"><TournamentLogo src={tournamentLogo(x.s)} name={x.n} size={28} /><a href={tournamentPath(x.s)}>{x.n}</a> <small>{[tournamentPlace(x), x.m].filter(Boolean).join(" · ")}</small></li>
                     ))}
                   </ul>
                 </>
@@ -238,7 +240,7 @@ export default async function TournamentPage({ params }: Props) {
                   <h2 className="ecp-h2">More tournaments in {MONTH_NAMES[t.mi - 1]}</h2>
                   <ul className="ecp-list">
                     {month.map((x) => (
-                      <li key={x.s}><a href={tournamentPath(x.s)}>{x.n}</a> <small>{tournamentPlace(x)}</small></li>
+                      <li key={x.s} className="tm-li"><TournamentLogo src={tournamentLogo(x.s)} name={x.n} size={28} /><a href={tournamentPath(x.s)}>{x.n}</a> <small>{tournamentPlace(x)}</small></li>
                     ))}
                   </ul>
                 </>

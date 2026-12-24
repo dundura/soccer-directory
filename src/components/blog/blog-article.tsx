@@ -23,7 +23,7 @@ import { WorldSearch } from "./world-search";
 import { WorldMap } from "./world-map";
 import { TournamentHero } from "./tournament-hero";
 import { TournamentMap, TournamentWorldList } from "./tournament-map";
-import { TOURNAMENTS, TOURNAMENT_TYPES, isTournamentPillar, tournamentDots } from "@/data/tournaments";
+import { TOURNAMENTS, TOURNAMENT_TYPES, isTournamentPillar, tournamentDots, tournamentLogo } from "@/data/tournaments";
 import "./blog-article.css";
 
 
@@ -291,7 +291,7 @@ export function BlogArticle(p: BlogArticleProps) {
           {tourney && (
             <>
               <TournamentMap dots={tournamentDots()} types={US_TYPES} />
-              <TournamentWorldList rows={TOURNAMENTS.filter((t) => t.co !== "USA").map((t) => ({ s: t.s, n: t.n, c: t.c, co: t.co, m: t.m }))} />
+              <TournamentWorldList rows={TOURNAMENTS.filter((t) => t.co !== "USA").map((t) => ({ s: t.s, n: t.n, c: t.c, co: t.co, m: t.m, lg: tournamentLogo(t.s) ?? "" }))} />
             </>
           )}
 

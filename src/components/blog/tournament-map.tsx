@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { TournamentDot } from "@/data/tournaments";
+import { TournamentLogo } from "./tournament-logo";
 import "./ecnl-map.css";
 import "./tournament.css";
 
@@ -159,8 +160,13 @@ function Card({ dot, nearby, style, below, onPick, onClose }: {
   return (
     <div id="tm-card" ref={ref} className={`em-card${below ? " em-below" : ""}`} style={style} role="region" aria-live="polite" aria-label={`${dot.n} details`}>
       <button type="button" className="em-x" aria-label="Close" onClick={onClose}>×</button>
-      <p className="em-rank">{dot.t}</p>
-      <p className="em-name">{dot.n}</p>
+      <div className="tm-cardhead">
+        <TournamentLogo src={dot.lg} name={dot.n} size={48} />
+        <div>
+          <p className="em-rank">{dot.t}</p>
+          <p className="em-name">{dot.n}</p>
+        </div>
+      </div>
       <p className="em-meta">{dot.l}<br />{dot.d || (dot.m ? `Usually ${dot.m}` : "Dates not published yet")}</p>
       <p className="em-links"><a href={`/youth-tournaments/${dot.s}`}>Tournament page ›</a></p>
       {nearby.length > 0 && (
@@ -168,7 +174,7 @@ function Card({ dot, nearby, style, below, onPick, onClose }: {
           <p>Nearby:</p>
           <ul>
             {nearby.slice(0, 8).map((d) => (
-              <li key={d.s}><button type="button" onClick={() => onPick(d.s)}>{d.n}</button></li>
+              <li key={d.s}><button type="button" onClick={() => onPick(d.s)}><TournamentLogo src={d.lg} name={d.n} size={20} />{d.n}</button></li>
             ))}
           </ul>
         </div>
@@ -178,7 +184,7 @@ function Card({ dot, nearby, style, below, onPick, onClose }: {
 }
 
 /** International events as a small world list, grouped by country (under the US map). */
-export function TournamentWorldList({ rows }: { rows: { s: string; n: string; c: string; co: string; m: string }[] }) {
+export function TournamentWorldList({ rows }: { rows: { s: string; n: string; c: string; co: string; m: string; lg: string }[] }) {
   const groups = new Map<string, typeof rows>();
   for (const r of rows) groups.set(r.co, [...(groups.get(r.co) ?? []), r]);
   const list = [...groups].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
@@ -194,7 +200,7 @@ export function TournamentWorldList({ rows }: { rows: { s: string; n: string; c:
             <p className="tm-co">{co} <small>{items.length}</small></p>
             <ul>
               {items.map((r) => (
-                <li key={r.s}><a href={`/youth-tournaments/${r.s}`}>{r.n}</a> <small>{[r.c, r.m].filter(Boolean).join(" · ")}</small></li>
+                <li key={r.s}><TournamentLogo src={r.lg} name={r.n} size={22} /><a href={`/youth-tournaments/${r.s}`}>{r.n}</a> <small>{[r.c, r.m].filter(Boolean).join(" · ")}</small></li>
               ))}
             </ul>
           </div>

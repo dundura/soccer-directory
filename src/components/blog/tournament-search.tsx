@@ -5,6 +5,7 @@
 // Matches name, city, state, country, month or type. "Find" with nothing typed goes to the full table.
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { TournamentPick } from "@/data/tournaments";
+import { TournamentLogo } from "./tournament-logo";
 import "./academy-search.css";
 
 const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
@@ -115,6 +116,7 @@ export function TournamentSearch({ rows, tableId, pillarHref }: { rows: Tourname
                 onMouseEnter={() => setActive(i)}
                 onClick={() => pick(r)}
               >
+                <TournamentLogo src={r[5]} name={r[1]} size={28} />
                 <span className="ac-name">{r[1]}</span>
                 <small className="ec-meta">{[r[2], r[3]].filter(Boolean).join(" · ")}</small>
               </li>

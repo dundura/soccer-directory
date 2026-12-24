@@ -1,5 +1,5 @@
 // Share card (og:image, 1200x630) for the youth tournament pages (Neil 2026-12-24): the generic
-// tournament picture with the event name in the magazine font (Oswald), kicker and place/when line.
+// tournament picture (Neil's ChatGPT generic social art, navy left side) with the event name in the magazine font (Oswald), kicker and place/when line.
 import { ImageResponse } from "next/og";
 import { TOURNAMENT_ART, tournament, tournamentPlace, whenText } from "@/data/tournaments";
 
@@ -26,8 +26,8 @@ export async function GET(req: Request, { params }: Ctx) {
     (
       <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", background: "#082036" }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={`${origin}${TOURNAMENT_ART.generic}`} alt="" width={1200} height={675} style={{ position: "absolute", left: 0, top: -22, width: 1200, height: 675, objectFit: "cover" }} />
-        <div style={{ position: "absolute", inset: 0, display: "flex", background: "linear-gradient(90deg, rgba(8,32,54,.94) 0%, rgba(8,32,54,.7) 50%, rgba(8,32,54,.1) 80%)" }} />
+        <img src={`${origin}${TOURNAMENT_ART.genericSocial}`} alt="" width={1200} height={630} style={{ position: "absolute", left: 0, top: 0, width: 1200, height: 630, objectFit: "cover" }} />
+        <div style={{ position: "absolute", inset: 0, display: "flex", background: "linear-gradient(90deg, rgba(8,32,54,.6) 0%, rgba(8,32,54,.35) 50%, rgba(8,32,54,0) 72%)" }} />
         <div style={{ position: "relative", display: "flex", flexDirection: "column", justifyContent: "center", padding: "0 0 0 72px", width: 820, height: "100%" }}>
           <div style={{ display: "flex", alignItems: "center", color: "#fff", fontSize: 24, fontWeight: 700, letterSpacing: 5, fontFamily: "sans-serif" }}>
             <div style={{ width: 56, height: 6, background: "#dc373e", marginRight: 18 }} />

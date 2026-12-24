@@ -1,4 +1,5 @@
 import data from "./tournaments.json";
+import logoSlugs from "./tournament-logos.json";
 
 /** Youth soccer tournaments 2026-27 on MyGuestPlayers (Neil 2026-12-24): the pillar post
  *  /blog/youth-soccer-tournaments-2026-27 and one profile page per event at /youth-tournaments/<slug>
@@ -22,14 +23,23 @@ export const TOURNAMENT_PILLAR_PATH = `/blog/${TOURNAMENT_PILLAR}`;
 export const TOURNAMENT_UPDATED = "2026-12-24";
 
 const CDN_DIR = "/blog-tournaments";
-/** Generic art until Neil's ChatGPT pictures arrive (Neil's own header photos, re-cut). */
+/** Neil's ChatGPT art (2026-12-24): pillar hero (1600x900 + 960 and phone cuts), pillar share card,
+ *  and the generic tournament picture every event page uses (+ its 1200x630 social cut for /card). */
 export const TOURNAMENT_ART = {
   hero: `${CDN_DIR}/tournaments-hero.jpg`,
   hero960: `${CDN_DIR}/tournaments-hero-960.jpg`,
   phone: `${CDN_DIR}/tournaments-hero-phone.jpg`,
   social: `${CDN_DIR}/tournaments-social.jpg`,
   generic: `${CDN_DIR}/tournament-generic.jpg`,
+  genericSocial: `${CDN_DIR}/tournament-generic-social.jpg`,
 };
+
+/** Event logos (200px webp in public/blog-tournaments/logos/<slug>.webp). Neil's rule: logos everywhere,
+ *  initials when an event has none. */
+const LOGOS = new Set(logoSlugs as string[]);
+export function tournamentLogo(slug: string): string | null {
+  return LOGOS.has(slug) ? `${CDN_DIR}/logos/${slug}.webp` : null;
+}
 
 export const TOURNAMENTS = data as Tournament[];
 const BY_SLUG = new Map(TOURNAMENTS.map((t) => [t.s, t]));
@@ -104,16 +114,16 @@ export function sameMonthTournaments(t: Tournament, n = 8): Tournament[] {
     .slice(0, n);
 }
 
-/** Compact rows for the type-to-pick search: [slug, name, place, when, type]. */
-export type TournamentPick = [string, string, string, string, string];
+/** Compact rows for the type-to-pick search: [slug, name, place, when, type, logo URL or ""]. */
+export type TournamentPick = [string, string, string, string, string, string];
 export function tournamentPicks(): TournamentPick[] {
-  return TOURNAMENTS.map((t) => [t.s, t.n, tournamentPlace(t), t.m, t.t]);
+  return TOURNAMENTS.map((t) => [t.s, t.n, tournamentPlace(t), t.m, t.t, tournamentLogo(t.s) ?? ""]);
 }
 
 /** Map dots (US events with a lower-48 position). */
-export type TournamentDot = { s: string; n: string; l: string; m: string; t: string; x: number; y: number; d: string };
+export type TournamentDot = { s: string; n: string; l: string; m: string; t: string; x: number; y: number; d: string; lg: string };
 export function tournamentDots(): TournamentDot[] {
-  return TOURNAMENTS.filter((t) => t.x != null && t.y != null).map((t) => ({ s: t.s, n: t.n, l: tournamentPlace(t), m: t.m, t: t.t, x: t.x as number, y: t.y as number, d: whenText(t) }));
+  return TOURNAMENTS.filter((t) => t.x != null && t.y != null).map((t) => ({ s: t.s, n: t.n, l: tournamentPlace(t), m: t.m, t: t.t, x: t.x as number, y: t.y as number, d: whenText(t), lg: tournamentLogo(t.s) ?? "" }));
 }
 
 export function isTournamentPillar(slugOrUrl: string): boolean {
