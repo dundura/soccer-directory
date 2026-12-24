@@ -29,7 +29,7 @@ table[data-cardview][data-cards] tr>[data-card="title"] .bl-logoname>:first-chil
 /* Rank / number badge sits on the title line */
 table[data-cardview][data-cards] tr>[data-card="rank"]{flex:none;min-width:30px;padding:3px 8px !important;background:var(--navy,#0f3154) !important;color:#fff !important;text-align:center !important;font-weight:700 !important}
 table[data-cardview][data-cards] tr>[data-card="rank"]::before{display:none}
-table[data-cardview][data-cards] tr>[data-card="rank"]~[data-card="title"]{flex:1 1 0;min-width:60%}
+table[data-cardview][data-cards] tr>[data-card="rank"]~[data-card="title"]{flex:1 1 calc(100% - 60px)}
 /* Long text: a plain line under the pills, label on top */
 table[data-cardview][data-cards] tr>[data-card="text"]{flex:1 1 100%;padding:2px 0 0 !important;border-radius:0;background:none !important;font:400 14px/1.5 var(--sans,Inter,Arial,sans-serif) !important;color:var(--ink,#24374b) !important}
 table[data-cardview][data-cards] tr>[data-card="text"]:not([data-card-nolabel])::before{display:block;margin:0 0 1px;font:700 12px/1.4 var(--sans,Inter,Arial,sans-serif);text-transform:uppercase;letter-spacing:.04em;color:var(--muted,#52657a)}
