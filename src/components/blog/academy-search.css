@@ -1,8 +1,8 @@
 /* MLS academy hero + search (Neil 2026-12-23). Lives inside .bl, so it shares the blog fonts. */
 .bl{--ac-navy:#082036;--ac-red:#e0363d}
 .ac-hero{position:relative;margin:0 0 8px;font-family:var(--sans)}
-.ac-top{position:relative;background:var(--ac-navy);color:#fff;overflow:hidden;min-height:clamp(470px,36.5vw,700px);display:flex;align-items:center}
-.ac-bg{position:absolute;inset:0;display:block}
+.ac-top{position:relative;z-index:2;background:var(--ac-navy);color:#fff;min-height:clamp(470px,36.5vw,700px);display:flex;align-items:center}
+.ac-bg{position:absolute;inset:0;display:block;overflow:hidden}
 .ac-bg img{width:100%;height:100%;object-fit:cover;object-position:right center;display:block}
 .ac-in{position:relative;width:100%;max-width:1144px;margin:0 auto;padding:48px 32px 56px}
 .bl .ac-hero p{margin:0;color:#fff}
@@ -14,25 +14,27 @@
 
 /* Search bar: shield, "Academy" label over the club, caret, red button. */
 .ac-search{display:flex;align-items:center;gap:10px;background:#fff;border-radius:8px;padding:8px 8px 8px 20px;max-width:710px;box-shadow:0 12px 32px rgba(0,0,0,.28);color:#0f2a44}
-.ac-field{position:relative;flex:1;min-width:0;display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;column-gap:14px;align-items:center}
+.ac-field{position:relative;flex:1;min-width:0;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:14px;align-items:center}
 .ac-shield{grid-row:1/3;color:#0f3154}
 .bl .ac-label{grid-column:2;font:400 13px/1.2 var(--sans);color:#52657a;margin:0}
 .bl .ac-input{grid-column:2;grid-row:2;width:100%;border:0;outline:0;background:transparent;font:700 19px/1.3 var(--sans);color:#0f2a44;padding:2px 0;margin:0;min-width:0}
-.ac-input::placeholder{color:#0f2a44;opacity:1}
-.ac-input:focus::placeholder{color:#8a9aac}
+.ac-input::placeholder{color:#7a8a9c;font-weight:400;opacity:1}
+.ac-input::-webkit-search-decoration,.ac-input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+.bl .ac-input{-webkit-appearance:none;appearance:none;border-radius:0}
 .bl .ac-input:focus,.bl .ac-input:focus-visible{outline:none}
-.bl .ac-caret{grid-column:3;grid-row:1/3;border:0;background:none;color:#0f2a44;padding:10px 12px;cursor:pointer;display:flex}
 .bl .ac-go{display:inline-flex;align-items:center;gap:9px;border:0;border-radius:6px;background:var(--ac-red);color:#fff;font:700 20px/1 var(--sans);padding:20px 26px;cursor:pointer;white-space:nowrap}
 .bl .ac-go:hover{background:#c32933}
 .ac-search:focus-within{box-shadow:0 0 0 3px #175b9c,0 12px 32px rgba(0,0,0,.28)}
 
 .bl .ac-list{position:absolute;z-index:30;left:-20px;right:-8px;top:calc(100% + 14px);max-height:340px;overflow:auto;margin:0;padding:6px 0;list-style:none;background:#fff;border-radius:8px;box-shadow:0 16px 40px rgba(8,32,54,.3);border:1px solid #d5dfe6}
-.bl .ac-list li{display:flex;align-items:center;gap:10px;padding:9px 16px;margin:0;font:400 16px/1.3 var(--sans);color:#0f2a44;cursor:pointer}
+.bl .ac-list li{display:flex;align-items:center;gap:12px;padding:10px 16px;outline:none;margin:0;font:400 16px/1.3 var(--sans);color:#0f2a44;cursor:pointer}
 .bl .ac-list li.ac-on{background:#eef3f8}
 .bl .ac-list li.ac-here{font-weight:700}
-.ac-list li b small{font-weight:400;color:#52657a}
-.ac-list img{width:22px;height:22px;object-fit:contain;flex:none}
-.ac-rank{width:22px;text-align:right;font-weight:700;color:#bd2432;font-size:14px;flex:none}
+.ac-list img{width:28px;height:28px;object-fit:contain;flex:none}
+.ac-name{flex:1;min-width:0}
+.ac-rank{font-weight:700;color:#bd2432;font-size:14px;flex:none}
+.bl .ac-miss{flex-basis:100%;margin:4px 0 0 !important;color:#bd2432 !important;font:700 14px/1.3 var(--sans)}
+.ac-search{flex-wrap:wrap}
 .bl .ac-list li.ac-none{color:#52657a;cursor:default}
 
 /* Crest row on a white strip, arrows scroll it. */

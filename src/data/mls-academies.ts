@@ -58,3 +58,15 @@ export function mlsAcademyMode(slug: string): "pillar" | "guide" | null {
   if (slug === MLS_PILLAR_SLUG) return "pillar";
   return MLS_ACADEMIES.some((a) => a.slug === slug) ? "guide" : null;
 }
+
+/** Share preview (og/twitter, 1200x630) for the pillar and the 30 guides (Neil 2026-12-24): the
+ *  ChatGPT club header's -social.jpg, and the stadium hero for the pillar. */
+export function mlsSocialImage(slug: string): { url: string; width: number; height: number } | null {
+  const mode = mlsAcademyMode(slug);
+  if (mode === "pillar") return { url: `${CDN}/mls-academies-hero-social.jpg`, width: 1200, height: 630 };
+  if (mode === "guide") {
+    const club = slug.replace(/-academy-guest-play-2026-27$/, "");
+    return { url: `https://d2vm0l3c6tu9qp.cloudfront.net/soccer-directory/blog/${slug}/${club}-social.jpg`, width: 1200, height: 630 };
+  }
+  return null;
+}

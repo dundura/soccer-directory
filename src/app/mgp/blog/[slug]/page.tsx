@@ -11,7 +11,7 @@ import { MGP_BLOG_CATEGORY } from "@/lib/mgp-blog";
 import { getMgpArticle, getMgpArticles, type MgpArticle } from "@/lib/mgp-blog-posts";
 import { MGP_ORIGIN, mgpMetadata } from "@/lib/mgp-metadata";
 import { MGP_HEADERS, headerBanner, isGenericCover } from "@/data/blog-headers";
-import { mlsAcademyMode } from "@/data/mls-academies";
+import { mlsAcademyMode, mlsSocialImage } from "@/data/mls-academies";
 
 export const revalidate = 600;
 const SNM = "https://www.soccer-near-me.com";
@@ -45,7 +45,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const meta = mgpMetadata({ host: "mgp", path: `/blog/${slug}`, title: post.title, description: post.excerpt, image: "home" });
   // A stock cover gives way to the header photo (Neil 2026-12-21).
   const banner = headerBanner(MGP_HEADERS, slug, MGP_ORIGIN);
-  const image = banner && isGenericCover(post.coverImage)
+  const social = mlsSocialImage(slug);
+  const image = social
+    ? { ...social, alt: post.title }
+    : banner && isGenericCover(post.coverImage)
     ? { url: banner.ldSrc, width: 1600, height: 900, alt: banner.alt }
     : post.coverImage ? { url: post.coverImage, alt: post.title } : null;
   return image ? { ...meta, openGraph: { ...meta.openGraph, images: [image] }, twitter: { ...meta.twitter, images: [image] } } : meta;
@@ -112,10 +115,12 @@ export default async function MgpBlogPostPage({ params }: Props) {
   const post = await getBlogPostBySlug(slug).catch(() => null);
   if (!post || post.category !== MGP_BLOG_CATEGORY) notFound();
   const hero = post.coverImage?.startsWith("http") ? post.coverImage : null;
-  const prepared = prepareArticleHtml(post.content || `<p>${post.excerpt ?? ""}</p>`, { title: post.title, heroImage: hero, fallbackLead: post.excerpt });
+  const academy = mlsAcademyMode(slug);
+  // The pillar's stadium hero replaces the content's own top image (no double hero).
+  const content = academy === "pillar" ? (post.content || "").replace(/^\s*<p>\s*<img\b[^>]*>\s*<\/p>/i, "") : post.content;
+  const prepared = prepareArticleHtml(content || `<p>${post.excerpt ?? ""}</p>`, { title: post.title, heroImage: hero, fallbackLead: post.excerpt });
   const audience = mgpAudience(post.title, "");
   const toc = prepared.toc.map((t) => t.label).join(" ");
-  const academy = mlsAcademyMode(slug);
   return (
     <MgpPage bare>
       <BlogArticle
