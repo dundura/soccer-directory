@@ -49,3 +49,6 @@
 }
 /* Club crest in the card (Girls Academy map, Neil 2026-12-24). */
 .bl .em-crest{float:left;width:56px;height:56px;margin:2px 12px 6px 0;border-radius:50%;object-fit:contain}
+/* Club crest in the popup (independent MLS NEXT map, 2026-12-24); initials when there is no crest. */
+.em-crest{float:left;width:44px;height:44px;margin:2px 10px 4px 0;object-fit:contain;border-radius:50%}
+.em-crest-i{display:flex;align-items:center;justify-content:center;background:#0F3154;color:#fff;font:700 14px/1 var(--sans)}

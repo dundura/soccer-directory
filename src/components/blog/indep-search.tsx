@@ -2,10 +2,11 @@
 
 // Independent MLS NEXT academy search (Neil 2026-12-24): free-type autocomplete like the MLS and world
 // academy searches. Typing shows matching clubs (rank, name, city); picking one opens its club profile.
-// "Find" with nothing typed goes to the ranking table. Used in the pillar hero, on the top-10 guides and
+// Each result shows the club crest (initials when there is none). "Find" with nothing typed goes to the ranking table. Used in the pillar hero, on the top-10 guides and
 // on every club profile page.
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { INDEP_CLUBS, INDEP_PILLAR_SLUG, INDEP_RANKING_ID, indepProfilePath, type IndepClub } from "@/data/mlsnext-independent";
+import { INDEP_CLUBS, INDEP_PILLAR_SLUG, INDEP_RANKING_ID, indepCrest, indepProfilePath, type IndepClub } from "@/data/mlsnext-independent";
+import { IndepCrest as ClubCrest } from "./indep-crest";
 import "./academy-search.css";
 
 const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
@@ -124,6 +125,7 @@ export function IndepSearch({ compact = false, current }: { compact?: boolean; c
                 onMouseEnter={() => setActive(i)}
                 onClick={() => openGuide(a)}
               >
+                <ClubCrest src={indepCrest(a.slug)} name={a.n} size={24} />
                 <span className="ac-rank ec-rank">#{a.r}</span>
                 <span className="ac-name">{a.n}</span>
                 <small className="ec-meta">{a.l}</small>

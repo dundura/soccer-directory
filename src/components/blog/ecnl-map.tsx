@@ -172,7 +172,7 @@ function Card({ club, suffix, nearby, style, below, onPick, onClose }: {
   return (
     <div id="em-card" ref={ref} className={`em-card${below ? " em-below" : ""}`} style={style} role="region" aria-live="polite" aria-label={`${club.n} details`}>
       <button type="button" className="em-x" aria-label="Close" onClick={onClose}>×</button>
-      {club.k !== undefined && <ClubCrest key={club.r} className="em-crest" src={club.k} name={club.n} size={56} />}
+      {club.k !== undefined ? <ClubCrest key={club.r} className="em-crest" src={club.k} name={club.n} size={56} /> : club.ki ? <span className="em-crest em-crest-i" aria-hidden="true">{club.ki}</span> : null}
       <p className="em-rank">#{club.r}</p>
       <p className="em-name">{club.n}</p>
       <p className="em-meta">{club.l}<br />{club.c.replace(/;\s*/g, " / ")}{suffix}</p>

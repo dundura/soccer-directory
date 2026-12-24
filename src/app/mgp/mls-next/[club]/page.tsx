@@ -6,8 +6,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MgpPage } from "@/components/mgp/mgp-ui";
 import { IndepSearch } from "@/components/blog/indep-search";
+import { IndepCrest as ClubCrest } from "@/components/blog/indep-crest";
 import {
-  INDEP_CLUBS, INDEP_HERO_BG, INDEP_PILLAR_SLUG, INDEP_RANKING_ID, indepProfile, indepProfilePath, type IndepClub,
+  INDEP_CLUBS, INDEP_HERO_BG, INDEP_PILLAR_SLUG, INDEP_RANKING_ID, INDEP_SHARE, indepArt, indepCrest, indepProfile, indepProfilePath, type IndepClub,
 } from "@/data/mlsnext-independent";
 import { MGP_ORIGIN } from "@/lib/mgp-metadata";
 import "@/components/blog/blog-article.css";
@@ -18,7 +19,6 @@ export const dynamicParams = false;
 type Props = { params: Promise<{ club: string }> };
 const SNM = "https://www.soccer-near-me.com";
 const PILLAR = `/blog/${INDEP_PILLAR_SLUG}`;
-const SHARE = "https://d2vm0l3c6tu9qp.cloudfront.net/soccer-directory/blog/mls-academies-guide-guest-play-2026-27/mls-academies-hero-social.jpg";
 
 export function generateStaticParams() {
   return INDEP_CLUBS.map((c) => ({ club: c.slug }));
@@ -39,7 +39,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const url = `${MGP_ORIGIN}${indepProfilePath(c.slug)}`;
   const title = `${c.n} MLS NEXT: Rank #${c.r}, Stats & Guest Play 2026-27 | MyGuestPlayers`;
   const description = summary(c);
-  const image = { url: SHARE, width: 1200, height: 630, alt: `${c.n} MLS NEXT academy 2026-27` };
+  // Share card: the club's own guide art for the top 10, the pillar art for everyone else.
+  const share = (c.g && indepArt(c.g)?.social) || INDEP_SHARE;
+  const image = { url: `${MGP_ORIGIN}${share}`, width: 1200, height: 630, alt: `${c.n} MLS NEXT academy 2026-27` };
   return {
     title: { absolute: title },
     description,
@@ -74,6 +76,7 @@ export default async function IndepClubPage({ params }: Props) {
         address: { "@type": "PostalAddress", ...(c.l.includes(",") ? { addressLocality: city(c) } : {}), addressRegion: c.st, addressCountry: "US" },
         ...(c.site ? { sameAs: [c.site] } : {}),
         ...(c.founded ? { foundingDate: c.founded } : {}),
+        ...(indepCrest(c.slug) ? { logo: `${MGP_ORIGIN}${indepCrest(c.slug)}` } : {}),
         memberOf: { "@type": "SportsOrganization", name: "MLS NEXT Allstate Homegrown Division" },
       },
       {
@@ -107,6 +110,7 @@ export default async function IndepClubPage({ params }: Props) {
               <img src={INDEP_HERO_BG.wide} alt="" width={1920} height={700} fetchPriority="high" decoding="async" />
             </div>
             <div className="ech-in">
+              <ClubCrest src={indepCrest(c.slug)} name={c.n} size={88} className="ech-crest" eager />
               <p className="ech-kicker">Independent MLS NEXT · 2026–27</p>
               <p className={`ech-name${c.n.length > 26 ? " ech-xl" : c.n.length > 17 ? " ech-l" : ""}`}>{c.n}<span>.</span></p>
               <p className="ech-line">{line}</p>
@@ -189,7 +193,7 @@ export default async function IndepClubPage({ params }: Props) {
                   <h2 className="ecp-h2">More independent MLS NEXT academies in {c.st}</h2>
                   <ul className="ecp-list">
                     {sameState.map((m) => (
-                      <li key={m.slug}><a href={indepProfilePath(m.slug)}>{m.n}</a> <small>#{m.r} · {m.l}</small></li>
+                      <li key={m.slug}><ClubCrest src={indepCrest(m.slug)} name={m.n} size={24} /><a href={indepProfilePath(m.slug)}>{m.n}</a> <small>#{m.r} · {m.l}</small></li>
                     ))}
                   </ul>
                 </>
@@ -199,7 +203,7 @@ export default async function IndepClubPage({ params }: Props) {
                   <h2 className="ecp-h2">Nearby in other states</h2>
                   <ul className="ecp-list">
                     {near.map((m) => (
-                      <li key={m.slug}><a href={indepProfilePath(m.slug)}>{m.n}</a> <small>#{m.r} · {m.l}</small></li>
+                      <li key={m.slug}><ClubCrest src={indepCrest(m.slug)} name={m.n} size={24} /><a href={indepProfilePath(m.slug)}>{m.n}</a> <small>#{m.r} · {m.l}</small></li>
                     ))}
                   </ul>
                 </>

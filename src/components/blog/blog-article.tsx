@@ -28,7 +28,8 @@ import { GaHero } from "./ga-hero";
 import { GA_LABEL, gaMapClubs } from "@/data/ga-profiles";
 import { IndepHero } from "./indep-hero";
 import { IndepSearch } from "./indep-search";
-import { indepMapClubs } from "@/data/mlsnext-independent";
+import { indepCrest, indepMapClubs } from "@/data/mlsnext-independent";
+import { IndepCrest as ClubCrest } from "./indep-crest";
 import "./blog-article.css";
 
 
@@ -301,7 +302,7 @@ export function BlogArticle(p: BlogArticleProps) {
 
           {p.indep?.mode === "guide" && (
             <div className="ac-guide">
-              {p.indep.profileHref && <p className="ech-profile"><a href={p.indep.profileHref}>{p.indep.name} club profile: rank, stats and map ›</a></p>}
+              {p.indep.profileHref && <p className="ech-profile"><ClubCrest src={indepCrest(p.indep.slug)} name={p.indep.name ?? ""} size={32} /><a href={p.indep.profileHref}>{p.indep.name} club profile: rank, stats and map ›</a></p>}
               <p className="ac-guide-label">Find another independent MLS NEXT academy</p>
               <IndepSearch compact current={p.indep.slug} />
             </div>
