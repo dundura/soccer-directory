@@ -99,3 +99,14 @@
   .bl .ec-confs-h{display:none}
   .bl .ec-confs a{font-size:14px;padding:8px 13px}
 }
+/* World academies hero: top 10 with crests, two rows of five (Neil 2026-12-24). */
+.wh-top-in{max-width:1144px;margin:0 auto;padding:16px 32px;display:flex;align-items:center;gap:18px}
+.bl .wh-top ol{flex:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0;padding:0;list-style:none}
+.bl .wh-top li{margin:0;min-width:0}
+.bl .wh-top a{display:flex;align-items:center;gap:10px;height:100%;box-sizing:border-box;padding:6px 12px 6px 6px;border:1px solid #c9d5df;border-radius:999px;font:700 15px/1.15 var(--sans);color:#0f2a44;text-decoration:none;transition:border-color .15s}
+.bl .wh-top a:hover{border-color:var(--ac-red);color:#bd2432;transform:none}
+.bl .wh-top img{width:40px;height:40px;flex:none;border-radius:50%;box-shadow:0 0 0 1px #e3eaf0}
+.bl .wh-top a span{min-width:0;line-height:1.15;overflow-wrap:break-word}
+.wh-top small{font-weight:400;color:#52657a}
+.bl .ac-list .wh-crest{width:24px;height:24px;flex:none;border-radius:50%;object-fit:contain}
+@media (max-width:900px){.bl .wh-top ol{grid-template-columns:repeat(2,minmax(0,1fr))}.wh-top-in{padding:12px 14px}.bl .wh-top .ec-confs-h{display:none}.bl .wh-top a{font-size:14px;gap:8px}.bl .wh-top img{width:34px;height:34px}}

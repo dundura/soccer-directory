@@ -8,3 +8,5 @@
 .wm-map{aspect-ratio:auto}
 .em-dot.wm-spot::before{background:#f2b632}
 .em-k.wm-spot{background:#f2b632}
+.em-dot.wm-us::before{background:#2f8fce}
+.em-k.wm-us{background:#2f8fce}
