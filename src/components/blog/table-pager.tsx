@@ -6,7 +6,45 @@ import { useEffect } from "react";
 // Previous / Next and "View all". Every row stays in the HTML for search engines; only the view changes.
 // Tables marked <table data-sortable> also get sortable column headers (Neil 2026-12-24, world
 // academies ranking): click a header to sort by it, click again to flip. Sorting goes back to page 1.
+// Tables marked <table data-searchable="placeholder"> also get a search box above them (college soccer
+// D1 programs list, 350 rows): rows that don't contain every typed word are hidden, and the pager pages
+// over the matching rows only.
 const PER = 25;
+
+function makeSearchable(table: HTMLTableElement): () => void {
+  const body = table.tBodies[0];
+  if (!body || table.dataset.searching) return () => {};
+  table.dataset.searching = "1";
+  const wrap = document.createElement("div");
+  wrap.className = "bl-tsearch";
+  const input = document.createElement("input");
+  input.type = "search";
+  input.placeholder = table.dataset.searchable || "Search this table";
+  input.setAttribute("aria-label", input.placeholder);
+  const count = document.createElement("span");
+  count.setAttribute("aria-live", "polite");
+  wrap.append(input, count);
+  const scroller = table.closest(".bl-table-wrap, .table-wrap") || table;
+  scroller.before(wrap);
+  const paged = () => table.dataset.paged === "1";
+  input.oninput = () => {
+    const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+    let n = 0;
+    Array.from(body.rows).forEach((r) => {
+      const text = (r.textContent || "").toLowerCase();
+      const hit = words.every((w) => text.includes(w));
+      if (hit) { delete r.dataset.miss; n++; } else r.dataset.miss = "1";
+      if (!paged()) r.style.display = hit ? "" : "none";
+    });
+    count.textContent = words.length ? (n ? `${n} match${n === 1 ? "" : "es"}` : "No matches") : "";
+    table.dispatchEvent(new CustomEvent("bl-filtered"));
+  };
+  return () => {
+    wrap.remove();
+    Array.from(body.rows).forEach((r) => { delete r.dataset.miss; r.style.display = ""; });
+    delete table.dataset.searching;
+  };
+}
 
 /** A cell's sort value: data-v if set, else the first number in its text, else its text. */
 function cellValue(td: HTMLTableCellElement | undefined): number | string {
@@ -70,6 +108,7 @@ export function TablePager() {
   useEffect(() => {
     const cleanups: (() => void)[] = [];
     document.querySelectorAll<HTMLTableElement>(".bl-story table[data-sortable]").forEach((t) => cleanups.push(makeSortable(t)));
+    document.querySelectorAll<HTMLTableElement>(".bl-story table[data-searchable]").forEach((t) => cleanups.push(makeSearchable(t)));
     document.querySelectorAll<HTMLTableElement>(".bl-story table").forEach((table) => {
       const body = table.tBodies[0];
       const all0 = body ? Array.from(body.rows) : [];
@@ -101,18 +140,20 @@ export function TablePager() {
       const heads = tools ? Array.from(table.tHead?.rows[0]?.cells ?? []) : [];
 
       const draw = (scroll: boolean) => {
-        const pages = Math.max(1, Math.ceil(rows.length / PER));
+        // Rows hidden by a data-searchable box (data-miss) are skipped.
+        const live = rows.filter((r) => !r.dataset.miss);
+        const pages = Math.max(1, Math.ceil(live.length / PER));
         if (page > pages - 1) page = pages - 1;
-        const visible = new Set(rows.filter((_, i) => all || Math.floor(i / PER) === page));
+        const visible = new Set(live.filter((_, i) => all || Math.floor(i / PER) === page));
         all0.forEach((r) => { r.style.display = visible.has(r) ? "" : "none"; });
-        const from = rows.length ? page * PER + 1 : 0;
-        const to = Math.min(rows.length, (page + 1) * PER);
-        info.textContent = all ? `All ${rows.length}` : `${from}–${to} of ${rows.length}`;
+        const from = live.length ? page * PER + 1 : 0;
+        const to = Math.min(live.length, (page + 1) * PER);
+        info.textContent = all ? `All ${live.length}` : `${from}–${to} of ${live.length}`;
         prev.hidden = next.hidden = all;
         prev.disabled = page === 0;
         next.disabled = page >= pages - 1;
         view.textContent = all ? "Show 25 a page" : "View all";
-        bar.hidden = rows.length <= PER;
+        bar.hidden = live.length <= PER;
         if (none) none.hidden = rows.length > 0;
         if (scroll) (toolbar || table).scrollIntoView({ behavior: "smooth", block: "start" });
       };
@@ -172,15 +213,17 @@ export function TablePager() {
       }
 
       prev.onclick = () => { if (page > 0) { page--; draw(true); } };
-      next.onclick = () => { if ((page + 1) * PER < rows.length) { page++; draw(true); } };
+      next.onclick = () => { if (!next.disabled) { page++; draw(true); } };
       view.onclick = () => { all = !all; page = 0; draw(!all); };
       // data-sortable tables reorder the rows themselves; page over the new order.
       const onSorted = () => { order = Array.from(body.rows); refilter(); };
       table.addEventListener("bl-sorted", onSorted);
+      table.addEventListener("bl-filtered", onSorted);
       draw(false);
       cleanups.push(() => {
         bar.remove();
         table.removeEventListener("bl-sorted", onSorted);
+        table.removeEventListener("bl-filtered", onSorted);
         toolbar?.remove();
         none?.remove();
         all0.forEach((r) => { r.style.display = ""; if (tools) body?.append(r); });

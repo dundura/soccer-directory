@@ -208,3 +208,7 @@
 .bl th[aria-sort="descending"] .bl-sort span::after{content:"▼";opacity:1}
 .bl .bl-sort:hover{text-decoration:underline}
 .bl .bl-sort:focus-visible{outline:3px solid #175b9c;outline-offset:-3px}
+.bl .bl-tsearch{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 10px}
+.bl .bl-tsearch input{flex:1 1 260px;min-height:44px;padding:10px 14px;border:1.5px solid #0F3154;border-radius:999px;font:inherit;font-size:16px;color:#0F3154;background:#fff}
+.bl .bl-tsearch input:focus-visible{outline:3px solid #FFC845;outline-offset:2px}
+.bl .bl-tsearch span{color:#51657b;font-weight:600;font-size:14px}
