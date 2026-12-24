@@ -1,8 +1,10 @@
 // Listing and article cards from the MyGuestPlayers redesign (Neil 2026-12-19). Server and client safe.
-// Real listings only: the card shows the listing's own logo or photo, otherwise a plain tile.
+// Real listings only: the card shows the listing's own logo or photo, otherwise one of the default soccer photos
+// (Neil 2026-12-23: previews always need an image).
 import type { ReactNode } from "react";
 import type { BoardItem } from "@/app/guest-play/board";
 import { MgpIcon } from "./mgp-icon";
+import { mgpDefaultPhoto } from "@/lib/mgp-default-photo";
 
 /** "Mar 6–8, 2027" / "Feb 27 – Mar 1, 2027" from date-only YYYY-MM-DD values (no time zone shifts). */
 export function mgpDateRange(start?: string, end?: string): string {
@@ -39,10 +41,8 @@ export function MgpListingCard({ item, showPlayerTag = false, eager = false }: {
     <li className={`mg-card mg-panel ${player ? "mg-athlete" : ""}`}>
       <a className="mg-card-open" href={item.href} {...(external ? { target: "_blank", rel: "noopener" } : {})}>
         <div className={`mg-photo ${item.image && item.logo ? "mg-logo" : ""}`}>
-          {item.image
-            // eslint-disable-next-line @next/next/no-img-element
-            ? <img src={item.image} alt="" loading={eager ? "eager" : "lazy"} decoding="async" />
-            : <div className="mg-nophoto"><MgpIcon name={player ? "shirt" : "shield"} size={54} /></div>}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={item.image || mgpDefaultPhoto(item.id)} alt="" loading={eager ? "eager" : "lazy"} decoding="async" />
           {tag && <span className={`mg-tag ${tag.past ? "mg-past" : ""}`}><MgpIcon name={tag.icon} size={15} />{tag.label}</span>}
         </div>
         <div className="mg-card-text">
@@ -134,10 +134,8 @@ export function MgpListRow({ item, showPlayerTag = false, eager = false }: { ite
     <li className="mg-row">
       <a href={item.href} {...(external ? { target: "_blank", rel: "noopener" } : {})}>
         <div className={`mg-rowthumb ${item.image && item.logo ? "mg-logo" : ""}`}>
-          {item.image
-            // eslint-disable-next-line @next/next/no-img-element
-            ? <img src={item.image} alt="" loading={eager ? "eager" : "lazy"} decoding="async" />
-            : <MgpIcon name={player ? "shirt" : "shield"} size={30} />}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={item.image || mgpDefaultPhoto(item.id, "thumb")} alt="" loading={eager ? "eager" : "lazy"} decoding="async" />
         </div>
         <div className="mg-rowtext">
           {tag && <span className={`mg-rowtag ${tag.past ? "mg-past" : ""}`}><MgpIcon name={tag.icon} size={13} />{tag.label}</span>}
