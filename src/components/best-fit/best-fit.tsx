@@ -6,7 +6,7 @@
 // screen like the Plan Wizard; the last answer opens the results page (/best-fit?...).
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { createPortal } from "react-dom";
-import { BIRTH_YEARS, CA_PROVINCES, GRAD_YEARS, GUIDES, US_STATES, answersQuery, bfHeadline, isState, isZip, travelOf, uAge, type Answers, type Gender, type Opt, type Step, type Travel } from "@/lib/best-fit/shared";
+import { BIRTH_YEARS, CA_PROVINCES, GRAD_YEARS, GUIDES, US_STATES, answersQuery, bfHeadline, bfHeadlineLong, isState, isZip, travelOf, uAge, type Answers, type Gender, type Opt, type Step, type Travel } from "@/lib/best-fit/shared";
 import { ArrowRight, Award, BookOpen, Calendar, CalendarDays, Car, ChevronLeft, ChevronRight, CircleCheck, Compass, Earth, Flower2, Globe, GraduationCap, HeartHandshake, House, Info, Infinity as InfinityIcon, Leaf, Map as MapIcon, MapPin, Medal, Pencil, Plane, Route, School, Shield, ShieldCheck, Shirt, Smile, Snowflake, Star, Sun, Timer, TrendingUp, Trophy, Users, Wallet, X, type LucideIcon } from "lucide-react";
 import "./best-fit.css";
 
@@ -130,7 +130,7 @@ export function BestFit({ guide, from, defaultG, variant = "strip", label, initi
       {variant === "strip" ? (
         <div className="bfz bfz-strip">
           <div className="bfz-strip-in">
-            <p><b>{bfHeadline(guide)}</b></p>
+            <p><b><span className="bf-hl-d">{bfHeadlineLong(guide)}</span><span className="bf-hl-m">{bfHeadline(guide)}</span></b></p>
             {button}
           </div>
         </div>

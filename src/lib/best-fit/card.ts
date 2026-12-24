@@ -4,9 +4,9 @@
 // <BestFit> listens for and opens the same wizard popup (focus returns to the button on close).
 // Styles: best-fit.css (.mgp-fit). Photo: girls kit on girls guides, boys kit on boys guides, and on
 // mixed guides it alternates by page so both get used.
-import { GUIDES, bfHeadline, type Gender } from "./shared";
+import { GUIDES, bfHeadline, bfHeadlineLong, type Gender } from "./shared";
 
-export type BestFitCardCopy = { label: string; title: string; cta: string; kit: "boys" | "girls" };
+export type BestFitCardCopy = { label: string; title: string; titleLong: string; cta: string; kit: "boys" | "girls" };
 
 export function bestFitCardCopy(guide: string, g?: Gender, path = ""): BestFitCardCopy | null {
   const ui = GUIDES[guide];
@@ -15,7 +15,7 @@ export function bestFitCardCopy(guide: string, g?: Gender, path = ""): BestFitCa
   let h = 0;
   for (const ch of path || guide) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   const kit = fixed === "girls" ? "girls" : fixed === "boys" ? "boys" : h % 2 ? "girls" : "boys";
-  return { label: "Before we dive in", title: bfHeadline(guide), cta: "Find my best fit", kit };
+  return { label: "Before we dive in", title: bfHeadline(guide), titleLong: bfHeadlineLong(guide), cta: "Find my best fit", kit };
 }
 
 const ARROW = `<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>`;
@@ -23,7 +23,7 @@ const ARROW = `<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24
 export function bestFitCardHtml(guide: string, g?: Gender, path = ""): string {
   const c = bestFitCardCopy(guide, g, path);
   if (!c) return "";
-  return `<div class="mgp-fit mgp-fit-${c.kit}"><aside aria-label="Find my best fit"><div><div class="mgp-fit-k">${c.label}</div><div class="mgp-fit-h" role="heading" aria-level="2">${c.title}</div><button type="button" aria-haspopup="dialog" data-bf-open>${c.cta} ${ARROW}</button></div></aside></div>`;
+  return `<div class="mgp-fit mgp-fit-${c.kit}"><aside aria-label="Find my best fit"><div><div class="mgp-fit-k">${c.label}</div><div class="mgp-fit-h" role="heading" aria-level="2"><span class="bf-hl-d">${c.titleLong}</span><span class="bf-hl-m">${c.title}</span></div><button type="button" aria-haspopup="dialog" data-bf-open>${c.cta} ${ARROW}</button></div></aside></div>`;
 }
 
 /** Puts the card just before the body's first H2 (section 01), or at the top when there is none. */

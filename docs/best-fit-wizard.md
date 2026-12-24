@@ -1,6 +1,6 @@
 # "Find my best fit" wizard (Neil 2026-12-24)
 
-Optional quiz on every MyGuestPlayers reference guide: a short strip near the top ("Find the right college" (college guides) / "Find the right team" (all others; `bfHeadline()`) + "Find my best fit"; no question count)
+Optional quiz on every MyGuestPlayers reference guide: a short strip near the top ("Find the right college" (college guides) / "Find the right team" (all others; `bfHeadline()`); desktop adds " for your player." (`bfHeadlineLong()`), phones keep the short one + "Find my best fit"; no question count)
 opens it, and it pops up once per visit (desktop: 20 s or 40% scroll; phones: only after scrolling).
 Closing hides it for the visit (sessionStorage `bf-shown`) and for 7 days (localStorage `bf-closed`).
 Questions: boys/girls -> birth year -> zip or state (required) -> level -> travel. The last answer opens
@@ -111,7 +111,7 @@ show the initials badge (navy with a red ring, as the brief specifies) until log
 ## "Before we dive in" card (Neil 2026-12-24, ChatGPT design: Downloads/To Do/207. Best fit card kits)
 One card per guide, just before section 01 (blog guides: `withBestFitCard()` in `src/lib/best-fit/card.ts`
 puts it before the first H2 of the prepared body; club/league/school/tournament pages: `<BestFitCard>`
-before the first `ecp-h2`). Copy: "Before we dive in" + "Find the right college" (college guides) / "Find the right team" (all others; `bfHeadline()`) + red "Find my
+before the first `ecp-h2`). Copy: "Before we dive in" + "Find the right college" (college guides) / "Find the right team" (all others; `bfHeadline()`); desktop adds " for your player." (`bfHeadlineLong()`), phones keep the short one + red "Find my
 best fit" pill (no question count). The button has `data-bf-open`; the page's `<BestFit>` opens the same
 popup and focus returns to the button. Look: `.mgp-fit` in best-fit.css, photo `public/best-fit/card-{boys|girls}-{1200|760}.webp`,
 headline font Anton (`public/best-fit/anton.woff`, OFL), text in the site's Inter. Girls photo on girls

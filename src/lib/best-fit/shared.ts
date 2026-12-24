@@ -439,6 +439,8 @@ export type Match = {
  *  on college guides, "Find the right team" on every club / league / tournament guide. */
 const COLLEGE_GUIDES = new Set(["college", "hbcu", "canada", "collegeclub"]);
 export const bfHeadline = (guide: string) => `Find the right ${COLLEGE_GUIDES.has(guide) ? "college" : "team"}`;
+/** Desktop wording (Neil 2026-12-24): "Find the right team for your player." Phones keep the short one. */
+export const bfHeadlineLong = (guide: string) => `${bfHeadline(guide)} for your player.`;
 
 export const BORDER_TITLE = "Nearby, just over the border";
 
