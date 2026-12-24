@@ -17,6 +17,7 @@ import { TOURNAMENT_ART, TOURNAMENT_PILLAR } from "@/data/tournaments";
 import { ECNL_LABEL, ecnlClubArt, ecnlPlace, ecnlProfileForGuide, ecnlProfilePath, linkEcnlPillarRows } from "@/data/ecnl-profiles";
 import { worldAcademyMode } from "@/data/world-academies";
 import { collegeHeader, collegeSocialImage } from "@/data/college-soccer";
+import { CAMP_ART, CAMP_PILLAR } from "@/data/camps";
 import { GA_ART, isGaPillar, linkGaPillarRows } from "@/data/ga-profiles";
 import { INDEP_PILLAR_SLUG, addIndepCrests, indepArt, indepForGuide, indepMode, indepProfilePath } from "@/data/mlsnext-independent";
 
@@ -71,7 +72,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // Independent MLS NEXT posts: Neil's 1200x630 share art (public/blog-mlsnext), whatever the DB cover says.
   const indepShare = indepArt(slug);
   const indepSocial = indepShare ? { url: `${MGP_ORIGIN}${indepShare.social}`, width: 1200, height: 630 } : null;
-  const social = mlsSocialImage(slug) ?? indepSocial ?? collegeSocialImage(slug) ?? ecnlCard ?? tourneyCard ?? (ecnlSide ? { url: ECNL[ecnlSide].social, width: 1200, height: 630 } : null) ?? worldSocial ?? gaSocial;
+  // Youth soccer camps pillar: Neil's 1200x630 titled share art.
+  const campCard = slug === CAMP_PILLAR ? { url: `${MGP_ORIGIN}${CAMP_ART.social}`, width: 1200, height: 630 } : null;
+  const social = mlsSocialImage(slug) ?? indepSocial ?? collegeSocialImage(slug) ?? ecnlCard ?? tourneyCard ?? campCard ?? (ecnlSide ? { url: ECNL[ecnlSide].social, width: 1200, height: 630 } : null) ?? worldSocial ?? gaSocial;
   const image = social
     ? { ...social, alt: post.title }
     : banner && isGenericCover(post.coverImage)
@@ -145,9 +148,11 @@ export default async function MgpBlogPostPage({ params }: Props) {
   // ECNL club guides use the club's header art even before the DB cover is switched over.
   // College soccer posts: Neil's titled art, even if the DB cover is still the stock photo.
   const collegeArt = collegeHeader(slug);
+  // Youth soccer camps pillar: Neil's titled 1600x900 header art.
+  const campArt = slug === CAMP_PILLAR ? CAMP_ART.hero : null;
   // Independent MLS NEXT guides use Neil's header art the same way.
   const indepHeader = indepMode(slug) === "guide" ? indepArt(slug)?.header ?? null : null;
-  const hero = guideArt ? guideArt.header : indepHeader ? indepHeader : collegeArt ?? (post.coverImage?.startsWith("http") ? post.coverImage : null);
+  const hero = guideArt ? guideArt.header : indepHeader ? indepHeader : campArt ? campArt : collegeArt ?? (post.coverImage?.startsWith("http") ? post.coverImage : null);
   const academy = mlsAcademyMode(slug);
   const ecnl = ecnlPillar(slug);
   const world = worldAcademyMode(slug);
@@ -155,7 +160,7 @@ export default async function MgpBlogPostPage({ params }: Props) {
   const indep = indepMode(slug);
   const indepClub = indep === "guide" ? indepForGuide(slug) : null;
   // The pillar's stadium hero / the guide's club header / the college titled art replace the content's own top image.
-  const stripped = academy === "pillar" || ecnl || guideOf || world === "pillar" || world === "ranking" || slug === TOURNAMENT_PILLAR || ga || indep || collegeArt ? (post.content || "").replace(/^\s*<p>\s*<img\b[^>]*>\s*<\/p>/i, "") : post.content;
+  const stripped = academy === "pillar" || ecnl || guideOf || world === "pillar" || world === "ranking" || slug === TOURNAMENT_PILLAR || ga || indep || collegeArt || campArt ? (post.content || "").replace(/^\s*<p>\s*<img\b[^>]*>\s*<\/p>/i, "") : post.content;
   // ECNL pillars: every club row links to its profile page (render-time, DB row unchanged).
   // Independent MLS NEXT posts: club crests (or initials) in front of the club names in the tables.
   const content = ecnl && stripped ? linkEcnlPillarRows(stripped, ecnl) : ga && stripped ? linkGaPillarRows(stripped) : indep && stripped ? addIndepCrests(stripped) : stripped;
@@ -179,7 +184,7 @@ export default async function MgpBlogPostPage({ params }: Props) {
         author={MGP_AUTHOR}
         datePublished={isoDate(post.date)}
         readTime={post.readTime}
-        hero={hero ? { src: hero, ldSrc: hero.startsWith("/") ? `${MGP_ORIGIN}${hero}` : hero, alt: post.title, ...(guideArt || indepHeader ? { width: 1600, height: 900 } : collegeArt ? { width: 1200, height: 630 } : {}) } : null}
+        hero={hero ? { src: hero, ldSrc: hero.startsWith("/") ? `${MGP_ORIGIN}${hero}` : hero, alt: post.title, ...(guideArt || indepHeader || campArt ? { width: 1600, height: 900 } : collegeArt ? { width: 1200, height: 630 } : {}) } : null}
         banner={headerBanner(MGP_HEADERS, slug, MGP_ORIGIN)}
         prepared={prepared}
         description={post.excerpt}

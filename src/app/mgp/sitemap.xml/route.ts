@@ -9,6 +9,7 @@ import { MGP_ORIGIN } from "@/lib/mgp-metadata";
 import { getAstArticles } from "@/lib/ast-articles";
 import { ECNL_SIDES, ecnlProfilePath, ecnlProfiles } from "@/data/ecnl-profiles";
 import { TOURNAMENTS, TOURNAMENT_UPDATED, tournamentPath } from "@/data/tournaments";
+import { CAMPS, CAMP_UPDATED, campPath } from "@/data/camps";
 import { GA_UPDATED, gaProfilePath, gaProfiles } from "@/data/ga-profiles";
 import { INDEP_CLUBS, indepProfilePath } from "@/data/mlsnext-independent";
 
@@ -62,6 +63,8 @@ export async function GET() {
     ...ECNL_SIDES.flatMap((side) => ecnlProfiles(side).map((c) => ({ loc: `${MGP_ORIGIN}${ecnlProfilePath(side, c.slug)}`, lastmod: "2026-12-24", freq: "monthly", pri: "0.6" }))),
     // Youth soccer tournament pages (Neil 2026-12-24)
     ...TOURNAMENTS.map((t) => ({ loc: `${MGP_ORIGIN}${tournamentPath(t.s)}`, lastmod: TOURNAMENT_UPDATED, freq: "monthly", pri: "0.6" })),
+    // Youth soccer camp pages (Neil 2026-12-24)
+    ...CAMPS.map((c) => ({ loc: `${MGP_ORIGIN}${campPath(c.s)}`, lastmod: CAMP_UPDATED, freq: "monthly", pri: "0.6" })),
     // Girls Academy club profile pages (Neil 2026-12-24)
     ...gaProfiles().map((c) => ({ loc: `${MGP_ORIGIN}${gaProfilePath(c.slug)}`, lastmod: GA_UPDATED, freq: "monthly", pri: "0.6" })),
     // Independent MLS NEXT academy profile pages (Neil 2026-12-24)

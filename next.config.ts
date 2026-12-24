@@ -34,6 +34,8 @@ const nextConfig: NextConfig = {
         // Youth soccer tournament pages (Neil 2026-12-24): /youth-tournaments/<slug> (+ /card share image).
         // (/tournaments on myguestplayers.com already shows the Soccer Near Me tournament listings.)
         { source: "/youth-tournaments/:slug/:rest*", has: onMgp, destination: "/mgp/youth-tournaments/:slug/:rest*" },
+        // Youth soccer camp pages (Neil 2026-12-24): /youth-soccer-camps/<slug> (+ /card share image).
+        { source: "/youth-soccer-camps/:slug/:rest*", has: onMgp, destination: "/mgp/youth-soccer-camps/:slug/:rest*" },
         // Girls Academy club profile pages (Neil 2026-12-24): /girls-academy/<club> (+ /card share image).
         { source: "/girls-academy/:club/:rest*", has: onMgp, destination: "/mgp/girls-academy/:club/:rest*" },
         // Independent MLS NEXT academy profiles (157, 2026-12-24): /mls-next/<club>.
@@ -81,6 +83,9 @@ const nextConfig: NextConfig = {
       // Youth tournament pages live on MyGuestPlayers; /youth-tournaments opens the pillar list.
       { source: "/youth-tournaments/:path*", missing: [{ type: "host", value: MGP_HOST }, { type: "host", value: VERCEL_PREVIEW_HOST }], destination: "https://myguestplayers.com/youth-tournaments/:path*", permanent: true },
       { source: "/youth-tournaments", has: [{ type: "host", value: MGP_HOST }], destination: "/blog/youth-soccer-tournaments-2026-27", permanent: false },
+      // Youth soccer camp pages live on MyGuestPlayers; /youth-soccer-camps opens the pillar guide.
+      { source: "/youth-soccer-camps/:path*", missing: [{ type: "host", value: MGP_HOST }, { type: "host", value: VERCEL_PREVIEW_HOST }], destination: "https://myguestplayers.com/youth-soccer-camps/:path*", permanent: true },
+      { source: "/youth-soccer-camps", has: [{ type: "host", value: MGP_HOST }], destination: "/blog/youth-soccer-camps-2026-27", permanent: false },
       // Girls Academy club profiles live on MyGuestPlayers; /girls-academy opens the GA clubs pillar.
       { source: "/girls-academy/:path*", missing: [{ type: "host", value: MGP_HOST }, { type: "host", value: VERCEL_PREVIEW_HOST }], destination: "https://myguestplayers.com/girls-academy/:path*", permanent: true },
       { source: "/girls-academy", has: [{ type: "host", value: MGP_HOST }], destination: "/blog/girls-academy-clubs-list-rankings-2026-27", permanent: false },

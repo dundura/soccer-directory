@@ -26,7 +26,8 @@ function matches(rows: TournamentPick[], q: string): TournamentPick[] {
   return rows.map((r) => ({ r, s: score(r) })).filter((x) => x.s < 9).sort((x, y) => x.s - y.s || x.r[1].localeCompare(y.r[1])).map((x) => x.r);
 }
 
-export function TournamentSearch({ rows, tableId, pillarHref }: { rows: TournamentPick[]; tableId: string; pillarHref?: string }) {
+/** Also used by the youth soccer camps pages (basePath /youth-soccer-camps, camp wording). */
+export function TournamentSearch({ rows, tableId, pillarHref, basePath = "/youth-tournaments", noun = "tournament", label = "Event", placeholder = "Type a tournament, city or state" }: { rows: TournamentPick[]; tableId: string; pillarHref?: string; basePath?: string; noun?: string; label?: string; placeholder?: string }) {
   const id = useId();
   const listId = `${id}-list`;
   const formRef = useRef<HTMLFormElement>(null);
@@ -46,7 +47,7 @@ export function TournamentSearch({ rows, tableId, pillarHref }: { rows: Tourname
   function pick(r: TournamentPick) {
     setText(r[1]);
     setOpen(false);
-    window.location.href = `/youth-tournaments/${r[0]}`;
+    window.location.href = `${basePath}/${r[0]}`;
   }
 
   function find() {
@@ -73,13 +74,13 @@ export function TournamentSearch({ rows, tableId, pillarHref }: { rows: Tourname
   }
 
   return (
-    <form ref={formRef} className="ac-search" role="search" aria-label="Find a youth soccer tournament" onSubmit={(e) => { e.preventDefault(); find(); }}>
+    <form ref={formRef} className="ac-search" role="search" aria-label={`Find a youth soccer ${noun}`} onSubmit={(e) => { e.preventDefault(); find(); }}>
       <div className="ac-field">
         <svg className="ac-shield" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
           <path d="M7 4h10v3a5 5 0 0 1-10 0V4Z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
           <path d="M7 5.5H4.5a2.5 2.5 0 0 0 2.6 3.4M17 5.5h2.5a2.5 2.5 0 0 1-2.6 3.4M12 12v4M8.5 20h7M9.5 16h5v4h-5z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
-        <label className="ac-label" htmlFor={`${id}-in`}>Event</label>
+        <label className="ac-label" htmlFor={`${id}-in`}>{label}</label>
         <input
           id={`${id}-in`}
           className="ac-input"
@@ -95,7 +96,7 @@ export function TournamentSearch({ rows, tableId, pillarHref }: { rows: Tourname
           autoCapitalize="off"
           spellCheck={false}
           value={text}
-          placeholder="Type a tournament, city or state"
+          placeholder={placeholder}
           onChange={(e) => { setText(e.target.value); setActive(e.target.value.trim() ? 0 : -1); setMiss(false); setOpen(true); }}
           onFocus={() => setOpen(true)}
           onClick={() => setOpen(true)}
@@ -103,8 +104,8 @@ export function TournamentSearch({ rows, tableId, pillarHref }: { rows: Tourname
           onKeyDown={onKey}
         />
         {open && (
-          <ul id={listId} className="ac-list" role="listbox" aria-label="Tournaments">
-            {shown.length === 0 && <li className="ac-none" aria-live="polite">{miss ? "No tournament found" : `No tournament matches “${text}”`}</li>}
+          <ul id={listId} className="ac-list" role="listbox" aria-label={`${noun.charAt(0).toUpperCase()}${noun.slice(1)}s`}>
+            {shown.length === 0 && <li className="ac-none" aria-live="polite">{miss ? `No ${noun} found` : `No ${noun} matches “${text}”`}</li>}
             {shown.map((r, i) => (
               <li
                 key={r[0]}
@@ -128,7 +129,7 @@ export function TournamentSearch({ rows, tableId, pillarHref }: { rows: Tourname
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" strokeWidth="2.4" /><path d="m15.5 15.5 5 5" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>
         Find
       </button>
-      {miss && !open && <p className="ac-miss" role="status">No tournament found</p>}
+      {miss && !open && <p className="ac-miss" role="status">No {noun} found</p>}
     </form>
   );
 }

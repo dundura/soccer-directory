@@ -1,0 +1,19 @@
+/* Youth soccer camps (Neil 2026-12-24): camp pages + the pillar's camp table. Inside .bl. */
+.cp-btns{margin:6px 0 26px}
+.bl .bl-story table[data-camps] td:first-child a{font-weight:700}
+.bl .bl-story table[data-camps] td:first-child{display:flex;align-items:center;gap:8px}
+.bl .bl-story table[data-camps] td:first-child .tm-logo{width:28px;height:28px;font-size:11px}
+
+/* Phones: each camp row becomes a card (name + logo on top, then labelled facts). Search and paging keep working. */
+@media (max-width:640px){
+  .bl .bl-story .bl-table:has(table[data-camps]){overflow:visible}
+  .bl .bl-story table[data-camps]{display:block;border:0}
+  .bl .bl-story table[data-camps] thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .bl .bl-story table[data-camps] tbody{display:block}
+  .bl .bl-story table[data-camps] tr{display:block;margin:0 0 12px;padding:12px 14px;border:1px solid #d8e1ea;border-left:4px solid #dc373e;border-radius:10px;background:#fff}
+  .bl .bl-story table[data-camps] tr[hidden],.bl .bl-story table[data-camps] tr[data-miss],.bl .bl-story table[data-camps] tr[data-out]{display:none}
+  .bl .bl-story table[data-camps] td{display:flex;gap:10px;padding:3px 0 !important;border:0 !important;font-size:15px;line-height:1.35;min-width:0 !important}
+  .bl .bl-story table[data-camps] td:first-child{font-size:17px;padding-bottom:8px !important}
+  .bl .bl-story table[data-camps] td:not(:first-child)::before{content:attr(data-label);flex:0 0 92px;font:700 12px/1.6 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:#51657b}
+  .bl .bl-story table[data-camps] td:empty{display:none}
+}

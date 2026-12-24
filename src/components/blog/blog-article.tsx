@@ -31,6 +31,7 @@ import { IndepSearch } from "./indep-search";
 import { indepCrest, indepMapClubs } from "@/data/mlsnext-independent";
 import { IndepCrest as ClubCrest } from "./indep-crest";
 import "./blog-article.css";
+import "./camps.css";
 
 
 const AST = "https://www.anytime-soccer.com";
