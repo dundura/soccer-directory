@@ -31,6 +31,8 @@ const nextConfig: NextConfig = {
         { source: "/blog/:slug", has: onMgp, destination: "/mgp/blog/:slug" },
         // ECNL club profile pages (Neil 2026-12-24): /ecnl/girls/<club>, /ecnl/boys/<club> (+ /card share image).
         { source: "/ecnl/:side(girls|boys)/:club/:rest*", has: onMgp, destination: "/mgp/ecnl/:side/:club/:rest*" },
+        // HBCU soccer program pages (Neil 2026-12-24): /hbcu-soccer/<school>.
+        { source: "/hbcu-soccer/:school", has: onMgp, destination: "/mgp/hbcu-soccer/:school" },
         { source: "/articles", has: onMgp, destination: "/mgp/articles" },
         { source: "/articles/:slug", has: onMgp, destination: "/mgp/articles/:slug" },
         { source: "/sitemap.xml", has: onMgp, destination: "/mgp/sitemap.xml" },
@@ -69,6 +71,9 @@ const nextConfig: NextConfig = {
       { source: "/blog/youth-soccer-levels-of-competition-pyramid-explained", missing: [{ type: "host", value: MGP_HOST }], destination: "https://myguestplayers.com/blog/youth-soccer-levels-of-competition-guest-play-2026-27", permanent: true },
       // ECNL club profiles live on MyGuestPlayers; /ecnl/girls and /ecnl/boys open the ranking pillars.
       { source: "/ecnl/:path*", missing: [{ type: "host", value: MGP_HOST }, { type: "host", value: VERCEL_PREVIEW_HOST }], destination: "https://myguestplayers.com/ecnl/:path*", permanent: true },
+      // HBCU soccer program pages live on MyGuestPlayers; /hbcu-soccer opens the pillar.
+      { source: "/hbcu-soccer/:path*", missing: [{ type: "host", value: MGP_HOST }, { type: "host", value: VERCEL_PREVIEW_HOST }], destination: "https://myguestplayers.com/hbcu-soccer/:path*", permanent: true },
+      { source: "/hbcu-soccer", has: [{ type: "host", value: MGP_HOST }], destination: "/blog/hbcu-soccer-programs-2026-27", permanent: false },
       { source: "/ecnl/girls", has: [{ type: "host", value: MGP_HOST }], destination: "/blog/ecnl-girls-clubs-list-rankings-2026-27", permanent: false },
       { source: "/ecnl/boys", has: [{ type: "host", value: MGP_HOST }], destination: "/blog/ecnl-boys-clubs-list-rankings-2026-27", permanent: false },
       // MyGuestPlayers training-apps article renamed to 2027 (Neil, 2026-12-17).

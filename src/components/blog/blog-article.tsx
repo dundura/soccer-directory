@@ -21,6 +21,11 @@ import { ecnlMapClubs, ecnlMapSide } from "@/data/ecnl-map";
 import { WorldHero } from "./world-hero";
 import { WorldSearch } from "./world-search";
 import { WorldMap } from "./world-map";
+import { TableSearch } from "./table-search";
+import { HbcuHero } from "./hbcu-hero";
+import { HbcuMap } from "./hbcu-map";
+import { HBCU_SCHOOLS } from "@/data/hbcu-soccer";
+import "./hbcu.css";
 import "./blog-article.css";
 
 
@@ -135,6 +140,9 @@ export type BlogArticleProps = {
   /** World top academies posts (Neil 2026-12-24): the two pillars ("pillar", "ranking") get the world
    *  hero + search in place of the lead image and the academy map; each "guide" gets the compact search. */
   world?: { mode: "pillar" | "ranking" | "guide"; slug: string } | null;
+  /** HBCU soccer pillar (Neil 2026-12-24): the HBCU hero + school search in place of the lead image,
+   *  and the program map above the article. */
+  hbcu?: boolean;
 };
 
 // Visible length of a title (entities count as one character), for the header's .long size.
@@ -208,9 +216,11 @@ export function BlogArticle(p: BlogArticleProps) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <TocFocus />
       <TablePager />
+      <TableSearch />
       {p.academy?.mode === "pillar" && <AcademyHero />}
       {p.ecnl && <EcnlHero gender={p.ecnl} />}
       {p.world && p.world.mode !== "guide" && <WorldHero mode={p.world.mode} />}
+      {p.hbcu && <HbcuHero />}
       <div className="bl-wrap">
         <article className="bl-article">
           <header className={`bl-head${p.banner ? " bl-head-banner" : ""}`}>
@@ -257,7 +267,7 @@ export function BlogArticle(p: BlogArticleProps) {
             </>
           )}
 
-          {p.hero && !p.banner && p.academy?.mode !== "pillar" && !p.ecnl && !p.ecnlClub && !(p.world && p.world.mode !== "guide") && (
+          {p.hero && !p.banner && p.academy?.mode !== "pillar" && !p.ecnl && !p.ecnlClub && !(p.world && p.world.mode !== "guide") && !p.hbcu && (
             <figure className="bl-cover">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={p.hero.src} alt={p.hero.alt} width={p.hero.width ?? 1280} height={p.hero.height ?? 720} fetchPriority="high" decoding="async" />
@@ -280,6 +290,7 @@ export function BlogArticle(p: BlogArticleProps) {
 
           {mapSide && <EcnlMap clubs={ecnlMapClubs(mapSide)} gender={mapSide} />}
           {p.world && p.world.mode !== "guide" && <WorldMap />}
+          {p.hbcu && <HbcuMap schools={HBCU_SCHOOLS} />}
 
           <div className={`bl-body${prep.toc.length ? "" : " bl-notoc"}`}>
             {prep.lead && <p className="bl-lead" dangerouslySetInnerHTML={{ __html: prep.lead }} />}
