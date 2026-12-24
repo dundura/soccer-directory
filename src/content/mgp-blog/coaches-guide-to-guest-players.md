@@ -2,7 +2,7 @@
 title: "Short a Player? How Coaches Can Find and Welcome a Guest Player"
 slug: "coaches-guide-to-guest-players"
 date: "2026-12-17"
-author: "Neil Crawford"
+author: "MyGuestPlayers"
 excerpt: "Coaches: how to decide when to use a guest player, where to find a good one, how to check eligibility, and how to make a guest feel part of the team."
 metaTitle: "How Coaches Can Find Soccer Guest Players"
 metaDescription: "Coaches: how to decide when to use a guest player, where to find a good one, how to check eligibility, and how to make a guest feel part of the team."
