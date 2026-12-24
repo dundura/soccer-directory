@@ -4,7 +4,7 @@ const CDN = "https://d2vm0l3c6tu9qp.cloudfront.net/soccer-directory/blog";
 
 const COLLEGE_ART: Record<string, string> = {
   "college-soccer-guide-2026-27": "college-soccer-guide-v2",
-  "college-soccer-recruiting-timeline-2026-27": "recruiting-timeline",
+  "college-soccer-recruiting-timeline-2026-27": "recruiting-timeline-v2",
   "d1-vs-d2-vs-d3-vs-naia-vs-juco-soccer-2026-27": "college-levels-v2",
   "how-to-email-college-soccer-coaches-2026-27": "email-coaches",
   "ncaa-d1-soccer-programs-list-2026-27": "d1-programs-list",
