@@ -10,6 +10,7 @@ import { getAstArticles } from "@/lib/ast-articles";
 import { ECNL_SIDES, ecnlProfilePath, ecnlProfiles } from "@/data/ecnl-profiles";
 import { TOURNAMENTS, TOURNAMENT_UPDATED, tournamentPath } from "@/data/tournaments";
 import { GA_UPDATED, gaProfilePath, gaProfiles } from "@/data/ga-profiles";
+import { INDEP_CLUBS, indepProfilePath } from "@/data/mlsnext-independent";
 
 export const revalidate = 3600; // listings join within the hour
 
@@ -63,6 +64,8 @@ export async function GET() {
     ...TOURNAMENTS.map((t) => ({ loc: `${MGP_ORIGIN}${tournamentPath(t.s)}`, lastmod: TOURNAMENT_UPDATED, freq: "monthly", pri: "0.6" })),
     // Girls Academy club profile pages (Neil 2026-12-24)
     ...gaProfiles().map((c) => ({ loc: `${MGP_ORIGIN}${gaProfilePath(c.slug)}`, lastmod: GA_UPDATED, freq: "monthly", pri: "0.6" })),
+    // Independent MLS NEXT academy profile pages (Neil 2026-12-24)
+    ...INDEP_CLUBS.map((c) => ({ loc: `${MGP_ORIGIN}${indepProfilePath(c.slug)}`, lastmod: "2026-12-24", freq: "monthly", pri: "0.6" })),
     ...[...listingUrls].map(([path, lastmod]) => ({ loc: `${MGP_ORIGIN}${path}`, lastmod, freq: "daily", pri: "0.8" })),
   ];
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls

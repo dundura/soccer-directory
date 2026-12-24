@@ -216,3 +216,9 @@
 .bl .bl-tsearch input{flex:1 1 260px;min-height:44px;padding:10px 14px;border:1.5px solid #0F3154;border-radius:999px;font:inherit;font-size:16px;color:#0F3154;background:#fff}
 .bl .bl-tsearch input:focus-visible{outline:3px solid #FFC845;outline-offset:2px}
 .bl .bl-tsearch span{color:#51657b;font-weight:600;font-size:14px}
+/* Table search box (tables marked data-filter), Neil 2026-12-24. */
+.bl-tfilter { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin: 8px 0 10px; font-size: 14px; }
+.bl-tfilter label { font-weight: 700; color: #0F3154; }
+.bl-tfilter input { flex: 1 1 240px; min-height: 42px; border: 1.5px solid #c9d6e2; border-radius: 8px; padding: 8px 12px; font: inherit; font-size: 16px; color: #0F3154; background: #fff; }
+.bl-tfilter input:focus-visible { outline: 3px solid #175b9c; outline-offset: 1px; }
+.bl-tfilter span { color: #52657a; }

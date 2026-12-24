@@ -20,9 +20,11 @@ function snmLabel(l?: string) {
   return /RL/.test(l) ? "Soccer Near Me ranking (RL team)" : "Soccer Near Me ranking";
 }
 
-/** label overrides the "ECNL Girls/Boys" name (the Girls Academy pillar reuses this map); topKey is the
- *  legend text for the top-25 dots. */
-export function EcnlMap({ clubs, gender, label: labelProp, topKey }: { clubs: EcnlMapClub[]; gender: "girls" | "boys"; label?: string; topKey?: string }) {
+/** Labels default to the ECNL pillars; other pillars pass their own: label/topKey (Girls Academy) or
+ *  text (independent MLS NEXT clubs). */
+type MapText = { title?: string; label?: string; filter?: string; allLabel?: string; metaSuffix?: string; topN?: number; topLabel?: string; restLabel?: string };
+
+export function EcnlMap({ clubs, gender, label: labelProp, topKey, text }: { clubs: EcnlMapClub[]; gender: "girls" | "boys"; label?: string; topKey?: string; text?: MapText }) {
   const [conf, setConf] = useState("");
   const [open, setOpen] = useState<number | null>(null);
   const [active, setActive] = useState(clubs[0]?.r ?? 1);
@@ -103,15 +105,17 @@ export function EcnlMap({ clubs, gender, label: labelProp, topKey }: { clubs: Ec
     cardStyle = py > h / 2 ? { left, bottom: h - py + 16 } : { left, top: py + 16 };
   }
 
-  const label = labelProp ?? (gender === "girls" ? "ECNL Girls" : "ECNL Boys");
+  const label = text?.label ?? labelProp ?? (gender === "girls" ? "ECNL Girls" : "ECNL Boys");
+  const topN = text?.topN ?? 25;
+  const suffix = text?.metaSuffix ?? " conference";
   return (
     <section className="em" aria-labelledby="em-title">
       <div className="em-head">
-        <h2 id="em-title" className="em-title">Map of every {label} club</h2>
+        <h2 id="em-title" className="em-title">{text?.title ?? `Map of every ${label} club`}</h2>
         <label className="em-filter">
-          <span>Conference</span>
+          <span>{text?.filter ?? "Conference"}</span>
           <select value={conf} onChange={(e) => setConf(e.target.value)}>
-            <option value="">All conferences ({clubs.length})</option>
+            <option value="">{text?.allLabel ?? "All conferences"} ({clubs.length})</option>
             {confs.map((c) => (
               <option key={c} value={c}>{c}</option>
             ))}
@@ -127,7 +131,7 @@ export function EcnlMap({ clubs, gender, label: labelProp, topKey }: { clubs: Ec
               key={c.r}
               type="button"
               ref={(el) => { if (el) dots.current.set(c.r, el); else dots.current.delete(c.r); }}
-              className={`em-dot${c.r <= 25 ? " em-top" : ""}${open === c.r ? " em-on" : ""}`}
+              className={`em-dot${c.r <= topN ? " em-top" : ""}${open === c.r ? " em-on" : ""}`}
               style={{ left: `${(c.x / W) * 100}%`, top: `${(c.y / H) * 100}%` }}
               tabIndex={c.r === active ? 0 : -1}
               aria-label={`#${c.r} ${c.n}, ${c.l}`}
@@ -138,20 +142,21 @@ export function EcnlMap({ clubs, gender, label: labelProp, topKey }: { clubs: Ec
             />
           ))}
         </div>
-        {club && !below && <Card club={club} nearby={nearby} style={cardStyle} onPick={(r) => { setOpen(r); focusRank(r); }} onClose={() => { setOpen(null); dots.current.get(club.r)?.focus(); }} />}
+        {club && !below && <Card club={club} suffix={suffix} nearby={nearby} style={cardStyle} onPick={(r) => { setOpen(r); focusRank(r); }} onClose={() => { setOpen(null); dots.current.get(club.r)?.focus(); }} />}
       </div>
-      {club && below && <Card club={club} nearby={nearby} below onPick={(r) => { setOpen(r); focusRank(r); }} onClose={() => { setOpen(null); dots.current.get(club.r)?.focus(); }} />}
+      {club && below && <Card club={club} suffix={suffix} nearby={nearby} below onPick={(r) => { setOpen(r); focusRank(r); }} onClose={() => { setOpen(null); dots.current.get(club.r)?.focus(); }} />}
       <p className="em-key">
-        <span><i className="em-k em-top" aria-hidden="true" />{topKey ?? "Top 25 (club guide)"}</span>
-        <span><i className="em-k" aria-hidden="true" />Ranked 26–{clubs.length}</span>
+        <span><i className="em-k em-top" aria-hidden="true" />{text?.topLabel ?? topKey ?? "Top 25 (club guide)"}</span>
+        <span><i className="em-k" aria-hidden="true" />{text?.restLabel ?? `Ranked ${topN + 1}–${clubs.length}`}</span>
         <span className="em-tip">{below ? "Tap" : "Click"} a dot to see the club.</span>
       </p>
     </section>
   );
 }
 
-function Card({ club, nearby, style, below, onPick, onClose }: {
+function Card({ club, suffix, nearby, style, below, onPick, onClose }: {
   club: EcnlMapClub;
+  suffix: string;
   nearby: EcnlMapClub[];
   style?: React.CSSProperties;
   below?: boolean;
@@ -170,7 +175,7 @@ function Card({ club, nearby, style, below, onPick, onClose }: {
       {club.k !== undefined && <ClubCrest key={club.r} className="em-crest" src={club.k} name={club.n} size={56} />}
       <p className="em-rank">#{club.r}</p>
       <p className="em-name">{club.n}</p>
-      <p className="em-meta">{club.l}<br />{club.c.replace(/;\s*/g, " / ")} conference</p>
+      <p className="em-meta">{club.l}<br />{club.c.replace(/;\s*/g, " / ")}{suffix}</p>
       <p className="em-links">
         {club.p && <a href={club.p}>Club profile ›</a>}
         {club.g && <a href={club.g}>Club guide ›</a>}

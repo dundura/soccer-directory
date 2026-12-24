@@ -36,6 +36,8 @@ const nextConfig: NextConfig = {
         { source: "/youth-tournaments/:slug/:rest*", has: onMgp, destination: "/mgp/youth-tournaments/:slug/:rest*" },
         // Girls Academy club profile pages (Neil 2026-12-24): /girls-academy/<club> (+ /card share image).
         { source: "/girls-academy/:club/:rest*", has: onMgp, destination: "/mgp/girls-academy/:club/:rest*" },
+        // Independent MLS NEXT academy profiles (157, 2026-12-24): /mls-next/<club>.
+        { source: "/mls-next/:club", has: onMgp, destination: "/mgp/mls-next/:club" },
         { source: "/articles", has: onMgp, destination: "/mgp/articles" },
         { source: "/articles/:slug", has: onMgp, destination: "/mgp/articles/:slug" },
         { source: "/sitemap.xml", has: onMgp, destination: "/mgp/sitemap.xml" },
@@ -82,6 +84,9 @@ const nextConfig: NextConfig = {
       // Girls Academy club profiles live on MyGuestPlayers; /girls-academy opens the GA clubs pillar.
       { source: "/girls-academy/:path*", missing: [{ type: "host", value: MGP_HOST }, { type: "host", value: VERCEL_PREVIEW_HOST }], destination: "https://myguestplayers.com/girls-academy/:path*", permanent: true },
       { source: "/girls-academy", has: [{ type: "host", value: MGP_HOST }], destination: "/blog/girls-academy-clubs-list-rankings-2026-27", permanent: false },
+      // Independent MLS NEXT academy profiles live on MyGuestPlayers; /mls-next opens the ranking pillar.
+      { source: "/mls-next/:path*", missing: [{ type: "host", value: MGP_HOST }, { type: "host", value: VERCEL_PREVIEW_HOST }], destination: "https://myguestplayers.com/mls-next/:path*", permanent: true },
+      { source: "/mls-next", has: [{ type: "host", value: MGP_HOST }], destination: "/blog/best-independent-mls-next-academies-2026-27", permanent: false },
       // MyGuestPlayers training-apps article renamed to 2027 (Neil, 2026-12-17).
       { source: "/blog/best-soccer-training-apps-2026", has: [{ type: "host", value: MGP_HOST }], destination: "/blog/best-soccer-training-apps-2027", permanent: true },
       // Vercel preview URLs (*.vercel.app) may open /mgp/* directly so MyGuestPlayers pages can be

@@ -26,6 +26,9 @@ import { TournamentMap, TournamentWorldList } from "./tournament-map";
 import { TOURNAMENTS, TOURNAMENT_TYPES, isTournamentPillar, tournamentDots, tournamentLogo } from "@/data/tournaments";
 import { GaHero } from "./ga-hero";
 import { GA_LABEL, gaMapClubs } from "@/data/ga-profiles";
+import { IndepHero } from "./indep-hero";
+import { IndepSearch } from "./indep-search";
+import { indepMapClubs } from "@/data/mlsnext-independent";
 import "./blog-article.css";
 
 
@@ -143,6 +146,9 @@ export type BlogArticleProps = {
   /** Girls Academy clubs pillar (Neil 2026-12-24): the GA hero + club search in place of the lead
    *  image, and the GA club map above the article body. */
   ga?: boolean;
+  /** Independent MLS NEXT academies (Neil 2026-12-24): the pillar gets its hero + search in place of the
+   *  lead image and the club map; each top-10 "guide" gets the compact search and its profile link. */
+  indep?: { mode: "pillar" | "guide"; slug: string; profileHref?: string; name?: string } | null;
 };
 
 const US_TYPES = TOURNAMENT_TYPES.map((x) => x.t).filter((t) => t !== "International tournament");
@@ -225,6 +231,7 @@ export function BlogArticle(p: BlogArticleProps) {
       {p.world && p.world.mode !== "guide" && <WorldHero mode={p.world.mode} />}
       {tourney && <TournamentHero />}
       {p.ga && <GaHero />}
+      {p.indep?.mode === "pillar" && <IndepHero />}
       <div className="bl-wrap">
         <article className="bl-article">
           <header className={`bl-head${p.banner ? " bl-head-banner" : ""}`}>
@@ -271,7 +278,7 @@ export function BlogArticle(p: BlogArticleProps) {
             </>
           )}
 
-          {p.hero && !p.banner && p.academy?.mode !== "pillar" && !p.ecnl && !p.ga && !p.ecnlClub && !(p.world && p.world.mode !== "guide") && !tourney && (
+          {p.hero && !p.banner && p.academy?.mode !== "pillar" && !p.ecnl && !p.ga && !p.ecnlClub && !(p.world && p.world.mode !== "guide") && !tourney && p.indep?.mode !== "pillar" && (
             <figure className="bl-cover">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={p.hero.src} alt={p.hero.alt} width={p.hero.width ?? 1280} height={p.hero.height ?? 720} fetchPriority="high" decoding="async" />
@@ -292,7 +299,22 @@ export function BlogArticle(p: BlogArticleProps) {
             </div>
           )}
 
+          {p.indep?.mode === "guide" && (
+            <div className="ac-guide">
+              {p.indep.profileHref && <p className="ech-profile"><a href={p.indep.profileHref}>{p.indep.name} club profile: rank, stats and map ›</a></p>}
+              <p className="ac-guide-label">Find another independent MLS NEXT academy</p>
+              <IndepSearch compact current={p.indep.slug} />
+            </div>
+          )}
+
           {mapSide && <EcnlMap clubs={ecnlMapClubs(mapSide)} gender={mapSide} />}
+          {p.indep?.mode === "pillar" && (
+            <EcnlMap
+              clubs={indepMapClubs()}
+              gender="boys"
+              text={{ title: "Map of the independent MLS NEXT academies", label: "Independent MLS NEXT", filter: "State", allLabel: "All states", metaSuffix: "", topN: 10, topLabel: "Top 10 (club guide)", restLabel: "Every other ranked club" }}
+            />
+          )}
           {p.world && p.world.mode !== "guide" && <WorldMap />}
           {tourney && (
             <>

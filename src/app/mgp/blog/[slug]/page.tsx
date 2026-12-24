@@ -18,6 +18,7 @@ import { ECNL_LABEL, ecnlClubArt, ecnlPlace, ecnlProfileForGuide, ecnlProfilePat
 import { worldAcademyMode } from "@/data/world-academies";
 import { collegeHeader, collegeSocialImage } from "@/data/college-soccer";
 import { GA_ART, isGaPillar, linkGaPillarRows } from "@/data/ga-profiles";
+import { INDEP_PILLAR_SLUG, indepForGuide, indepMode, indepProfilePath } from "@/data/mlsnext-independent";
 
 export const revalidate = 600;
 const SNM = "https://www.soccer-near-me.com";
@@ -61,7 +62,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const tourneyCard = slug === TOURNAMENT_PILLAR ? { url: `${MGP_ORIGIN}${TOURNAMENT_ART.social}`, width: 1200, height: 630 } : null;
   // Girls Academy pillar: Neil's 1200x630 social art (headline baked in).
   const gaSocial = isGaPillar(slug) ? { url: GA_ART.social, width: 1200, height: 630 } : null;
-  const social = mlsSocialImage(slug) ?? collegeSocialImage(slug) ?? ecnlCard ?? tourneyCard ?? (ecnlSide ? { url: ECNL[ecnlSide].social, width: 1200, height: 630 } : null) ?? worldSocial ?? gaSocial;
+  // Independent MLS NEXT posts: each cover has a 1200x630 "-social.jpg" twin next to it, like the world set.
+  const indepSocial = indepMode(slug) && post.coverImage?.endsWith(".jpg") ? { url: post.coverImage.replace(/\.jpg$/, "-social.jpg"), width: 1200, height: 630 } : null;
+  const social = mlsSocialImage(slug) ?? indepSocial ?? collegeSocialImage(slug) ?? ecnlCard ?? tourneyCard ?? (ecnlSide ? { url: ECNL[ecnlSide].social, width: 1200, height: 630 } : null) ?? worldSocial ?? gaSocial;
   const image = social
     ? { ...social, alt: post.title }
     : banner && isGenericCover(post.coverImage)
@@ -140,8 +143,10 @@ export default async function MgpBlogPostPage({ params }: Props) {
   const ecnl = ecnlPillar(slug);
   const world = worldAcademyMode(slug);
   const ga = isGaPillar(slug);
+  const indep = indepMode(slug);
+  const indepClub = indep === "guide" ? indepForGuide(slug) : null;
   // The pillar's stadium hero / the guide's club header replace the content's own top image.
-  const stripped = academy === "pillar" || ecnl || guideOf || world === "pillar" || world === "ranking" || slug === TOURNAMENT_PILLAR || ga ? (post.content || "").replace(/^\s*<p>\s*<img\b[^>]*>\s*<\/p>/i, "") : post.content;
+  const stripped = academy === "pillar" || ecnl || guideOf || world === "pillar" || world === "ranking" || slug === TOURNAMENT_PILLAR || ga || indep === "pillar" ? (post.content || "").replace(/^\s*<p>\s*<img\b[^>]*>\s*<\/p>/i, "") : post.content;
   // ECNL pillars: every club row links to its profile page (render-time, DB row unchanged).
   const content = ecnl && stripped ? linkEcnlPillarRows(stripped, ecnl) : ga && stripped ? linkGaPillarRows(stripped) : stripped;
   const ecnlClub = guideOf && hero
@@ -181,6 +186,7 @@ export default async function MgpBlogPostPage({ params }: Props) {
         ecnlClub={ecnlClub}
         world={world ? { mode: world, slug } : null}
         ga={ga}
+        indep={indep === "pillar" ? { mode: "pillar", slug: INDEP_PILLAR_SLUG } : indepClub ? { mode: "guide", slug: indepClub.slug, profileHref: indepProfilePath(indepClub.slug), name: indepClub.n } : null}
       />
     </MgpPage>
   );

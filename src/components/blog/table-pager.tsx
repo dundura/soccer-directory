@@ -9,6 +9,8 @@ import { useEffect } from "react";
 // Tables marked <table data-searchable="placeholder"> also get a search box above them (college soccer
 // D1 programs list, 350 rows): rows that don't contain every typed word are hidden, and the pager pages
 // over the matching rows only.
+// Tables marked <table data-filter="..."> get a type-to-filter box (Girls Academy clubs, independent MLS
+// NEXT clubs): non-matching rows are hidden and paging counts only the rest.
 const PER = 25;
 
 function makeSearchable(table: HTMLTableElement): () => void {
@@ -73,7 +75,7 @@ function makeFilter(table: HTMLTableElement): () => void {
     const q = fold(input.value.trim());
     let n = 0;
     Array.from(body.rows).forEach((r) => {
-      const hit = !q || fold(r.textContent || "").includes(q);
+      const hit = !q || fold(`${r.textContent || ""} ${r.dataset.q || ""}`).includes(q);
       if (hit) { delete r.dataset.out; n++; } else r.dataset.out = "1";
     });
     note.textContent = q ? `${n} match${n === 1 ? "" : "es"}` : "";
