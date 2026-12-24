@@ -89,7 +89,7 @@ show the initials badge (navy with a red ring, as the brief specifies) until log
 ## Fixes (2026-12-24, Neil's N1 test: boys 2019, 27519, strongest N1, "Close to home")
 - **List email links to the page**: "Your 10 best-fit {name} are ready" (subject and headline), one
   answers line ("Boys, born 2019 · 27519 · close to home"), a red "See my matches" pill to
-  `/best-fit/list?t=..`, the Next step guest-play box, footer + unsubscribe. No clubs and no age note in
+  `/best-fit/list?t=..`, footer + unsubscribe (no Next step box, no greeting). No clubs and no age note in
   the email (the note stays on the pages).
 - **BCC**: every best-fit email (confirm + list) BCCs neil@anytime-soccer.com (Resend `bcc`).
 - **Close to home = nearest first** (`pick()` in near.ts, all guides): with a zip, the clubs inside the
