@@ -28,11 +28,11 @@ export function ctaHtml(kind: CtaKind): string {
   return `<aside class="bl-cta" data-kind="${kind}"><a class="bl-cta-link" href="${href}"><img src="${img}" alt="" width="110" height="62" loading="lazy" decoding="async"><b>${label}</b><span>${verb} <span aria-hidden="true">→</span></span></a></aside>`;
 }
 
-/** Magazine-style promo for the Soccer Near Me youth club rankings, placed mid-article on every
+/** Soccer Near Me youth club rankings row (same look as Free Skill Moves), placed mid-article on every
  *  post (Neil 2026-12-23). Soccer Near Me links it relatively, MyGuestPlayers to the full URL. */
 export const RANKINGS_URL = "https://www.soccer-near-me.com/rankings";
 export function rankingsHtml(href: string): string {
-  return `<aside class="bl-rank" aria-label="Youth soccer club rankings"><span class="bl-rank-kicker">Club Rankings</span><p class="bl-rank-head">How does your club rank?</p><p class="bl-rank-line">See the top youth soccer clubs near you, by age group and state.</p><a class="bl-rank-btn" href="${href}">See the rankings <span aria-hidden="true">→</span></a></aside>`;
+  return `<aside class="bl-cta" data-kind="rankings"><a class="bl-cta-link" href="${href}"><img src="/blog-cta/rankings.webp" alt="" width="110" height="62" loading="lazy" decoding="async"><b>How does your club rank?</b><span>See rankings <span aria-hidden="true">→</span></span></a></aside>`;
 }
 /** True when the post already promotes the rankings in a button or box (a plain in-text link is fine). */
 export function hasRankingsCta(html: string): boolean {

@@ -193,12 +193,3 @@
   .bl .soccer-header h1.long{font-size:7.6cqw}
 }
 @media(max-width:600px){.bl .soccer-header{width:calc(100% + 40px);margin:0 -20px 18px}}
-/* Rankings promo: magazine callout mid-article on every post (Neil 2026-12-23). */
-.bl .bl-rank{position:relative;max-width:720px;margin:36px 0;padding:26px 28px 26px;background:var(--navy);color:#fff;border-radius:6px;border-left:8px solid var(--red);box-shadow:0 10px 26px rgba(15,49,84,.18);overflow:hidden}
-.bl .bl-rank::after{content:"";position:absolute;right:-40px;top:-40px;width:170px;height:170px;border-radius:50%;border:22px solid rgba(255,255,255,.06);pointer-events:none}
-.bl .bl-rank-kicker{display:inline-block;font:700 13px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:#fff;background:var(--red);padding:6px 10px;transform:skew(-7deg);border-radius:3px}
-.bl .bl-story .bl-rank p.bl-rank-head{font:700 34px/1.05 var(--disp) !important;text-transform:uppercase;letter-spacing:-.01em;color:#fff !important;margin:14px 0 8px !important;text-wrap:balance}
-.bl .bl-story .bl-rank p.bl-rank-line{font:400 17px/1.5 var(--sans) !important;color:#dbe6f0 !important;margin:0 0 18px !important;max-width:34em}
-.bl .bl-story .bl-rank a.bl-rank-btn{display:inline-block;background:var(--red);color:#fff !important;text-decoration:none !important;font:700 16px/1 var(--sans);padding:14px 22px;border-radius:999px}
-.bl .bl-story .bl-rank a.bl-rank-btn:is(:hover,:focus-visible){background:#b82a31;color:#fff !important}
-@media (max-width:600px){.bl .bl-rank{padding:22px 20px;margin:28px 0}.bl .bl-story .bl-rank p.bl-rank-head{font-size:27px !important}.bl .bl-story .bl-rank p.bl-rank-line{font-size:16px !important}}
