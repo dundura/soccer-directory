@@ -9,6 +9,7 @@ import { PICKS, pickHref, isAmazon, type Pick } from "@/lib/amazon-picks";
 import { escapeHtml, fillSlots, planSlots, type PreparedArticle } from "@/lib/blog/article-html";
 import { words, type Rec } from "@/lib/blog/recommendations";
 import { TocFocus } from "./toc-focus";
+import { TablePager } from "./table-pager";
 import { AcademyHero } from "./academy-hero";
 import { AcademySearch } from "./academy-search";
 import "./blog-article.css";
@@ -187,6 +188,7 @@ export function BlogArticle(p: BlogArticleProps) {
     <div className={`bl bl-${p.site}`}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <TocFocus />
+      <TablePager />
       {p.academy?.mode === "pillar" && <AcademyHero />}
       <div className="bl-wrap">
         <article className="bl-article">

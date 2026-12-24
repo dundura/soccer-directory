@@ -193,3 +193,10 @@
   .bl .soccer-header h1.long{font-size:7.6cqw}
 }
 @media(max-width:600px){.bl .soccer-header{width:calc(100% + 40px);margin:0 -20px 18px}}
+
+/* Long-table pager (TablePager) */
+.bl-pager { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 10px 0 22px; font-size: 14px; }
+.bl-pager button { border: 1.5px solid #0F3154; background: #fff; color: #0F3154; border-radius: 999px; padding: 6px 14px; font-weight: 700; font-size: 14px; cursor: pointer; font-family: inherit; }
+.bl-pager button:disabled { opacity: .35; cursor: default; }
+.bl-pager button:last-child { background: #0F3154; color: #fff; }
+.bl-pager span { color: #51657b; font-weight: 600; min-width: 110px; text-align: center; }
