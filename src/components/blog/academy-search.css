@@ -1,5 +1,6 @@
 /* MLS academy hero + search (Neil 2026-12-23). Lives inside .bl, so it shares the blog fonts. */
-.ac-hero{--ac-navy:#082036;--ac-red:#e0363d;position:relative;margin:0 0 8px;font-family:var(--sans)}
+.bl{--ac-navy:#082036;--ac-red:#e0363d}
+.ac-hero{position:relative;margin:0 0 8px;font-family:var(--sans)}
 .ac-top{position:relative;background:var(--ac-navy);color:#fff;overflow:hidden;min-height:clamp(470px,36.5vw,700px);display:flex;align-items:center}
 .ac-bg{position:absolute;inset:0;display:block}
 .ac-bg img{width:100%;height:100%;object-fit:cover;object-position:right center;display:block}
