@@ -28,7 +28,7 @@ export async function buildBoardItems(all: GuestOpportunity[], allPosts: GuestPo
   if (wantTryouts) players = [];
   // One card per OPEN event; ended and filled events (and Filled listings) leave the board.
   const eventsByListing = await getEventsByListing(all);
-  const posts = allPosts.filter((p) => !p.filledAt && !hasEnded({ endsAt: p.endsAt, dates: p.eventDates }) && (wantTryouts ? !!p.tryout : true));
+  const posts = allPosts.filter((p) => !p.filledAt && !hasEnded({ endsAt: p.endsAt, dates: p.eventDates }) && !!p.tryout === wantTryouts); // tryout posts show on /tryouts only, not guest play (Neil 2026-12-23)
 
   const items: BoardItem[] = [];
   for (const opp of all) {
