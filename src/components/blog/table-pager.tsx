@@ -84,45 +84,6 @@ function makeSearchable(table: HTMLTableElement): () => void {
   };
 }
 
-// Tables marked <table data-filter="..."> get a type-to-filter box (Girls Academy clubs, independent MLS
-// NEXT clubs): non-matching rows are hidden and paging counts only the rest.
-const PER = 25;
-
-function makeSearchable(table: HTMLTableElement): () => void {
-  const body = table.tBodies[0];
-  if (!body || table.dataset.searching) return () => {};
-  table.dataset.searching = "1";
-  const wrap = document.createElement("div");
-  wrap.className = "bl-tsearch";
-  const input = document.createElement("input");
-  input.type = "search";
-  input.placeholder = table.dataset.searchable || "Search this table";
-  input.setAttribute("aria-label", input.placeholder);
-  const count = document.createElement("span");
-  count.setAttribute("aria-live", "polite");
-  wrap.append(input, count);
-  const scroller = table.closest(".bl-table-wrap, .table-wrap") || table;
-  scroller.before(wrap);
-  const paged = () => table.dataset.paged === "1";
-  input.oninput = () => {
-    const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
-    let n = 0;
-    Array.from(body.rows).forEach((r) => {
-      const text = (r.textContent || "").toLowerCase();
-      const hit = words.every((w) => text.includes(w));
-      if (hit) { delete r.dataset.miss; n++; } else r.dataset.miss = "1";
-      if (!paged()) r.style.display = hit ? "" : "none";
-    });
-    count.textContent = words.length ? (n ? `${n} match${n === 1 ? "" : "es"}` : "No matches") : "";
-    table.dispatchEvent(new CustomEvent("bl-filtered"));
-  };
-  return () => {
-    wrap.remove();
-    Array.from(body.rows).forEach((r) => { delete r.dataset.miss; r.style.display = ""; });
-    delete table.dataset.searching;
-  };
-}
-
 // Tables marked <table data-filter="Filter clubs"> also get a type-to-filter box above them (Neil
 // 2026-12-24, Girls Academy clubs): rows that don't match the text are hidden and paging counts only
 // the matching rows.

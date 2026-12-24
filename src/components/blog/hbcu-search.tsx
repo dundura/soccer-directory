@@ -4,7 +4,8 @@
 // Typing shows matching schools (name, city, division); picking one opens its program page at
 // /hbcu-soccer/<school>. "Find" with nothing typed goes to the full programs table on the pillar.
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { HBCU_PILLAR_SLUG, HBCU_SCHOOLS, HBCU_TABLE_ID, hbcuPath, hbcuSports, type HbcuSchool } from "@/data/hbcu-soccer";
+import { HBCU_PILLAR_SLUG, HBCU_SCHOOLS, HBCU_TABLE_ID, hbcuCrest, hbcuPath, hbcuSports, type HbcuSchool } from "@/data/hbcu-soccer";
+import { ClubCrest } from "./club-crest";
 import "./academy-search.css";
 
 const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").trim();
@@ -126,6 +127,7 @@ export function HbcuSearch({ compact = false, current }: { compact?: boolean; cu
                 onMouseEnter={() => setActive(i)}
                 onClick={() => openSchool(s)}
               >
+                <ClubCrest className="wh-crest" src={hbcuCrest(s.slug)} name={s.n} size={24} />
                 <span className="ac-rank ec-rank">{s.div.replace("NCAA ", "")}</span>
                 <span className="ac-name">{s.n}</span>
                 <small className="ec-meta">{s.state} · {hbcuSports(s)}</small>

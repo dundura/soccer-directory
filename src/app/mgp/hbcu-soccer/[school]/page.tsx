@@ -6,8 +6,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MgpPage } from "@/components/mgp/mgp-ui";
 import { HbcuSearch } from "@/components/blog/hbcu-search";
+import { ClubCrest } from "@/components/blog/club-crest";
 import {
-  COLLEGE_PILLAR_URL, HBCU_HERO_BG, HBCU_PILLAR_SLUG, HBCU_SCHOOLS, HBCU_TABLE_ID, hbcuConfs, hbcuDivision, hbcuPath,
+  COLLEGE_PILLAR_URL, HBCU_HERO_BG, HBCU_PILLAR_SLUG, hbcuCrest, HBCU_SCHOOLS, HBCU_TABLE_ID, hbcuConfs, hbcuDivision, hbcuPath,
   hbcuSchool, hbcuSports, type HbcuSchool, type HbcuTeam,
 } from "@/data/hbcu-soccer";
 import { MGP_ORIGIN } from "@/lib/mgp-metadata";
@@ -98,6 +99,7 @@ export default async function HbcuProgramPage({ params }: Props) {
         name: s.n,
         ...(s.alt ? { alternateName: s.alt } : {}),
         address: { "@type": "PostalAddress", addressLocality: s.city, addressRegion: s.state, addressCountry: "US" },
+        logo: `${MGP_ORIGIN}${hbcuCrest(s.slug)}`,
         ...(s.site ? { sameAs: [s.site] } : {}),
       },
       ...teams.map((x) => ({
@@ -146,6 +148,7 @@ export default async function HbcuProgramPage({ params }: Props) {
               <img src={HBCU_HERO_BG.header} alt="" width={1600} height={900} fetchPriority="high" decoding="async" />
             </div>
             <div className="ech-in">
+              <div className="ech-badge"><ClubCrest src={hbcuCrest(s.slug)} name={s.n} size={96} /></div>
               <p className="ech-kicker">HBCU soccer · 2026–27</p>
               <p className={`ech-name${s.short.length > 26 ? " ech-xl" : s.short.length > 17 ? " ech-l" : ""}`}>{s.short}<span>.</span></p>
               <p className="ech-line">{line}</p>
@@ -206,7 +209,7 @@ export default async function HbcuProgramPage({ params }: Props) {
                   <h2 className="ecp-h2">Other HBCU programs in the {confs.join(" / ")}</h2>
                   <ul className="ecp-list">
                     {mates.map((m) => (
-                      <li key={m.slug}><a href={hbcuPath(m.slug)}>{m.n}</a> <small>{place(m)} · {hbcuSports(m)}</small></li>
+                      <li key={m.slug}><a className="hb-li" href={hbcuPath(m.slug)}><ClubCrest src={hbcuCrest(m.slug)} name={m.n} size={24} />{m.n}</a> <small>{place(m)} · {hbcuSports(m)}</small></li>
                     ))}
                   </ul>
                 </>
@@ -216,7 +219,7 @@ export default async function HbcuProgramPage({ params }: Props) {
                   <h2 className="ecp-h2">More HBCU soccer programs in {s.stateName}</h2>
                   <ul className="ecp-list">
                     {sameState.map((m) => (
-                      <li key={m.slug}><a href={hbcuPath(m.slug)}>{m.n}</a> <small>{m.div} · {hbcuSports(m)}</small></li>
+                      <li key={m.slug}><a className="hb-li" href={hbcuPath(m.slug)}><ClubCrest src={hbcuCrest(m.slug)} name={m.n} size={24} />{m.n}</a> <small>{m.div} · {hbcuSports(m)}</small></li>
                     ))}
                   </ul>
                 </>

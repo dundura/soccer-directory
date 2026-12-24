@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { HBCU_DIVISIONS, hbcuPath, hbcuSports, type HbcuSchool } from "@/data/hbcu-soccer";
+import { HBCU_DIVISIONS, hbcuCrest, hbcuPath, hbcuSports, type HbcuSchool } from "@/data/hbcu-soccer";
+import { ClubCrest } from "./club-crest";
 import "./ecnl-map.css";
 
 // HBCU soccer map on the pillar (Neil 2026-12-24): the ECNL map approach (US map, Albers USA 975x610,
@@ -146,6 +147,7 @@ function Card({ s, nearby, style, below, onPick, onClose }: {
   return (
     <div id="em-card" ref={ref} className={`em-card${below ? " em-below" : ""}`} style={style} role="region" aria-live="polite" aria-label={`${s.n} details`}>
       <button type="button" className="em-x" aria-label="Close" onClick={onClose}>×</button>
+      <ClubCrest key={s.slug} className="em-crest" src={hbcuCrest(s.slug)} name={s.n} size={56} />
       <p className="em-rank">{s.div}</p>
       <p className="em-name">{s.n}</p>
       <p className="em-meta">{s.city}, {s.state}<br />{hbcuSports(s)} · {confs.join(" / ")}</p>

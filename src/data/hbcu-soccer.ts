@@ -14,9 +14,9 @@ export const HBCU_HERO_BG = {
   phone: "/hbcu-art/hbcu-soccer-hero-bg-phone.jpg",
   /** Program page hero background (no text, dark left side). */
   header: "/hbcu-art/hbcu-soccer-header.jpg",
-  /** Pillar cover (1600x900, headline on it) and its 1200x630 share card. */
-  cover: `${ART}/hbcu-soccer-programs.jpg`,
-  social: `${ART}/hbcu-soccer-programs-social.jpg`,
+  /** Pillar cover (1600x900, headline + crests on it, pack 192 "153" art) and its 1200x630 share card. */
+  cover: `${ART}/hbcu-soccer-programs-v2.jpg`,
+  social: `${ART}/hbcu-soccer-programs-v2-social.jpg`,
   headerAbs: `${ART}/hbcu-soccer-header.jpg`,
 };
 
@@ -94,4 +94,18 @@ export const hbcuSports = (s: HbcuSchool) => (s.men && s.women ? "Men's and wome
 export const hbcuConfs = (s: HbcuSchool) => Array.from(new Set([s.women?.conf, s.men?.conf].filter((c): c is string => !!c)));
 export function hbcuDivision(div: string): Division {
   return HBCU_DIVISIONS.find((d) => d.div === div) ?? { div, label: div, short: div, long: div, id: "hbcu-other", about: [] };
+}
+
+// School crests (Neil approved 2026-12-24, ChatGPT pack "195. HBCU crests", 34 of 34): 200px webp in
+// /public/hbcu-art/crests/<slug>.webp. Round white badges, so they sit on light or dark backgrounds.
+export const HBCU_CREST_BASE = "/hbcu-art/crests";
+export const hbcuCrest = (slug: string): string => (BY_SLUG.has(slug) ? `${HBCU_CREST_BASE}/${slug}.webp` : "");
+
+/** Pillar tables: the school crest in front of each linked school name (render-time; DB row unchanged). */
+export function addHbcuCrests(html: string): string {
+  return html.replace(/<td><a href="(?:https:\/\/myguestplayers\.com)?\/hbcu-soccer\/([a-z0-9-]+)">/g, (all, slug: string) => {
+    const src = hbcuCrest(slug);
+    if (!src) return all;
+    return `<td class="bl-club"><img class="bl-crest" src="${src}" alt="" width="28" height="28" loading="lazy" decoding="async" />${all.slice(4)}`;
+  });
 }

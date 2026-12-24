@@ -12,3 +12,10 @@
 .bl .hb-team dd{margin:0;min-width:0;overflow-wrap:anywhere}
 .hb-team{min-width:0}
 .hb-none{border-top-color:#c9d5df;background:#f6f9fc}
+/* Pillar hero: every school crest A-Z (wraps on desktop, swipes on phones). */
+.bl .hh-crests ul{flex-wrap:wrap;justify-content:center;gap:12px 14px;overflow:visible}
+.bl .hh-crests img{width:56px;height:56px;border-radius:50%}
+@media (max-width:700px){.bl .hh-crests ul{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;gap:10px}.bl .hh-crests img{width:48px;height:48px}}
+/* Crest in the program page lists. */
+.bl .ecp-list .hb-li{display:inline-flex;align-items:center;gap:8px;vertical-align:middle}
+.bl .ecp-list .hb-li img{width:24px;height:24px;border-radius:50%;object-fit:contain;margin:0}

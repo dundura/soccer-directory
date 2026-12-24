@@ -17,6 +17,7 @@ export const PILLAR_ART = {
   world: cf("worlds-top-football-academies-2026-27/v2", "worlds-top-football-academies-v2", "World's top football academies 2026-27 guide"),
   worldRanking: cf("best-football-academies-world-ranked-2026-27/v2", "best-football-academies-ranked-v2", "Top 50 football academies ranked 2026-27"),
   ga: cf("girls-academy-clubs-list-rankings-2026-27", "girls-academy-clubs-v2", "Girls Academy clubs 2026-27 list + rankings"),
+  hbcu: { src: "/hbcu-art/hbcu-soccer-programs-v2.jpg", w960: "/hbcu-art/hbcu-soccer-programs-v2-960.jpg", social: "/hbcu-art/hbcu-soccer-programs-v2-social.jpg", alt: "HBCU soccer: every program 2026-27" },
   tournaments: { src: "/blog-tournaments/tournaments-hero-v2.jpg", w960: "/blog-tournaments/tournaments-hero-v2-960.jpg", social: "/blog-tournaments/tournaments-social-v2.jpg", alt: "Youth soccer tournaments: every major event 2026-27" },
 } satisfies Record<string, TitledArt>;
 
