@@ -6,6 +6,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MgpPage } from "@/components/mgp/mgp-ui";
 import { BestFit } from "@/components/best-fit/best-fit";
+import { BestFitCard } from "@/components/best-fit/best-fit-card";
 import { NplSearch } from "@/components/blog/npl-search";
 import { NplCrest } from "@/components/blog/npl-crest";
 import {
@@ -128,6 +129,7 @@ export default async function NplLeaguePage({ params }: Props) {
 
           <div className="ecp-grid">
             <div className="ecp-main">
+              <BestFitCard guide="npl" />
               <h2 className="ecp-h2">What happened to {l.short} in 2026-27?</h2>
               <div className="npl-status"><p>{l.status}</p></div>
               <p>

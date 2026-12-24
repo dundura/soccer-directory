@@ -26,6 +26,7 @@ import { GA_ART, isGaPillar, linkGaPillarRows } from "@/data/ga-profiles";
 import { INDEP_PILLAR_SLUG, addIndepCrests, indepArt, indepForGuide, indepMode, indepProfilePath } from "@/data/mlsnext-independent";
 import { BestFit } from "@/components/best-fit/best-fit";
 import { bestFitForSlug } from "@/lib/best-fit/match";
+import { withBestFitCard } from "@/lib/best-fit/card";
 
 export const revalidate = 600;
 type Props = { params: Promise<{ slug: string }> };
@@ -173,8 +174,10 @@ export default async function MgpBlogPostPage({ params }: Props) {
   const prepared = prepareArticleHtml(content || `<p>${post.excerpt ?? ""}</p>`, { title: post.title, heroImage: hero, fallbackLead: post.excerpt });
   const audience = mgpAudience(post.title, "");
   const toc = prepared.toc.map((t) => t.label).join(" ");
-  // "Find my best fit" wizard on every reference guide (Neil 2026-12-24).
+  // "Find my best fit" wizard on every reference guide (Neil 2026-12-24): popup + a "Before we dive in"
+  // card before section 01.
   const fit = bestFitForSlug(slug);
+  if (fit) prepared.body = withBestFitCard(prepared.body, fit.guide);
   return (
     <MgpPage bare>
       {fit && <BestFit guide={fit.guide} defaultG={fit.g} from={`/blog/${slug}`} />}

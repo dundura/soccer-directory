@@ -6,6 +6,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MgpPage } from "@/components/mgp/mgp-ui";
 import { BestFit } from "@/components/best-fit/best-fit";
+import { BestFitCard } from "@/components/best-fit/best-fit-card";
 import { IndepSearch } from "@/components/blog/indep-search";
 import { IndepCrest as ClubCrest } from "@/components/blog/indep-crest";
 import {
@@ -135,6 +136,7 @@ export default async function IndepClubPage({ params }: Props) {
 
           <div className="ecp-grid">
             <div className="ecp-main">
+              <BestFitCard guide="indep" />
               <h2 className="ecp-h2">Where does {c.n} rank?</h2>
               <ul className="ecp-stats">
                 <li className="ecp-rank"><b>#{c.r}</b><span>of {total} independent academies</span></li>

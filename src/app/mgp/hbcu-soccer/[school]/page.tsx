@@ -6,6 +6,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MgpPage } from "@/components/mgp/mgp-ui";
 import { BestFit } from "@/components/best-fit/best-fit";
+import { BestFitCard } from "@/components/best-fit/best-fit-card";
 import { HbcuSearch } from "@/components/blog/hbcu-search";
 import { ClubCrest } from "@/components/blog/club-crest";
 import {
@@ -173,6 +174,7 @@ export default async function HbcuProgramPage({ params }: Props) {
 
           <div className="ecp-grid">
             <div className="ecp-main">
+              <BestFitCard guide="hbcu" />
               <h2 className="ecp-h2">{s.short} soccer teams in 2026-27</h2>
               <div className="hb-teams">
                 <TeamCard label="Women's soccer" t={s.women} />

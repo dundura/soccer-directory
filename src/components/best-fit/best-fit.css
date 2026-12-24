@@ -176,3 +176,15 @@
 .bfz-modal h2,.bfr h1,.bfr-card h2,.bfr-card h3,.bfr-mail h2,.bfr-cta h2{font-family:"MGP Inter",Inter,system-ui,sans-serif}
 .bfz-modal h2{text-wrap:balance}
 @media (min-width:641px){.bfz-back{align-items:center;padding:16px}}
+
+
+/* "Before we dive in" card in guide articles (structure; final look from Neil's ChatGPT design) */
+.bfc{display:flex;align-items:center;justify-content:space-between;gap:14px 24px;margin:28px 0 36px;padding:20px 24px;background:#eef4fb;border:1px solid #dfe6ee;border-left:4px solid #dc373e;border-radius:14px;color:#0f3154;font-family:"MGP Inter",Inter,system-ui,sans-serif}
+.bfc-t{display:grid;gap:4px;min-width:0}
+.bfc p{margin:0}
+.bfc .bfc-k{font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#dc373e}
+.bfc .bfc-h{font-size:21px;line-height:1.25;font-weight:800;letter-spacing:-.01em;color:#0f3154}
+.bfc-go{appearance:none;flex:none;border:0;border-radius:999px;background:#dc373e;color:#fff;font:700 16px/1 "MGP Inter",Inter,system-ui,sans-serif;padding:0 24px;min-height:48px;cursor:pointer;white-space:nowrap}
+.bfc-go:hover{background:#c42d34}
+.bfc-go:focus-visible{outline:3px solid #2574ea;outline-offset:3px}
+@media (max-width:640px){.bfc{flex-direction:column;align-items:stretch;padding:18px 18px 20px;margin:24px 0 30px}.bfc .bfc-h{font-size:19px}.bfc-go{width:100%;min-height:50px}}

@@ -6,6 +6,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MgpPage } from "@/components/mgp/mgp-ui";
 import { BestFit } from "@/components/best-fit/best-fit";
+import { BestFitCard } from "@/components/best-fit/best-fit-card";
 import { TournamentSearch } from "@/components/blog/tournament-search";
 import { TournamentLogo } from "@/components/blog/tournament-logo";
 import { TOURNAMENT_TABLE_ID } from "@/components/blog/tournament-hero";
@@ -171,6 +172,7 @@ export default async function TournamentPage({ params }: Props) {
 
           <div className="ecp-grid">
             <div className="ecp-main">
+              <BestFitCard guide="tournaments" />
               <h2 className="ecp-h2">When is {t.n}?</h2>
               <ul className="ecp-stats tm-stats">
                 <li className="ecp-rank"><b>{hasDates(t) ? fmt(t.ds).replace(/, \d{4}$/, "") : t.m || "TBA"}</b><span>{hasDates(t) ? `Starts · ${t.ds.slice(0, 4)}` : "Usual month"}</span></li>

@@ -104,6 +104,20 @@ export function BestFit({ guide, from, defaultG, variant = "strip", label, initi
     return cleanup;
   }, [variant, show]);
 
+  // "Before we dive in" cards in the article (data-bf-open) open the same popup.
+  useEffect(() => {
+    if (variant !== "strip") return;
+    const onClick = (e: MouseEvent) => {
+      const t = (e.target as Element | null)?.closest?.("[data-bf-open]");
+      if (!t) return;
+      e.preventDefault();
+      (t as HTMLElement).focus?.();
+      show(false);
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, [variant, show]);
+
   if (!ui) return null;
   const button = (
     <button type="button" className={`bfz-open${label === "Change my answers" ? " bfz-change" : ""}`} onClick={() => show(false)} aria-haspopup="dialog">

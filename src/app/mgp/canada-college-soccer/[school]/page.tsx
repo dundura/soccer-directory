@@ -6,6 +6,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MgpPage } from "@/components/mgp/mgp-ui";
 import { BestFit } from "@/components/best-fit/best-fit";
+import { BestFitCard } from "@/components/best-fit/best-fit-card";
 import { CanadaSearch } from "@/components/blog/canada-search";
 import { IndepCrest as SchoolCrest } from "@/components/blog/indep-crest";
 import {
@@ -141,6 +142,7 @@ export default async function CanadaProgramPage({ params }: Props) {
 
           <div className="ecp-grid">
             <div className="ecp-main">
+              <BestFitCard guide="canada" />
               <h2 className="ecp-h2">{p.team} at a glance</h2>
               <ul className="ecp-stats">
                 <li className="ecp-rank"><b>{p.natM.length + p.natW.length}</b><span>{p.assoc} national titles since 2015</span></li>
