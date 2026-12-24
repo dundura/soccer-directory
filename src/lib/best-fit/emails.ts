@@ -1,7 +1,7 @@
 // "Find my best fit" emails (Neil 2026-12-24): a short confirm email (double opt-in), then the list
 // of 10. Same look as the MyGuestPlayers welcome email: white card, navy text, red buttons, navy foot.
 import { seeLabel } from "./shared";
-import { initials, type Match } from "./shared";
+import { BORDER_TITLE, initials, type Match } from "./shared";
 
 export const BF_SITE = "https://myguestplayers.com";
 const LOGO = `${BF_SITE}/myguestplayers-assets/brand/homepage-ring-logo-header.png`;
@@ -57,13 +57,16 @@ function matchRow(m: Match, i: number) {
 </tr></table></td></tr>`;
 }
 
+const borderRow = `<tr><td style="padding:18px 0 6px;border-top:2px solid #e4ebf3"><div style="font:bold 18px/1.3 Arial;color:#0f3154">${BORDER_TITLE}</div><div style="font:14px/1.5 Arial;color:#52667b">Not in your state, but a short drive from home.</div></td></tr>`;
+
 /** Email 2: the list of 10 (sent after the confirm click). */
 export function listEmailHtml(opts: { first: string; guideName: string; answersLine: string; matches: Match[]; notes: string[]; resultsUrl: string; unsubscribeUrl: string }) {
-  const hi = opts.first ? `${esc(opts.first)}, here are your 10` : "Here are your 10";
+  const count = opts.matches.length;
+  const hi = opts.first ? `${esc(opts.first)}, here are your ${count}` : `Here are your ${count}`;
   const body = `<h1 class="title" style="font:bold 28px/1.2 Arial,sans-serif;margin:0 0 8px;color:#0f3154">${hi} best-fit ${esc(opts.guideName)}</h1>
 <p style="margin:0 0 14px;color:#42566b;font-size:15px">${esc(opts.answersLine)}</p>
 ${opts.notes.map((n) => `<p style="margin:0 0 12px;padding:10px 14px;background:#EFF6FD;border-radius:10px;color:#0f3154;font-size:14px">${esc(n)}</p>`).join("")}
-<table role="presentation" cellpadding="0" cellspacing="0" width="100%">${opts.matches.map(matchRow).join("")}</table>
+<table role="presentation" cellpadding="0" cellspacing="0" width="100%">${opts.matches.map((m, i) => (m.border && !opts.matches[i - 1]?.border ? borderRow : "") + matchRow(m, i)).join("")}</table>
 <table role="presentation" cellpadding="0" cellspacing="0" width="100%" bgcolor="#FFF2EF" style="border-radius:12px;margin:18px 0 6px"><tr><td style="padding:18px 18px 14px">
 <div style="font:bold 12px/1.4 Arial;letter-spacing:1.4px;text-transform:uppercase;color:#50627a">Next step</div>
 <div style="font:bold 18px/1.3 Arial;color:#0f3154;margin:4px 0 6px">Guest play is the fastest way to get seen</div>
@@ -72,6 +75,6 @@ ${button(BF_LINKS.player, "Post your player")}
 <p style="margin:10px 0 0;text-align:center"><a href="${BF_LINKS.browse}" style="color:#0f3154;font:bold 15px Arial">Find a guest player spot &rarr;</a></p>
 </td></tr></table>
 <p style="margin:14px 0 0;font-size:13px;color:#6a7c90">Want different results? <a href="${esc(opts.resultsUrl)}" style="color:#0f3154">Change your answers</a>.</p>`;
-  return frame(`Your best-fit ${opts.guideName}`, "Your list of 10, with why each one fits.", body,
+  return frame(`Your best-fit ${opts.guideName}`, `Your list of ${count}, with why each one fits.`, body,
     `You asked for this list on MyGuestPlayers. We'll also send occasional guest-player tips. <a href="${esc(opts.unsubscribeUrl)}" style="color:#53657b">Unsubscribe</a>`);
 }

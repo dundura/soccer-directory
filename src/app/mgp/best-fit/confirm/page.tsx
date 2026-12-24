@@ -47,7 +47,7 @@ export default async function BestFitConfirmPage({ searchParams }: Props) {
       <div className="bfr-wrap"><div className="bfz bfr">
         <p className="bfr-kicker">Confirmed</p>
         <h1>Confirmed! Your list is on its way</h1>
-        <p className="bfr-answers">Here are your 10 best-fit {ui.name}{row.first_name ? `, ${row.first_name}` : ""}. We&apos;ve emailed them to you too.</p>
+        <p className="bfr-answers">Here are your {row.matches.length} best-fit {ui.name}{row.first_name ? `, ${row.first_name}` : ""}. We&apos;ve emailed them to you too.</p>
         {row.notes.map((n) => <p key={n} className="bfr-note"><Info size={20} strokeWidth={1.9} aria-hidden="true" />{n}</p>)}
         <MatchList matches={row.matches} all />
         <GuestCta guide={row.guide} />

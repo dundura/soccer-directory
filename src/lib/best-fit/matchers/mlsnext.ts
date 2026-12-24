@@ -41,7 +41,7 @@ export function mlsNextMatches(clubs: IndepClubIn[], mls: MlsAcademyIn[], guide:
     const why = [r.proof, r.t25 ? `${r.t25} team${r.t25 === 1 ? "" : "s"} in the national top 25` : "", r.pro ? `Pro alumni: ${r.pro}` : ""].filter(Boolean).join(" · ") || distanceWhy(c, o);
     const mi = roundMiles(c.d);
     const chip = r.tag === "Homegrown Division · MLS academy" ? "Homegrown · MLS academy" : r.tag === "Homegrown Division · independent" ? "Homegrown · independent" : r.tag;
-    return { name: r.name, logo: r.logo, place: r.place, level: mi !== undefined ? `${mi} mi` : "", chips: [chip], why, href: r.href, miles: mi, cta: r.href.includes("/blog/") ? "Read the academy guide" : undefined };
+    return { name: r.name, logo: r.logo, place: r.place, level: mi !== undefined ? `${mi} mi` : "", chips: [chip], why, href: r.href, miles: mi, cta: r.href.includes("/blog/") ? "Read the academy guide" : undefined, ...(c.border ? { border: true } : {}) };
   });
   return { matches, notes };
 }

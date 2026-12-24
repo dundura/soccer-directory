@@ -433,7 +433,11 @@ export type Match = {
   /** Absolute URL of the club's page on MyGuestPlayers. */
   href: string;
   miles?: number;
+  /** In another state, near the zip: listed under "Nearby, just over the border" ("Anywhere in my state"). */
+  border?: boolean;
 };
+
+export const BORDER_TITLE = "Nearby, just over the border";
 
 export function initials(name: string): string {
   const w = name.replace(/\(.*?\)/g, "").split(/[\s-]+/).filter((x) => /^[A-Za-z0-9]/.test(x));

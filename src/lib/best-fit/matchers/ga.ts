@@ -14,7 +14,7 @@ export function gaMatches(a: Answers, o: Origin): { matches: Match[]; notes: str
     const p = c.item;
     const record = p.nt ? plural(p.nt, "national title") : p.nf ? plural(p.nf, "national finals trip") : p.cct ? plural(p.cct, "conference title") : "";
     const why = [distanceWhy(c, o), record, a.lvl !== "ga" && p.asp ? "Runs GA Aspire" : "", p.ecnl.length ? "Also ECNL" : "", `${p.c} conference`].filter(Boolean).join(" · ");
-    return { name: p.n, logo: gaCrest(p.slug), place: p.l, level: `#${p.r} ${GA_LABEL}`, why, href: `${MGP_ORIGIN}${gaProfilePath(p.slug)}`, miles: roundMiles(c.d) };
+    return { name: p.n, logo: gaCrest(p.slug), place: p.l, level: `#${p.r} ${GA_LABEL}`, why, href: `${MGP_ORIGIN}${gaProfilePath(p.slug)}`, miles: roundMiles(c.d), ...(c.border ? { border: true } : {}) };
   });
   return { matches, notes };
 }

@@ -14,7 +14,7 @@ export function hbcuMatches(schools: HbcuSchoolIn[], a: Answers, o: Origin, logo
   const team = (s: HbcuSchoolIn) => (a.g === "boys" ? s.men : s.women);
   const list = schools.filter((s) => team(s) && (a.lvl === "any" || s.div === a.lvl));
   const cands = list.map((s) => candAt(s, (DIV_ORDER[s.div] ?? 3) * 10, `${s.city}, ${s.state}`, o));
-  const picked = pick(cands.map((c) => ({ ...c, rank: c.rank + (c.d ?? 3000) / 25 })), a.tr, o, 10, { local: 200, region: 500 });
+  const picked = pick(cands.map((c) => ({ ...c, rank: c.rank + (c.d ?? 3000) / 25 })), a.tr, o, 10, { local: 200, region: 500 }, "region");
   const notes = picked.length < 10 ? [`There are ${list.length} HBCU ${a.g === "boys" ? "men's" : "women's"} programs at that level, so your list has all of them.`] : [];
   const matches = picked.map((c) => {
     const s = c.item;

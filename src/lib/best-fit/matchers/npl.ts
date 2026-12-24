@@ -8,6 +8,14 @@ export type NplClub = { s: string; n: string; l: string; st: string; lg: string;
 export type NplLeague = { slug: string; n: string; short: string; region: string; ages: string };
 export type NplData = { clubs: NplClub[]; leagues: NplLeague[] };
 
+/** N1 conference label from a former NPL league name (Neil: NPL is never a current league; it's the
+ *  National 1 League now). "VPSL NPL" -> "VPSL", "Florida Club Leagues (NPL)" -> "Florida Club Leagues",
+ *  "NISL NPL Division" -> "NISL", "Texas Club Soccer League NPL (North Texas)" -> "Texas Club Soccer League (North Texas)". */
+export function n1Name(name: string): string {
+  const out = name.replace(/\s*\(NPL\)/g, "").replace(/\s*\bNPL\s+Division\b/g, "").replace(/\s*\bNPL\b\s*/g, " ").replace(/\s+/g, " ").trim();
+  return out || "N1";
+}
+
 /** Leagues that also run U9-U12 / younger divisions (from each league's "ages" line). */
 const YOUNGER = /U9|U10|U11|U12|11U|12U|Pre-NPL/i;
 
@@ -25,12 +33,12 @@ export function nplMatches(data: NplData, a: Answers, o: Origin, crest: (slug: s
   const cands = clubs.map((c) => candAt(c, rankOf(c), c.l, o));
   const picked = a.lvl === "close" ? pick(cands.map((c) => ({ ...c, rank: c.rank + (c.d ?? 3000) / 10 })), a.tr, o) : pick(cands, a.tr, o);
   const top = picked[0] && league.get(picked[0].item.lg);
-  if (top && !o.byState) notes.push(`Your closest league: ${top.n} (${top.short}).`);
+  if (top && !o.byState) { const full = n1Name(top.n), short = n1Name(top.short); notes.push(`Your closest N1 conference: ${full}${short !== full ? ` (${short})` : ""}.`); }
   const matches = picked.map((c) => {
     const p = c.item;
     const lg = league.get(p.lg);
     const why = [distanceWhy(c, o), p.r ? `Ranked #${p.r} nationally` : "", p.rd, p.ft ? `2026 Finals: ${p.ft} team${p.ft === 1 ? "" : "s"}` : ""].filter(Boolean).join(" · ");
-    return { name: p.n, logo: crest(p.s), place: p.l, level: lg ? `N1 · ${lg.short}` : "N1", why, href: lg ? `${MGP_ORIGIN}/npl/${lg.slug}` : p.site, miles: roundMiles(c.d) };
+    return { name: p.n, logo: crest(p.s), place: p.l, level: lg ? `N1 · ${n1Name(lg.short)}` : "N1", why, href: lg ? `${MGP_ORIGIN}/npl/${lg.slug}` : p.site, miles: roundMiles(c.d), ...(c.border ? { border: true } : {}) };
   });
   return { matches, notes };
 }

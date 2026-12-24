@@ -44,7 +44,7 @@ export function collegeMatches(a: Answers, o: Origin): { matches: Match[]; notes
   const radius = { local: 200, region: 500 };
   const cands = LIST.filter((p) => p[side]).map((p) => candAt(p, rankOf(p), p.l, o));
   // "Close to home" sorts by distance; the rest blend the priority with distance.
-  const picked = pick(cands.map((c) => ({ ...c, rank: c.rank + (c.d ?? 3000) / 25 })), a.tr, o, 10, radius);
+  const picked = pick(cands.map((c) => ({ ...c, rank: c.rank + (c.d ?? 3000) / 25 })), a.tr, o, 10, radius, "region");
   const matches = picked.map((c) => {
     const p = c.item;
     const conf = p[side] as string;

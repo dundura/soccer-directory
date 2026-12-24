@@ -1,7 +1,7 @@
 // Match cards for the best-fit results and confirmed pages (designs 08 + 12, per-guide results cards):
 // crest or initials, rank badge, place line, pills, one line per reason with an icon, "See the ..." link.
 import { ArrowRight, Car, Check, ChevronLeft, Landmark, MapPin, Trophy, Users, Wallet, type LucideIcon } from "lucide-react";
-import { initials, seeLabel, type Match } from "@/lib/best-fit/shared";
+import { BORDER_TITLE, initials, seeLabel, type Match } from "@/lib/best-fit/shared";
 import { BF_LINKS } from "@/lib/best-fit/emails";
 
 /** On a Vercel preview the MyGuestPlayers pages live under /mgp; links stay relative to the host. */
@@ -48,7 +48,16 @@ export function MatchCard({ m, n, as = "h2" }: { m: Match; n?: number; as?: "h2"
 }
 
 export function MatchList({ matches, start = 1, all }: { matches: Match[]; start?: number; all?: boolean }) {
-  return <ol className={`bfr-list${all ? " bfr-all" : ""}`}>{matches.map((m, i) => <MatchCard key={m.href + i} m={m} n={start + i} />)}</ol>;
+  // Border matches come last (bestFit); a full-width heading starts their section.
+  const first = matches.findIndex((m) => m.border);
+  return (
+    <ol className={`bfr-list${all ? " bfr-all" : ""}`}>
+      {matches.map((m, i) => [
+        i === first ? <li key="bfr-border" className="bfr-sep"><h2>{BORDER_TITLE}</h2><p>Not in your state, but a short drive from home.</p></li> : null,
+        <MatchCard key={m.href + i} m={m} n={start + i} />,
+      ])}
+    </ol>
+  );
 }
 
 const rel = (u: string) => u.replace("https://myguestplayers.com", "");

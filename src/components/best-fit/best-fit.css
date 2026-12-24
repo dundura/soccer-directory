@@ -100,6 +100,7 @@
 .bfr-note{margin:0 0 12px;padding:12px 16px;background:#e9f2fc;border-radius:12px;font-size:15px;line-height:1.45}
 .bfr-list{list-style:none;margin:0;padding:0;display:grid;gap:20px;grid-template-columns:repeat(3,1fr)}
 .bfr-list.bfr-all{grid-template-columns:repeat(2,1fr)}
+.bfr-sep{grid-column:1/-1;margin:8px 0 -6px;padding-top:16px;border-top:2px solid #e4ebf3}.bfr-sep h2{margin:0;font-size:20px;color:#0f3154}.bfr-sep p{margin:4px 0 0;color:#52667b;font-size:15px}
 .bfr-card{position:relative;background:#fff;border:1px solid #e3e9f0;border-radius:16px;padding:22px 22px 20px;box-shadow:0 2px 8px rgba(15,49,84,.04);display:flex;flex-direction:column}
 .bfr-head{display:flex;align-items:center;gap:14px;padding-right:36px;min-height:60px}
 .bfr-crest{width:56px;height:56px;object-fit:contain;display:block;flex:none}

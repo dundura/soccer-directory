@@ -17,7 +17,8 @@ export function canadaMatches(programs: CanadaProgramIn[], a: Answers, logo: (sl
   const fits = (p: CanadaProgramIn) => ((a.tr === "state" || a.tr === "local") && home ? p.prov === home : true);
   const score = (p: CanadaProgramIn) => (a.pr === "close" ? (p.prov === home ? 0 : 100) - titles(p) / 100 : a.pr === "titles" ? -titles(p) : (p.prov === home ? -5 : 0) - titles(p));
   const inside = list.filter(fits).sort((x, y) => score(x) - score(y));
-  const outside = list.filter((p) => !fits(p)).sort((x, y) => score(x) - score(y));
+  // "Anywhere in my province": only that province, even if that means fewer than 10 (Neil 2026-12-24).
+  const outside = a.tr === "state" && home ? [] : list.filter((p) => !fits(p)).sort((x, y) => score(x) - score(y));
   const notes = a.loc === "US" ? ["Canadian schools recruit US players too. Check each program's eligibility and study-permit rules."] : [];
   const provName = (c: string) => CA_PROVINCES.find(([k]) => k === c)?.[1] ?? c;
   const matches = [...inside, ...outside].slice(0, 10).map((p) => {

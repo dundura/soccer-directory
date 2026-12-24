@@ -70,7 +70,8 @@ export function isNplPillar(slug: string): boolean {
 
 /** Crest pack (Neil 2026-12-24: reference guides always show logos; ChatGPT pack 193): round webp
  *  crests at /blog-npl/crests/<slug>.webp (clubs 96px, leagues 192px), league slug for a league, club
- *  slug for a club. 391 club artwork + 216 navy initials badges (3 unreadable site icons were swapped
+ *  slug for a club. 392 club artwork + 215 navy initials badges (FC Athletico got its FC Athletico Surf
+ *  crest 2026-12-24) (3 unreadable site icons were swapped
  *  for initials: BVB IA DFW, Dynamo El Centro, SWAP). Initials still show underneath if a file is missing. */
 export const nplCrest = (slug: string) => `/blog-npl/crests/${slug}.webp`;
 const SKIP = new Set(["fc", "sc", "soccer", "club", "football", "futbol", "the", "of", "de", "and", "academy", "association", "youth", "united"]);

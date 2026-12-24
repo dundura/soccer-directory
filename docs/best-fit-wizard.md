@@ -67,3 +67,17 @@ tile icon), info notes (`age.note`, `gender.note`, `locQ.note`), tournaments' U-
 cards, Canada province tiles, the world guide's optional zip ("Closest MLS academy to you"), per-guide
 email blurbs and CTA cards. Crests: ECNL and D1 college have no crest files in the repo, so those cards
 show the initials badge (navy with a red ring, as the brief specifies) until logos are added.
+
+## Fixes (2026-12-24, Neil's N1 test: boy 2013, 27519, any level, "Anywhere in my state")
+- **"Anywhere in my state" is in-state only** (`pick()` in `near.ts`, mode "state", the default). If fewer
+  than 10, clubs in other states within `BORDER_MILES` (100) of the zip are added with `border: true` and
+  shown last under "Nearby, just over the border" (results, confirm page, email); with only a state picked
+  there is no border section, so the list can be shorter (copy then says "your 7", not "10"). Empty list:
+  the results page says there are none in the state and suggests a wider travel answer. College and HBCU
+  ("In my region") pass mode "region" and keep the old rule. Canada: "Anywhere in my province" = that
+  province only.
+- **N1 labels**: `n1Name()` in `matchers/npl.ts` strips NPL from the former league names in the wizard
+  ("N1 · VPSL", not "VPSL NPL"). The league pages' data (`npl.json`) is unchanged (historical).
+- **Crests**: no wizard crest file is missing (N1, HBCU, Canada, college club, independent MLS NEXT all
+  resolve). But 215 N1 club crests and 47 Canada crests are navy initials badges (no logo found), so
+  they look like the initials fallback. FC Athletico's badge was replaced with its FC Athletico Surf crest.

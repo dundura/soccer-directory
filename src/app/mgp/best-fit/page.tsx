@@ -39,13 +39,15 @@ export default async function BestFitPage({ searchParams }: Props) {
   const result = answers ? bestFit(guideKey, answers) : null;
   const ui = GUIDES[result?.guide ?? guideKey] ?? GUIDES.ecnl;
 
+  // "Anywhere in my state" can come back empty (no clubs in the state or just over the border).
+  const noneInState = !!answers && !!result && result.matches.length === 0 && answers.tr === "state";
   if (!answers || !result || result.matches.length === 0) {
     return (
       <MgpPage bare>
         <div className="bfz bfr">
           <p className="bfr-kicker">Find my best fit</p>
-          <h1>{answers && !isWired(guideKey) ? `Your ${GUIDES[guideKey].name} are coming soon` : answers ? "We couldn't place that zip code" : "Let's find your best fit"}</h1>
-          <p className="bfr-answers">{answers && !isWired(guideKey) ? "This guide's matches go live with the guide. Thanks for answering!" : answers ? "Try a nearby zip code, or choose your state instead." : `Answer ${GUIDES[guideKey] ? GUIDES[guideKey].steps.filter((x) => x !== GUIDES[guideKey].optional).length : 5} quick questions to see your top matches.`}</p>
+          <h1>{answers && !isWired(guideKey) ? `Your ${GUIDES[guideKey].name} are coming soon` : noneInState ? `No ${GUIDES[guideKey]?.name ?? "clubs"} in your area yet` : answers ? "We couldn't place that zip code" : "Let's find your best fit"}</h1>
+          <p className="bfr-answers">{answers && !isWired(guideKey) ? "This guide's matches go live with the guide. Thanks for answering!" : noneInState ? "There are none in your state or just over the border. Change your answers and pick a wider travel distance to see the closest ones." : answers ? "Try a nearby zip code, or choose your state instead." : `Answer ${GUIDES[guideKey] ? GUIDES[guideKey].steps.filter((x) => x !== GUIDES[guideKey].optional).length : 5} quick questions to see your top matches.`}</p>
           <BestFit guide={GUIDES[guideKey] ? guideKey : "ecnl"} from={from} variant="button" label={answers ? "Change my answers" : "Find my best fit"} initial={answers ?? undefined} />
         </div>
       </MgpPage>
@@ -67,7 +69,7 @@ export default async function BestFitPage({ searchParams }: Props) {
         {result.extra && (
           <ExtraCard title={result.extra.title} m={result.extra.match} from={answers.loc} />
         )}
-        {result.matches.length > 3 && <BestFitEmailForm guide={guideKey} answers={answers} from={from} noun={ui.name} blurb={mailBlurb(result.guide, answers.by)} />}
+        {result.matches.length > 3 && <BestFitEmailForm guide={guideKey} answers={answers} from={from} noun={ui.name} count={result.matches.length} blurb={mailBlurb(result.guide, answers.by)?.replace(/\b10\b/, String(result.matches.length))} />}
         <GuestCta guide={result.guide} />
         {from && <BackLink href={from} />}
       </div></div>

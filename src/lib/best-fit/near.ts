@@ -32,19 +32,33 @@ export const stateName = (code: string) => US_STATES.find(([c]) => c === code)?.
 
 export type Cand<T> = { item: T; rank: number; place: string; d: number | null; inState: boolean };
 
-/** Shared travel rule: keep what fits the travel answer, best-ranked first; top up with the nearest
- *  others (marked as a longer drive) so there are always 10. "Anywhere" blends rank and distance. */
-export function pick<T>(cands: Cand<T>[], tr: Answers["tr"], o: Origin, n = 10, radius: { local: number; region: number } = { local: 60, region: 150 }): (Cand<T> & { stretch: boolean })[] {
+/** Clubs this close to a zip, but across the state line, fill the "Nearby, just over the border"
+ *  section when "Anywhere in my state" finds fewer than 10 (Neil 2026-12-24). */
+export const BORDER_MILES = 100;
+
+/** Shared travel rule: keep what fits the travel answer, best-ranked first. "Anywhere" blends rank
+ *  and distance. "local" tops up with the nearest others (marked as a longer drive) so there are 10.
+ *  "state" (mode "state", the "Anywhere in my state" answer) keeps only in-state clubs; if there are
+ *  fewer than 10 it adds clubs within BORDER_MILES of the zip in other states, flagged `border`
+ *  (shown under "Nearby, just over the border"), and otherwise shows fewer. Mode "region" (college,
+ *  HBCU: "In my region") keeps the old rule: in state, or within radius.region of the zip. */
+export function pick<T>(cands: Cand<T>[], tr: Answers["tr"], o: Origin, n = 10, radius: { local: number; region: number } = { local: 60, region: 150 }, mode: "state" | "region" = "state"): (Cand<T> & { stretch: boolean; border: boolean })[] {
+  const stateOnly = tr === "state" && mode === "state";
   // With only a state, "close to home" can't be measured: it means in the state.
   const fits = (c: Cand<T>) =>
-    tr === "any" ? true : tr === "local" && !o.byState ? c.d !== null && c.d <= radius.local : c.inState || (!o.byState && c.d !== null && c.d <= radius.region);
+    tr === "any" ? true : tr === "local" && !o.byState ? c.d !== null && c.d <= radius.local : stateOnly ? c.inState : c.inState || (!o.byState && c.d !== null && c.d <= radius.region);
   const score = (c: Cand<T>) => (tr === "any" ? c.rank + (c.d ?? 3000) / 60 : c.rank);
-  const inside = cands.filter(fits).sort((a, b) => score(a) - score(b));
+  const inside = cands.filter(fits).sort((a, b) => score(a) - score(b)).map((c) => ({ ...c, stretch: false, border: false }));
+  if (stateOnly) {
+    const near = o.byState ? [] : cands.filter((c) => !c.inState && c.d !== null && c.d <= BORDER_MILES).sort((a, b) => (a.d ?? 1e9) - (b.d ?? 1e9) || a.rank - b.rank);
+    return [...inside, ...near.map((c) => ({ ...c, stretch: false, border: true }))].slice(0, n);
+  }
   const outside = cands.filter((c) => !fits(c)).sort((a, b) => (a.d ?? 1e9) - (b.d ?? 1e9) || a.rank - b.rank);
-  return [...inside.map((c) => ({ ...c, stretch: false })), ...outside.map((c) => ({ ...c, stretch: true }))].slice(0, n);
+  return [...inside, ...outside.map((c) => ({ ...c, stretch: true, border: false }))].slice(0, n);
 }
 
-export function distanceWhy(c: { d: number | null; inState: boolean; stretch: boolean }, o: Origin): string {
+export function distanceWhy(c: { d: number | null; inState: boolean; stretch: boolean; border?: boolean }, o: Origin): string {
+  if (c.border && c.d !== null && !o.byState) return `Just over the state line: ${Math.round(c.d)} mi from ${o.label}`;
   if (o.byState || c.d === null) return c.inState ? `In ${stateName(o.state)}` : c.d === null ? "" : `Out of state (about ${Math.round(c.d / 50) * 50} mi)`;
   const mi = Math.round(c.d);
   if (mi < 15) return `Close to home (${mi} mi)`;

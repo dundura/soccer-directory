@@ -42,7 +42,7 @@ function ecnlMatches(a: Answers, o: Origin): Match[] {
     const p = c.item;
     const record = p.nt ? plural(p.nt, "national title") : p.ft ? plural(p.ft, "national finals trip") : p.pb ? plural(p.pb, "playoff berth") : "";
     const why = [distanceWhy(c, o), record, a.lvl !== "ecnl" && p.rl ? "Has ECNL RL teams too" : "", `${p.c} conference`].filter(Boolean).join(" · ");
-    return { name: p.n, logo: "", place: p.l, level: `#${p.r} ${ECNL_LABEL[side]}`, why, href: `${MGP_ORIGIN}/ecnl/${side}/${p.slug}`, miles: c.d === null ? undefined : Math.round(c.d) };
+    return { name: p.n, logo: "", place: p.l, level: `#${p.r} ${ECNL_LABEL[side]}`, why, href: `${MGP_ORIGIN}/ecnl/${side}/${p.slug}`, miles: c.d === null ? undefined : Math.round(c.d), ...(c.border ? { border: true } : {}) };
   });
 }
 
@@ -60,7 +60,7 @@ function mlsMatches(a: Answers, o: Origin): Match[] {
   return picked.map((c) => {
     const m = c.item;
     const why = [distanceWhy(c, o), m.rank <= 5 ? "One of the top 5 pro pathways" : m.rank <= 10 ? "Top-10 pro pathway" : "MLS NEXT academy, free to play"].filter(Boolean).join(" · ");
-    return { name: m.name, logo: m.crest, place: c.place, level: `#${m.rank} MLS academy`, why, href: `${MGP_ORIGIN}/blog/${m.slug}`, cta: "Read the academy guide", miles: c.d === null ? undefined : Math.round(c.d) };
+    return { name: m.name, logo: m.crest, place: c.place, level: `#${m.rank} MLS academy`, why, href: `${MGP_ORIGIN}/blog/${m.slug}`, cta: "Read the academy guide", miles: c.d === null ? undefined : Math.round(c.d), ...(c.border ? { border: true } : {}) };
   });
 }
 
@@ -141,8 +141,14 @@ export function isWired(guideKey: string): boolean {
   return ["ecnl", "mls", "world", "tournaments", "college", "ga", "collegeclub", "mlsnext", "indep"].includes(guideKey) || !!PENDING[guideKey];
 }
 
-/** The top 10 for a guide, plus short notes (age, gender switch). Null for an unknown zip. */
+/** The top 10 for a guide, plus short notes (age, gender switch). Null for an unknown zip.
+ *  "Nearby, just over the border" matches always come after the in-state ones (mixed lists too). */
 export function bestFit(guideKey: string, a: Answers): BestFitResult | null {
+  const r = bestFitRaw(guideKey, a);
+  return r ? { ...r, matches: [...r.matches.filter((m) => !m.border), ...r.matches.filter((m) => m.border)] } : r;
+}
+
+function bestFitRaw(guideKey: string, a: Answers): BestFitResult | null {
   if (GUIDES[guideKey]?.loc === "canada") {
     const r = PENDING[guideKey]?.(a, null);
     return r ? { guide: guideKey, ...r } : null;
