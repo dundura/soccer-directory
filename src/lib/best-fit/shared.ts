@@ -31,8 +31,6 @@ export type GuideUi = {
   noun: string;
   /** Small line above the first question ("College soccer"); ECNL uses "ECNL girls clubs". */
   label?: string;
-  /** Strip noun when it differs ("teams" for college club soccer). */
-  stripNoun?: string;
   /** Asked last and not counted ("Optional"): the world guide's zip, for the closest MLS academy. */
   optional?: Step;
   steps: Step[];
@@ -436,6 +434,11 @@ export type Match = {
   /** In another state, near the zip: listed under "Nearby, just over the border" ("Anywhere in my state"). */
   border?: boolean;
 };
+
+/** Headline for the top strip and the "Before we dive in" card (Neil 2026-12-24): "Find the right college"
+ *  on college guides, "Find the right team" on every club / league / tournament guide. */
+const COLLEGE_GUIDES = new Set(["college", "hbcu", "canada", "collegeclub"]);
+export const bfHeadline = (guide: string) => `Find the right ${COLLEGE_GUIDES.has(guide) ? "college" : "team"}`;
 
 export const BORDER_TITLE = "Nearby, just over the border";
 
