@@ -10,6 +10,7 @@ import { AnytimeInlineCTA } from "@/components/ui";
 // Popups off (Neil 2026-12-19): new ones coming. Component kept in src/components/site-popup.tsx.
 // import SitePopup from "@/components/site-popup";
 import { SnHeroSearch } from "@/components/snm/hero-search";
+import { ClubSearchForm } from "@/components/mgp/club-search";
 import { Icon } from "@/components/snm/icon";
 import { GridCard, SectionRow, ListCTA, plainText, placeOf, realImage, type CardListing } from "@/components/snm/cards";
 
@@ -74,7 +75,7 @@ function fmtDate(d: Date) {
 }
 
 const SHORTCUTS: [string, string, string][] = [
-  ["Clubs", "/clubs", "shield"], ["Teams", "/teams", "shirt"], ["Tryouts", "/tryouts", "calendar-check"],
+  ["Clubs", "https://myguestplayers.com/clubs", "shield"], ["Teams", "/teams", "shirt"], ["Tryouts", "/tryouts", "calendar-check"],
   ["Camps", "/camps", "tent-tree"], ["Trainers", "/trainers", "users"], ["Tournaments", "/tournaments", "trophy"],
   ["Search all", "/search", "layout-grid"],
 ];
@@ -168,6 +169,13 @@ export default async function HomePage() {
           <SnHeroSearch />
         </div>
       </section>
+
+      {/* Club search powered by MyGuestPlayers (Neil 2026-12-24): submits to myguestplayers.com/clubs. */}
+      <div className="sn-wrap">
+        <div className="cs-snm">
+          <ClubSearchForm action="https://myguestplayers.com/clubs" variant="compact" poweredBy />
+        </div>
+      </div>
 
       <nav className="sn-wrap sn-shortcuts" aria-label="Popular categories">
         {SHORTCUTS.map(([label, href, icon]) => (

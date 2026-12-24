@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
     "/mgp/blog": ["./src/content/mgp-blog/**/*"],
     "/mgp/blog/[slug]": ["./src/content/mgp-blog/**/*"],
     "/mgp/sitemap.xml": ["./src/content/mgp-blog/**/*"],
+    // Club search reads the state club import when it is merged (no-op until then).
+    "/mgp/clubs": ["./src/data/state-clubs/**/*"],
   },
   // myguestplayers.com: its MyGuestPlayers routes are rewritten into app/mgp/*, which has
   // its own metadata (title, canonical, favicon, OG) and no Soccer Near Me header/footer.
@@ -33,6 +35,8 @@ const nextConfig: NextConfig = {
         { source: "/ecnl/:side(girls|boys)/:club/:rest*", has: onMgp, destination: "/mgp/ecnl/:side/:club/:rest*" },
         // HBCU soccer program pages (Neil 2026-12-24): /hbcu-soccer/<school>.
         { source: "/hbcu-soccer/:school", has: onMgp, destination: "/mgp/hbcu-soccer/:school" },
+        // NPL league pages (Neil 2026-12-24): /npl/<league>; /npl opens the pillar.
+        { source: "/npl/:league", has: onMgp, destination: "/mgp/npl/:league" },
         // Youth soccer tournament pages (Neil 2026-12-24): /youth-tournaments/<slug> (+ /card share image).
         // (/tournaments on myguestplayers.com already shows the Soccer Near Me tournament listings.)
         { source: "/youth-tournaments/:slug/:rest*", has: onMgp, destination: "/mgp/youth-tournaments/:slug/:rest*" },
@@ -42,6 +46,8 @@ const nextConfig: NextConfig = {
         { source: "/girls-academy/:club/:rest*", has: onMgp, destination: "/mgp/girls-academy/:club/:rest*" },
         // Independent MLS NEXT academy profiles (157, 2026-12-24): /mls-next/<club>.
         { source: "/mls-next/:club", has: onMgp, destination: "/mgp/mls-next/:club" },
+        // Club search (Neil 2026-12-24): one search on MyGuestPlayers; soccer-near-me.com/clubs keeps its own listings page.
+        { source: "/clubs", has: onMgp, destination: "/mgp/clubs" },
         { source: "/articles", has: onMgp, destination: "/mgp/articles" },
         { source: "/articles/:slug", has: onMgp, destination: "/mgp/articles/:slug" },
         { source: "/sitemap.xml", has: onMgp, destination: "/mgp/sitemap.xml" },
@@ -83,6 +89,7 @@ const nextConfig: NextConfig = {
       // HBCU soccer program pages live on MyGuestPlayers; /hbcu-soccer opens the pillar.
       { source: "/hbcu-soccer/:path*", missing: [{ type: "host", value: MGP_HOST }, { type: "host", value: VERCEL_PREVIEW_HOST }], destination: "https://myguestplayers.com/hbcu-soccer/:path*", permanent: true },
       { source: "/hbcu-soccer", has: [{ type: "host", value: MGP_HOST }], destination: "/blog/hbcu-soccer-programs-2026-27", permanent: false },
+      { source: "/npl", has: [{ type: "host", value: MGP_HOST }], destination: "/blog/npl-soccer-leagues-clubs-2026-27", permanent: false },
       { source: "/ecnl/girls", has: [{ type: "host", value: MGP_HOST }], destination: "/blog/ecnl-girls-clubs-list-rankings-2026-27", permanent: false },
       { source: "/ecnl/boys", has: [{ type: "host", value: MGP_HOST }], destination: "/blog/ecnl-boys-clubs-list-rankings-2026-27", permanent: false },
       // Youth tournament pages live on MyGuestPlayers; /youth-tournaments opens the pillar list.

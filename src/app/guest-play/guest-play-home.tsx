@@ -12,6 +12,7 @@ import { buildBoardItems, homePicks } from "@/lib/board-items";
 import { mgpHomeJsonLd } from "@/lib/mgp-home-faq";
 import { getMgpArticle, getMgpArticles } from "@/lib/mgp-blog-posts";
 import { AGE_GROUPS } from "@/lib/guest-community";
+import { ClubSearchForm } from "@/components/mgp/club-search";
 
 /** Three blog posts under the listings: the training apps post always first, then the two newest posts (Neil 2026-12-24). */
 const PINNED_POST = "best-soccer-training-apps-2027";
@@ -89,6 +90,14 @@ export async function GuestPlayHome({ mgp = false }: { mgp?: boolean }) {
         </div>
       </section>
       <div className="mg-wrap mg-home">
+        {mgp && (
+          <section className="cs-home" aria-labelledby="home-clubs">
+            <div className="cs-home-box">
+              <h2 id="home-clubs">Find a club</h2>
+              <ClubSearchForm variant="compact" />
+            </div>
+          </section>
+        )}
         <section aria-labelledby="home-teams">
           <MgpSectionTop id="home-teams" title="Upcoming opportunities" href="/browse?tab=teams" />
           {teams.length ? <MgpCards items={teams} /> : <p className="mg-subline">No openings yet. <a href="/guest-play/posts/new" className="font-bold underline">Post a listing</a></p>}

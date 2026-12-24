@@ -1,0 +1,95 @@
+/* Club search (Neil 2026-12-24). cs- classes only, so the same form also sits on Soccer Near Me pages. */
+.cs-form{--cs-navy:#0f3154;--cs-red:#dc373e;--cs-line:#dce4eb;color:var(--cs-navy);width:100%}
+.cs-fields{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr) auto;gap:0;background:#fff;border-radius:14px;padding:8px;box-shadow:0 12px 36px #071d3526;align-items:stretch}
+.cs-compact .cs-fields{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) auto}
+.cs-field{display:flex;flex-direction:column;justify-content:center;padding:6px 16px;border-right:1px solid var(--cs-line);min-width:0;border-radius:8px}
+.cs-field:nth-last-child(2),.cs-fields>.cs-field:last-of-type{border-right:0}
+.cs-field:focus-within{outline:2px solid #2773cb;outline-offset:-2px}
+.cs-lab{font-size:12px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:#52667b}
+.cs-field input,.cs-field select{border:0;outline:0;background:none;font:700 16px/1.5 inherit;font-family:inherit;color:var(--cs-navy);width:100%;padding:0;min-width:0;-webkit-appearance:none;appearance:none}
+.cs-field select{cursor:pointer;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%230f3154' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right center no-repeat;padding-right:18px}
+.cs-field input::placeholder{color:#8a9bad;font-weight:500}
+.cs-go{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#dc373e;color:#fff;border:0;border-radius:10px;padding:0 22px;min-height:54px;font:800 16px/1 inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
+.cs-go:hover{background:#c02a31}
+.cs-powered{margin:0 0 8px;font-size:14px;color:inherit}
+.cs-powered a{color:inherit;text-decoration:underline;font-weight:700}
+
+/* Results */
+.cs-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:thin}
+.cs-chips a{flex:none;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:#fff;border:1px solid #dce4eb;color:#0f3154;font-weight:700;font-size:14px;text-decoration:none}
+.cs-chips a small{font-weight:600;color:#6a7d90;font-size:12px}
+.cs-chips a:hover{border-color:#0f3154}
+.cs-chips a[aria-current]{background:#0f3154;border-color:#0f3154;color:#fff}
+.cs-chips a[aria-current] small{color:#c9d7e5}
+.cs-bar{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px;margin:14px 0 12px}
+.cs-bar h2{font-size:22px;margin:0}
+.cs-bar p{margin:0;color:#52667b;font-size:14px}
+.cs-bar a{color:#dc373e;font-weight:700}
+.cs-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.cs-card{position:relative;display:flex;gap:14px;align-items:flex-start;background:#fff;border:1px solid #dce4eb;border-radius:14px;padding:16px;box-shadow:0 3px 9px #19375208;transition:border-color .15s,box-shadow .15s}
+.cs-card:hover{border-color:#9fb3c8;box-shadow:0 8px 20px #1937521a}
+.cs-crest{flex:none;width:56px;height:56px;border-radius:50%;object-fit:contain;background:#fff;border:1px solid #e6ecf2}
+.cs-crest-i{display:flex;align-items:center;justify-content:center;background:#0f3154;color:#fff;font:800 17px/1 inherit;font-family:inherit;border:2px solid #dc373e}
+.cs-body{min-width:0;flex:1}
+.cs-body h3{margin:0;font-size:17px;line-height:1.25;font-weight:800}
+.cs-main{color:#0f3154;text-decoration:none}
+.cs-main::after{content:"";position:absolute;inset:0;border-radius:14px}
+.cs-main:focus-visible{outline:none}
+.cs-card:has(.cs-main:focus-visible){outline:3px solid #2574ea;outline-offset:2px}
+.cs-place{margin:3px 0 0;color:#52667b;font-size:14px}
+.cs-leagues{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 0}
+.cs-leagues span{font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;background:#dc373e14;color:#b8262d}
+.cs-open{margin:10px 0 0;font-size:13px;font-weight:700;color:#dc373e}
+.cs-more{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px;font-weight:600}
+.cs-more a{position:relative;z-index:1;color:#0f3154;text-decoration:underline;text-underline-offset:2px}
+.cs-pager{display:flex;align-items:center;justify-content:space-between;margin:22px 0 8px;font-weight:700}
+.cs-pager a{padding:10px 16px;border-radius:10px;background:#fff;border:1px solid #dce4eb;color:#0f3154;text-decoration:none}
+.cs-empty{background:#fff;border:1px dashed #c3d0dd;border-radius:14px;padding:28px;text-align:center;color:#52667b}
+.cs-note{margin:26px 0 0;font-size:13px;color:#6a7d90}
+
+/* MyGuestPlayers /clubs hero + home strip */
+.cs-hero{background:linear-gradient(140deg,#071529 0%,#0f3154 60%,#174a7c 100%);color:#fff}
+.cs-hero .mg-wrap{padding-block:40px 34px}
+.cs-hero h1{margin:0;font-size:clamp(30px,4vw,44px);color:#fff}
+.cs-hero p.cs-sub{margin:8px 0 22px;color:#dce8f3;font-size:17px}
+.cs-page{padding-block:22px 56px}
+.cs-home{margin-top:-28px;position:relative;z-index:2}
+.cs-home-box{background:#fff;border:1px solid #dce4eb;border-radius:16px;padding:16px 18px;box-shadow:0 10px 30px #19375214}
+.cs-home-box h2{font-size:20px;margin:0 0 10px}
+.cs-home-box .cs-fields{box-shadow:none;border:1px solid #dce4eb}
+
+/* Soccer Near Me strip */
+.cs-snm{background:#fff;border:1px solid #dce4eb;border-radius:16px;padding:16px 18px;margin:26px auto 0;box-shadow:0 6px 20px #1937520f}
+
+/* Email gate */
+.cs-locked{position:relative;margin-top:14px}
+.cs-blur{filter:blur(6px);opacity:.75;pointer-events:none;user-select:none;max-height:340px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 30%,transparent);mask-image:linear-gradient(#000 30%,transparent)}
+.cs-gate{position:relative;margin:-170px auto 0;max-width:560px;background:#fff;border:1px solid #dce4eb;border-radius:16px;padding:22px 22px 18px;box-shadow:0 16px 40px #19375226;text-align:center}
+.cs-gate h3{margin:0;font-size:21px;line-height:1.25;font-weight:800;color:#0f3154}
+.cs-gate>p{margin:8px 0 0;color:#52667b;font-size:14.5px}
+.cs-gate form{display:flex;gap:8px;margin-top:14px}
+.cs-gate input[type=email]{flex:1;min-width:0;border:1px solid #c3d0dd;border-radius:10px;padding:0 14px;min-height:50px;font:500 16px inherit;font-family:inherit;color:#0f3154}
+.cs-gate input[type=email]:focus{outline:2px solid #2773cb;outline-offset:0;border-color:#2773cb}
+.cs-gate .cs-go{min-height:50px}
+.cs-gate .cs-go[disabled]{opacity:.7;cursor:wait}
+.cs-gate-err{color:#b8262d!important;font-weight:700}
+.cs-gate-fine{font-size:12.5px!important;margin-top:10px!important}
+.cs-gate-fine a{color:#0f3154;text-decoration:underline}
+.cs-hp{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}
+.cs-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+@media (max-width:1020px){.cs-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:700px){
+  .cs-fields,.cs-compact .cs-fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .cs-field{border-right:0;border-bottom:1px solid var(--cs-line);border-radius:0;padding:8px 10px}
+  .cs-q{grid-column:1/-1}
+  .cs-compact .cs-state{grid-column:1/-1}
+  .cs-go{grid-column:1/-1;margin-top:8px}
+  .cs-full .cs-state{border-right:1px solid var(--cs-line)}
+  .cs-grid{grid-template-columns:minmax(0,1fr)}
+  .cs-card{padding:14px}
+  .cs-hero .mg-wrap{padding-block:28px 24px}
+  .cs-gate{margin-top:-120px;padding:18px 16px 14px}
+  .cs-gate form{flex-direction:column}
+  .cs-gate h3{font-size:19px}
+}

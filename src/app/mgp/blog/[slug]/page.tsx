@@ -15,6 +15,7 @@ import { TOURNAMENT_ART, TOURNAMENT_PILLAR } from "@/data/tournaments";
 import { ECNL_LABEL, ecnlClubArt, ecnlPlace, ecnlProfileForGuide, ecnlProfilePath, linkEcnlPillarRows } from "@/data/ecnl-profiles";
 import { worldAcademyMode } from "@/data/world-academies";
 import { HBCU_PILLAR_SLUG, addHbcuCrests } from "@/data/hbcu-soccer";
+import { NPL_SOCIAL, isNplPillar } from "@/data/npl";
 import { collegeHeader, collegeSocialImage } from "@/data/college-soccer";
 import { PILLAR_ART, guideSocialImage } from "@/data/guide-banners";
 import { CAMP_ART, CAMP_PILLAR } from "@/data/camps";
@@ -74,7 +75,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const indepSocial = indepShare ? { url: `${MGP_ORIGIN}${indepShare.social}`, width: 1200, height: 630 } : null;
   // Youth soccer camps pillar: Neil's 1200x630 titled share art.
   const campCard = slug === CAMP_PILLAR ? { url: `${MGP_ORIGIN}${CAMP_ART.social}`, width: 1200, height: 630 } : null;
-  const social = mlsSocialImage(slug) ?? indepSocial ?? collegeSocialImage(slug) ?? ecnlCard ?? tourneyCard ?? campCard ?? pyramidSocial(slug, MGP_ORIGIN) ?? (ecnlSide ? { url: (ecnlSide === "girls" ? PILLAR_ART.ecnlGirls : PILLAR_ART.ecnlBoys).social, width: 1200, height: 630 } : null) ?? worldSocial ?? gaSocial ?? (slug === HBCU_PILLAR_SLUG ? { url: `${MGP_ORIGIN}${PILLAR_ART.hbcu.social}`, width: 1200, height: 630 } : null) ?? guideSocialImage(slug);
+  const social = mlsSocialImage(slug) ?? indepSocial ?? collegeSocialImage(slug) ?? ecnlCard ?? tourneyCard ?? campCard ?? pyramidSocial(slug, MGP_ORIGIN) ?? (ecnlSide ? { url: (ecnlSide === "girls" ? PILLAR_ART.ecnlGirls : PILLAR_ART.ecnlBoys).social, width: 1200, height: 630 } : null) ?? worldSocial ?? gaSocial ?? (isNplPillar(slug) ? { url: `${MGP_ORIGIN}${NPL_SOCIAL}`, width: 1200, height: 630 } : null) ?? (slug === HBCU_PILLAR_SLUG ? { url: `${MGP_ORIGIN}${PILLAR_ART.hbcu.social}`, width: 1200, height: 630 } : null) ?? guideSocialImage(slug);
   const image = social
     ? { ...social, alt: post.title }
     : banner && isGenericCover(post.coverImage)
@@ -147,11 +148,12 @@ export default async function MgpBlogPostPage({ params }: Props) {
   const ecnl = ecnlPillar(slug);
   const world = worldAcademyMode(slug);
   const hbcu = slug === HBCU_PILLAR_SLUG;
+  const npl = isNplPillar(slug);
   const ga = isGaPillar(slug);
   const indep = indepMode(slug);
   const indepClub = indep === "guide" ? indepForGuide(slug) : null;
   // The pillar's stadium hero / the guide's club header / the college titled art replace the content's own top image.
-  const stripped = academy === "pillar" || ecnl || guideOf || world === "pillar" || world === "ranking" || slug === TOURNAMENT_PILLAR || ga || indep || collegeArt || campArt || hbcu ? (post.content || "").replace(/^\s*<p>\s*<img\b[^>]*>\s*<\/p>/i, "") : post.content;
+  const stripped = academy === "pillar" || ecnl || guideOf || world === "pillar" || world === "ranking" || slug === TOURNAMENT_PILLAR || ga || indep || collegeArt || campArt || npl || hbcu ? (post.content || "").replace(/^\s*<p>\s*<img\b[^>]*>\s*<\/p>/i, "") : post.content;
   // ECNL pillars: every club row links to its profile page (render-time, DB row unchanged).
   // Independent MLS NEXT posts: club crests (or initials) in front of the club names in the tables.
   const content = ecnl && stripped ? linkEcnlPillarRows(stripped, ecnl) : ga && stripped ? linkGaPillarRows(stripped) : indep && stripped ? addIndepCrests(stripped) : hbcu && stripped ? addHbcuCrests(stripped) : stripped;
@@ -193,6 +195,7 @@ export default async function MgpBlogPostPage({ params }: Props) {
         ecnlClub={ecnlClub}
         world={world ? { mode: world, slug } : null}
         hbcu={hbcu}
+        npl={npl}
         ga={ga}
         indep={indep === "pillar" ? { mode: "pillar", slug: INDEP_PILLAR_SLUG } : indepClub ? { mode: "guide", slug: indepClub.slug, profileHref: indepProfilePath(indepClub.slug), name: indepClub.n } : null}
       />

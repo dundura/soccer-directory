@@ -9,6 +9,7 @@ import { MGP_ORIGIN } from "@/lib/mgp-metadata";
 import { getAstArticles } from "@/lib/ast-articles";
 import { ECNL_SIDES, ecnlProfilePath, ecnlProfiles } from "@/data/ecnl-profiles";
 import { HBCU_SCHOOLS, hbcuPath } from "@/data/hbcu-soccer";
+import { NPL_LEAGUES, nplLeaguePath } from "@/data/npl";
 import { TOURNAMENTS, TOURNAMENT_UPDATED, tournamentPath } from "@/data/tournaments";
 import { CAMPS, CAMP_UPDATED, campPath } from "@/data/camps";
 import { GA_UPDATED, gaProfilePath, gaProfiles } from "@/data/ga-profiles";
@@ -54,6 +55,7 @@ export async function GET() {
     { loc: `${MGP_ORIGIN}/`, freq: "daily", pri: "1.0" },
     { loc: `${MGP_ORIGIN}/browse`, freq: "daily", pri: "0.9" },
     { loc: `${MGP_ORIGIN}/tryouts`, freq: "daily", pri: "0.7" },
+    { loc: `${MGP_ORIGIN}/clubs`, freq: "weekly", pri: "0.8" },
     { loc: `${MGP_ORIGIN}/blog`, lastmod: articles[0]?.date, freq: "weekly", pri: "0.7" },
     ...articles.map((a) => ({ loc: `${MGP_ORIGIN}/blog/${a.slug}`, lastmod: a.date, freq: "monthly", pri: "0.6" })),
     // Short versions of anytime-soccer.com articles (Neil 2026-12-20)
@@ -64,6 +66,8 @@ export async function GET() {
     ...ECNL_SIDES.flatMap((side) => ecnlProfiles(side).map((c) => ({ loc: `${MGP_ORIGIN}${ecnlProfilePath(side, c.slug)}`, lastmod: "2026-12-24", freq: "monthly", pri: "0.6" }))),
     // HBCU soccer program pages (Neil 2026-12-24)
     ...HBCU_SCHOOLS.map((s) => ({ loc: `${MGP_ORIGIN}${hbcuPath(s.slug)}`, lastmod: "2026-12-24", freq: "monthly", pri: "0.6" })),
+    // NPL league pages, one per former NPL member league (Neil 2026-12-24)
+    ...NPL_LEAGUES.map((l) => ({ loc: `${MGP_ORIGIN}${nplLeaguePath(l.slug)}`, lastmod: "2026-12-24", freq: "monthly", pri: "0.6" })),
     // Youth soccer tournament pages (Neil 2026-12-24)
     ...TOURNAMENTS.map((t) => ({ loc: `${MGP_ORIGIN}${tournamentPath(t.s)}`, lastmod: TOURNAMENT_UPDATED, freq: "monthly", pri: "0.6" })),
     // Youth soccer camp pages (Neil 2026-12-24)
