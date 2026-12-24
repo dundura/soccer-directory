@@ -72,7 +72,8 @@ export function campPath(slug: string): string {
 export function campPlace(c: Camp): string {
   if (c.st === "US") return "Nationwide";
   if (/^multiple/i.test(c.c)) return `Multiple cities, ${c.st}`;
-  return [c.c, c.st].filter(Boolean).join(", ");
+  if (!c.c) return STATE_NAMES[c.st] ?? c.st;
+  return `${c.c}, ${c.st}`;
 }
 /** Next published dates first (2027 / winter), else the 2026 dates as held. */
 export function campWhen(c: Camp): string {
