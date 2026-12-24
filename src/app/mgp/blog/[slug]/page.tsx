@@ -16,6 +16,7 @@ import { ECNL, ecnlPillar } from "@/data/ecnl-clubs";
 import { TOURNAMENT_ART, TOURNAMENT_PILLAR } from "@/data/tournaments";
 import { ECNL_LABEL, ecnlClubArt, ecnlPlace, ecnlProfileForGuide, ecnlProfilePath, linkEcnlPillarRows } from "@/data/ecnl-profiles";
 import { worldAcademyMode } from "@/data/world-academies";
+import { collegeHeader, collegeSocialImage } from "@/data/college-soccer";
 
 export const revalidate = 600;
 const SNM = "https://www.soccer-near-me.com";
@@ -57,7 +58,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // World academy posts: each cover has a 1200x630 "-social.jpg" twin next to it.
   const worldSocial = worldAcademyMode(slug) && post.coverImage?.endsWith(".jpg") ? { url: post.coverImage.replace(/\.jpg$/, "-social.jpg"), width: 1200, height: 630 } : null;
   const tourneyCard = slug === TOURNAMENT_PILLAR ? { url: `${MGP_ORIGIN}${TOURNAMENT_ART.social}`, width: 1200, height: 630 } : null;
-  const social = mlsSocialImage(slug) ?? ecnlCard ?? tourneyCard ?? (ecnlSide ? { url: ECNL[ecnlSide].social, width: 1200, height: 630 } : null) ?? worldSocial;
+  const social = mlsSocialImage(slug) ?? collegeSocialImage(slug) ?? ecnlCard ?? tourneyCard ?? (ecnlSide ? { url: ECNL[ecnlSide].social, width: 1200, height: 630 } : null) ?? worldSocial;
   const image = social
     ? { ...social, alt: post.title }
     : banner && isGenericCover(post.coverImage)
@@ -129,7 +130,9 @@ export default async function MgpBlogPostPage({ params }: Props) {
   const guideOf = ecnlProfileForGuide(slug);
   const guideArt = guideOf ? ecnlClubArt(guideOf.side, guideOf.club) : null;
   // ECNL club guides use the club's header art even before the DB cover is switched over.
-  const hero = guideArt ? guideArt.header : post.coverImage?.startsWith("http") ? post.coverImage : null;
+  // College soccer posts: Neil's header art, even if the DB cover is still the stock photo.
+  const collegeArt = collegeHeader(slug);
+  const hero = guideArt ? guideArt.header : collegeArt ?? (post.coverImage?.startsWith("http") ? post.coverImage : null);
   const academy = mlsAcademyMode(slug);
   const ecnl = ecnlPillar(slug);
   const world = worldAcademyMode(slug);
@@ -157,7 +160,7 @@ export default async function MgpBlogPostPage({ params }: Props) {
         author={prepared.jsonLdAuthor ? { name: prepared.jsonLdAuthor, type: "Person" } : { name: "MyGuestPlayers", type: "Organization", url: MGP_ORIGIN }}
         datePublished={isoDate(post.date)}
         readTime={post.readTime}
-        hero={hero ? { src: hero, ldSrc: hero.startsWith("/") ? `${MGP_ORIGIN}${hero}` : hero, alt: post.title, ...(guideArt ? { width: 1600, height: 900 } : {}) } : null}
+        hero={hero ? { src: hero, ldSrc: hero.startsWith("/") ? `${MGP_ORIGIN}${hero}` : hero, alt: post.title, ...(guideArt || collegeArt ? { width: 1600, height: 900 } : {}) } : null}
         banner={headerBanner(MGP_HEADERS, slug, MGP_ORIGIN)}
         prepared={prepared}
         description={post.excerpt}
