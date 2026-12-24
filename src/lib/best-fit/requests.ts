@@ -1,6 +1,7 @@
 // "Find my best fit" email requests (server only): save, rate-limit, confirm (double opt-in), send.
-// Table: best_fit_requests (migrations/create_best_fit_requests.sql). Until it exists, saving throws
-// MigrationPendingError and the form says "not switched on yet".
+// Table: best_fit_requests (migrations/create_best_fit_requests.sql), created on first use by
+// ensureBestFitTable() (same pattern as email_leads). The email itself also goes to email_leads
+// (source "best-fit"), next to the club search leads.
 //
 // Local testing: BEST_FIT_DRY_RUN=1 (ignored in production) keeps requests in memory instead of the
 // database and only ever emails neil@anytime-soccer.com.
@@ -44,9 +45,27 @@ export function burstLimited(key: string, max: number, windowMs: number): boolea
   return list.length > max;
 }
 
+let tableReady: Promise<void> | null = null;
+/** Creates best_fit_requests if it doesn't exist yet (idempotent; once per server instance). */
+export function ensureBestFitTable(): Promise<void> {
+  if (dryRun()) return Promise.resolve();
+  tableReady ??= (async () => {
+    const q = sql();
+    await q`CREATE TABLE IF NOT EXISTS best_fit_requests (
+      id TEXT PRIMARY KEY, email TEXT NOT NULL, first_name TEXT NOT NULL DEFAULT '', guide TEXT NOT NULL, from_slug TEXT,
+      answers JSONB NOT NULL, matches JSONB NOT NULL, notes JSONB NOT NULL DEFAULT '[]', ip_hash TEXT,
+      confirm_sends INTEGER NOT NULL DEFAULT 1, last_confirm_sent_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      confirmed_at TIMESTAMPTZ, list_sent_at TIMESTAMPTZ, unsubscribed_at TIMESTAMPTZ, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`;
+    await q`CREATE INDEX IF NOT EXISTS best_fit_requests_email_idx ON best_fit_requests (email, created_at DESC)`;
+    await q`CREATE INDEX IF NOT EXISTS best_fit_requests_ip_idx ON best_fit_requests (ip_hash, created_at DESC)`;
+  })().catch((err) => { tableReady = null; throw err; });
+  return tableReady;
+}
+
 /** Too many requests from this email (3 a day) or this address (10 an hour)? */
 export async function overLimit(email: string, ip: string): Promise<boolean> {
   if (dryRun()) return false;
+  await ensureBestFitTable();
   try {
     const rows = await sql()`SELECT
       (SELECT COUNT(*) FROM best_fit_requests WHERE email = ${email} AND created_at > NOW() - INTERVAL '1 day')::int AS by_email,

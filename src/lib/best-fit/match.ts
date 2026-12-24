@@ -19,6 +19,15 @@ import { gaMatches } from "./matchers/ga";
 import { COLLEGE_CLUB_POST, collegeClubMatches } from "./matchers/college-club";
 import { INDEP_CLUBS, indepCrest, indepMode } from "@/data/mlsnext-independent";
 import { mlsNextMatches } from "./matchers/mlsnext";
+import nplData from "@/data/npl.json";
+import { isNplPillar, nplCrest } from "@/data/npl";
+import { nplMatches, type NplData } from "./matchers/npl";
+import { HBCU_PILLAR_SLUG, HBCU_SCHOOLS, hbcuCrest } from "@/data/hbcu-soccer";
+import { hbcuMatches } from "./matchers/hbcu";
+import { CANADA_PILLAR_SLUG, CANADA_PROGRAMS, CONFERENCES, canadaCrest } from "@/data/canada-college";
+import { canadaMatches } from "./matchers/canada";
+import { CLUB_SOCCER_PILLAR } from "@/data/college-club-soccer";
+import { PYRAMID_PILLAR } from "@/data/us-soccer-pyramid";
 
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
 
@@ -87,7 +96,45 @@ export type BestFitResult = { guide: string; matches: Match[]; notes: string[]; 
 type Found = { matches: Match[]; notes: string[] };
 /** Guides whose data lives on branches that haven't merged yet register here after the merge
  *  (see docs/best-fit-wizard.md "Pending guides"): npl, hbcu, canada, clubs. */
-const PENDING: Record<string, (a: Answers, o: Origin | null) => Found | null> = {};
+const abs = (p: string) => (p ? `${MGP_ORIGIN}${p}` : "");
+const NPL = nplData as unknown as NplData;
+const nplFound = (a: Answers, o: Origin) => nplMatches(NPL, a, o, (slug) => abs(nplCrest(slug)));
+const confName = (id: string) => CONFERENCES.find((c) => c.id === id)?.name ?? id.toUpperCase();
+
+/** US soccer pyramid: the top youth leagues near you (ECNL / GA for girls, MLS NEXT for boys), N1, or a mix. */
+function pyramidMatches(a: Answers, o: Origin): Found {
+  const top = (): Found => {
+    if (a.g === "girls") {
+      const ga = gaMatches({ ...a, lvl: "any" }, o).matches;
+      const ec = ecnlMatches({ ...a, lvl: "any" }, o);
+      return { matches: byMiles([...ec, ...ga]), notes: [] };
+    }
+    const mls = MLS_ACADEMIES.map((m) => ({ rank: m.rank, name: m.name, slug: m.slug, crest: m.crest, place: MLS_CITY[m.club] ?? "" }));
+    const crest = (slug: string) => abs(indepCrest(slug) ?? "");
+    return mlsNextMatches(INDEP_CLUBS, mls, "mlsnext", { ...a, lvl: "any" }, o, crest);
+  };
+  const n1 = () => nplFound({ ...a, lvl: "any" }, o);
+  if (a.lvl === "top") return top();
+  if (a.lvl === "n1") return n1();
+  const t = top(), n = n1();
+  const mix: Match[] = [];
+  for (let i = 0; mix.length < 10 && (i < t.matches.length || i < n.matches.length); i++) {
+    for (const m of [t.matches[i], n.matches[i]]) if (m && mix.length < 10 && !mix.some((x) => x.name === m.name)) mix.push(m);
+  }
+  return { matches: mix, notes: [...t.notes, ...n.notes.filter((x) => !x.startsWith("Born"))] };
+}
+/** Closest first (unknown distances last), de-duplicated by name, top 10. */
+function byMiles(list: Match[]): Match[] {
+  const seen = new Set<string>();
+  return [...list].sort((x, y) => (x.miles ?? 9999) - (y.miles ?? 9999)).filter((m) => (seen.has(m.name) ? false : (seen.add(m.name), true))).slice(0, 10);
+}
+
+const PENDING: Record<string, (a: Answers, o: Origin | null) => Found | null> = {
+  npl: (a, o) => (o ? nplFound(a, o) : null),
+  hbcu: (a, o) => (o ? hbcuMatches(HBCU_SCHOOLS, a, o, (slug) => abs(hbcuCrest(slug))) : null),
+  canada: (a) => canadaMatches(CANADA_PROGRAMS, a, (slug) => abs(canadaCrest(slug)), confName),
+  pyramid: (a, o) => (o ? pyramidMatches(a, o) : null),
+};
 
 /** False for guides whose data hasn't merged yet (their questions work; results wait for the merge). */
 export function isWired(guideKey: string): boolean {
@@ -148,7 +195,11 @@ export function bestFitForSlug(slug: string): { guide: string; g?: Gender } | nu
   if (isTournamentPillar(slug)) return { guide: "tournaments" };
   if (collegeHeader(slug)) return { guide: "college" };
   if (isGaPillar(slug)) return { guide: "ga", g: "girls" };
-  if (slug === COLLEGE_CLUB_POST) return { guide: "collegeclub" };
+  if (slug === COLLEGE_CLUB_POST || slug === CLUB_SOCCER_PILLAR) return { guide: "collegeclub" };
+  if (isNplPillar(slug)) return { guide: "npl" };
+  if (slug === HBCU_PILLAR_SLUG) return { guide: "hbcu" };
+  if (slug === CANADA_PILLAR_SLUG) return { guide: "canada" };
+  if (slug === PYRAMID_PILLAR) return { guide: "pyramid" };
   // Independent MLS NEXT: the pillar explains both divisions; club guides rank the independents.
   const indep = indepMode(slug);
   if (indep === "pillar") return { guide: "mlsnext", g: "boys" };

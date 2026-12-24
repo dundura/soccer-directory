@@ -4,6 +4,7 @@ import { bestFit } from "@/lib/best-fit/match";
 import { FROM_RE, parseAnswers } from "@/lib/best-fit/shared";
 import { burstLimited, ipHash, overLimit, saveRequest, sendConfirm, validEmail } from "@/lib/best-fit/requests";
 import { signToken } from "@/lib/best-fit/token";
+import { saveEmailLead } from "@/lib/db";
 
 // "Get all 10 by email" (Neil 2026-12-24): saves the request and sends the confirm email (double opt-in).
 // The list itself goes out from /best-fit/confirm. Returns a resend handle for the check-inbox screen.
@@ -28,6 +29,10 @@ export async function POST(req: Request) {
 
     if (await overLimit(email, ip)) return NextResponse.json({ error: "You've asked for a few lists already today. Check your inbox, or try again tomorrow." }, { status: 429 });
     const row = await saveRequest({ email, first_name: first, guide: result.guide, from_slug: from, answers, matches: result.matches, notes: result.notes }, ip);
+    // Same lead list as the club search (email_leads), tagged with its own source.
+    if (process.env.BEST_FIT_DRY_RUN !== "1") {
+      await saveEmailLead(email, "best-fit", from ?? `/best-fit?guide=${result.guide}`, ip).catch((err) => console.error("[best-fit] email_leads save failed", err));
+    }
     await sendConfirm(row);
     return NextResponse.json({ ok: true, rid: signToken("r", row.id) });
   } catch (err) {

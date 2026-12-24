@@ -1,6 +1,6 @@
 -- "Find my best fit" wizard on the MyGuestPlayers reference guides (Neil 2026-12-24).
 -- One row per "Get all 10 by email" request (double opt-in: the list is sent after confirmed_at is set).
--- Idempotent: safe to run more than once. NOT yet run on production (awaiting approval).
+-- Idempotent. Also created automatically on first use (ensureBestFitTable in src/lib/best-fit/requests.ts).
 -- Until it runs, the wizard and the results page work as normal and the email form says
 -- "not switched on yet". Nothing else on the site changes.
 

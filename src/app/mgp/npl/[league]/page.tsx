@@ -5,6 +5,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MgpPage } from "@/components/mgp/mgp-ui";
+import { BestFit } from "@/components/best-fit/best-fit";
 import { NplSearch } from "@/components/blog/npl-search";
 import { NplCrest } from "@/components/blog/npl-crest";
 import {
@@ -94,6 +95,7 @@ export default async function NplLeaguePage({ params }: Props) {
 
   return (
     <MgpPage bare>
+      <BestFit guide="npl" from={`/npl/${league}`} />
       <div className="bl bl-mgp">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
         <section className="ech-hero" aria-label={l.n}>

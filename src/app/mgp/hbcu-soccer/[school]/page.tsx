@@ -5,6 +5,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MgpPage } from "@/components/mgp/mgp-ui";
+import { BestFit } from "@/components/best-fit/best-fit";
 import { HbcuSearch } from "@/components/blog/hbcu-search";
 import { ClubCrest } from "@/components/blog/club-crest";
 import {
@@ -139,6 +140,7 @@ export default async function HbcuProgramPage({ params }: Props) {
 
   return (
     <MgpPage bare>
+      <BestFit guide="hbcu" from={`/hbcu-soccer/${school}`} />
       <div className="bl bl-mgp">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
         <section className="ech-hero" aria-label={`${s.n} soccer`}>

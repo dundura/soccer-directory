@@ -209,15 +209,28 @@ export const GUIDES: Record<string, GuideUi> = {
     },
   },
   npl: {
-    key: "npl", name: "NPL clubs", noun: "clubs", steps: STD, label: "NPL clubs and leagues",
-    age: { kind: "birth", note: "Most NPL leagues start at U13 (some run Pre-NPL at U9–U12)." },
-    travel: { title: "How far will you travel?", opts: [{ v: "local", label: "Close to home", ic: "House" }, { v: "state", label: "Anywhere in my state", ic: "Map" }, { v: "any", label: "In my NPL league's area", ic: "MapPin" }] },
+    key: "npl", name: "N1 League clubs", noun: "clubs", steps: STD, label: "N1 League clubs (formerly NPL)",
+    age: { kind: "birth", note: "Most N1 leagues start at U13 (some run younger teams at U9–U12)." },
+    travel: { title: "How far will you travel?", opts: [{ v: "local", label: "Close to home", ic: "House" }, { v: "state", label: "Anywhere in my state", ic: "Map" }, { v: "any", label: "In my league's area", ic: "MapPin" }] },
     level: {
       title: "What are you looking for?",
       opts: [
-        { v: "strong", label: "The strongest NPL teams", sub: "Nationally ranked or NPL Finals", ic: "Trophy" },
-        { v: "close", label: "A solid NPL team close to home", ic: "House" },
+        { v: "strong", label: "The strongest N1 teams", sub: "Nationally ranked or 2026 Finals teams", ic: "Trophy" },
+        { v: "close", label: "A solid N1 team close to home", ic: "House" },
         { v: "any", label: "Not sure yet", sub: "Show me the best mix" },
+      ],
+    },
+  },
+  // US soccer pyramid pillar (2026-12-24): "which youth level near me?" Top leagues (ECNL / GA / MLS NEXT)
+  // or N1, from the same data as those guides.
+  pyramid: {
+    key: "pyramid", name: "clubs", noun: "clubs", steps: STD, label: "The US soccer pyramid",
+    level: {
+      title: "Which level are you looking for?",
+      opts: [
+        { v: "top", label: "The top youth leagues", sub: "ECNL, Girls Academy, MLS NEXT", ic: "Trophy" },
+        { v: "n1", label: "National 1 League (N1)", sub: "Formerly NPL", ic: "Award" },
+        { v: "any", label: "Not sure yet", sub: "Show me the best mix near me" },
       ],
     },
   },
@@ -291,7 +304,7 @@ export const GUIDES: Record<string, GuideUi> = {
       opts: [
         { v: "rec", label: "Recreational", sub: "Fun, local, no tryouts", ic: "Smile" },
         { v: "comp", label: "Competitive / travel", sub: "Tryouts, regional games", ic: "Trophy" },
-        { v: "elite", label: "Elite", sub: "ECNL, MLS NEXT, GA, NPL", ic: "Award" },
+        { v: "elite", label: "Elite", sub: "ECNL, MLS NEXT, GA, N1", ic: "Award" },
         { v: "top", label: "TOPSoccer", sub: "Players with special needs", ic: "HeartHandshake" },
         { v: "any", label: "Not sure yet", sub: "Show me the best clubs near me" },
       ],

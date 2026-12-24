@@ -5,6 +5,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MgpPage } from "@/components/mgp/mgp-ui";
+import { BestFit } from "@/components/best-fit/best-fit";
 import { CanadaSearch } from "@/components/blog/canada-search";
 import { IndepCrest as SchoolCrest } from "@/components/blog/indep-crest";
 import {
@@ -107,6 +108,7 @@ export default async function CanadaProgramPage({ params }: Props) {
 
   return (
     <MgpPage bare>
+      <BestFit guide="canada" from={`/canada-college-soccer/${school}`} />
       <div className="bl bl-mgp">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
         <section className="ech-hero" aria-label={`${p.team} soccer`}>
