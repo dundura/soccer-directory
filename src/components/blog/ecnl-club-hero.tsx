@@ -12,8 +12,14 @@ function sizeClass(name: string) {
   return n > 26 ? " ech-xl" : n > 17 ? " ech-l" : "";
 }
 
-export function EcnlClubHero({ side, name, line, variant, art, alt, children }: {
+export function EcnlClubHero({ side, name, line, variant, art, alt, children, kicker, overlay: forceOverlay, badge }: {
   side: EcnlSide;
+  /** Shown above the kicker on the wide overlay hero (the Girls Academy profiles pass the club crest). */
+  badge?: ReactNode;
+  /** Replaces the "ECNL GIRLS" kicker (the Girls Academy profiles reuse this hero). */
+  kicker?: string;
+  /** Forces the name overlay on or off (default: on only for the generic ECNL art). */
+  overlay?: boolean;
   name: string;
   line?: string;
   variant: "wide" | "cover";
@@ -23,8 +29,8 @@ export function EcnlClubHero({ side, name, line, variant, art, alt, children }: 
   children?: ReactNode;
 }) {
   const src = art || ECNL_GENERIC_ART[side];
-  const overlay = isGenericEcnlArt(src);
-  const label = ECNL_LABEL[side];
+  const overlay = forceOverlay ?? isGenericEcnlArt(src);
+  const label = kicker ?? ECNL_LABEL[side];
 
   if (variant === "cover") {
     return (
@@ -70,6 +76,7 @@ export function EcnlClubHero({ side, name, line, variant, art, alt, children }: 
           <img src={src} alt="" width={1600} height={900} fetchPriority="high" decoding="async" />
         </div>
         <div className="ech-in">
+          {badge && <div className="ech-badge">{badge}</div>}
           <p className="ech-kicker">{label} · 2026–27</p>
           <p className={`ech-name${sizeClass(name)}`}>{name}<span>.</span></p>
           {line && <p className="ech-line">{line}</p>}

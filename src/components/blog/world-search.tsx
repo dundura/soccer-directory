@@ -3,8 +3,9 @@
 // World academy search (Neil 2026-12-24): free-type autocomplete like the MLS academy search. Typing
 // shows matching academies (rank, name, country); picking one opens its MyGuestPlayers guide. "Find"
 // with nothing typed goes to the full ranking table. Used in the world hero and, compact, on each guide.
+// The 30 MLS academies are listed too ("US") and open their MLS guides.
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { WORLD_ACADEMIES, WORLD_RANKING_ID, WORLD_RANKING_SLUG, type WorldAcademy } from "@/data/world-academies";
+import { WORLD_ACADEMIES, WORLD_RANKING_ID, WORLD_RANKING_SLUG, worldCrest, type WorldAcademy } from "@/data/world-academies";
 import "./academy-search.css";
 
 const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
@@ -124,9 +125,11 @@ export function WorldSearch({ compact = false, current }: { compact?: boolean; c
                 onMouseEnter={() => setActive(i)}
                 onClick={() => openGuide(a)}
               >
-                <span className="ac-rank ec-rank">{a.spot ? "★" : `#${a.r}`}</span>
+                <span className="ac-rank ec-rank">{a.us ? "US" : a.spot ? "★" : `#${a.r}`}</span>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img className="wh-crest" src={worldCrest(a)} alt="" width={24} height={24} loading="lazy" decoding="async" />
                 <span className="ac-name">{a.n}</span>
-                <small className="ec-meta">{a.country}</small>
+                <small className="ec-meta">{a.us ? `${a.country} · MLS #${a.us}` : a.country}</small>
               </li>
             ))}
           </ul>

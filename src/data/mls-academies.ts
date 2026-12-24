@@ -63,7 +63,7 @@ export function mlsAcademyMode(slug: string): "pillar" | "guide" | null {
  *  ChatGPT club header's -social.jpg, and the stadium hero for the pillar. */
 export function mlsSocialImage(slug: string): { url: string; width: number; height: number } | null {
   const mode = mlsAcademyMode(slug);
-  if (mode === "pillar") return { url: `${CDN}/mls-academies-hero-social.jpg`, width: 1200, height: 630 };
+  if (mode === "pillar") return { url: `${CDN}/mls-academies-hero-v2-social.jpg`, width: 1200, height: 630 };
   if (mode === "guide") {
     const club = slug.replace(/-academy-guest-play-2026-27$/, "");
     return { url: `https://d2vm0l3c6tu9qp.cloudfront.net/soccer-directory/blog/${slug}/${club}-social.jpg`, width: 1200, height: 630 };

@@ -1,25 +1,34 @@
 // World's top football academies on MyGuestPlayers (Neil 2026-12-24): the 50 ranked academies plus
-// 6 spotlight academies (Africa, Asia, Mexico), in rank order. Generated from the 144 research
+// 6 spotlight academies (Africa, Asia, Mexico), in rank order, then the 30 MLS academies (us = place
+// in the MLS ranking; they link to the existing MLS guides and sit outside the world top 150). Generated from the 144 research
 // (gen.py); do not edit by hand. Map positions: Natural Earth projection, computed offline for the
 // two static outlines in /world-map/ (world 1000x456, Europe 1000x613).
+import { MLS_ACADEMIES } from "./mls-academies";
+
 export const WORLD_PILLAR_SLUG = "worlds-top-football-academies-2026-27";
 export const WORLD_RANKING_SLUG = "best-football-academies-world-ranked-2026-27";
 export const WORLD_RANKING_ID = "world-academy-ranking";
-const MLS_CDN = "https://d2vm0l3c6tu9qp.cloudfront.net/soccer-directory/blog/mls-academies-guide-guest-play-2026-27";
-// Generic stadium photo until the world art lands (same photo as the MLS hero).
+const HERO_CDN = "https://d2vm0l3c6tu9qp.cloudfront.net/soccer-directory/blog/worlds-top-football-academies-2026-27/v2";
+// Neil's world academies hero art (2026-12-24).
 export const WORLD_HERO_BG = {
-  wide: `${MLS_CDN}/mls-academy-hero-bg.jpg`,
-  w960: `${MLS_CDN}/mls-academy-hero-bg-960.jpg`,
-  phone: `${MLS_CDN}/mls-academy-hero-bg-phone.jpg`,
+  wide: `${HERO_CDN}/world-academies-hero-bg.jpg`,
+  w960: `${HERO_CDN}/world-academies-hero-bg-960.jpg`,
+  phone: `${HERO_CDN}/world-academies-hero-bg-phone.jpg`,
 };
+/** Club crest (Neil 2026-12-24 "needs to be their shields"): the round crest cut from Neil's guide art for
+ *  the world academies; the MLS academies use their MLS pillar crest. */
+export function worldCrest(a: { slug: string; us?: number }): string {
+  if (a.us) return MLS_ACADEMIES.find((m) => m.slug === a.slug)?.crest ?? "";
+  return `${HERO_CDN}/crests/${a.slug.replace(/-academy-guide-2026-27$/, "")}.webp`;
+}
 export const WORLD_MAP = {
   world: { w: 1000, h: 456, src: "/world-map/world.svg" },
   europe: { w: 1000, h: 613, src: "/world-map/europe.svg" },
 } as const;
 
 /** r rank (spotlights 100+), n name, alt search words, wx/wy world map position, ex/ey Europe map
- *  position (Europe only), idx/cies CIES training index and its world place (Oct 2026). */
-export type WorldAcademy = { r: number; n: string; alt?: string; slug: string; country: string; city: string; region: string; wx: number; wy: number; ex?: number; ey?: number; idx?: number; cies?: number; spot?: boolean };
+ *  position (Europe only), idx/cies CIES training index and its world place (Oct 2026), us MLS ranking place. */
+export type WorldAcademy = { r: number; n: string; alt?: string; slug: string; country: string; city: string; region: string; wx: number; wy: number; ex?: number; ey?: number; idx?: number; cies?: number; spot?: boolean; us?: number };
 
 export const WORLD_ACADEMIES: WorldAcademy[] = [
   {"r": 1, "n": "Real Madrid", "alt": "La Fabrica", "slug": "real-madrid-academy-guide-2026-27", "country": "Spain", "city": "Madrid", "region": "Europe", "wx": 452.3, "wy": 100.3, "ex": 165.8, "ey": 463.1, "idx": 76.2, "cies": 9},
@@ -78,11 +87,42 @@ export const WORLD_ACADEMIES: WorldAcademy[] = [
   {"r": 153, "n": "Pakhtakor", "alt": "Pakhtakor Tashkent", "slug": "pakhtakor-academy-guide-2026-27", "country": "Uzbekistan", "city": "Tashkent", "region": "Asia", "wx": 692.3, "wy": 96.8, "spot": true, "idx": 50.3, "cies": 46},
   {"r": 154, "n": "Shandong Taishan", "alt": "Shandong Luneng", "slug": "shandong-taishan-academy-guide-2026-27", "country": "China", "city": "Weifang", "region": "Asia", "wx": 864.3, "wy": 116.0, "spot": true, "idx": 38.5, "cies": 79},
   {"r": 155, "n": "Pachuca", "alt": "CF Pachuca Tuzos", "slug": "pachuca-academy-guide-2026-27", "country": "Mexico", "city": "San Agustín Tlaxiaca", "region": "North America", "wx": 116.3, "wy": 185.3, "spot": true, "idx": 47.6, "cies": 53},
+  {"r": 201, "n": "Real Salt Lake", "alt": "MLS USA", "slug": "real-salt-lake-academy-guest-play-2026-27", "country": "United States", "city": "Salt Lake City", "region": "USA & Canada (MLS)", "wx": 94.1, "wy": 100.1, "us": 1},
+  {"r": 202, "n": "Philadelphia Union", "alt": "MLS USA", "slug": "philadelphia-union-academy-guest-play-2026-27", "country": "United States", "city": "Philadelphia", "region": "USA & Canada (MLS)", "wx": 214.6, "wy": 102.9, "us": 2},
+  {"r": 203, "n": "Atlanta United", "alt": "MLS USA", "slug": "atlanta-united-academy-guest-play-2026-27", "country": "United States", "city": "Atlanta", "region": "USA & Canada (MLS)", "wx": 177.5, "wy": 127.5, "us": 3},
+  {"r": 204, "n": "Orlando City", "alt": "MLS USA", "slug": "orlando-city-academy-guest-play-2026-27", "country": "United States", "city": "Orlando", "region": "USA & Canada (MLS)", "wx": 183.4, "wy": 150.1, "us": 4},
+  {"r": 205, "n": "Inter Miami", "alt": "MLS USA", "slug": "inter-miami-academy-guest-play-2026-27", "country": "United States", "city": "Fort Lauderdale", "region": "USA & Canada (MLS)", "wx": 185.8, "wy": 159.9, "us": 5},
+  {"r": 206, "n": "LA Galaxy", "alt": "MLS USA", "slug": "la-galaxy-academy-guest-play-2026-27", "country": "United States", "city": "Los Angeles", "region": "USA & Canada (MLS)", "wx": 63.0, "wy": 127.8, "us": 6},
+  {"r": 207, "n": "FC Dallas", "alt": "MLS USA", "slug": "fc-dallas-academy-guest-play-2026-27", "country": "United States", "city": "Dallas", "region": "USA & Canada (MLS)", "wx": 134.9, "wy": 130.8, "us": 7},
+  {"r": 208, "n": "Columbus Crew", "alt": "MLS USA", "slug": "columbus-crew-academy-guest-play-2026-27", "country": "United States", "city": "Columbus", "region": "USA & Canada (MLS)", "wx": 189.3, "wy": 102.4, "us": 8},
+  {"r": 209, "n": "NYCFC", "alt": "MLS USA", "slug": "nycfc-academy-guest-play-2026-27", "country": "United States", "city": "New York", "region": "USA & Canada (MLS)", "wx": 220.5, "wy": 97.9, "us": 9},
+  {"r": 210, "n": "FC Cincinnati", "alt": "MLS USA", "slug": "fc-cincinnati-academy-guest-play-2026-27", "country": "United States", "city": "Cincinnati", "region": "USA & Canada (MLS)", "wx": 184.2, "wy": 105.7, "us": 10},
+  {"r": 211, "n": "CF Montréal", "alt": "MLS USA", "slug": "cf-montreal-academy-guest-play-2026-27", "country": "Canada", "city": "Montréal", "region": "USA & Canada (MLS)", "wx": 227.1, "wy": 79.3, "us": 11},
+  {"r": 212, "n": "New York Red Bulls", "alt": "MLS USA", "slug": "new-york-red-bulls-academy-guest-play-2026-27", "country": "United States", "city": "New York", "region": "USA & Canada (MLS)", "wx": 218.8, "wy": 98.9, "us": 12},
+  {"r": 213, "n": "Chicago Fire", "alt": "MLS USA", "slug": "chicago-fire-academy-guest-play-2026-27", "country": "United States", "city": "Chicago", "region": "USA & Canada (MLS)", "wx": 176.6, "wy": 94.5, "us": 13},
+  {"r": 214, "n": "Toronto FC", "alt": "MLS USA", "slug": "toronto-fc-academy-guest-play-2026-27", "country": "Canada", "city": "Toronto", "region": "USA & Canada (MLS)", "wx": 205.5, "wy": 86.7, "us": 14},
+  {"r": 215, "n": "St. Louis CITY SC", "alt": "MLS USA", "slug": "st-louis-city-academy-guest-play-2026-27", "country": "United States", "city": "St. Louis", "region": "USA & Canada (MLS)", "wx": 163.8, "wy": 108.0, "us": 15},
+  {"r": 216, "n": "Sporting Kansas City", "alt": "MLS USA", "slug": "sporting-kc-academy-guest-play-2026-27", "country": "United States", "city": "Kansas City", "region": "USA & Canada (MLS)", "wx": 149.1, "wy": 105.9, "us": 16},
+  {"r": 217, "n": "Vancouver Whitecaps", "alt": "MLS USA", "slug": "vancouver-whitecaps-academy-guest-play-2026-27", "country": "Canada", "city": "Vancouver", "region": "USA & Canada (MLS)", "wx": 75.0, "wy": 64.3, "us": 17},
+  {"r": 218, "n": "Charlotte FC", "alt": "MLS USA", "slug": "charlotte-fc-academy-guest-play-2026-27", "country": "United States", "city": "Charlotte", "region": "USA & Canada (MLS)", "wx": 191.4, "wy": 122.1, "us": 18},
+  {"r": 219, "n": "Colorado Rapids", "alt": "MLS USA", "slug": "colorado-rapids-academy-guest-play-2026-27", "country": "United States", "city": "Denver", "region": "USA & Canada (MLS)", "wx": 116.6, "wy": 103.1, "us": 19},
+  {"r": 220, "n": "D.C. United", "alt": "MLS USA", "slug": "dc-united-academy-guest-play-2026-27", "country": "United States", "city": "Washington, D.C.", "region": "USA & Canada (MLS)", "wx": 206.5, "wy": 105.9, "us": 20},
+  {"r": 221, "n": "Nashville SC", "alt": "MLS USA", "slug": "nashville-sc-academy-guest-play-2026-27", "country": "United States", "city": "Nashville", "region": "USA & Canada (MLS)", "wx": 172.3, "wy": 118.2, "us": 21},
+  {"r": 222, "n": "LAFC", "alt": "MLS USA", "slug": "lafc-academy-guest-play-2026-27", "country": "United States", "city": "Los Angeles", "region": "USA & Canada (MLS)", "wx": 63.4, "wy": 127.0, "us": 22},
+  {"r": 223, "n": "Houston Dynamo", "alt": "MLS USA", "slug": "houston-dynamo-academy-guest-play-2026-27", "country": "United States", "city": "Houston", "region": "USA & Canada (MLS)", "wx": 136.3, "wy": 145.0, "us": 23},
+  {"r": 224, "n": "San Jose Earthquakes", "alt": "MLS USA", "slug": "san-jose-earthquakes-academy-guest-play-2026-27", "country": "United States", "city": "San Jose", "region": "USA & Canada (MLS)", "wx": 56.1, "wy": 113.3, "us": 24},
+  {"r": 225, "n": "New England Revolution", "alt": "MLS USA", "slug": "new-england-revolution-academy-guest-play-2026-27", "country": "United States", "city": "Boston", "region": "USA & Canada (MLS)", "wx": 230.6, "wy": 93.7, "us": 25},
+  {"r": 226, "n": "Seattle Sounders", "alt": "MLS USA", "slug": "seattle-sounders-academy-guest-play-2026-27", "country": "United States", "city": "Seattle", "region": "USA & Canada (MLS)", "wx": 74.2, "wy": 71.0, "us": 26},
+  {"r": 227, "n": "Austin FC", "alt": "MLS USA", "slug": "austin-fc-academy-guest-play-2026-27", "country": "United States", "city": "Austin", "region": "USA & Canada (MLS)", "wx": 128.7, "wy": 142.9, "us": 27},
+  {"r": 228, "n": "Minnesota United", "alt": "MLS USA", "slug": "minnesota-united-academy-guest-play-2026-27", "country": "United States", "city": "Minneapolis", "region": "USA & Canada (MLS)", "wx": 163.1, "wy": 81.0, "us": 28},
+  {"r": 229, "n": "Portland Timbers", "alt": "MLS USA", "slug": "portland-timbers-academy-guest-play-2026-27", "country": "United States", "city": "Portland", "region": "USA & Canada (MLS)", "wx": 68.6, "wy": 79.5, "us": 29},
+  {"r": 230, "n": "San Diego FC", "alt": "MLS USA", "slug": "san-diego-fc-academy-guest-play-2026-27", "country": "United States", "city": "San Diego", "region": "USA & Canada (MLS)", "wx": 65.2, "wy": 132.6, "us": 30},
 ];
 
-/** "pillar" for the guide pillar, "ranking" for the ranking pillar, "guide" for an academy guide, else null. */
+/** "pillar" for the guide pillar, "ranking" for the ranking pillar, "guide" for a world academy guide, else null.
+ *  The MLS academies link to the MLS guides, which keep their own MLS look. */
 export function worldAcademyMode(slug: string): "pillar" | "ranking" | "guide" | null {
   if (slug === WORLD_PILLAR_SLUG) return "pillar";
   if (slug === WORLD_RANKING_SLUG) return "ranking";
-  return WORLD_ACADEMIES.some((a) => a.slug === slug) ? "guide" : null;
+  return WORLD_ACADEMIES.some((a) => a.slug === slug && !a.us) ? "guide" : null;
 }

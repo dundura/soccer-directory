@@ -136,3 +136,14 @@
   .bl .ecp-facts dd{margin-bottom:8px}
   .bl .ecp-stats b{font-size:28px}
 }
+/* Club crest above the kicker (Girls Academy profiles, Neil 2026-12-24). */
+.ech-badge{margin:0 0 18px}
+.bl .ech-badge img,.bl .ech-badge .cc-init{width:96px;height:96px;border-radius:50%;object-fit:contain;display:block;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+@media (max-width:700px){.bl .ech-badge img,.bl .ech-badge .cc-init{width:72px;height:72px}}
+.bl .ecp-list .ga-li{display:inline-flex;align-items:center;gap:8px;vertical-align:middle}
+.bl .ecp-list .ga-li img,.bl .ecp-list .ga-li .cc-init{width:24px;height:24px;border-radius:50%;object-fit:contain;margin:0}
+/* Club crest on the independent MLS NEXT profile hero (2026-12-24); initials when there is no crest. */
+.bl .ech-crest{display:block;width:88px;height:88px;margin:0 0 16px;object-fit:contain;border-radius:50%;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.3)}
+.bl .ech-crest.bl-crest-i{display:flex;align-items:center;justify-content:center;background:#0F3154;color:#fff;font:700 26px/1 var(--sans);border:3px solid #fff}
+.bl .ech-profile .bl-crest{width:32px;height:32px}
+@media (max-width:700px){.bl .ech-crest{width:64px;height:64px;margin-bottom:12px;position:relative}}

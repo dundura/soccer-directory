@@ -21,12 +21,21 @@ import { ecnlMapClubs, ecnlMapSide } from "@/data/ecnl-map";
 import { WorldHero } from "./world-hero";
 import { WorldSearch } from "./world-search";
 import { WorldMap } from "./world-map";
-import { TableSearch } from "./table-search";
 import { HbcuHero } from "./hbcu-hero";
 import { HbcuMap } from "./hbcu-map";
 import { HBCU_SCHOOLS } from "@/data/hbcu-soccer";
 import "./hbcu.css";
+import { TournamentHero } from "./tournament-hero";
+import { TournamentMap, TournamentWorldList } from "./tournament-map";
+import { TOURNAMENTS, TOURNAMENT_TYPES, isTournamentPillar, tournamentDots, tournamentLogo } from "@/data/tournaments";
+import { GaHero } from "./ga-hero";
+import { GA_LABEL, gaMapClubs } from "@/data/ga-profiles";
+import { IndepHero } from "./indep-hero";
+import { IndepSearch } from "./indep-search";
+import { indepCrest, indepMapClubs } from "@/data/mlsnext-independent";
+import { IndepCrest as ClubCrest } from "./indep-crest";
 import "./blog-article.css";
+import "./camps.css";
 
 
 const AST = "https://www.anytime-soccer.com";
@@ -124,6 +133,8 @@ export type BlogArticleProps = {
   breadcrumbs: { name: string; url: string }[];
   publisher: { name: string; url: string; logo: string };
   recs: Rec[];
+  /** One card to the blog hub in place of the "You may also like" grid (MyGuestPlayers, Neil 2026-12-24). */
+  hub?: { href: string; title: string; text: string; cta: string } | null;
   action: SiteAction;
   gear: boolean;
   /** Words used to match catalog products to the post. */
@@ -143,7 +154,15 @@ export type BlogArticleProps = {
   /** HBCU soccer pillar (Neil 2026-12-24): the HBCU hero + school search in place of the lead image,
    *  and the program map above the article. */
   hbcu?: boolean;
+  /** Girls Academy clubs pillar (Neil 2026-12-24): the GA hero + club search in place of the lead
+   *  image, and the GA club map above the article body. */
+  ga?: boolean;
+  /** Independent MLS NEXT academies (Neil 2026-12-24): the pillar gets its hero + search in place of the
+   *  lead image and the club map; each top-10 "guide" gets the compact search and its profile link. */
+  indep?: { mode: "pillar" | "guide"; slug: string; profileHref?: string; name?: string } | null;
 };
+
+const US_TYPES = TOURNAMENT_TYPES.map((x) => x.t).filter((t) => t !== "International tournament");
 
 // Visible length of a title (entities count as one character), for the header's .long size.
 function titleLength(t: string): number {
@@ -160,6 +179,8 @@ export function BlogArticle(p: BlogArticleProps) {
   const prep = p.prepared;
   // ECNL clubs pillars (MGP): interactive club map above the article body.
   const mapSide = p.site === "mgp" ? ecnlMapSide(p.canonical) : null;
+  // Youth tournaments pillar (MGP, Neil 2026-12-24): tournament hero + search, US map and world list.
+  const tourney = p.site === "mgp" && isTournamentPillar(p.canonical);
   // Calls to action inside the body: resources (or gear picks on gear posts), then the site's own
   // action, then matched products on long non-gear posts. Each at least a section apart.
   const picks = matchedPicks(p.topicText, 2, p.gear ? 1 : 2, p.title);
@@ -216,11 +237,13 @@ export function BlogArticle(p: BlogArticleProps) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <TocFocus />
       <TablePager />
-      <TableSearch />
       {p.academy?.mode === "pillar" && <AcademyHero />}
       {p.ecnl && <EcnlHero gender={p.ecnl} />}
       {p.world && p.world.mode !== "guide" && <WorldHero mode={p.world.mode} />}
       {p.hbcu && <HbcuHero />}
+      {tourney && <TournamentHero />}
+      {p.ga && <GaHero />}
+      {p.indep?.mode === "pillar" && <IndepHero />}
       <div className="bl-wrap">
         <article className="bl-article">
           <header className={`bl-head${p.banner ? " bl-head-banner" : ""}`}>
@@ -267,7 +290,7 @@ export function BlogArticle(p: BlogArticleProps) {
             </>
           )}
 
-          {p.hero && !p.banner && p.academy?.mode !== "pillar" && !p.ecnl && !p.ecnlClub && !(p.world && p.world.mode !== "guide") && !p.hbcu && (
+          {p.hero && !p.banner && p.academy?.mode !== "pillar" && !p.ecnl && !p.ga && !p.ecnlClub && !(p.world && p.world.mode !== "guide") && !tourney && p.indep?.mode !== "pillar" && !p.hbcu && (
             <figure className="bl-cover">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={p.hero.src} alt={p.hero.alt} width={p.hero.width ?? 1280} height={p.hero.height ?? 720} fetchPriority="high" decoding="async" />
@@ -288,9 +311,31 @@ export function BlogArticle(p: BlogArticleProps) {
             </div>
           )}
 
+          {p.indep?.mode === "guide" && (
+            <div className="ac-guide">
+              {p.indep.profileHref && <p className="ech-profile"><ClubCrest src={indepCrest(p.indep.slug)} name={p.indep.name ?? ""} size={32} /><a href={p.indep.profileHref}>{p.indep.name} club profile: rank, stats and map ›</a></p>}
+              <p className="ac-guide-label">Find another independent MLS NEXT academy</p>
+              <IndepSearch compact current={p.indep.slug} />
+            </div>
+          )}
+
           {mapSide && <EcnlMap clubs={ecnlMapClubs(mapSide)} gender={mapSide} />}
+          {p.indep?.mode === "pillar" && (
+            <EcnlMap
+              clubs={indepMapClubs()}
+              gender="boys"
+              text={{ title: "Map of the independent MLS NEXT academies", label: "Independent MLS NEXT", filter: "State", allLabel: "All states", metaSuffix: "", topN: 10, topLabel: "Top 10 (club guide)", restLabel: "Every other ranked club" }}
+            />
+          )}
           {p.world && p.world.mode !== "guide" && <WorldMap />}
           {p.hbcu && <HbcuMap schools={HBCU_SCHOOLS} />}
+          {tourney && (
+            <>
+              <TournamentMap dots={tournamentDots()} types={US_TYPES} />
+              <TournamentWorldList rows={TOURNAMENTS.filter((t) => t.co !== "USA").map((t) => ({ s: t.s, n: t.n, c: t.c, co: t.co, m: t.m, lg: tournamentLogo(t.s) ?? "" }))} />
+            </>
+          )}
+          {p.ga && <EcnlMap clubs={gaMapClubs()} gender="girls" label={GA_LABEL} topKey="Top 25" />}
 
           <div className={`bl-body${prep.toc.length ? "" : " bl-notoc"}`}>
             {prep.lead && <p className="bl-lead" dangerouslySetInnerHTML={{ __html: prep.lead }} />}
@@ -309,7 +354,14 @@ export function BlogArticle(p: BlogArticleProps) {
           </div>
         </article>
 
-        {p.recs.length > 0 && (
+        {p.hub ? (
+          <nav className="bl-hub" aria-label="Blog">
+            <a href={p.hub.href}>
+              <span><b>{p.hub.title}</b><small>{p.hub.text}</small></span>
+              <span className="bl-hub-go">{p.hub.cta} ›</span>
+            </a>
+          </nav>
+        ) : p.recs.length > 0 && (
           <nav className="bl-related" aria-labelledby="bl-related-title">
             <h2 id="bl-related-title">You may also like</h2>
             <div className="bl-grid">
