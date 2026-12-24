@@ -7,7 +7,7 @@ import { prepareArticleHtml } from "@/lib/blog/article-html";
 import { buildRecommendations } from "@/lib/blog/recommendations";
 import { isGearPost, isoDate, snmAction } from "@/lib/blog/site-meta";
 import { getMgpArticles } from "@/lib/mgp-blog-posts";
-import { MGP_ORIGIN } from "@/lib/mgp-metadata";
+import { MGP_ORIGIN, mgpMetadata } from "@/lib/mgp-metadata";
 import { SNM_HEADERS, headerBanner, isGenericCover } from "@/data/blog-headers";
 
 export const revalidate = 3600;
@@ -29,6 +29,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const post = await getBlogPostBySlug(slug);
   if (!post) return {};
+  // MyGuestPlayers posts live on myguestplayers.com (the page 308s there): MGP title, canonical and og:url.
+  if (post.category === MGP_BLOG_CATEGORY) return mgpMetadata({ host: "mgp", path: `/blog/${slug}`, title: post.title, description: post.excerpt || "", image: "home" });
   const { ogMeta } = await import("@/lib/og");
   const meta = ogMeta(
     `${post.title} | Soccer Near Me Blog`,

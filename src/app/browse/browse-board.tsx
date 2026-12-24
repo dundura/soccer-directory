@@ -1,10 +1,10 @@
 "use client";
 
 // /browse (MyGuestPlayers redesign, Neil 2026-12-19): navy banner, Teams / International trips / Players /
-// All listings tabs. State, When and Age group up front (the parent's problem: guest play in my state, on
+// All listings tabs. When and Age group up front (the parent's problem: guest play on
 // my dates, for my age), then search, Gender and Position. Listings in a list on the left with the
 // visitor's own state first, featured listings on the right. International trips have their own tab.
-// Tab, filters and sort live in the URL (tab, state, age, gender, position, from, to, q, sort) so links share.
+// Tab, filters and sort live in the URL (tab, age, gender, position, from, to, q, sort) so links share.
 import { Fragment, useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { GENDERS, matchesPosition } from "@/lib/guest-community";
@@ -70,7 +70,7 @@ function inDates(i: BoardItem, from: string, to: string): boolean {
   return true;
 }
 
-export function BrowseBoard({ items, states, ages }: { items: BoardItem[]; states: string[]; ages: string[] }) {
+export function BrowseBoard({ items, ages }: { items: BoardItem[]; ages: string[] }) {
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -80,13 +80,13 @@ export function BrowseBoard({ items, states, ages }: { items: BoardItem[]; state
     for (const [k, v] of Object.entries(patch)) (v ? next.set(k, v) : next.delete(k));
     router.replace(`${pathname}?${next.toString()}`, { scroll: false });
   };
-  return <BrowseBoardView items={items} states={states} ages={ages} params={params} set={set} limit={PAGE} />;
+  return <BrowseBoardView items={items} ages={ages} params={params} set={set} limit={PAGE} />;
 }
 
 /** Default tab, no filters, without reading the URL: the server-rendered Suspense fallback so every
  *  listing is in the page HTML for search engines; BrowseBoard takes over in the browser (Neil, 2026-12-17). */
-export function BrowseBoardStatic({ items, states, ages }: { items: BoardItem[]; states: string[]; ages: string[] }) {
-  return <BrowseBoardView items={items} states={states} ages={ages} params={new URLSearchParams()} set={() => {}} limit={0} />;
+export function BrowseBoardStatic({ items, ages }: { items: BoardItem[]; ages: string[] }) {
+  return <BrowseBoardView items={items} ages={ages} params={new URLSearchParams()} set={() => {}} limit={0} />;
 }
 
 function Select({ label, value, onChange, options, empty }: { label: string; value: string; onChange: (v: string) => void; options: [string, string][]; empty: string }) {
@@ -104,10 +104,9 @@ function Select({ label, value, onChange, options, empty }: { label: string; val
   );
 }
 
-function BrowseBoardView({ items, states, ages, params, set, limit }: { items: BoardItem[]; states: string[]; ages: string[]; params: Pick<URLSearchParams, "get">; set: (patch: Record<string, string>) => void; limit: number }) {
+function BrowseBoardView({ items, ages, params, set, limit }: { items: BoardItem[]; ages: string[]; params: Pick<URLSearchParams, "get">; set: (patch: Record<string, string>) => void; limit: number }) {
   const tabParam = params.get("tab");
   const tab: Tab = tabParam === "players" || tabParam === "all" || tabParam === "trips" ? tabParam : "teams";
-  const state = params.get("state") || "";
   const age = params.get("age") || "";
   const gender = params.get("gender") || "";
   const position = params.get("position") || "";
@@ -125,10 +124,6 @@ function BrowseBoardView({ items, states, ages, params, set, limit }: { items: B
     if (saved) { setHomeState(saved); return; }
     fetch("/api/mgp-geo").then((r) => r.json()).then((d: { state?: string }) => { if (d.state) setHomeState(d.state); }).catch(() => {});
   }, [limit]);
-  const pickState = (v: string) => {
-    if (v) { try { localStorage.setItem(HOME_KEY, v); } catch {} setHomeState(v); }
-    set({ state: v });
-  };
   const months = monthChoices();
   const [closed, setClosed] = useState<Set<string>>(new Set());
   const [monthMore, setMonthMore] = useState<Record<string, number>>({});
@@ -138,7 +133,6 @@ function BrowseBoardView({ items, states, ages, params, set, limit }: { items: B
 
   const shown = items
     .filter((i) => inTab(i, tab))
-    .filter((i) => !state || i.region.toLowerCase() === state.toLowerCase() || i.location.toLowerCase().includes(state.toLowerCase()))
     .filter((i) => !age || (i.ageGroups?.length ? i.ageGroups.includes(age) : i.ageGroup === age))
     .filter((i) => !gender || i.gender === gender || i.gender === "Coed")
     .filter((i) => !position || matchesPosition(i.position, position))
@@ -152,11 +146,11 @@ function BrowseBoardView({ items, states, ages, params, set, limit }: { items: B
   else if (sort === "az") shown.sort((a, b) => a.title.localeCompare(b.title));
   const isHome = (i: BoardItem) => !!homeState && (i.region.toLowerCase() === homeState.toLowerCase() || i.location.toLowerCase().includes(homeState.toLowerCase()));
   const byMonth = sort === "date";
-  const homeFirst = !byMonth && !state && tab !== "trips" && !!homeState && shown.some(isHome);
+  const homeFirst = !byMonth && tab !== "trips" && !!homeState && shown.some(isHome);
   if (homeFirst) shown.sort((a, b) => Number(isHome(b)) - Number(isHome(a)));
   // By month: the visitor's state first inside each month.
-  if (byMonth && !state && homeState) shown.sort((a, b) => monthKey(a).localeCompare(monthKey(b)) || Number(isHome(b)) - Number(isHome(a)));
-  const filtering = !!(state || age || gender || position || from || to || q);
+  if (byMonth && homeState) shown.sort((a, b) => monthKey(a).localeCompare(monthKey(b)) || Number(isHome(b)) - Number(isHome(a)));
+  const filtering = !!(age || gender || position || from || to || q);
   const reset = () => set({ state: "", age: "", gender: "", position: "", from: "", to: "", q: "" });
   const pages = limit && !byMonth ? Math.max(1, Math.ceil(shown.length / limit)) : 1;
   const page = Math.min(pages, Math.max(1, parseInt(params.get("page") || "1", 10) || 1));
@@ -183,9 +177,9 @@ function BrowseBoardView({ items, states, ages, params, set, limit }: { items: B
               onClick={(e) => { e.preventDefault(); set({ tab: t.id, sort: "" }); }}>{t.label}</a>
           ))}
         </nav>
-        {/* One line: State, When, Age group, Gender, search (Neil 2026-12-19) */}
-        <div className={`mg-filters mg-panel mg-oneline ${tab === "trips" ? "mg-notstate" : ""}`} role="search">
-          {tab !== "trips" && <Select label="State" value={state} onChange={pickState} options={states.filter((x) => x !== "Abroad").map((x) => [x, x])} empty={homeState ? `All (${homeState} first)` : "All states"} />}
+        {/* One line: When, Age group, Gender, search. State filter removed (Neil 2026-12-23); the visitor's
+            state is still listed first. */}
+        <div className="mg-filters mg-panel mg-oneline" role="search">
           <Select label="When" value={when} onChange={pickWhen} options={months} empty="Any date" />
           <Select label="Age group" value={age} onChange={(v) => set({ age: v })} options={ages.map((a) => [a, /^\d{4}$/.test(a) ? `Born ${a}` : a])} empty="All ages" />
           <Select label="Gender" value={gender} onChange={(v) => set({ gender: v })} options={GENDERS.map((g) => [g, g])} empty="Any" />

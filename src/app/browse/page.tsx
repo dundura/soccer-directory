@@ -13,14 +13,13 @@ export const metadata = mgpBrowseMeta();
 export default async function BrowsePage() {
   const [all, posts, players] = await Promise.all([getGuestOpportunities(), getGuestPosts().catch(() => []), getPlayerProfiles().catch(() => [])]);
   const items = await buildBoardItems(all, posts, players);
-  const states = [...new Set(items.map((i) => i.region).filter(Boolean))].sort();
   const present = new Set(items.flatMap((i) => (i.ageGroups?.length ? i.ageGroups : [i.ageGroup])).filter(Boolean));
   const ages = AGE_GROUPS.filter((a) => present.has(a));
   return (
     <MgpPage bare>
       {/* Fallback = the same list, server-rendered, so search engines see every listing (Neil, 2026-12-17). */}
-      <Suspense fallback={<BrowseBoardStatic items={items} states={states} ages={ages} />}>
-        <BrowseBoard items={items} states={states} ages={ages} />
+      <Suspense fallback={<BrowseBoardStatic items={items} ages={ages} />}>
+        <BrowseBoard items={items} ages={ages} />
       </Suspense>
     </MgpPage>
   );
