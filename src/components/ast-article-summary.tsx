@@ -1,4 +1,5 @@
 import { articleDateLabel, fullArticleUrl, type AstArticle } from "@/lib/ast-articles";
+import { MGP_AUTHOR } from "@/lib/mgp-metadata";
 
 /**
  * Short version of an Anytime Soccer Training article (Neil 2026-12-20). Same body on
@@ -11,6 +12,9 @@ export function AstArticleSummary({ article, site, related }: { article: AstArti
   // The intro often repeats the excerpt's opening; show it only when it adds something.
   const norm = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().slice(0, 60);
   const showIntro = !!article.intro && (!article.excerpt || norm(article.intro) !== norm(article.excerpt));
+  // On MyGuestPlayers the brand is the author (Neil 2026-12-24); Soccer Near Me keeps Neil.
+  const mgp = site === "myguestplayers";
+  const byline = mgp ? MGP_AUTHOR.name : "Neil Crawford";
   const list = article.headings.length ? article.headings : article.points ?? [];
   const ld = {
     "@context": "https://schema.org",
@@ -19,7 +23,9 @@ export function AstArticleSummary({ article, site, related }: { article: AstArti
     description: article.excerpt || article.intro,
     datePublished: article.date,
     image: article.image ?? undefined,
-    author: { "@type": "Person", name: "Neil Crawford" },
+    author: mgp
+      ? { "@type": "Organization", name: MGP_AUTHOR.name, url: MGP_AUTHOR.url, logo: { "@type": "ImageObject", url: MGP_AUTHOR.logo } }
+      : { "@type": "Person", name: "Neil Crawford" },
     publisher: { "@type": "Organization", name: "Anytime Soccer Training", url: "https://www.anytime-soccer.com" },
     isBasedOn: article.url,
   };
@@ -29,7 +35,7 @@ export function AstArticleSummary({ article, site, related }: { article: AstArti
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
       <p className="text-xs font-bold uppercase tracking-wider text-[#dc373e]">Article summary · Anytime Soccer Training</p>
       <h1 className="mt-2 text-3xl md:text-4xl font-bold leading-tight">{article.title}</h1>
-      <p className="mt-2 text-sm text-slate-500">By Neil Crawford{date ? ` · ${date}` : ""}</p>
+      <p className="mt-2 text-sm text-slate-500">By {byline}{date ? ` · ${date}` : ""}</p>
 
       {article.image && (
         // eslint-disable-next-line @next/next/no-img-element

@@ -106,7 +106,7 @@ export type BlogArticleProps = {
   title: string;
   category: string;
   categoryHref?: string;
-  author: { name: string; type: "Person" | "Organization"; url?: string };
+  author: { name: string; type: "Person" | "Organization"; url?: string; logo?: string };
   datePublished: string | null; // YYYY-MM-DD
   dateModified?: string | null;
   readTime?: string;
@@ -190,7 +190,7 @@ export function BlogArticle(p: BlogArticleProps) {
         description: p.description,
         ...(p.banner ? { image: [p.banner.ldSrc] } : p.hero ? { image: [p.hero.ldSrc ?? p.hero.src] } : {}),
         ...(p.datePublished ? { datePublished: p.datePublished, dateModified: p.dateModified || p.datePublished } : {}),
-        author: { "@type": p.author.type, name: p.author.name, ...(p.author.url ? { url: p.author.url } : {}) },
+        author: { "@type": p.author.type, name: p.author.name, ...(p.author.url ? { url: p.author.url } : {}), ...(p.author.logo ? { logo: { "@type": "ImageObject", url: p.author.logo } } : {}) },
         publisher: { "@type": "Organization", name: p.publisher.name, url: p.publisher.url, logo: { "@type": "ImageObject", url: p.publisher.logo } },
         mainEntityOfPage: { "@type": "WebPage", "@id": p.canonical },
         url: p.canonical,

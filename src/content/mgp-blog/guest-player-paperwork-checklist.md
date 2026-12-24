@@ -2,7 +2,7 @@
 title: "The Guest Player Paperwork Checklist: What to Have Before Check-In"
 slug: "guest-player-paperwork-checklist"
 date: "2026-12-17"
-author: "Neil Crawford"
+author: "MyGuestPlayers"
 excerpt: "Guest playing at a youth soccer tournament? Use this checklist for player cards, guest or loan forms, medical releases and roster details so check-in goes smoothly."
 metaTitle: "Youth Soccer Guest Player Paperwork Checklist"
 metaDescription: "Guest playing at a youth soccer tournament? Use this checklist for player cards, guest or loan forms, medical releases and roster details so check-in goes smoothly."

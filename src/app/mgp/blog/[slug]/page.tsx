@@ -9,7 +9,7 @@ import { buildRecommendations } from "@/lib/blog/recommendations";
 import { isoDate, mgpAction, mgpAudience } from "@/lib/blog/site-meta";
 import { MGP_BLOG_CATEGORY } from "@/lib/mgp-blog";
 import { getMgpArticle, getMgpArticles, type MgpArticle } from "@/lib/mgp-blog-posts";
-import { MGP_ORIGIN, mgpMetadata } from "@/lib/mgp-metadata";
+import { MGP_AUTHOR, MGP_LOGO, MGP_ORIGIN, mgpMetadata } from "@/lib/mgp-metadata";
 import { MGP_HEADERS, headerBanner, isGenericCover } from "@/data/blog-headers";
 import { mlsAcademyMode, mlsSocialImage } from "@/data/mls-academies";
 import { ECNL, ecnlPillar } from "@/data/ecnl-clubs";
@@ -34,8 +34,8 @@ function articleMetadata(a: MgpArticle): Metadata {
     title: { absolute: title },
     description: a.metaDescription,
     alternates: { canonical: url },
-    authors: [{ name: a.author }],
-    openGraph: { title, description: a.metaDescription, url, siteName: "MyGuestPlayers", type: "article", publishedTime: a.date, modifiedTime: a.date, authors: [a.author], section: a.category, images: [image] },
+    authors: [{ name: MGP_AUTHOR.name, url: MGP_AUTHOR.url }],
+    openGraph: { title, description: a.metaDescription, url, siteName: "MyGuestPlayers", type: "article", publishedTime: a.date, modifiedTime: a.date, authors: [MGP_AUTHOR.name], section: a.category, images: [image] },
     twitter: { card: "summary_large_image", title, description: a.metaDescription, images: [{ url: image.url, alt: image.alt }] },
   };
 }
@@ -76,7 +76,7 @@ function mgpRecs(title: string, category: string, extra: string, currentSlug: st
   });
 }
 
-const PUBLISHER = { name: "MyGuestPlayers", url: MGP_ORIGIN, logo: `${MGP_ORIGIN}/myguestplayers-assets/icons/android-chrome-512x512.png` };
+const PUBLISHER = { name: "MyGuestPlayers", url: MGP_ORIGIN, logo: MGP_LOGO };
 
 // Every MyGuestPlayers post (Markdown launch articles and DB "Guest Play" posts) renders through the
 // shared magazine template (Neil 2026-12-21), inside the MyGuestPlayers header and footer.
@@ -103,7 +103,7 @@ export default async function MgpBlogPostPage({ params }: Props) {
           site="mgp"
           title={a.title}
           category={a.category}
-          author={{ name: a.author, type: "Person" }}
+          author={MGP_AUTHOR}
           datePublished={a.date}
           readTime={a.readTime}
           hero={{ src: a.image, ldSrc: `${MGP_ORIGIN}${a.image}`, alt: a.imageAlt, width: a.imageWidth, height: a.imageHeight }}
@@ -154,7 +154,7 @@ export default async function MgpBlogPostPage({ params }: Props) {
         site="mgp"
         title={post.title}
         category="Guest Play"
-        author={prepared.jsonLdAuthor ? { name: prepared.jsonLdAuthor, type: "Person" } : { name: "MyGuestPlayers", type: "Organization", url: MGP_ORIGIN }}
+        author={MGP_AUTHOR}
         datePublished={isoDate(post.date)}
         readTime={post.readTime}
         hero={hero ? { src: hero, ldSrc: hero.startsWith("/") ? `${MGP_ORIGIN}${hero}` : hero, alt: post.title, ...(guideArt ? { width: 1600, height: 900 } : {}) } : null}
