@@ -12,6 +12,7 @@ import { getMgpArticle, getMgpArticles, type MgpArticle } from "@/lib/mgp-blog-p
 import { MGP_ORIGIN, mgpMetadata } from "@/lib/mgp-metadata";
 import { MGP_HEADERS, headerBanner, isGenericCover } from "@/data/blog-headers";
 import { mlsAcademyMode, mlsSocialImage } from "@/data/mls-academies";
+import { ECNL, ecnlPillar } from "@/data/ecnl-clubs";
 
 export const revalidate = 600;
 const SNM = "https://www.soccer-near-me.com";
@@ -45,7 +46,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const meta = mgpMetadata({ host: "mgp", path: `/blog/${slug}`, title: post.title, description: post.excerpt, image: "home" });
   // A stock cover gives way to the header photo (Neil 2026-12-21).
   const banner = headerBanner(MGP_HEADERS, slug, MGP_ORIGIN);
-  const social = mlsSocialImage(slug);
+  const ecnlSide = ecnlPillar(slug);
+  const social = mlsSocialImage(slug) ?? (ecnlSide ? { url: ECNL[ecnlSide].social, width: 1200, height: 630 } : null);
   const image = social
     ? { ...social, alt: post.title }
     : banner && isGenericCover(post.coverImage)
@@ -116,8 +118,9 @@ export default async function MgpBlogPostPage({ params }: Props) {
   if (!post || post.category !== MGP_BLOG_CATEGORY) notFound();
   const hero = post.coverImage?.startsWith("http") ? post.coverImage : null;
   const academy = mlsAcademyMode(slug);
+  const ecnl = ecnlPillar(slug);
   // The pillar's stadium hero replaces the content's own top image (no double hero).
-  const content = academy === "pillar" ? (post.content || "").replace(/^\s*<p>\s*<img\b[^>]*>\s*<\/p>/i, "") : post.content;
+  const content = academy === "pillar" || ecnl ? (post.content || "").replace(/^\s*<p>\s*<img\b[^>]*>\s*<\/p>/i, "") : post.content;
   const prepared = prepareArticleHtml(content || `<p>${post.excerpt ?? ""}</p>`, { title: post.title, heroImage: hero, fallbackLead: post.excerpt });
   const audience = mgpAudience(post.title, "");
   const toc = prepared.toc.map((t) => t.label).join(" ");
@@ -143,6 +146,7 @@ export default async function MgpBlogPostPage({ params }: Props) {
         gear={false}
         topicText={`${post.title} guest play ${toc}`}
         academy={academy ? { mode: academy, slug } : null}
+        ecnl={ecnl}
       />
     </MgpPage>
   );

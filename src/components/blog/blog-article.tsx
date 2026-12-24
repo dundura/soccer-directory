@@ -12,6 +12,8 @@ import { TocFocus } from "./toc-focus";
 import { TablePager } from "./table-pager";
 import { AcademyHero } from "./academy-hero";
 import { AcademySearch } from "./academy-search";
+import { EcnlHero } from "./ecnl-hero";
+import type { EcnlGender } from "@/data/ecnl-clubs";
 import "./blog-article.css";
 
 
@@ -118,6 +120,8 @@ export type BlogArticleProps = {
   /** MLS academy posts (Neil 2026-12-23): "pillar" gets the stadium hero + search in place of the
    *  lead image; "guide" gets the compact academy search near the top. */
   academy?: { mode: "pillar" | "guide"; slug: string } | null;
+  /** ECNL clubs pillar posts (Neil 2026-12-24): the ECNL hero + club search in place of the lead image. */
+  ecnl?: EcnlGender | null;
 };
 
 // Visible length of a title (entities count as one character), for the header's .long size.
@@ -190,6 +194,7 @@ export function BlogArticle(p: BlogArticleProps) {
       <TocFocus />
       <TablePager />
       {p.academy?.mode === "pillar" && <AcademyHero />}
+      {p.ecnl && <EcnlHero gender={p.ecnl} />}
       <div className="bl-wrap">
         <article className="bl-article">
           <header className={`bl-head${p.banner ? " bl-head-banner" : ""}`}>
@@ -229,7 +234,7 @@ export function BlogArticle(p: BlogArticleProps) {
             {needsTopDisclosure && <p className="bl-earn bl-earn-top">{DISCLOSURE}</p>}
           </header>
 
-          {p.hero && !p.banner && p.academy?.mode !== "pillar" && (
+          {p.hero && !p.banner && p.academy?.mode !== "pillar" && !p.ecnl && (
             <figure className="bl-cover">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={p.hero.src} alt={p.hero.alt} width={p.hero.width ?? 1280} height={p.hero.height ?? 720} fetchPriority="high" decoding="async" />
