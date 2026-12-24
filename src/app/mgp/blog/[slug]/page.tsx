@@ -177,7 +177,7 @@ export default async function MgpBlogPostPage({ params }: Props) {
   // "Find my best fit" wizard on every reference guide (Neil 2026-12-24): popup + a "Before we dive in"
   // card before section 01.
   const fit = bestFitForSlug(slug);
-  if (fit) prepared.body = withBestFitCard(prepared.body, fit.guide);
+  if (fit) prepared.body = withBestFitCard(prepared.body, fit.guide, fit.g, slug);
   return (
     <MgpPage bare>
       {fit && <BestFit guide={fit.guide} defaultG={fit.g} from={`/blog/${slug}`} />}

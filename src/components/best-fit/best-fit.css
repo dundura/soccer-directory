@@ -178,13 +178,27 @@
 @media (min-width:641px){.bfz-back{align-items:center;padding:16px}}
 
 
-/* "Before we dive in" card in guide articles (structure; final look from Neil's ChatGPT design) */
-.bfc{display:flex;align-items:center;justify-content:space-between;gap:14px 24px;margin:28px 0 36px;padding:20px 24px;background:#eef4fb;border:1px solid #dfe6ee;border-left:4px solid #dc373e;border-radius:14px;color:#0f3154;font-family:"MGP Inter",Inter,system-ui,sans-serif}
-.bfc-t{display:grid;gap:4px;min-width:0}
-.bfc p{margin:0}
-.bfc .bfc-k{font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#dc373e}
-.bfc .bfc-h{font-size:21px;line-height:1.25;font-weight:800;letter-spacing:-.01em;color:#0f3154}
-.bfc-go{appearance:none;flex:none;border:0;border-radius:999px;background:#dc373e;color:#fff;font:700 16px/1 "MGP Inter",Inter,system-ui,sans-serif;padding:0 24px;min-height:48px;cursor:pointer;white-space:nowrap}
-.bfc-go:hover{background:#c42d34}
-.bfc-go:focus-visible{outline:3px solid #2574ea;outline-offset:3px}
-@media (max-width:640px){.bfc{flex-direction:column;align-items:stretch;padding:18px 18px 20px;margin:24px 0 30px}.bfc .bfc-h{font-size:19px}.bfc-go{width:100%;min-height:50px}}
+/* "Before we dive in" card in guide articles (Neil's ChatGPT design, To Do 207 kits). Site Inter for text,
+   Anton (OFL, /best-fit/anton.woff) for the headline. Selectors are scoped so the article's own p/h2/img
+   rules don't reach in. */
+@font-face{font-family:"BF Anton";src:url(/best-fit/anton.woff) format("woff");font-weight:400;font-display:swap}
+.mgp-fit{container-type:inline-size;max-width:760px;margin:30px 0 38px}
+.mgp-fit aside{position:relative;isolation:isolate;overflow:hidden;border-radius:14px;background:#eff6fd;color:#0f3154;font:700 16px "MGP Inter","BL Inter",Inter,Arial,sans-serif;padding:27px 4.5%;box-sizing:border-box;margin:0;border:0}
+.mgp-fit aside:before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,#eff6fd 42%,#eff6fdd9 46%,#eff6fd00 62%),var(--bf-photo) right center/auto 100% no-repeat}
+.mgp-fit-boys{--bf-photo:url(/best-fit/card-boys-1200.webp)}
+.mgp-fit-girls{--bf-photo:url(/best-fit/card-girls-1200.webp)}
+.mgp-fit aside .mgp-fit-k{display:flex;align-items:center;gap:10px;font:700 11px/16px "MGP Inter","BL Inter",Inter,Arial,sans-serif;letter-spacing:1.9px;text-transform:uppercase;color:#0f3154;margin:0}
+.mgp-fit aside .mgp-fit-k:before{content:"";width:28px;height:3px;background:#dc373e}
+.mgp-fit aside .mgp-fit-h{font:400 6.45cqw/1.06 "BF Anton",Anton,Impact,sans-serif;text-transform:uppercase;margin:12px 0 19px;color:#0f3154;max-width:62%;text-wrap:balance;letter-spacing:0}
+.mgp-fit aside button{padding:0 22px;min-height:46px;border:0;border-radius:40px;background:#dc373e;color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:16px;cursor:pointer;font:700 16px/1.25 "MGP Inter","BL Inter",Inter,Arial,sans-serif;margin:0}
+.mgp-fit aside button:hover{background:#be292f}
+.mgp-fit aside button:focus-visible{outline:3px solid #0f3154;outline-offset:3px}
+@container (max-width:540px){
+.mgp-fit aside{padding:56.25cqw 0 24px;text-align:center}
+.mgp-fit aside:before{background:linear-gradient(0deg,#eff6fd,#eff6fd00 15%),var(--bf-photo) right center/cover;height:56.25cqw;top:0}
+.mgp-fit-boys{--bf-photo:url(/best-fit/card-boys-760.webp)}
+.mgp-fit-girls{--bf-photo:url(/best-fit/card-girls-760.webp)}
+.mgp-fit aside .mgp-fit-k{justify-content:center;margin-top:5px}
+.mgp-fit aside .mgp-fit-k:after{content:"";width:28px;height:3px;background:#dc373e}
+.mgp-fit aside .mgp-fit-h{max-width:95%;margin:10px auto 18px;font-size:10cqw}
+}

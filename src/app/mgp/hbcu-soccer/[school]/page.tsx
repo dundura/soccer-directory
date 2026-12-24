@@ -174,7 +174,7 @@ export default async function HbcuProgramPage({ params }: Props) {
 
           <div className="ecp-grid">
             <div className="ecp-main">
-              <BestFitCard guide="hbcu" />
+              <BestFitCard guide="hbcu" path={school} />
               <h2 className="ecp-h2">{s.short} soccer teams in 2026-27</h2>
               <div className="hb-teams">
                 <TeamCard label="Women's soccer" t={s.women} />

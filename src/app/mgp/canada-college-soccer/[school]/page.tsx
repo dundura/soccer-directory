@@ -142,7 +142,7 @@ export default async function CanadaProgramPage({ params }: Props) {
 
           <div className="ecp-grid">
             <div className="ecp-main">
-              <BestFitCard guide="canada" />
+              <BestFitCard guide="canada" path={school} />
               <h2 className="ecp-h2">{p.team} at a glance</h2>
               <ul className="ecp-stats">
                 <li className="ecp-rank"><b>{p.natM.length + p.natW.length}</b><span>{p.assoc} national titles since 2015</span></li>

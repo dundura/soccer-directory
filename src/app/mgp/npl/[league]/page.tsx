@@ -129,7 +129,7 @@ export default async function NplLeaguePage({ params }: Props) {
 
           <div className="ecp-grid">
             <div className="ecp-main">
-              <BestFitCard guide="npl" />
+              <BestFitCard guide="npl" path={league} />
               <h2 className="ecp-h2">What happened to {l.short} in 2026-27?</h2>
               <div className="npl-status"><p>{l.status}</p></div>
               <p>

@@ -144,7 +144,7 @@ export default async function EcnlClubProfilePage({ params }: Props) {
 
           <div className="ecp-grid">
             <div className="ecp-main">
-              <BestFitCard guide="ecnl" />
+              <BestFitCard guide="ecnl" g={s} path={c.slug} />
               <h2 className="ecp-h2">Where does {c.n} rank?</h2>
               <ul className="ecp-stats">
                 <li className="ecp-rank"><b>#{c.r}</b><span>of {total} {label} clubs</span></li>
