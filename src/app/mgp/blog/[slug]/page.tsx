@@ -148,8 +148,8 @@ export default async function MgpBlogPostPage({ params }: Props) {
   const ga = isGaPillar(slug);
   const indep = indepMode(slug);
   const indepClub = indep === "guide" ? indepForGuide(slug) : null;
-  // The pillar's stadium hero / the guide's club header replace the content's own top image.
-  const stripped = academy === "pillar" || ecnl || guideOf || world === "pillar" || world === "ranking" || slug === TOURNAMENT_PILLAR || ga || indep ? (post.content || "").replace(/^\s*<p>\s*<img\b[^>]*>\s*<\/p>/i, "") : post.content;
+  // The pillar's stadium hero / the guide's club header / the college titled art replace the content's own top image.
+  const stripped = academy === "pillar" || ecnl || guideOf || world === "pillar" || world === "ranking" || slug === TOURNAMENT_PILLAR || ga || indep || collegeArt ? (post.content || "").replace(/^\s*<p>\s*<img\b[^>]*>\s*<\/p>/i, "") : post.content;
   // ECNL pillars: every club row links to its profile page (render-time, DB row unchanged).
   // Independent MLS NEXT posts: club crests (or initials) in front of the club names in the tables.
   const content = ecnl && stripped ? linkEcnlPillarRows(stripped, ecnl) : ga && stripped ? linkGaPillarRows(stripped) : indep && stripped ? addIndepCrests(stripped) : stripped;
