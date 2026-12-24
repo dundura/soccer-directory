@@ -1,8 +1,9 @@
 "use client";
 
 // ECNL club search (Neil 2026-12-24): free-type autocomplete like the MLS academy search. Typing
-// shows matching clubs (rank, name, state · conference); picking one jumps to its row in the full
-// ranking, or opens its guide once it has one. "Find" with nothing typed goes to the ranking table.
+// shows matching clubs (rank, name, state · conference); picking one opens the club's profile page
+// (/ecnl/<side>/<club>, Neil 2026-12-24). "Find" with nothing typed goes to the ranking table, or to
+// the pillar post when the search sits on a profile page.
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { EcnlClub } from "@/data/ecnl-clubs";
 import "./academy-search.css";
@@ -36,7 +37,7 @@ function jump(id: string) {
   }
 }
 
-export function EcnlSearch({ clubs, rankingId, label }: { clubs: EcnlClub[]; rankingId: string; label: string }) {
+export function EcnlSearch({ clubs, rankingId, label, side, pillarHref }: { clubs: EcnlClub[]; rankingId: string; label: string; side: "girls" | "boys"; pillarHref?: string }) {
   const id = useId();
   const listId = `${id}-list`;
   const formRef = useRef<HTMLFormElement>(null);
@@ -56,12 +57,16 @@ export function EcnlSearch({ clubs, rankingId, label }: { clubs: EcnlClub[]; ran
   function pick(c: EcnlClub) {
     setText(c[1]);
     setOpen(false);
-    if (c[5]) window.location.href = `/blog/${c[5]}`;
-    else jump(`club-${c[4]}`);
+    window.location.href = `/ecnl/${side}/${c[4]}`;
   }
 
   function find() {
-    if (!norm(text)) { setOpen(false); jump(rankingId); return; }
+    if (!norm(text)) {
+      setOpen(false);
+      if (pillarHref) window.location.href = `${pillarHref}#${rankingId}`;
+      else jump(rankingId);
+      return;
+    }
     const best = shown[active >= 0 && active < shown.length ? active : 0];
     if (best) pick(best);
     else { setMiss(true); setOpen(true); }

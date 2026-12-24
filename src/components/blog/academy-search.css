@@ -89,6 +89,7 @@
 .bl .ec-confs a{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border:1px solid #c9d5df;border-radius:999px;font:700 15px/1 var(--sans);color:#0f2a44;text-decoration:none;white-space:nowrap}
 .bl .ec-confs a:hover{border-color:var(--ac-red);color:#bd2432;transform:none}
 .ec-confs small{font-weight:400;color:#52657a}
+.bl a.ec-guide{margin-left:6px;font-size:.82em;font-weight:700;color:#52657a}
 .bl tr.ec-hit td{animation:ec-hit 2.4s ease-out}
 @keyframes ec-hit{0%,40%{background:#fde8e9}100%{background:transparent}}
 .bl tr[id^="club-"],.bl h3[id^="conf-"],.bl h2[id$="-ranking"]{scroll-margin-top:90px}

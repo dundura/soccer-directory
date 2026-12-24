@@ -29,6 +29,8 @@ const nextConfig: NextConfig = {
         { source: "/tryouts/:slug", has: onMgp, destination: "/mgp/tryouts/:slug" },
         { source: "/blog", has: onMgp, destination: "/mgp/blog" },
         { source: "/blog/:slug", has: onMgp, destination: "/mgp/blog/:slug" },
+        // ECNL club profile pages (Neil 2026-12-24): /ecnl/girls/<club>, /ecnl/boys/<club> (+ /card share image).
+        { source: "/ecnl/:side(girls|boys)/:club/:rest*", has: onMgp, destination: "/mgp/ecnl/:side/:club/:rest*" },
         { source: "/articles", has: onMgp, destination: "/mgp/articles" },
         { source: "/articles/:slug", has: onMgp, destination: "/mgp/articles/:slug" },
         { source: "/sitemap.xml", has: onMgp, destination: "/mgp/sitemap.xml" },
@@ -65,6 +67,10 @@ const nextConfig: NextConfig = {
       // hidden from lists/sitemaps via RETIRED_SNM_BLOG_REDIRECTS in src/lib/mgp-blog.ts (keep both in sync).
       { source: "/blog/n1-league-explained-for-parents", missing: [{ type: "host", value: MGP_HOST }], destination: "https://myguestplayers.com/blog/national-1-league-explained-guest-play-2026-27", permanent: true },
       { source: "/blog/youth-soccer-levels-of-competition-pyramid-explained", missing: [{ type: "host", value: MGP_HOST }], destination: "https://myguestplayers.com/blog/youth-soccer-levels-of-competition-guest-play-2026-27", permanent: true },
+      // ECNL club profiles live on MyGuestPlayers; /ecnl/girls and /ecnl/boys open the ranking pillars.
+      { source: "/ecnl/:path*", missing: [{ type: "host", value: MGP_HOST }, { type: "host", value: VERCEL_PREVIEW_HOST }], destination: "https://myguestplayers.com/ecnl/:path*", permanent: true },
+      { source: "/ecnl/girls", has: [{ type: "host", value: MGP_HOST }], destination: "/blog/ecnl-girls-clubs-list-rankings-2026-27", permanent: false },
+      { source: "/ecnl/boys", has: [{ type: "host", value: MGP_HOST }], destination: "/blog/ecnl-boys-clubs-list-rankings-2026-27", permanent: false },
       // MyGuestPlayers training-apps article renamed to 2027 (Neil, 2026-12-17).
       { source: "/blog/best-soccer-training-apps-2026", has: [{ type: "host", value: MGP_HOST }], destination: "/blog/best-soccer-training-apps-2027", permanent: true },
       // Vercel preview URLs (*.vercel.app) may open /mgp/* directly so MyGuestPlayers pages can be

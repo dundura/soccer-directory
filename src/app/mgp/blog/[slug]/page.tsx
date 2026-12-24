@@ -13,6 +13,7 @@ import { MGP_ORIGIN, mgpMetadata } from "@/lib/mgp-metadata";
 import { MGP_HEADERS, headerBanner, isGenericCover } from "@/data/blog-headers";
 import { mlsAcademyMode, mlsSocialImage } from "@/data/mls-academies";
 import { ECNL, ecnlPillar } from "@/data/ecnl-clubs";
+import { ECNL_LABEL, ecnlClubArt, ecnlPlace, ecnlProfileForGuide, ecnlProfilePath, linkEcnlPillarRows } from "@/data/ecnl-profiles";
 
 export const revalidate = 600;
 const SNM = "https://www.soccer-near-me.com";
@@ -47,7 +48,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // A stock cover gives way to the header photo (Neil 2026-12-21).
   const banner = headerBanner(MGP_HEADERS, slug, MGP_ORIGIN);
   const ecnlSide = ecnlPillar(slug);
-  const social = mlsSocialImage(slug) ?? (ecnlSide ? { url: ECNL[ecnlSide].social, width: 1200, height: 630 } : null);
+  // ECNL club guides: Neil's club header art carries the name; its -social.jpg is the share card.
+  const guideOf = ecnlProfileForGuide(slug);
+  const guideArt = guideOf ? ecnlClubArt(guideOf.side, guideOf.club) : null;
+  const ecnlCard = guideArt ? { url: `${MGP_ORIGIN}${guideArt.social}`, width: 1200, height: 630 } : null;
+  const social = mlsSocialImage(slug) ?? ecnlCard ?? (ecnlSide ? { url: ECNL[ecnlSide].social, width: 1200, height: 630 } : null);
   const image = social
     ? { ...social, alt: post.title }
     : banner && isGenericCover(post.coverImage)
@@ -116,11 +121,24 @@ export default async function MgpBlogPostPage({ params }: Props) {
 
   const post = await getBlogPostBySlug(slug).catch(() => null);
   if (!post || post.category !== MGP_BLOG_CATEGORY) notFound();
-  const hero = post.coverImage?.startsWith("http") ? post.coverImage : null;
+  const guideOf = ecnlProfileForGuide(slug);
+  const guideArt = guideOf ? ecnlClubArt(guideOf.side, guideOf.club) : null;
+  // ECNL club guides use the club's header art even before the DB cover is switched over.
+  const hero = guideArt ? guideArt.header : post.coverImage?.startsWith("http") ? post.coverImage : null;
   const academy = mlsAcademyMode(slug);
   const ecnl = ecnlPillar(slug);
-  // The pillar's stadium hero replaces the content's own top image (no double hero).
-  const content = academy === "pillar" || ecnl ? (post.content || "").replace(/^\s*<p>\s*<img\b[^>]*>\s*<\/p>/i, "") : post.content;
+  // The pillar's stadium hero / the guide's club header replace the content's own top image.
+  const stripped = academy === "pillar" || ecnl || guideOf ? (post.content || "").replace(/^\s*<p>\s*<img\b[^>]*>\s*<\/p>/i, "") : post.content;
+  // ECNL pillars: every club row links to its profile page (render-time, DB row unchanged).
+  const content = ecnl && stripped ? linkEcnlPillarRows(stripped, ecnl) : stripped;
+  const ecnlClub = guideOf && hero
+    ? {
+        side: guideOf.side,
+        name: guideOf.club.n,
+        line: [`#${guideOf.club.r} ${ECNL_LABEL[guideOf.side]}`, ecnlPlace(guideOf.club)].filter(Boolean).join(" · "),
+        profileHref: ecnlProfilePath(guideOf.side, guideOf.club.slug),
+      }
+    : null;
   const prepared = prepareArticleHtml(content || `<p>${post.excerpt ?? ""}</p>`, { title: post.title, heroImage: hero, fallbackLead: post.excerpt });
   const audience = mgpAudience(post.title, "");
   const toc = prepared.toc.map((t) => t.label).join(" ");
@@ -133,7 +151,7 @@ export default async function MgpBlogPostPage({ params }: Props) {
         author={prepared.jsonLdAuthor ? { name: prepared.jsonLdAuthor, type: "Person" } : { name: "MyGuestPlayers", type: "Organization", url: MGP_ORIGIN }}
         datePublished={isoDate(post.date)}
         readTime={post.readTime}
-        hero={hero ? { src: hero, alt: post.title } : null}
+        hero={hero ? { src: hero, ldSrc: hero.startsWith("/") ? `${MGP_ORIGIN}${hero}` : hero, alt: post.title, ...(guideArt ? { width: 1600, height: 900 } : {}) } : null}
         banner={headerBanner(MGP_HEADERS, slug, MGP_ORIGIN)}
         prepared={prepared}
         description={post.excerpt}
@@ -147,6 +165,7 @@ export default async function MgpBlogPostPage({ params }: Props) {
         topicText={`${post.title} guest play ${toc}`}
         academy={academy ? { mode: academy, slug } : null}
         ecnl={ecnl}
+        ecnlClub={ecnlClub}
       />
     </MgpPage>
   );

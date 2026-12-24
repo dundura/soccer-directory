@@ -15,6 +15,8 @@ import { AcademySearch } from "./academy-search";
 import { EcnlHero } from "./ecnl-hero";
 import type { EcnlGender } from "@/data/ecnl-clubs";
 import { EcnlMap } from "./ecnl-map";
+import { EcnlClubHero } from "./ecnl-club-hero";
+import type { EcnlSide } from "@/data/ecnl-profiles";
 import { ecnlMapClubs, ecnlMapSide } from "@/data/ecnl-map";
 import "./blog-article.css";
 
@@ -124,6 +126,9 @@ export type BlogArticleProps = {
   academy?: { mode: "pillar" | "guide"; slug: string } | null;
   /** ECNL clubs pillar posts (Neil 2026-12-24): the ECNL hero + club search in place of the lead image. */
   ecnl?: EcnlGender | null;
+  /** ECNL club guide posts (Neil 2026-12-24): the club's header art as the cover (or the generic art
+   *  with the club name printed on it), and a link to the club's profile page under it. */
+  ecnlClub?: { side: EcnlSide; name: string; line: string; profileHref: string } | null;
 };
 
 // Visible length of a title (entities count as one character), for the header's .long size.
@@ -238,7 +243,14 @@ export function BlogArticle(p: BlogArticleProps) {
             {needsTopDisclosure && <p className="bl-earn bl-earn-top">{DISCLOSURE}</p>}
           </header>
 
-          {p.hero && !p.banner && p.academy?.mode !== "pillar" && !p.ecnl && (
+          {p.hero && !p.banner && p.ecnlClub && (
+            <>
+              <EcnlClubHero variant="cover" side={p.ecnlClub.side} name={p.ecnlClub.name} line={p.ecnlClub.line} art={p.hero.src} alt={p.hero.alt} />
+              <p className="ech-profile"><a href={p.ecnlClub.profileHref}>{p.ecnlClub.name} club profile: rank, stats and map ›</a></p>
+            </>
+          )}
+
+          {p.hero && !p.banner && p.academy?.mode !== "pillar" && !p.ecnl && !p.ecnlClub && (
             <figure className="bl-cover">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={p.hero.src} alt={p.hero.alt} width={p.hero.width ?? 1280} height={p.hero.height ?? 720} fetchPriority="high" decoding="async" />

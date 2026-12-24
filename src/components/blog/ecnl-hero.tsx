@@ -20,7 +20,7 @@ export function EcnlHero({ gender }: { gender: EcnlGender }) {
           <p className="ac-kicker">2026–27 Season</p>
           <p className="ac-title">{s.label}<br />Clubs<span>.</span></p>
           <p className="ac-sub">Full list + rankings for all {s.clubs.length} clubs.</p>
-          <EcnlSearch clubs={s.clubs} rankingId={s.rankingId} label={s.label} />
+          <EcnlSearch clubs={s.clubs} rankingId={s.rankingId} label={s.label} side={gender} />
         </div>
       </div>
       <nav className="ac-crests ec-confs" aria-label={`${s.label} conferences`}>

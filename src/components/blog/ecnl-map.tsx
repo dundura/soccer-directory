@@ -168,6 +168,7 @@ function Card({ club, nearby, style, below, onPick, onClose }: {
       <p className="em-name">{club.n}</p>
       <p className="em-meta">{club.l}<br />{club.c.replace(/;\s*/g, " / ")} conference</p>
       <p className="em-links">
+        {club.p && <a href={club.p}>Club profile ›</a>}
         {club.g && <a href={club.g}>Club guide ›</a>}
         {club.s && <a href={`${SNM}${club.s}`}>{snmLabel(club.sl)} ›</a>}
       </p>

@@ -7,6 +7,7 @@ import { MGP_BLOG_CATEGORY } from "@/lib/mgp-blog";
 import { getMgpArticles } from "@/lib/mgp-blog-posts";
 import { MGP_ORIGIN } from "@/lib/mgp-metadata";
 import { getAstArticles } from "@/lib/ast-articles";
+import { ECNL_SIDES, ecnlProfilePath, ecnlProfiles } from "@/data/ecnl-profiles";
 
 export const revalidate = 3600; // listings join within the hour
 
@@ -54,6 +55,8 @@ export async function GET() {
     { loc: `${MGP_ORIGIN}/articles`, freq: "weekly", pri: "0.5" },
     ...astArticles.map((a) => ({ loc: `${MGP_ORIGIN}/articles/${a.slug}`, lastmod: a.date.slice(0, 10), freq: "monthly", pri: "0.4" })),
     ...dbPosts.map((p) => ({ loc: `${MGP_ORIGIN}/blog/${p.slug}`, freq: "monthly", pri: "0.5" })),
+    // ECNL club profile pages, 121 girls + 160 boys (Neil 2026-12-24)
+    ...ECNL_SIDES.flatMap((side) => ecnlProfiles(side).map((c) => ({ loc: `${MGP_ORIGIN}${ecnlProfilePath(side, c.slug)}`, lastmod: "2026-12-24", freq: "monthly", pri: "0.6" }))),
     ...[...listingUrls].map(([path, lastmod]) => ({ loc: `${MGP_ORIGIN}${path}`, lastmod, freq: "daily", pri: "0.8" })),
   ];
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
