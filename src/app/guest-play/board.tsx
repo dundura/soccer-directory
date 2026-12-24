@@ -38,6 +38,8 @@ export interface BoardItem {
   featured?: boolean;
   /** Card picture: team logo / player photo (MyGuestPlayers mark when none) and a short description. */
   image?: string;
+  /** The image is the player's picked male/female avatar, not a photo (Neil 2026-12-23). */
+  avatar?: boolean;
   blurb?: string;
   /** For /browse: posted time (newest first in "All") and the event's dates (YYYY-MM-DD, may be empty). */
   createdAt?: string;
@@ -91,7 +93,7 @@ export function Column({ heading, items: all, emptyText, striped = false, pageSi
               <a href={item.href} className={`group flex flex-1 min-w-0 items-center justify-between gap-4 py-4 pr-2 ${striped ? "pl-3" : "pl-0.5"}`}>
                 <span className="flex min-w-0 items-start gap-4">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={item.image || defaultListingImage(String(item.href).split("#")[0], "thumb")} alt="" width={64} height={64} loading="lazy" className={`w-16 h-16 shrink-0 rounded-xl border border-gray-200 bg-white ${item.image ? "object-contain p-1" : "object-cover"}`} />
+                  <img src={item.image || defaultListingImage(String(item.href).split("#")[0], "thumb")} alt="" width={64} height={64} loading="lazy" className={`w-16 h-16 shrink-0 rounded-xl border border-gray-200 bg-white ${item.image && !item.avatar ? "object-contain p-1" : "object-cover"}`} style={item.avatar ? { objectPosition: "50% 51%" } : undefined} />
                   <span className="min-w-0">
                     {item.trip && <TripPill />}{item.showcase && <ShowcasePill />}
                     {item.past && <span className="mb-1 inline-block rounded-full bg-gray-200 px-2.5 py-0.5 text-[12px] font-bold uppercase tracking-wide text-gray-600">Past tryout</span>}

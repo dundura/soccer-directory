@@ -42,7 +42,7 @@ export function MgpListingCard({ item, showPlayerTag = false, eager = false }: {
       <a className="mg-card-open" href={item.href} {...(external ? { target: "_blank", rel: "noopener" } : {})}>
         <div className={`mg-photo ${item.image && item.logo ? "mg-logo" : ""}`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={item.image || mgpDefaultPhoto(item.id)} alt="" loading={eager ? "eager" : "lazy"} decoding="async" />
+          <img src={item.image || mgpDefaultPhoto(item.id)} alt="" className={item.avatar ? "mg-av" : undefined} loading={eager ? "eager" : "lazy"} decoding="async" />
           {tag && <span className={`mg-tag ${tag.past ? "mg-past" : ""}`}><MgpIcon name={tag.icon} size={15} />{tag.label}</span>}
         </div>
         <div className="mg-card-text">
@@ -135,7 +135,7 @@ export function MgpListRow({ item, showPlayerTag = false, eager = false }: { ite
       <a href={item.href} {...(external ? { target: "_blank", rel: "noopener" } : {})}>
         <div className={`mg-rowthumb ${item.image && item.logo ? "mg-logo" : ""}`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={item.image || mgpDefaultPhoto(item.id, "thumb")} alt="" loading={eager ? "eager" : "lazy"} decoding="async" />
+          <img src={item.image || mgpDefaultPhoto(item.id, "thumb")} alt="" className={item.avatar ? "mg-av" : undefined} loading={eager ? "eager" : "lazy"} decoding="async" />
         </div>
         <div className="mg-rowtext">
           {tag && <span className={`mg-rowtag ${tag.past ? "mg-past" : ""}`}><MgpIcon name={tag.icon} size={13} />{tag.label}</span>}

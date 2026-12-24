@@ -8,6 +8,7 @@ import { CharCount } from "@/components/char-count";
 import { AGE_GROUPS, GENDERS, LEVELS, LIMITS, POSITIONS, US_STATE_NAMES, type ListingKind } from "@/lib/guest-community";
 import { checkOptionalHttpUrl } from "@/lib/safe-url";
 import { TeamNamePicker } from "@/components/mgp/team-name-picker";
+import { MGP_AVATAR_IDS, mgpAvatarSrc } from "@/lib/mgp-avatars";
 
 const field = "w-full rounded-md border border-gray-300 bg-white px-3 py-2.5 text-[15px] text-primary placeholder:text-gray-500 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15";
 const labelCls = "block text-[15px] font-bold text-primary mb-1.5";
@@ -36,6 +37,7 @@ export function NewListingForm({ adminQuickAdd = false, editSlug = "" }: { admin
         eventName: d.eventName, eventDates: d.eventDates, level: d.level, videoUrl: d.videoUrl, originalPostUrl: d.originalPostUrl, websiteUrl: d.websiteUrl || "",
         playerName: d.playerName, parentName: d.parentName, parentEmail: d.parentEmail }));
       setPhotos(d.photos || []);
+      setAvatarId(d.photos?.length ? "" : d.avatarId || "");
     }).catch(() => setError("Could not load the listing."));
   }, [editSlug]);
   const [form, setForm] = useState({
@@ -44,6 +46,8 @@ export function NewListingForm({ adminQuickAdd = false, editSlug = "" }: { admin
     teamName: "", teamId: "", websiteUrl: "",
   });
   const [photos, setPhotos] = useState<string[]>([]);
+  // Player posts: male/female avatar when there's no photo (Neil 2026-12-23). Starts unchecked; never guessed from gender.
+  const [avatarId, setAvatarId] = useState("");
   const tryout = false; // tryouts are set per event on the team listing, not on posts (Neil 2026-12-17)
   // Players: Description starts filled in with a general note they can edit (Neil 2026-12-17).
   const PLAYER_BODY = "My player is looking for guest player spots at tournaments, showcases and trips. Please reach out if your team needs a player.";
@@ -105,6 +109,7 @@ export function NewListingForm({ adminQuickAdd = false, editSlug = "" }: { admin
     if (adminQuickAdd && !form.originalPostUrl.trim()) errs.originalPostUrl = "Add the link to the original post.";
     if (adminQuickAdd && !permission) errs.permission = "Confirm you have the poster's permission.";
     if (kind === "player" && !form.position) errs.position = "Pick at least one position.";
+    if (kind === "player" && !photos.length && !avatarId) errs.avatar = "Choose an avatar or upload a photo.";
     setFieldErrors(errs);
     if (Object.keys(errs).length) return;
 
@@ -112,7 +117,7 @@ export function NewListingForm({ adminQuickAdd = false, editSlug = "" }: { admin
     try {
       if (editSlug) {
         const r = await fetch(`/api/guest-play/posts/${editSlug}`, { method: "PATCH", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ...form, parentEmail: form.parentEmail || session?.user?.email || "", photos }) });
+          body: JSON.stringify({ ...form, parentEmail: form.parentEmail || session?.user?.email || "", photos, avatarId: photos.length ? "" : avatarId }) });
         const j = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(j.error || "Could not save.");
         window.location.href = `/guest-play/posts/${editSlug}`;
@@ -122,7 +127,7 @@ export function NewListingForm({ adminQuickAdd = false, editSlug = "" }: { admin
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          listingType: kind, tryout: kind === "team" && tryout, ...form, title: kind === "player" ? playerTitle() : form.title, parentEmail: kind === "player" ? (form.parentEmail || session?.user?.email || "") : "", playerProfileId: kind === "player" && !adminQuickAdd ? form.playerProfileId : "", photos, endsAt,
+          listingType: kind, tryout: kind === "team" && tryout, ...form, title: kind === "player" ? playerTitle() : form.title, parentEmail: kind === "player" ? (form.parentEmail || session?.user?.email || "") : "", playerProfileId: kind === "player" && !adminQuickAdd ? form.playerProfileId : "", photos, avatarId: kind === "player" && !photos.length ? avatarId : "", endsAt,
           ...(adminQuickAdd ? { addedByAdmin: true, permission } : {}),
         }),
       });
@@ -320,6 +325,30 @@ export function NewListingForm({ adminQuickAdd = false, editSlug = "" }: { admin
           </button>
         )}
 
+        {kind === "player" && (
+          <fieldset aria-describedby={fieldErrors.avatar ? "avatar-err" : undefined}>
+            <legend className={labelCls}>Player photo</legend>
+            <p className="-mt-1 mb-3 text-[15px] text-muted">Choose an avatar or upload a photo.</p>
+            {photos.length === 0 && (
+              <div className="grid grid-cols-2 gap-3.5 max-w-[420px]">
+                {MGP_AVATAR_IDS.map((id) => (
+                  <label key={id} className="cursor-pointer">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={mgpAvatarSrc(id)} alt="" width={210} height={160}
+                      className={`block w-full aspect-[105/80] rounded-[12px] object-cover ${avatarId === id ? "outline outline-[3px] outline-offset-2 outline-[#164975]" : ""}`}
+                      style={{ objectPosition: "50% 51%" }} />
+                    <span className="flex items-center justify-center gap-1.5 py-3 text-[15px] font-bold text-primary">
+                      <input type="radio" name="avatarId" value={id} checked={avatarId === id} onChange={() => setAvatarId(id)} className="h-[17px] w-[17px] accent-[#133e61]" />
+                      {id === "male" ? "Male" : "Female"}
+                    </span>
+                  </label>
+                ))}
+              </div>
+            )}
+            {fieldErrors.avatar && <p id="avatar-err" className="mt-1 text-sm text-accent">{fieldErrors.avatar}</p>}
+          </fieldset>
+        )}
+
         <div>
           <p className={labelCls}>Photos or highlight video (optional)</p>
           {kind === "team" && <p className="-mt-1 mb-2 text-[15px] text-muted">Your first photo is the listing image in the header. No photo, no image.</p>}
@@ -341,7 +370,7 @@ export function NewListingForm({ adminQuickAdd = false, editSlug = "" }: { admin
                 </ul>
               )}
               {photos.length < LIMITS.photos && (
-                <div className="max-w-md"><ImageUpload onUploaded={(url) => setPhotos((p) => [...p, url].slice(0, LIMITS.photos))} /></div>
+                <div className="max-w-md"><ImageUpload onUploaded={(url) => { setPhotos((p) => [...p, url].slice(0, LIMITS.photos)); setAvatarId(""); /* a photo replaces the avatar */ }} /></div>
               )}
             </div>
           )}

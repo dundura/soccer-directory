@@ -502,6 +502,8 @@ export interface GuestPost {
   teamId?: string;
   /** Team posts: the team's website, shown under Original post (Neil 2026-12-17). */
   websiteUrl?: string;
+  /** Player posts with no photo: the picked "male" | "female" avatar artwork (Neil 2026-12-23). */
+  avatarId?: string;
 }
 
 /** The two listing kinds of the community board, stored in guest_posts.category. */

@@ -7,6 +7,7 @@ import { hasEnded, parseEndDate } from "@/lib/listing-dates";
 import { metaLine } from "@/components/mgp/mgp-ui";
 import { PLAYER_SEEKING_TEAM, TEAM_SEEKING_PLAYERS, type GuestOpportunity, type GuestPost, type PlayerProfile } from "@/lib/types";
 import type { BoardItem } from "@/app/guest-play/board";
+import { mgpAvatarSrc } from "@/lib/mgp-avatars";
 
 function shortDate(iso: string): string {
   const d = new Date(iso);
@@ -82,7 +83,9 @@ export async function buildBoardItems(all: GuestOpportunity[], allPosts: GuestPo
       trip: /^abroad$/i.test((post.location || "").trim()),
       showcase: kind === "team" && /showcase/i.test(`${post.eventName || ""} ${post.title || ""}`),
       featured: !!post.isPinned,
-      image: post.photos?.[0] || undefined,
+      // Player with no photo: the avatar they picked (Neil 2026-12-23); neither -> the card's default photo.
+      image: post.photos?.[0] || (kind === "player" ? mgpAvatarSrc(post.avatarId) : undefined),
+      avatar: !post.photos?.[0] && kind === "player" && !!mgpAvatarSrc(post.avatarId),
       tryout: wantTryouts,
       blurb: short(post.body),
       sortKey: (post.isPinned ? "1" : "0") + new Date(post.createdAt).toISOString(),
@@ -125,7 +128,8 @@ export function homePicks(items: BoardItem[], per = 3, day = new Date().toISOStr
     const all = items.filter((i) => i.kind === kind && !i.trip && !i.tryout); // home: guest play only, no trips (Neil 2026-12-19)
     const ranked = [...newest(all.filter((i) => i.featured)), ...newest(all.filter((i) => !i.featured))];
     // Featured players: ones with a photo always come first (Neil 2026-12-19).
-    if (kind === "player") return [...ranked.filter((i) => i.image), ...ranked.filter((i) => !i.image)].slice(0, per);
+    // Then players with an avatar (Neil 2026-12-23), then the rest.
+    if (kind === "player") return [...ranked.filter((i) => i.image && !i.avatar), ...ranked.filter((i) => i.avatar), ...ranked.filter((i) => !i.image)].slice(0, per);
     return ranked.slice(0, per);
   };
   return [...pick("team"), ...pick("player")].map((i) => ({ ...i, blurb: undefined })); // home: title and sub line only (Neil 2026-12-17)

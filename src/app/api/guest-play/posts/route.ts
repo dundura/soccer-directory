@@ -10,6 +10,7 @@ import { engagementSchemaReady, MigrationPendingError, setPostExtras } from "@/l
 import { alertSubscribersAboutListing } from "@/lib/mgp-alerts";
 import { splitLocation } from "@/lib/guest-community";
 import { MGP_ORIGIN } from "@/lib/mgp-metadata";
+import { isMgpAvatarId, isOwnUploadUrl } from "@/lib/mgp-avatars";
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 const NOTIFY_EMAIL = "neil@anytime-soccer.com";
@@ -88,6 +89,16 @@ export async function POST(req: Request) {
       }
     }
 
+    // Player posts: a photo uploaded here, or the male/female avatar picked (Neil 2026-12-23).
+    // A photo wins and clears the avatar; anything else (other links, paths) is refused.
+    let avatarId: string | null = null;
+    if (kind === "player") {
+      if (photos.length) {
+        if (!photos.every(isOwnUploadUrl)) return bad("Please upload the player photo again.");
+      } else if (isMgpAvatarId(raw.avatarId)) avatarId = raw.avatarId;
+      else return bad("Choose an avatar or upload a photo.");
+    }
+
     // A profile can only be attached by its owner, and only to a player post.
     let playerProfileId: string | null = null;
     if (kind === "player" && typeof raw.playerProfileId === "string" && raw.playerProfileId) {
@@ -108,6 +119,7 @@ export async function POST(req: Request) {
       originalPostUrl: original.value,
       websiteUrl: kind === "team" ? site.value : null,
       playerProfileId,
+      avatarId,
       tryout: raw.tryout === true,
       parentName: typeof raw.parentName === "string" ? raw.parentName.trim().slice(0, 80) || null : null,
       playerName: typeof raw.playerName === "string" ? raw.playerName.trim().slice(0, 80) || null : null,

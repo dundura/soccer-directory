@@ -15,6 +15,7 @@ import { GuestPostComments } from "./guest-post-comments";
 import { RequestSpotForm } from "../../[slug]/request-spot-form";
 import { guestPostMeta } from "@/lib/mgp-page-meta";
 import { AmazonPicksStrip } from "@/components/amazon-picks-strip";
+import { mgpAvatarSrc } from "@/lib/mgp-avatars";
 
 export const revalidate = 3600;
 
@@ -145,11 +146,11 @@ export default async function GuestPostDetailPage({ params }: Props) {
             { label: isPlayerPost ? "Birth year" : "Age group", value: metaLine([ageGender(post.ageGroup, isPlayerPost ? (post.gender === "Boys" ? "Male" : post.gender === "Girls" ? "Female" : post.gender) : post.gender)]) },
             { label: "Playing level", value: post.level },
           ]}
-          image={post.photos?.[0]}
+          image={post.photos?.[0] || (isPlayerPost ? mgpAvatarSrc(post.avatarId) : undefined)}
           originalPostUrl={post.originalPostUrl}
           originalPoster={post.originalPoster}
           fallbackImage={DEFAULT_PLAYER_LISTING_IMAGE}
-          alt={post.title}
+          alt={post.photos?.[0] ? post.title : ""}
           action={isPlayerPost ? (
             <MgpButton href={`/contact/guestpost/${slug}`} disabled={contactBlocked || !!status} disabledLabel={status ? "Not looking right now" : "Not accepting messages right now"}>Contact</MgpButton>
           ) : undefined}

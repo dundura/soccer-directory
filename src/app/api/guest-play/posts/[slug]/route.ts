@@ -4,6 +4,7 @@ import { getGuestPostBySlug, incrementGuestPostViewCount, deleteGuestPost, getUs
 import { neon } from "@neondatabase/serverless";
 import { revalidatePath } from "next/cache";
 import { AGE_GROUPS, LIMITS } from "@/lib/guest-community";
+import { isMgpAvatarId, isOwnUploadUrl } from "@/lib/mgp-avatars";
 
 const sql = neon(process.env.DATABASE_URL!);
 
@@ -36,6 +37,7 @@ export async function GET(req: Request, { params }: Props) {
       ageGroup: r.age_group || "", birthMonth: r.birth_month || "", gender: r.gender || "", location: r.location || "", position: r.position || "",
       eventName: r.event_name || "", eventDates: r.event_dates || "", level: r.level || "", videoUrl: r.video_url || "", originalPostUrl: r.original_post_url || "", websiteUrl: r.website_url || "",
       playerName: r.player_name || "", parentName: r.parent_name || "", parentEmail: r.contact_email || "", photos,
+      avatarId: isMgpAvatarId(r.avatar_id) ? r.avatar_id : "",
     });
   }
   try {
@@ -81,10 +83,25 @@ export async function PATCH(req: Request, { params }: Props) {
   if (site && !/^https?:\/\//i.test(site)) site = `https://${site}`;
   if (site && !/^https?:\/\/[^\s.]+\.[^\s]+$/i.test(site)) return NextResponse.json({ error: "Website must be a web address, like www.yourteam.com." }, { status: 400 });
   const photos = Array.isArray(raw.photos) ? raw.photos.filter((x: unknown) => typeof x === "string" && /^https:\/\//.test(x)).slice(0, LIMITS.photos) : [];
+  // Player posts (Neil 2026-12-23): photos must be our own uploads or ones already on this post;
+  // with no photo the male/female avatar is required (older posts with neither are asked here).
+  // A photo clears the avatar; picking an avatar replaces the photo. One UPDATE, so the old image stays until it saves.
+  let avatarId: string | null = null;
+  if (isPlayer) {
+    let saved: string[] = [];
+    try { saved = r.photos ? (typeof r.photos === "string" ? JSON.parse(r.photos) : r.photos) : []; } catch { saved = []; }
+    if (Array.isArray(raw.photos) && raw.photos.some((x: unknown) => !(isOwnUploadUrl(x) || (typeof x === "string" && saved.includes(x)))))
+      return NextResponse.json({ error: "Please upload the player photo again." }, { status: 400 });
+    if (!photos.length) {
+      if (!isMgpAvatarId(raw.avatarId)) return NextResponse.json({ error: "Choose an avatar or upload a photo." }, { status: 400 });
+      avatarId = raw.avatarId;
+    }
+  }
   await sql`UPDATE guest_posts SET title = ${title}, body = ${body}, age_group = ${ageGroup}, gender = ${gender}, location = ${location},
     position = ${t(raw.position, LIMITS.short) || null}, photos = ${photos.length ? JSON.stringify(photos) : null},
     video_url = ${video || null}, website_url = ${isPlayer ? null : site || null}, birth_month = ${t(raw.birthMonth, 20) || null}, player_name = ${isPlayer ? t(raw.playerName, 80) || null : r.player_name},
     parent_name = ${isPlayer ? t(raw.parentName, 80) || null : r.parent_name}, contact_email = ${isPlayer ? email : r.contact_email},
+    avatar_id = ${isPlayer ? avatarId : r.avatar_id ?? null},
     updated_at = NOW() WHERE id = ${r.id as string}`;
   revalidatePath(`/guest-play/posts/${slug}`);
   revalidatePath("/guest-play"); revalidatePath("/browse");

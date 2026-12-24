@@ -3722,6 +3722,8 @@ export interface GuestPostInput {
   /** Team posts: the Soccer Near Me team profile (Neil 2026-12-17). */
   teamId?: string | null;
   websiteUrl?: string | null;
+  /** Player posts with no photo: "male" | "female" avatar artwork (validated by the route). */
+  avatarId?: string | null;
 }
 
 export async function createGuestPost(input: GuestPostInput, userId: string): Promise<string> {
@@ -3734,8 +3736,8 @@ export async function createGuestPost(input: GuestPostInput, userId: string): Pr
     return slug;
   }
   const photos = input.photos && input.photos.length ? JSON.stringify(input.photos) : null;
-  await sql`INSERT INTO guest_posts (id, title, slug, category, body, user_id, age_group, gender, location, position, event_name, event_dates, level, photos, video_url, original_post_url, player_profile_id)
-    VALUES (${id}, ${input.title}, ${slug}, ${input.category}, ${input.body}, ${userId}, ${input.ageGroup || null}, ${input.gender || null}, ${input.location || null}, ${input.position || null}, ${input.eventName || null}, ${input.eventDates || null}, ${input.level || null}, ${photos}, ${input.videoUrl || null}, ${input.originalPostUrl || null}, ${input.playerProfileId || null})`;
+  await sql`INSERT INTO guest_posts (id, title, slug, category, body, user_id, age_group, gender, location, position, event_name, event_dates, level, photos, video_url, original_post_url, player_profile_id, avatar_id)
+    VALUES (${id}, ${input.title}, ${slug}, ${input.category}, ${input.body}, ${userId}, ${input.ageGroup || null}, ${input.gender || null}, ${input.location || null}, ${input.position || null}, ${input.eventName || null}, ${input.eventDates || null}, ${input.level || null}, ${photos}, ${input.videoUrl || null}, ${input.originalPostUrl || null}, ${input.playerProfileId || null}, ${input.avatarId || null})`; // avatar_id: migrations/add_guest_post_avatar.sql
   if (input.tryout) await sql`UPDATE guest_posts SET is_tryout = true WHERE id = ${id}`;
   if (input.teamId) await sql`UPDATE guest_posts SET team_id = ${input.teamId} WHERE id = ${id}`;
   if (input.websiteUrl) await sql`UPDATE guest_posts SET website_url = ${input.websiteUrl} WHERE id = ${id}`;
@@ -3821,6 +3823,7 @@ function mapGuestPost(r: Record<string, unknown>): GuestPost {
     addedByAdmin: r.added_by_admin === true,
     teamId: str(r.team_id),
     websiteUrl: safeHttpUrl(r.website_url) || undefined,
+    avatarId: r.avatar_id === "male" || r.avatar_id === "female" ? r.avatar_id : undefined,
   };
 }
 

@@ -169,7 +169,7 @@ function BrowseBoardView({ items, states, ages, params, set, limit }: { items: B
   const [title, text] = COPY[tab];
   // Right column: featured listings for this tab first, topped up with upcoming listings that have a photo.
   const tabItems = items.filter((i) => !i.past && inTab(i, tab));
-  const featured = [...tabItems.filter((i) => i.featured), ...tabItems.filter((i) => !i.featured && i.image && !i.logo)].slice(0, 4);
+  const featured = [...tabItems.filter((i) => i.featured), ...tabItems.filter((i) => !i.featured && i.image && !i.logo && !i.avatar)].slice(0, 4);
   const homeCount = homeFirst ? list.filter(isHome).length : 0;
 
   return (
