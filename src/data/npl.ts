@@ -14,7 +14,7 @@ export const NPL_HERO_BG = { wide: "/blog-npl/npl-hero.jpg", w960: "/blog-npl/np
 export const NPL_LEAGUE_BG = { wide: "/blog-npl/npl-league.jpg", w960: "/blog-npl/npl-league-960.jpg", phone: "/blog-npl/npl-league-phone.jpg" };
 export const NPL_LEAGUE_SOCIAL = "/blog-npl/npl-league-social.jpg";
 // Neil's titled 1200x630 share cards with crests (pack 192, folder 150): the pillar + one per league.
-export const NPL_SOCIAL = "/blog-npl/social/npl-social-v2.jpg";
+export const NPL_SOCIAL = "/blog-npl/n1-hero-v1.jpg";
 export const nplLeagueSocial = (slug: string) => `/blog-npl/social/npl-${slug}-social-v2.jpg`;
 
 /** One former NPL member league. slug = /npl/<slug>; n name, short, region, states, bg boys/girls,

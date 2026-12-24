@@ -341,7 +341,7 @@ export function BlogArticle(p: BlogArticleProps) {
           {p.world && p.world.mode !== "guide" && <WorldMap />}
           {p.canada && <CanadaMap />}
           {p.hbcu && <HbcuMap schools={HBCU_SCHOOLS} />}
-          {p.npl && <NplMap title="Map of NPL clubs" />}
+          {p.npl && <NplMap title="Map of N1 clubs (formerly NPL)" />}
           {tourney && (
             <>
               <TournamentMap dots={tournamentDots()} types={US_TYPES} />

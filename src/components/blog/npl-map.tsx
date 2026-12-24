@@ -90,7 +90,7 @@ export function NplMap({ league = "", title }: { league?: string; title?: string
   return (
     <section className="em" aria-labelledby="em-title">
       <div className="em-head">
-        <h2 id="em-title" className="em-title">{title ?? "Map of NPL clubs"}</h2>
+        <h2 id="em-title" className="em-title">{title ?? "Map of N1 clubs (formerly NPL)"}</h2>
         <label className="em-filter">
           <span>League</span>
           <select value={lg} onChange={(e) => setLg(e.target.value)}>
@@ -104,7 +104,7 @@ export function NplMap({ league = "", title }: { league?: string; title?: string
       <div className="em-map" ref={mapRef} onClick={(e) => { if (!(e.target as HTMLElement).closest("button, .em-card")) setOpen(null); }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className="em-us" src="/ecnl-map/us-states.svg" alt="" aria-hidden="true" width={W} height={H} decoding="async" />
-        <div className="em-dots" role="group" aria-label="NPL clubs on a US map. Use the arrow keys to move between clubs, Enter to open one." onKeyDown={onKey}>
+        <div className="em-dots" role="group" aria-label="N1 clubs (formerly NPL) on a US map. Use the arrow keys to move between clubs, Enter to open one." onKeyDown={onKey}>
           {shown.map((c) => (
             <button
               key={c.i}
