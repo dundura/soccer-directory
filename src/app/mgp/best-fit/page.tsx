@@ -44,12 +44,13 @@ export default async function BestFitPage({ searchParams }: Props) {
   if (!answers || !result || result.matches.length === 0) {
     return (
       <MgpPage bare>
-        <div className="bfz bfr">
+        {/* Photo hero (boys kit, same art as the "Before we dive in" card): the page was text-only before. */}
+        <div className="bfz bfr-hero"><div className="bfr bfr-hero-in">
           <p className="bfr-kicker">Find my best fit</p>
-          <h1>{answers && !isWired(guideKey) ? `Your ${GUIDES[guideKey].name} are coming soon` : noneInState ? `No ${GUIDES[guideKey]?.name ?? "clubs"} in your area yet` : answers ? "We couldn't place that zip code" : "Let's find your best fit"}</h1>
+          <h1>{answers && !isWired(guideKey) ? `Your ${GUIDES[guideKey].name} are coming soon` : noneInState ? `No ${GUIDES[guideKey]?.name ?? "clubs"} in your area yet` : answers ? "We couldn't place that zip code" : "Let's find your best fit."}</h1>
           <p className="bfr-answers">{answers && !isWired(guideKey) ? "This guide's matches go live with the guide. Thanks for answering!" : noneInState ? "There are none in your state or just over the border. Change your answers and pick a wider travel distance to see the closest ones." : answers ? "Try a nearby zip code, or choose your state instead." : `Answer ${GUIDES[guideKey] ? GUIDES[guideKey].steps.filter((x) => x !== GUIDES[guideKey].optional).length : 5} quick questions to see your top matches.`}</p>
           <BestFit guide={GUIDES[guideKey] ? guideKey : "ecnl"} from={from} variant="button" label={answers ? "Change my answers" : "Find my best fit"} initial={answers ?? undefined} />
-        </div>
+        </div></div>
       </MgpPage>
     );
   }

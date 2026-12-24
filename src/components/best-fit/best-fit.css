@@ -91,6 +91,12 @@
 /* Results (designs 08, 12, per-guide results cards) */
 .bfr{max-width:1200px;margin:0 auto;padding:44px clamp(16px,6.25vw,80px) 48px}
 .bfr-wrap{background:var(--bf-bg)}
+/* Landing / empty-state hero: photo on the right (desktop), on top (phones). */
+.bfr-hero{position:relative;isolation:isolate;overflow:hidden;background:#eff6fd}
+.bfr-hero:before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,#eff6fd 38%,#eff6fdd9 46%,#eff6fd00 64%),url(/best-fit/card-boys-1200.webp) right center/auto 100% no-repeat}
+.bfr-hero-in{min-height:400px;display:flex;flex-direction:column;justify-content:center}
+.bfr-hero-in>*{max-width:560px}
+@media (max-width:760px){.bfr-hero:before{background:linear-gradient(0deg,#eff6fd,#eff6fd00 18%),url(/best-fit/card-boys-760.webp) center top/cover no-repeat;bottom:auto;height:56vw}.bfr-hero .bfr-hero-in{min-height:0;padding-top:calc(56vw + 8px)}}
 .bfr-kicker{display:flex;align-items:center;gap:8px;font-weight:700;font-size:12px;line-height:1;letter-spacing:.14em;text-transform:uppercase;color:var(--bf-red);margin:0 0 14px}
 .bfr-kicker::before{content:"";width:22px;height:3px;border-radius:2px;background:var(--bf-red)}
 .bfr h1{font-weight:800;font-size:clamp(30px,4.4vw,46px);line-height:1.08;letter-spacing:-.045em;margin:0 0 10px;color:var(--bf-navy)}
