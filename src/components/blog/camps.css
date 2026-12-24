@@ -3,6 +3,8 @@
 .bl .bl-story table[data-camps] td:first-child a{font-weight:700}
 .bl .bl-story table[data-camps] td:first-child{display:flex;align-items:center;gap:8px}
 .bl .bl-story table[data-camps] td:first-child .tm-logo{width:28px;height:28px;font-size:11px}
+/* Logo images in data-camps tables without data-tools (e.g. the US soccer pyramid guide): no article-image margins. */
+.bl .bl-story table[data-camps] img.tm-logo{margin:0;height:28px;flex:none;object-fit:contain;border-radius:50%}
 
 /* Phones: each camp row becomes a card (name + logo on top, then labelled facts). Search and paging keep working. */
 @media (max-width:640px){

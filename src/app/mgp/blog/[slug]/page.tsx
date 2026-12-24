@@ -17,6 +17,7 @@ import { worldAcademyMode } from "@/data/world-academies";
 import { collegeHeader, collegeSocialImage } from "@/data/college-soccer";
 import { PILLAR_ART, guideSocialImage } from "@/data/guide-banners";
 import { CAMP_ART, CAMP_PILLAR } from "@/data/camps";
+import { pyramidHero, pyramidSocial } from "@/data/us-soccer-pyramid";
 import { GA_ART, isGaPillar, linkGaPillarRows } from "@/data/ga-profiles";
 import { INDEP_PILLAR_SLUG, addIndepCrests, indepArt, indepForGuide, indepMode, indepProfilePath } from "@/data/mlsnext-independent";
 
@@ -72,7 +73,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const indepSocial = indepShare ? { url: `${MGP_ORIGIN}${indepShare.social}`, width: 1200, height: 630 } : null;
   // Youth soccer camps pillar: Neil's 1200x630 titled share art.
   const campCard = slug === CAMP_PILLAR ? { url: `${MGP_ORIGIN}${CAMP_ART.social}`, width: 1200, height: 630 } : null;
-  const social = mlsSocialImage(slug) ?? indepSocial ?? collegeSocialImage(slug) ?? ecnlCard ?? tourneyCard ?? campCard ?? (ecnlSide ? { url: (ecnlSide === "girls" ? PILLAR_ART.ecnlGirls : PILLAR_ART.ecnlBoys).social, width: 1200, height: 630 } : null) ?? worldSocial ?? gaSocial ?? guideSocialImage(slug);
+  const social = mlsSocialImage(slug) ?? indepSocial ?? collegeSocialImage(slug) ?? ecnlCard ?? tourneyCard ?? campCard ?? pyramidSocial(slug, MGP_ORIGIN) ?? (ecnlSide ? { url: (ecnlSide === "girls" ? PILLAR_ART.ecnlGirls : PILLAR_ART.ecnlBoys).social, width: 1200, height: 630 } : null) ?? worldSocial ?? gaSocial ?? guideSocialImage(slug);
   const image = social
     ? { ...social, alt: post.title }
     : banner && isGenericCover(post.coverImage)
@@ -137,7 +138,7 @@ export default async function MgpBlogPostPage({ params }: Props) {
   // College soccer posts: Neil's titled art, even if the DB cover is still the stock photo.
   const collegeArt = collegeHeader(slug);
   // Youth soccer camps pillar: Neil's titled 1600x900 header art.
-  const campArt = slug === CAMP_PILLAR ? CAMP_ART.hero : null;
+  const campArt = slug === CAMP_PILLAR ? CAMP_ART.hero : pyramidHero(slug);
   // Independent MLS NEXT guides use Neil's header art the same way.
   const indepHeader = indepMode(slug) === "guide" ? indepArt(slug)?.header ?? null : null;
   const hero = guideArt ? guideArt.header : indepHeader ? indepHeader : campArt ? campArt : collegeArt ?? (post.coverImage?.startsWith("http") ? post.coverImage : null);
