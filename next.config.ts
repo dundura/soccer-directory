@@ -99,6 +99,7 @@ const nextConfig: NextConfig = {
       { source: "/youth-soccer-camps/:path*", missing: [{ type: "host", value: MGP_HOST }, { type: "host", value: VERCEL_PREVIEW_HOST }], destination: "https://myguestplayers.com/youth-soccer-camps/:path*", permanent: true },
       { source: "/youth-soccer-camps", has: [{ type: "host", value: MGP_HOST }], destination: "/blog/youth-soccer-camps-2026-27", permanent: false },
       { source: "/us-soccer-pyramid", has: [{ type: "host", value: MGP_HOST }], destination: "/blog/us-soccer-pyramid-explained-2026-27", permanent: false },
+      { source: "/college-club-soccer", has: [{ type: "host", value: MGP_HOST }], destination: "/blog/college-club-soccer-guide-2026-27", permanent: false },
       // Girls Academy club profiles live on MyGuestPlayers; /girls-academy opens the GA clubs pillar.
       { source: "/girls-academy/:path*", missing: [{ type: "host", value: MGP_HOST }, { type: "host", value: VERCEL_PREVIEW_HOST }], destination: "https://myguestplayers.com/girls-academy/:path*", permanent: true },
       { source: "/girls-academy", has: [{ type: "host", value: MGP_HOST }], destination: "/blog/girls-academy-clubs-list-rankings-2026-27", permanent: false },
