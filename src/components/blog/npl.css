@@ -1,0 +1,17 @@
+/* NPL pillar + league pages (Neil 2026-12-24). Shares the ECNL club page look (ecnl-club.css). */
+.bl .ac-list .ec-rank{min-width:52px}
+.npl-tbl{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0 6px}
+.npl-tbl th{background:var(--navy,#0F3154);color:#fff;text-align:left;padding:9px 10px;font:700 14px/1.2 var(--sans)}
+.npl-tbl td{border-bottom:1px solid var(--line,#dfe6ee);padding:8px 10px;vertical-align:top}
+.npl-tbl tr:target td,.npl-tbl tr.npl-hit td{background:#fff4d6}
+.npl-tbl small{color:var(--muted,#52657a)}
+.npl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.npl-status{border-left:4px solid var(--red,#DC373E);background:#f6f9fc;padding:12px 16px;border-radius:0 8px 8px 0;margin:10px 0 16px}
+.npl-status p{margin:0}
+/* crest with initials fallback (npl-crest.tsx and the pillar tables) */
+.npl-crest{position:relative;flex:none;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#0F3154;color:#fff;font-weight:800;font-size:10px;letter-spacing:.02em;line-height:1;vertical-align:middle;overflow:hidden;font-style:normal}
+.npl-crest i{position:absolute;inset:0;background:center/contain no-repeat}
+.npl-cl{display:inline-flex;align-items:center;gap:8px}
+.ac-crests .npl-chip{display:inline-flex;align-items:center;gap:8px}
+.ecp-h1row{display:flex;align-items:center;gap:16px}
+.bl .ac-list li .npl-crest{margin-right:2px}
