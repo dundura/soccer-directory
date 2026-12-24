@@ -9,6 +9,10 @@ import { MGP_ORIGIN } from "@/lib/mgp-metadata";
 import { getAstArticles } from "@/lib/ast-articles";
 import { ECNL_SIDES, ecnlProfilePath, ecnlProfiles } from "@/data/ecnl-profiles";
 import { CANADA_PROGRAMS, canadaPath } from "@/data/canada-college";
+import { TOURNAMENTS, TOURNAMENT_UPDATED, tournamentPath } from "@/data/tournaments";
+import { CAMPS, CAMP_UPDATED, campPath } from "@/data/camps";
+import { GA_UPDATED, gaProfilePath, gaProfiles } from "@/data/ga-profiles";
+import { INDEP_CLUBS, indepProfilePath } from "@/data/mlsnext-independent";
 
 export const revalidate = 3600; // listings join within the hour
 
@@ -50,6 +54,7 @@ export async function GET() {
     { loc: `${MGP_ORIGIN}/`, freq: "daily", pri: "1.0" },
     { loc: `${MGP_ORIGIN}/browse`, freq: "daily", pri: "0.9" },
     { loc: `${MGP_ORIGIN}/tryouts`, freq: "daily", pri: "0.7" },
+    { loc: `${MGP_ORIGIN}/clubs`, freq: "weekly", pri: "0.8" },
     { loc: `${MGP_ORIGIN}/blog`, lastmod: articles[0]?.date, freq: "weekly", pri: "0.7" },
     ...articles.map((a) => ({ loc: `${MGP_ORIGIN}/blog/${a.slug}`, lastmod: a.date, freq: "monthly", pri: "0.6" })),
     // Short versions of anytime-soccer.com articles (Neil 2026-12-20)
@@ -59,6 +64,14 @@ export async function GET() {
     // ECNL club profile pages, 121 girls + 160 boys (Neil 2026-12-24)
     ...ECNL_SIDES.flatMap((side) => ecnlProfiles(side).map((c) => ({ loc: `${MGP_ORIGIN}${ecnlProfilePath(side, c.slug)}`, lastmod: "2026-12-24", freq: "monthly", pri: "0.6" }))),
     ...CANADA_PROGRAMS.map((p) => ({ loc: `${MGP_ORIGIN}${canadaPath(p.slug)}`, lastmod: "2026-12-24", freq: "monthly", pri: "0.6" })),
+    // Youth soccer tournament pages (Neil 2026-12-24)
+    ...TOURNAMENTS.map((t) => ({ loc: `${MGP_ORIGIN}${tournamentPath(t.s)}`, lastmod: TOURNAMENT_UPDATED, freq: "monthly", pri: "0.6" })),
+    // Youth soccer camp pages (Neil 2026-12-24)
+    ...CAMPS.map((c) => ({ loc: `${MGP_ORIGIN}${campPath(c.s)}`, lastmod: CAMP_UPDATED, freq: "monthly", pri: "0.6" })),
+    // Girls Academy club profile pages (Neil 2026-12-24)
+    ...gaProfiles().map((c) => ({ loc: `${MGP_ORIGIN}${gaProfilePath(c.slug)}`, lastmod: GA_UPDATED, freq: "monthly", pri: "0.6" })),
+    // Independent MLS NEXT academy profile pages (Neil 2026-12-24)
+    ...INDEP_CLUBS.map((c) => ({ loc: `${MGP_ORIGIN}${indepProfilePath(c.slug)}`, lastmod: "2026-12-24", freq: "monthly", pri: "0.6" })),
     ...[...listingUrls].map(([path, lastmod]) => ({ loc: `${MGP_ORIGIN}${path}`, lastmod, freq: "daily", pri: "0.8" })),
   ];
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls

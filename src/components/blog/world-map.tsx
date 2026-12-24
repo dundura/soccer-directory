@@ -9,10 +9,12 @@ import "./world-map.css";
 // a static SVG outline with positions precomputed offline (Natural Earth projection), one dot per
 // academy. A World / Europe switch zooms into Europe, where most of the academies sit.
 // One tab stop: arrow keys move between academies by rank, Enter opens the card, Escape closes it.
+// The 30 MLS academies show as their own dot colour and open their MLS guides.
 type View = "world" | "europe";
 const CARD_W = 290;
 const NEAR_PX = 18;
 
+const label = (a: WorldAcademy) => (a.us ? `MLS #${a.us}` : a.spot ? "★" : `#${a.r}`);
 const pos = (a: WorldAcademy, v: View) => (v === "world" ? { x: a.wx, y: a.wy } : a.ex != null && a.ey != null ? { x: a.ex, y: a.ey } : null);
 
 export function WorldMap() {
@@ -101,7 +103,7 @@ export function WorldMap() {
     cardStyle = py > h / 2 ? { left, bottom: h - py + 16 } : { left, top: py + 16 };
   }
 
-  const ranked = WORLD_ACADEMIES.filter((a) => !a.spot).length;
+  const ranked = WORLD_ACADEMIES.filter((a) => !a.spot && !a.us).length;
   const pick = (s: string) => { setOpen(s); focusSlug(s); };
   const close = () => { if (club) dots.current.get(club.slug)?.focus(); setOpen(null); };
 
@@ -136,10 +138,10 @@ export function WorldMap() {
                 key={a.slug}
                 type="button"
                 ref={(el) => { if (el) dots.current.set(a.slug, el); else dots.current.delete(a.slug); }}
-                className={`em-dot${!a.spot && a.r <= 10 ? " em-top" : ""}${a.spot ? " wm-spot" : ""}${open === a.slug ? " em-on" : ""}`}
+                className={`em-dot${!a.spot && !a.us && a.r <= 10 ? " em-top" : ""}${a.spot ? " wm-spot" : ""}${a.us ? " wm-us" : ""}${open === a.slug ? " em-on" : ""}`}
                 style={{ left: `${(p.x / W) * 100}%`, top: `${(p.y / H) * 100}%` }}
                 tabIndex={a.slug === active ? 0 : -1}
-                aria-label={`${a.spot ? "Spotlight" : `#${a.r}`} ${a.n}, ${a.city}, ${a.country}`}
+                aria-label={`${a.spot ? "Spotlight" : label(a)} ${a.n}, ${a.city}, ${a.country}`}
                 aria-expanded={open === a.slug}
                 aria-controls="wm-card"
                 onClick={() => choose(a.slug)}
@@ -155,6 +157,7 @@ export function WorldMap() {
         <span><i className="em-k em-top" aria-hidden="true" />Top 10</span>
         <span><i className="em-k" aria-hidden="true" />Ranked 11–{ranked}</span>
         <span><i className="em-k wm-spot" aria-hidden="true" />Spotlight (Africa, Asia, Mexico)</span>
+        <span><i className="em-k wm-us" aria-hidden="true" />MLS academies (US &amp; Canada)</span>
         <span className="em-tip">{below ? "Tap" : "Click"} a dot to see the academy.</span>
       </p>
     </section>
@@ -178,11 +181,12 @@ function Card({ a, nearby, style, below, onPick, onClose }: {
   return (
     <div id="wm-card" ref={ref} className={`em-card${below ? " em-below" : ""}`} style={style} role="region" aria-live="polite" aria-label={`${a.n} details`}>
       <button type="button" className="em-x" aria-label="Close" onClick={onClose}>×</button>
-      <p className="em-rank">{a.spot ? "Spotlight academy" : `#${a.r} in the world`}</p>
+      <p className="em-rank">{a.us ? `MLS academy · #${a.us} in our MLS ranking` : a.spot ? "Spotlight academy" : `#${a.r} in the world`}</p>
       <p className="em-name">{a.n}</p>
       <p className="em-meta">
         {a.city}, {a.country}
         {a.idx != null && <><br />CIES training index {a.idx} (#{a.cies} worldwide)</>}
+        {a.us != null && <><br />Outside the world top 150 on the same numbers</>}
       </p>
       <p className="em-links">
         <a href={`/blog/${a.slug}`}>Academy guide ›</a>
@@ -192,7 +196,7 @@ function Card({ a, nearby, style, below, onPick, onClose }: {
           <p>Nearby:</p>
           <ul>
             {nearby.slice(0, 8).map((c) => (
-              <li key={c.slug}><button type="button" onClick={() => onPick(c.slug)}>{c.spot ? "★" : `#${c.r}`} {c.n}</button></li>
+              <li key={c.slug}><button type="button" onClick={() => onPick(c.slug)}>{label(c)} {c.n}</button></li>
             ))}
           </ul>
         </div>

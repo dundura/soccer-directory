@@ -311,3 +311,25 @@
 .mg-monthmore{border-top:1px solid #e6edf4}
 .mgpx .mg-monthmore button{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:46px;border:0;background:#fafcfe;color:#0c4c81;font:inherit;font-weight:700;font-size:14.5px;cursor:pointer}
 .mgpx .mg-monthmore button:hover{background:#eef4fa}
+
+/* Blog index pager (Neil 2026-12-24): Prev, numbered pages, Next. */
+.mg-pager{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:40px;flex-wrap:wrap}
+.mg-pager ol{display:flex;align-items:center;gap:6px;list-style:none;margin:0;padding:0}
+.mg-pg{display:inline-grid;place-items:center;min-width:44px;height:44px;padding:0 12px;border-radius:9px;border:1px solid #cfdce6;background:#fff;color:var(--navy);font-weight:700;font-size:15px}
+a.mg-pg:hover{background:#f2f6fb;border-color:#90a5bb}
+.mg-pg-on{background:var(--navy);border-color:var(--navy);color:#fff}
+.mg-pg-step[aria-disabled]{opacity:.45}
+.mg-pg-gap{min-width:18px;text-align:center;color:var(--muted)}
+@media (max-width:520px){
+ .mg-pager{gap:6px}.mg-pager ol{gap:4px}
+ .mg-pg{min-width:38px;height:40px;padding:0 9px;font-size:14px}
+ .mg-pager ol li:not(:has(.mg-pg-on)):not(:first-child):not(:last-child):not(.mg-pg-gap){display:none}
+}
+/* Post pages: one hub card in place of the long "You may also like" grid (Neil 2026-12-24). */
+.bl-hub{margin:40px auto 0;max-width:760px}
+.bl-hub a{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 26px;border-radius:14px;background:#fff;border:1px solid #dce4eb;box-shadow:0 3px 9px #19375208;color:#0f3154;text-decoration:none}
+.bl-hub a:hover{border-color:#90a5bb}
+.bl-hub b{display:block;font-size:20px;line-height:1.25}
+.bl-hub small{display:block;color:#52667b;font-size:15px;margin-top:4px}
+.bl-hub span.bl-hub-go{flex:none;background:#dc373e;color:#fff;border-radius:9px;padding:11px 18px;font-weight:700;font-size:15px;white-space:nowrap}
+@media (max-width:520px){.bl-hub a{flex-direction:column;align-items:flex-start;padding:20px}}

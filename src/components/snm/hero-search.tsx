@@ -26,6 +26,8 @@ export function SnHeroSearch() {
   function submit(e: React.FormEvent) {
     e.preventDefault();
     const q = query.trim();
+    // Club search lives on MyGuestPlayers (Neil 2026-12-24): one search, no copy here.
+    if (category === "clubs") { window.location.href = `https://myguestplayers.com/clubs${q ? `?q=${encodeURIComponent(q)}` : ""}`; return; }
     if (!category) { router.push(q ? `/search?q=${encodeURIComponent(q)}` : "/search"); return; }
     router.push(`/${category}${q ? `?search=${encodeURIComponent(q)}` : ""}`);
   }
