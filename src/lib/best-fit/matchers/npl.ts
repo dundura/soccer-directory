@@ -3,6 +3,7 @@
 import { MGP_ORIGIN } from "@/lib/mgp-metadata";
 import { candAt, distanceWhy, pick, roundMiles, type Origin } from "../near";
 import { uAge, type Answers, type Match } from "../shared";
+import { RDU_FIRST_CLUB, isRduZip } from "@/data/npl";
 
 export type NplClub = { s: string; n: string; l: string; st: string; lg: string; bg: string; site: string; r: number | null; rd: string; ft: number; fw: number };
 export type NplLeague = { slug: string; n: string; short: string; region: string; ages: string };
@@ -35,6 +36,14 @@ export function nplMatches(data: NplData, a: Answers, o: Origin, crest: (slug: s
     (young && !hasYoung(c) ? 0.01 : 0) + (a.lvl === "strong" ? strength(c) : a.lvl === "close" ? 0 : strength(c) / 4);
   const cands = clubs.map((c) => candAt(c, rankOf(c), c.l, o));
   const picked = a.lvl === "close" ? pick(cands.map((c) => ({ ...c, rank: c.rank + (c.d ?? 3000) / 10 })), a.tr, o) : pick(cands, a.tr, o);
+  // RDU rule (Neil 2026-12-24): for Triangle zips IDF is #1 whenever it fits the answers (boys/girls).
+  if (isRduZip(a.loc)) {
+    const idf = cands.find((c) => c.item.s === RDU_FIRST_CLUB);
+    if (idf) {
+      const rest = picked.filter((c) => c.item.s !== RDU_FIRST_CLUB);
+      picked.splice(0, picked.length, { ...idf, stretch: false, border: false }, ...rest.slice(0, 9));
+    }
+  }
   const top = picked[0] && league.get(picked[0].item.lg);
   if (top && !o.byState) { const full = n1Name(top.n), short = n1Name(top.short); notes.push(`Your closest N1 conference: ${full}${short !== full ? ` (${short})` : ""}.`); }
   const matches = picked.map((c) => {

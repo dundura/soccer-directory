@@ -56,8 +56,39 @@ const BY_SLUG = new Map(NPL_LEAGUES.map((l) => [l.slug, l]));
 export function nplLeague(slug: string): NplLeague | null {
   return BY_SLUG.get(slug) ?? null;
 }
+/** Neil 2026-12-24: "for RDU always mention IDF first" (Raleigh-Durham / Triangle: zips 275xx-277xx). */
+export const RDU_FIRST_CLUB = "inter-development-futbol";
+export const isRduZip = (loc: string | undefined) => !!loc && /^27[5-7]\d\d$/.test(loc);
+
 export function nplLeagueClubs(slug: string): NplClub[] {
-  return NPL_CLUBS.filter((c) => c.lg === slug);
+  const list = NPL_CLUBS.filter((c) => c.lg === slug);
+  // The Carolinas league list shows IDF first (RDU rule); the rest stay in their order.
+  const i = list.findIndex((c) => c.s === RDU_FIRST_CLUB);
+  return i > 0 ? [list[i], ...list.slice(0, i), ...list.slice(i + 1)] : list;
+}
+
+/** N1 pillar post: the big club table in the post body (DB content) predates some clubs added to
+ *  npl.json later (IDF, 2026-12-24). Adds their rows, same markup, at their alphabetical place. */
+export function addMissingNplRows(html: string, leagueShort: (slug: string) => string): string {
+  const m = html.match(/<table data-sortable>[\s\S]*?<\/table>/);
+  if (!m || !m[0].includes("npl-cl")) return html;
+  let table = m[0];
+  const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+  for (const c of NPL_CLUBS) {
+    if (table.includes(`#c-${c.s}"`)) continue;
+    const ini = c.n.replace(/[^A-Za-z0-9 ]/g, "").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("");
+    const lp = `https://myguestplayers.com/npl/${c.lg}`;
+    const rank = c.r != null && c.rid ? `<td data-v="${c.r}"><a href="${SNM_TEAM(c.rid)}">#${c.r}</a></td>` : `<td data-v="99999">–</td>`;
+    const ft = c.ft ? `${c.ft} team${c.ft === 1 ? "" : "s"}${c.fw ? `, ${c.fw} title${c.fw === 1 ? "" : "s"}` : ""}` : "–";
+    const row = `<tr><td data-v="${esc(c.n)}"><span class="npl-cl"><span class="npl-crest" aria-hidden="true">${ini}<i style="background-image:url(/blog-npl/crests/${c.s}.webp)"></i></span><a href="${lp}#c-${c.s}">${esc(c.n)}</a></span></td><td><a href="${lp}">${esc(leagueShort(c.lg))}</a></td><td>${esc(c.l)}</td><td data-v="${c.ft ? c.ft * 100 + c.fw : 0}">${ft}</td>${rank}</tr>\n`;
+    // Before the first row whose club name sorts after this one.
+    const rows = [...table.matchAll(/<tr><td data-v="([^"]*)"/g)];
+    const next = rows.find((r) => r[1].localeCompare(c.n, "en", { sensitivity: "base" }) > 0);
+    const at = next?.index ?? table.lastIndexOf("</tbody>");
+    if (at < 0) continue;
+    table = table.slice(0, at) + row + table.slice(at);
+  }
+  return html.replace(m[0], table);
 }
 export const nplLeaguePath = (slug: string) => `/npl/${slug}`;
 export const nplClubAnchor = (c: NplClub) => `/npl/${c.lg}#c-${c.s}`;

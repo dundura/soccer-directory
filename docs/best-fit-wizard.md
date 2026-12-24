@@ -99,3 +99,12 @@ show the initials badge (navy with a red ring, as the brief specifies) until log
   jump that put far clubs first.
 - **IDF added** to npl.json: Inter Development Fútbol (IDF), Cary NC, SAPL / N1 Mid-Atlantic District 3,
   #706 (boys U14 N1 team), idfutbol.com, crest `public/blog-npl/crests/inter-development-futbol.webp`.
+
+## RDU rule (Neil 2026-12-24: "for RDU always mention IDF first")
+- Wizard, N1 guide: for zips 275xx-277xx (Wake, Durham, Orange, Chatham, Johnston) IDF is #1 whenever it
+  fits the answers (it's a boys club, so girls searches skip it), ahead of the distance/rank sort
+  (`nplMatches`, `RDU_FIRST_CLUB` / `isRduZip` in `src/data/npl.ts`). Results page, confirm page and list page
+  all read the same matches.
+- `/npl/south-atlantic-premier-league` club table: IDF first (`nplLeagueClubs`).
+- N1 pillar post: its national club table (DB content) gets missing npl.json clubs added at render time,
+  alphabetically (`addMissingNplRows`); that's how IDF appears there. No NC/RDU prose list exists in the post.
