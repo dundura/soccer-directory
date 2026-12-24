@@ -13,6 +13,7 @@ import { MGP_ORIGIN, mgpMetadata } from "@/lib/mgp-metadata";
 import { MGP_HEADERS, headerBanner, isGenericCover } from "@/data/blog-headers";
 import { mlsAcademyMode, mlsSocialImage } from "@/data/mls-academies";
 import { ECNL, ecnlPillar } from "@/data/ecnl-clubs";
+import { TOURNAMENT_ART, TOURNAMENT_PILLAR } from "@/data/tournaments";
 import { ECNL_LABEL, ecnlClubArt, ecnlPlace, ecnlProfileForGuide, ecnlProfilePath, linkEcnlPillarRows } from "@/data/ecnl-profiles";
 import { worldAcademyMode } from "@/data/world-academies";
 
@@ -55,7 +56,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const ecnlCard = guideArt ? { url: `${MGP_ORIGIN}${guideArt.social}`, width: 1200, height: 630 } : null;
   // World academy posts: each cover has a 1200x630 "-social.jpg" twin next to it.
   const worldSocial = worldAcademyMode(slug) && post.coverImage?.endsWith(".jpg") ? { url: post.coverImage.replace(/\.jpg$/, "-social.jpg"), width: 1200, height: 630 } : null;
-  const social = mlsSocialImage(slug) ?? ecnlCard ?? (ecnlSide ? { url: ECNL[ecnlSide].social, width: 1200, height: 630 } : null) ?? worldSocial;
+  const tourneyCard = slug === TOURNAMENT_PILLAR ? { url: `${MGP_ORIGIN}${TOURNAMENT_ART.social}`, width: 1200, height: 630 } : null;
+  const social = mlsSocialImage(slug) ?? ecnlCard ?? tourneyCard ?? (ecnlSide ? { url: ECNL[ecnlSide].social, width: 1200, height: 630 } : null) ?? worldSocial;
   const image = social
     ? { ...social, alt: post.title }
     : banner && isGenericCover(post.coverImage)
@@ -132,7 +134,7 @@ export default async function MgpBlogPostPage({ params }: Props) {
   const ecnl = ecnlPillar(slug);
   const world = worldAcademyMode(slug);
   // The pillar's stadium hero / the guide's club header replace the content's own top image.
-  const stripped = academy === "pillar" || ecnl || guideOf || world === "pillar" || world === "ranking" ? (post.content || "").replace(/^\s*<p>\s*<img\b[^>]*>\s*<\/p>/i, "") : post.content;
+  const stripped = academy === "pillar" || ecnl || guideOf || world === "pillar" || world === "ranking" || slug === TOURNAMENT_PILLAR ? (post.content || "").replace(/^\s*<p>\s*<img\b[^>]*>\s*<\/p>/i, "") : post.content;
   // ECNL pillars: every club row links to its profile page (render-time, DB row unchanged).
   const content = ecnl && stripped ? linkEcnlPillarRows(stripped, ecnl) : stripped;
   const ecnlClub = guideOf && hero

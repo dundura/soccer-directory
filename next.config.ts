@@ -31,6 +31,9 @@ const nextConfig: NextConfig = {
         { source: "/blog/:slug", has: onMgp, destination: "/mgp/blog/:slug" },
         // ECNL club profile pages (Neil 2026-12-24): /ecnl/girls/<club>, /ecnl/boys/<club> (+ /card share image).
         { source: "/ecnl/:side(girls|boys)/:club/:rest*", has: onMgp, destination: "/mgp/ecnl/:side/:club/:rest*" },
+        // Youth soccer tournament pages (Neil 2026-12-24): /youth-tournaments/<slug> (+ /card share image).
+        // (/tournaments on myguestplayers.com already shows the Soccer Near Me tournament listings.)
+        { source: "/youth-tournaments/:slug/:rest*", has: onMgp, destination: "/mgp/youth-tournaments/:slug/:rest*" },
         { source: "/articles", has: onMgp, destination: "/mgp/articles" },
         { source: "/articles/:slug", has: onMgp, destination: "/mgp/articles/:slug" },
         { source: "/sitemap.xml", has: onMgp, destination: "/mgp/sitemap.xml" },
@@ -71,6 +74,9 @@ const nextConfig: NextConfig = {
       { source: "/ecnl/:path*", missing: [{ type: "host", value: MGP_HOST }, { type: "host", value: VERCEL_PREVIEW_HOST }], destination: "https://myguestplayers.com/ecnl/:path*", permanent: true },
       { source: "/ecnl/girls", has: [{ type: "host", value: MGP_HOST }], destination: "/blog/ecnl-girls-clubs-list-rankings-2026-27", permanent: false },
       { source: "/ecnl/boys", has: [{ type: "host", value: MGP_HOST }], destination: "/blog/ecnl-boys-clubs-list-rankings-2026-27", permanent: false },
+      // Youth tournament pages live on MyGuestPlayers; /youth-tournaments opens the pillar list.
+      { source: "/youth-tournaments/:path*", missing: [{ type: "host", value: MGP_HOST }, { type: "host", value: VERCEL_PREVIEW_HOST }], destination: "https://myguestplayers.com/youth-tournaments/:path*", permanent: true },
+      { source: "/youth-tournaments", has: [{ type: "host", value: MGP_HOST }], destination: "/blog/youth-soccer-tournaments-2026-27", permanent: false },
       // MyGuestPlayers training-apps article renamed to 2027 (Neil, 2026-12-17).
       { source: "/blog/best-soccer-training-apps-2026", has: [{ type: "host", value: MGP_HOST }], destination: "/blog/best-soccer-training-apps-2027", permanent: true },
       // Vercel preview URLs (*.vercel.app) may open /mgp/* directly so MyGuestPlayers pages can be

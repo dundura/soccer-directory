@@ -61,18 +61,26 @@ function makeSortable(table: HTMLTableElement): () => void {
   };
 }
 
+// Tables marked data-tools (the youth tournaments list, Neil 2026-12-24) also get a search box above
+// them and sortable column headers; paging then runs over the matching rows.
+const cellText = (r: HTMLTableRowElement, i: number) => (r.cells[i]?.getAttribute("data-v") ?? r.cells[i]?.textContent ?? "").trim();
+const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
 export function TablePager() {
   useEffect(() => {
     const cleanups: (() => void)[] = [];
     document.querySelectorAll<HTMLTableElement>(".bl-story table[data-sortable]").forEach((t) => cleanups.push(makeSortable(t)));
     document.querySelectorAll<HTMLTableElement>(".bl-story table").forEach((table) => {
       const body = table.tBodies[0];
-      const count = body ? body.rows.length : 0;
-      if (!body || count <= PER || table.dataset.paged) return;
+      const all0 = body ? Array.from(body.rows) : [];
+      const tools = table.hasAttribute("data-tools");
+      if ((!tools && all0.length <= PER) || table.dataset.paged) return;
       table.dataset.paged = "1";
-      const pages = Math.ceil(count / PER);
+      let rows = all0; // current order, filtered
       let page = 0;
       let all = false;
+      const scroller = table.closest(".bl-table-wrap, .table-wrap, .bl-table") || table;
+
       const bar = document.createElement("div");
       bar.className = "bl-pager";
       const prev = document.createElement("button");
@@ -83,27 +91,107 @@ export function TablePager() {
       prev.textContent = "‹ Previous";
       next.textContent = "Next ›";
       bar.append(prev, info, next, view);
-      const scroller = table.closest(".bl-table-wrap, .table-wrap") || table;
       scroller.after(bar);
+
+      let toolbar: HTMLDivElement | null = null;
+      let none: HTMLParagraphElement | null = null;
+      let order = all0.slice();
+      let query = "";
+      const texts = new Map(all0.map((r) => [r, norm(`${r.textContent || ""} ${r.dataset.s || ""}`)]));
+      const heads = tools ? Array.from(table.tHead?.rows[0]?.cells ?? []) : [];
+
       const draw = (scroll: boolean) => {
-        // Rows are read each time, so a sorted table pages in its new order.
-        Array.from(body.rows).forEach((r, i) => { r.style.display = all || Math.floor(i / PER) === page ? "" : "none"; });
-        const from = page * PER + 1;
-        const to = Math.min(count, (page + 1) * PER);
-        info.textContent = all ? `All ${count}` : `${from}–${to} of ${count}`;
+        const pages = Math.max(1, Math.ceil(rows.length / PER));
+        if (page > pages - 1) page = pages - 1;
+        const visible = new Set(rows.filter((_, i) => all || Math.floor(i / PER) === page));
+        all0.forEach((r) => { r.style.display = visible.has(r) ? "" : "none"; });
+        const from = rows.length ? page * PER + 1 : 0;
+        const to = Math.min(rows.length, (page + 1) * PER);
+        info.textContent = all ? `All ${rows.length}` : `${from}–${to} of ${rows.length}`;
         prev.hidden = next.hidden = all;
         prev.disabled = page === 0;
-        next.disabled = page === pages - 1;
+        next.disabled = page >= pages - 1;
         view.textContent = all ? "Show 25 a page" : "View all";
-        if (scroll) table.scrollIntoView({ behavior: "smooth", block: "start" });
+        bar.hidden = rows.length <= PER;
+        if (none) none.hidden = rows.length > 0;
+        if (scroll) (toolbar || table).scrollIntoView({ behavior: "smooth", block: "start" });
       };
+      const refilter = () => {
+        const words = norm(query).split(/\s+/).filter(Boolean);
+        rows = order.filter((r) => words.every((w) => texts.get(r)!.includes(w)));
+        page = 0;
+        draw(false);
+      };
+
+      if (tools && body) {
+        toolbar = document.createElement("div");
+        toolbar.className = "bl-tt";
+        const input = document.createElement("input");
+        input.type = "search";
+        input.placeholder = "Search by name, city, state, country or month";
+        input.setAttribute("aria-label", "Search the table");
+        const count = document.createElement("span");
+        count.setAttribute("aria-live", "polite");
+        toolbar.append(input, count);
+        scroller.before(toolbar);
+        none = document.createElement("p");
+        none.className = "bl-tt-none";
+        none.textContent = "No tournament matches. Try a state, a city or a month.";
+        none.hidden = true;
+        scroller.after(none);
+        input.addEventListener("input", () => { query = input.value; refilter(); count.textContent = query ? `${rows.length} found` : ""; });
+
+        heads.forEach((th, i) => {
+          if (th.hasAttribute("data-nosort")) return;
+          th.setAttribute("data-sort", "");
+          th.setAttribute("aria-sort", "none");
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "bl-sort"; // same look as the data-sortable headers
+          btn.append(...Array.from(th.childNodes));
+          const arrow = document.createElement("span");
+          arrow.setAttribute("aria-hidden", "true");
+          btn.append(arrow);
+          th.append(btn);
+          btn.addEventListener("click", () => {
+            const dir = th.getAttribute("data-sort") === "asc" ? "desc" : "asc";
+            heads.forEach((h) => { if (h.hasAttribute("data-sort")) { h.setAttribute("data-sort", ""); h.setAttribute("aria-sort", "none"); } });
+            th.setAttribute("data-sort", dir);
+            th.setAttribute("aria-sort", dir === "asc" ? "ascending" : "descending");
+            const k = dir === "asc" ? 1 : -1;
+            order = all0.slice().sort((a, b) => {
+              const x = cellText(a, i), y = cellText(b, i);
+              if (!x && y) return 1; // blanks last either way
+              if (x && !y) return -1;
+              return k * x.localeCompare(y, undefined, { numeric: true, sensitivity: "base" });
+            });
+            order.forEach((r) => body.append(r));
+            refilter();
+          });
+        });
+      }
+
       prev.onclick = () => { if (page > 0) { page--; draw(true); } };
-      next.onclick = () => { if (page < pages - 1) { page++; draw(true); } };
+      next.onclick = () => { if ((page + 1) * PER < rows.length) { page++; draw(true); } };
       view.onclick = () => { all = !all; page = 0; draw(!all); };
-      const onSorted = () => { page = 0; draw(false); };
+      // data-sortable tables reorder the rows themselves; page over the new order.
+      const onSorted = () => { order = Array.from(body.rows); refilter(); };
       table.addEventListener("bl-sorted", onSorted);
       draw(false);
-      cleanups.push(() => { bar.remove(); table.removeEventListener("bl-sorted", onSorted); Array.from(body.rows).forEach((r) => (r.style.display = "")); delete table.dataset.paged; });
+      cleanups.push(() => {
+        bar.remove();
+        table.removeEventListener("bl-sorted", onSorted);
+        toolbar?.remove();
+        none?.remove();
+        all0.forEach((r) => { r.style.display = ""; if (tools) body?.append(r); });
+        heads.forEach((th) => {
+          const b = th.querySelector(":scope > button");
+          if (b) { b.querySelector(":scope > span[aria-hidden]")?.remove(); th.append(...Array.from(b.childNodes)); b.remove(); }
+          th.removeAttribute("data-sort");
+          th.removeAttribute("aria-sort");
+        });
+        delete table.dataset.paged;
+      });
     });
     return () => cleanups.reverse().forEach((f) => f());
   }, []);
