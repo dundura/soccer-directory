@@ -1,7 +1,7 @@
 import { neon } from "@neondatabase/serverless";
 import { joinParts } from "./listing-text";
 import { checkOptionalHttpUrl, safeHttpUrl } from "./safe-url";
-import { MGP_BLOG_CATEGORY } from "./mgp-blog";
+import { MGP_BLOG_CATEGORY, RETIRED_SNM_BLOG_REDIRECTS } from "./mgp-blog";
 import type { Club, Team, TeamEvent, Trainer, Recruiter, Camp, Tryout, SpecialEvent, GuestOpportunity, BlogPost, Tournament, FutsalTeam, InternationalTrip, MarketplaceItem, PlayerProfile, Podcast, TopEpisode, FacebookGroup, InstagramPage, TikTokPage, Service, TrainingApp, Blog, FeaturedPost, YoutubeChannel, FeaturedVideo, ProfileFields, MediaLink, Sponsor, Review, ReviewerRole, ReviewStatus, ForumTopic, ForumCategory, ForumComment, GuestPost, GuestPostCategory, GuestPostComment, Scrimmage, SoccerBook, PhotoVideoService } from "./types";
 
 const sql = neon(process.env.DATABASE_URL!);
@@ -961,7 +961,7 @@ function mapScrimmage(r: Record<string, unknown>): Scrimmage {
 // ── Blog Posts ───────────────────────────────────────────────
 export async function getBlogPosts(): Promise<BlogPost[]> {
   const rows = await sql`SELECT * FROM blog_posts ORDER BY created_at DESC`;
-  return rows.map(mapBlogPost);
+  return rows.filter((r) => !((r.slug as string) in RETIRED_SNM_BLOG_REDIRECTS)).map(mapBlogPost); // retired: redirect to MGP guides
 }
 
 export async function getBlogPostBySlug(slug: string): Promise<BlogPost | null> {
@@ -971,7 +971,7 @@ export async function getBlogPostBySlug(slug: string): Promise<BlogPost | null> 
 
 export async function getBlogPostSlugs(): Promise<string[]> {
   const rows = await sql`SELECT slug FROM blog_posts`;
-  return rows.map((r) => r.slug as string);
+  return rows.map((r) => r.slug as string).filter((s) => !(s in RETIRED_SNM_BLOG_REDIRECTS));
 }
 
 /** Guest Play posts: they redirect to myguestplayers.com/blog (see MGP_BLOG_CATEGORY). */

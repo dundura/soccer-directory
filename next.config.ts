@@ -61,6 +61,10 @@ const nextConfig: NextConfig = {
       { source: "/guest-play", has: [{ type: "host", value: MGP_HOST }], destination: "/", statusCode: 301 },
       // /browse only exists on myguestplayers.com.
       { source: "/browse", missing: [{ type: "host", value: MGP_HOST }], destination: "https://myguestplayers.com/browse", permanent: true },
+      // Old Soccer Near Me posts replaced by MyGuestPlayers guides (Neil 2026-12-23). Rows stay in blog_posts,
+      // hidden from lists/sitemaps via RETIRED_SNM_BLOG_REDIRECTS in src/lib/mgp-blog.ts (keep both in sync).
+      { source: "/blog/n1-league-explained-for-parents", missing: [{ type: "host", value: MGP_HOST }], destination: "https://myguestplayers.com/blog/national-1-league-explained-guest-play-2026-27", permanent: true },
+      { source: "/blog/youth-soccer-levels-of-competition-pyramid-explained", missing: [{ type: "host", value: MGP_HOST }], destination: "https://myguestplayers.com/blog/youth-soccer-levels-of-competition-guest-play-2026-27", permanent: true },
       // MyGuestPlayers training-apps article renamed to 2027 (Neil, 2026-12-17).
       { source: "/blog/best-soccer-training-apps-2026", has: [{ type: "host", value: MGP_HOST }], destination: "/blog/best-soccer-training-apps-2027", permanent: true },
       // Vercel preview URLs (*.vercel.app) may open /mgp/* directly so MyGuestPlayers pages can be
