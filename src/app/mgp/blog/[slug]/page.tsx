@@ -29,6 +29,12 @@ export function generateStaticParams() {
   return getMgpArticles().map((a) => ({ slug: a.slug }));
 }
 
+// Launch articles keep a named guest author (e.g. the training apps post); otherwise the brand.
+function mdAuthor(a: MgpArticle) {
+  const n = (a.author || "").trim();
+  return n && n !== "MyGuestPlayers" && n !== "Neil Crawford" ? { name: n, type: "Person" as const } : MGP_AUTHOR;
+}
+
 function articleMetadata(a: MgpArticle): Metadata {
   const url = `${MGP_ORIGIN}/blog/${a.slug}`;
   const title = `${a.metaTitle} | MyGuestPlayers`;
@@ -37,8 +43,8 @@ function articleMetadata(a: MgpArticle): Metadata {
     title: { absolute: title },
     description: a.metaDescription,
     alternates: { canonical: url },
-    authors: [{ name: MGP_AUTHOR.name, url: MGP_AUTHOR.url }],
-    openGraph: { title, description: a.metaDescription, url, siteName: "MyGuestPlayers", type: "article", publishedTime: a.date, modifiedTime: a.date, authors: [MGP_AUTHOR.name], section: a.category, images: [image] },
+    authors: [mdAuthor(a).name === MGP_AUTHOR.name ? { name: MGP_AUTHOR.name, url: MGP_AUTHOR.url } : { name: mdAuthor(a).name }],
+    openGraph: { title, description: a.metaDescription, url, siteName: "MyGuestPlayers", type: "article", publishedTime: a.date, modifiedTime: a.date, authors: [mdAuthor(a).name], section: a.category, images: [image] },
     twitter: { card: "summary_large_image", title, description: a.metaDescription, images: [{ url: image.url, alt: image.alt }] },
   };
 }
@@ -112,7 +118,7 @@ export default async function MgpBlogPostPage({ params }: Props) {
           site="mgp"
           title={a.title}
           category={a.category}
-          author={MGP_AUTHOR}
+          author={mdAuthor(a)}
           datePublished={a.date}
           readTime={a.readTime}
           hero={{ src: a.image, ldSrc: `${MGP_ORIGIN}${a.image}`, alt: a.imageAlt, width: a.imageWidth, height: a.imageHeight }}

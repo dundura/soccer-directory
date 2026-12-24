@@ -2,7 +2,7 @@
 title: "The 7 Best Soccer Training Apps for Youth Players in 2027"
 slug: "best-soccer-training-apps-2027"
 date: "2026-12-17"
-author: "MyGuestPlayers"
+author: "Sam Maxwell"
 excerpt: "Seven soccer training apps to help youth players build skills between team practices, with Anytime Soccer Training as our top pick for families and coaches."
 metaTitle: "7 Best Soccer Training Apps for Kids in 2027"
 metaDescription: "Compare seven soccer training apps for kids and teens in 2027, from at-home ball mastery to guided workouts. Our top pick: Anytime Soccer Training."
