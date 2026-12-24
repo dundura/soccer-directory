@@ -23,6 +23,12 @@ import { WorldSearch } from "./world-search";
 import { WorldMap } from "./world-map";
 import { CanadaHero } from "./canada-hero";
 import { CanadaMap } from "./canada-map";
+import { HbcuHero } from "./hbcu-hero";
+import { HbcuMap } from "./hbcu-map";
+import { HBCU_SCHOOLS } from "@/data/hbcu-soccer";
+import "./hbcu.css";
+import { NplHero } from "./npl-hero";
+import { NplMap } from "./npl-map";
 import { TournamentHero } from "./tournament-hero";
 import { TournamentMap, TournamentWorldList } from "./tournament-map";
 import { TOURNAMENTS, TOURNAMENT_TYPES, isTournamentPillar, tournamentDots, tournamentLogo } from "@/data/tournaments";
@@ -152,6 +158,11 @@ export type BlogArticleProps = {
   /** College soccer in Canada pillar (Neil 2026-12-24): the Canada hero + program search in place of
    *  the lead image, and the program map above the article body. */
   canada?: boolean;
+  /** HBCU soccer pillar (Neil 2026-12-24): the HBCU hero + school search in place of the lead image,
+   *  and the program map above the article. */
+  hbcu?: boolean;
+  /** NPL pillar post (Neil 2026-12-24): the NPL hero + league/club search in place of the lead image, and the club map. */
+  npl?: boolean;
   /** Girls Academy clubs pillar (Neil 2026-12-24): the GA hero + club search in place of the lead
    *  image, and the GA club map above the article body. */
   ga?: boolean;
@@ -239,6 +250,8 @@ export function BlogArticle(p: BlogArticleProps) {
       {p.ecnl && <EcnlHero gender={p.ecnl} />}
       {p.world && p.world.mode !== "guide" && <WorldHero mode={p.world.mode} />}
       {p.canada && <CanadaHero />}
+      {p.hbcu && <HbcuHero />}
+      {p.npl && <NplHero />}
       {tourney && <TournamentHero />}
       {p.ga && <GaHero />}
       {p.indep?.mode === "pillar" && <IndepHero />}
@@ -288,7 +301,7 @@ export function BlogArticle(p: BlogArticleProps) {
             </>
           )}
 
-          {p.hero && !p.banner && p.academy?.mode !== "pillar" && !p.ecnl && !p.ga && !p.ecnlClub && !(p.world && p.world.mode !== "guide") && !tourney && p.indep?.mode !== "pillar" && !p.canada && (
+          {p.hero && !p.banner && p.academy?.mode !== "pillar" && !p.ecnl && !p.ga && !p.ecnlClub && !(p.world && p.world.mode !== "guide") && !tourney && p.indep?.mode !== "pillar" && !p.npl && !p.hbcu && !p.canada && (
             <figure className="bl-cover">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={p.hero.src} alt={p.hero.alt} width={p.hero.width ?? 1280} height={p.hero.height ?? 720} fetchPriority="high" decoding="async" />
@@ -327,6 +340,8 @@ export function BlogArticle(p: BlogArticleProps) {
           )}
           {p.world && p.world.mode !== "guide" && <WorldMap />}
           {p.canada && <CanadaMap />}
+          {p.hbcu && <HbcuMap schools={HBCU_SCHOOLS} />}
+          {p.npl && <NplMap title="Map of NPL clubs" />}
           {tourney && (
             <>
               <TournamentMap dots={tournamentDots()} types={US_TYPES} />

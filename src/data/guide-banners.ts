@@ -19,6 +19,7 @@ export const PILLAR_ART = {
   ga: cf("girls-academy-clubs-list-rankings-2026-27", "girls-academy-clubs-v2", "Girls Academy clubs 2026-27 list + rankings"),
   // College soccer in Canada (pack 192, set 154): the titled art is the 1200x630 card, used as hero and share card.
   canada: { src: "/blog-canada/college-soccer-in-canada-v2.jpg", w960: "/blog-canada/college-soccer-in-canada-v2-960.jpg", social: "/blog-canada/college-soccer-in-canada-v2.jpg", alt: "College soccer in Canada 2026-27", w: 1200, h: 630 },
+  hbcu: { src: "/hbcu-art/hbcu-soccer-programs-v2.jpg", w960: "/hbcu-art/hbcu-soccer-programs-v2-960.jpg", social: "/hbcu-art/hbcu-soccer-programs-v2-social.jpg", alt: "HBCU soccer: every program 2026-27" },
   tournaments: { src: "/blog-tournaments/tournaments-hero-v2.jpg", w960: "/blog-tournaments/tournaments-hero-v2-960.jpg", social: "/blog-tournaments/tournaments-social-v2.jpg", alt: "Youth soccer tournaments: every major event 2026-27" },
 } satisfies Record<string, TitledArt>;
 

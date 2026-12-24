@@ -13,6 +13,11 @@ import { useEffect } from "react";
 // NEXT clubs): non-matching rows are hidden and paging counts only the rest.
 const PER = 25;
 
+// Optional (HBCU soccer, Neil 2026-12-24): data-search-label adds a visible label, data-search-placeholder
+// sets the hint, data-chips="NCAA D1|SWAC" adds one-tap chips that fill the box, and a row's
+// data-search adds extra words (e.g. the full state name next to "TX").
+const foldText = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[\u2019']/g, "");
+
 function makeSearchable(table: HTMLTableElement): () => void {
   const body = table.tBodies[0];
   if (!body || table.dataset.searching) return () => {};
@@ -21,26 +26,57 @@ function makeSearchable(table: HTMLTableElement): () => void {
   wrap.className = "bl-tsearch";
   const input = document.createElement("input");
   input.type = "search";
-  input.placeholder = table.dataset.searchable || "Search this table";
-  input.setAttribute("aria-label", input.placeholder);
+  input.autocomplete = "off";
+  input.placeholder = table.dataset.searchPlaceholder || table.dataset.searchable || "Search this table";
+  if (table.dataset.searchLabel) {
+    const label = document.createElement("label");
+    label.htmlFor = input.id = `bl-ts-${Math.random().toString(36).slice(2, 8)}`;
+    label.textContent = table.dataset.searchLabel;
+    wrap.append(label);
+  } else input.setAttribute("aria-label", input.placeholder);
   const count = document.createElement("span");
+  count.className = "bl-tcount";
   count.setAttribute("aria-live", "polite");
   wrap.append(input, count);
+  const chips = (table.dataset.chips || "").split("|").map((c) => c.trim()).filter(Boolean);
+  const chipBtns: HTMLButtonElement[] = [];
+  if (chips.length) {
+    const row = document.createElement("div");
+    row.className = "bl-tchips";
+    for (const c of chips) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = c;
+      b.setAttribute("aria-pressed", "false");
+      b.onclick = () => {
+        input.value = foldText(input.value).trim() === foldText(c) ? "" : c;
+        run();
+        input.focus();
+      };
+      chipBtns.push(b);
+      row.append(b);
+    }
+    wrap.append(row);
+  }
   const scroller = table.closest(".bl-table-wrap, .table-wrap") || table;
   scroller.before(wrap);
   const paged = () => table.dataset.paged === "1";
-  input.oninput = () => {
-    const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+  const texts = new Map(Array.from(body.rows).map((r) => [r, foldText(`${r.textContent || ""} ${r.dataset.search || ""}`)]));
+  function run() {
+    const q = foldText(input.value);
+    const words = q.split(/\s+/).filter(Boolean);
+    chipBtns.forEach((b) => b.setAttribute("aria-pressed", String(!!words.length && foldText(b.textContent || "") === words.join(" "))));
     let n = 0;
     Array.from(body.rows).forEach((r) => {
-      const text = (r.textContent || "").toLowerCase();
+      const text = texts.get(r) ?? foldText(r.textContent || "");
       const hit = words.every((w) => text.includes(w));
       if (hit) { delete r.dataset.miss; n++; } else r.dataset.miss = "1";
       if (!paged()) r.style.display = hit ? "" : "none";
     });
     count.textContent = words.length ? (n ? `${n} match${n === 1 ? "" : "es"}` : "No matches") : "";
     table.dispatchEvent(new CustomEvent("bl-filtered"));
-  };
+  }
+  input.oninput = run;
   return () => {
     wrap.remove();
     Array.from(body.rows).forEach((r) => { delete r.dataset.miss; r.style.display = ""; });

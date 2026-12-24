@@ -9,6 +9,8 @@ import { MGP_ORIGIN } from "@/lib/mgp-metadata";
 import { getAstArticles } from "@/lib/ast-articles";
 import { ECNL_SIDES, ecnlProfilePath, ecnlProfiles } from "@/data/ecnl-profiles";
 import { CANADA_PROGRAMS, canadaPath } from "@/data/canada-college";
+import { HBCU_SCHOOLS, hbcuPath } from "@/data/hbcu-soccer";
+import { NPL_LEAGUES, nplLeaguePath } from "@/data/npl";
 import { TOURNAMENTS, TOURNAMENT_UPDATED, tournamentPath } from "@/data/tournaments";
 import { CAMPS, CAMP_UPDATED, campPath } from "@/data/camps";
 import { GA_UPDATED, gaProfilePath, gaProfiles } from "@/data/ga-profiles";
@@ -64,6 +66,10 @@ export async function GET() {
     // ECNL club profile pages, 121 girls + 160 boys (Neil 2026-12-24)
     ...ECNL_SIDES.flatMap((side) => ecnlProfiles(side).map((c) => ({ loc: `${MGP_ORIGIN}${ecnlProfilePath(side, c.slug)}`, lastmod: "2026-12-24", freq: "monthly", pri: "0.6" }))),
     ...CANADA_PROGRAMS.map((p) => ({ loc: `${MGP_ORIGIN}${canadaPath(p.slug)}`, lastmod: "2026-12-24", freq: "monthly", pri: "0.6" })),
+    // HBCU soccer program pages (Neil 2026-12-24)
+    ...HBCU_SCHOOLS.map((s) => ({ loc: `${MGP_ORIGIN}${hbcuPath(s.slug)}`, lastmod: "2026-12-24", freq: "monthly", pri: "0.6" })),
+    // NPL league pages, one per former NPL member league (Neil 2026-12-24)
+    ...NPL_LEAGUES.map((l) => ({ loc: `${MGP_ORIGIN}${nplLeaguePath(l.slug)}`, lastmod: "2026-12-24", freq: "monthly", pri: "0.6" })),
     // Youth soccer tournament pages (Neil 2026-12-24)
     ...TOURNAMENTS.map((t) => ({ loc: `${MGP_ORIGIN}${tournamentPath(t.s)}`, lastmod: TOURNAMENT_UPDATED, freq: "monthly", pri: "0.6" })),
     // Youth soccer camp pages (Neil 2026-12-24)
