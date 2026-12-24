@@ -6,9 +6,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MgpPage } from "@/components/mgp/mgp-ui";
 import { CanadaSearch } from "@/components/blog/canada-search";
+import { IndepCrest as SchoolCrest } from "@/components/blog/indep-crest";
 import {
   CANADA_HERO_BG, CANADA_MAP, CANADA_SOCIAL, CANADA_PILLAR, CANADA_PROGRAMS, CANADA_TABLE_ID, PROVINCES, canadaPath, canadaProgram,
-  confLabel, conferenceOf, genders, type CanadaProgram,
+  canadaCrest, confLabel, conferenceOf, genders, type CanadaProgram,
 } from "@/data/canada-college";
 import { MGP_ORIGIN } from "@/lib/mgp-metadata";
 import "@/components/blog/blog-article.css";
@@ -115,6 +116,7 @@ export default async function CanadaProgramPage({ params }: Props) {
               <img src={CANADA_HERO_BG.wide} alt="" width={1920} height={700} fetchPriority="high" decoding="async" />
             </div>
             <div className="ech-in">
+              <SchoolCrest src={canadaCrest(p.slug)} name={p.team} size={88} className="ech-crest" eager />
               <p className="ech-kicker">{kicker} · 2026–27</p>
               <p className={`ech-name${p.team.length > 26 ? " ech-xl" : p.team.length > 17 ? " ech-l" : ""}`}>{p.team}<span>.</span></p>
               <p className="ech-line">{line}</p>
@@ -192,7 +194,7 @@ export default async function CanadaProgramPage({ params }: Props) {
                   <h2 className="ecp-h2">Other {p.assoc} {conf.name} programs</h2>
                   <ul className="ecp-list">
                     {mates.map((m) => (
-                      <li key={m.slug}><a href={canadaPath(m.slug)}>{m.team}</a> <small>{m.city}, {m.prov}{m.div ? ` · ${m.div}` : ""}</small></li>
+                      <li key={m.slug}><SchoolCrest src={canadaCrest(m.slug)} name={m.team} size={24} /><a href={canadaPath(m.slug)}>{m.team}</a> <small>{m.city}, {m.prov}{m.div ? ` · ${m.div}` : ""}</small></li>
                     ))}
                   </ul>
                 </>
@@ -202,7 +204,7 @@ export default async function CanadaProgramPage({ params }: Props) {
                   <h2 className="ecp-h2">More soccer programs in {PROVINCES[p.prov] ?? p.prov}</h2>
                   <ul className="ecp-list">
                     {near.map((m) => (
-                      <li key={m.slug}><a href={canadaPath(m.slug)}>{m.team}</a> <small>{confLabel(m)}</small></li>
+                      <li key={m.slug}><SchoolCrest src={canadaCrest(m.slug)} name={m.team} size={24} /><a href={canadaPath(m.slug)}>{m.team}</a> <small>{confLabel(m)}</small></li>
                     ))}
                   </ul>
                 </>

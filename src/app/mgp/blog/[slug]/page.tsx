@@ -14,7 +14,7 @@ import { ecnlPillar } from "@/data/ecnl-clubs";
 import { TOURNAMENT_ART, TOURNAMENT_PILLAR } from "@/data/tournaments";
 import { ECNL_LABEL, ecnlClubArt, ecnlPlace, ecnlProfileForGuide, ecnlProfilePath, linkEcnlPillarRows } from "@/data/ecnl-profiles";
 import { worldAcademyMode } from "@/data/world-academies";
-import { CANADA_PILLAR_SLUG, CANADA_SOCIAL } from "@/data/canada-college";
+import { CANADA_PILLAR_SLUG, CANADA_SOCIAL, addCanadaCrests } from "@/data/canada-college";
 import { collegeHeader, collegeSocialImage } from "@/data/college-soccer";
 import { PILLAR_ART, guideSocialImage } from "@/data/guide-banners";
 import { CAMP_ART, CAMP_PILLAR } from "@/data/camps";
@@ -154,7 +154,7 @@ export default async function MgpBlogPostPage({ params }: Props) {
   const stripped = academy === "pillar" || ecnl || guideOf || world === "pillar" || world === "ranking" || slug === TOURNAMENT_PILLAR || ga || indep || collegeArt || campArt || canada ? (post.content || "").replace(/^\s*<p>\s*<img\b[^>]*>\s*<\/p>/i, "") : post.content;
   // ECNL pillars: every club row links to its profile page (render-time, DB row unchanged).
   // Independent MLS NEXT posts: club crests (or initials) in front of the club names in the tables.
-  const content = ecnl && stripped ? linkEcnlPillarRows(stripped, ecnl) : ga && stripped ? linkGaPillarRows(stripped) : indep && stripped ? addIndepCrests(stripped) : stripped;
+  const content = ecnl && stripped ? linkEcnlPillarRows(stripped, ecnl) : ga && stripped ? linkGaPillarRows(stripped) : indep && stripped ? addIndepCrests(stripped) : canada && stripped ? addCanadaCrests(stripped) : stripped;
   const ecnlClub = guideOf && hero
     ? {
         side: guideOf.side,

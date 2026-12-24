@@ -18,7 +18,8 @@ export const CANADA_HERO_BG = {
   phone: `${CANADA_CDN}/canada-college-soccer-hero-bg-phone.jpg`,
 };
 export const CANADA_COVER = `${CANADA_CDN}/college-soccer-in-canada.jpg`;
-export const CANADA_SOCIAL = { url: `${CANADA_CDN}/college-soccer-in-canada-social.jpg`, width: 1200, height: 630 };
+// Share card since pack 192 (set 154): Neil's titled 1200x630 banner, served from public/blog-canada.
+export const CANADA_SOCIAL = { url: "https://myguestplayers.com/blog-canada/college-soccer-in-canada-v2.jpg", width: 1200, height: 630 };
 
 export const CONFERENCES: { id: string; assoc: "U SPORTS" | "CCAA"; name: string; long: string; region: string }[] = [
   { id: "canada-west", assoc: "U SPORTS", name: "Canada West", long: "Canada West Universities Athletic Association", region: "BC, Alberta, Saskatchewan, Manitoba" },
@@ -34,6 +35,19 @@ export const CONFERENCES: { id: string; assoc: "U SPORTS" | "CCAA"; name: string
 ];
 
 export const canadaPath = (slug: string) => `/canada-college-soccer/${slug}`;
+/** School crests (Neil 2026-12-24, ChatGPT pack 197; reference guides always show logos): one 192px round
+ *  webp per program at /blog-canada/crests/<slug>.webp. 65 are the school's athletics logo; the rest are
+ *  navy initials badges (27 from the pack, 19 made because the only logo found was a tiny 32-60px icon). */
+export const CANADA_CREST_BASE = "/blog-canada/crests";
+export const canadaCrest = (slug: string) => `${CANADA_CREST_BASE}/${slug}.webp`;
+/** Pillar HTML: the school crest in front of each program name in the full list (render-time; the DB row is unchanged). */
+export function addCanadaCrests(html: string): string {
+  return html.replace(/<td><a href="(?:https:\/\/myguestplayers\.com)?\/canada-college-soccer\/([a-z0-9-]+)">/g, (all, slug: string) =>
+    CANADA_PROGRAMS.some((p) => p.slug === slug)
+      ? `<td class="bl-club"><img class="bl-crest" src="${canadaCrest(slug)}" alt="" width="28" height="28" loading="lazy" decoding="async" />${all.slice(4)}`
+      : all,
+  );
+}
 export const canadaProgram = (slug: string) => CANADA_PROGRAMS.find((p) => p.slug === slug) ?? null;
 export const conferenceOf = (p: CanadaProgram) => CONFERENCES.find((c) => c.id === p.conf)!;
 export const confLabel = (p: CanadaProgram) => `${p.assoc} · ${conferenceOf(p).name}${p.div ? ` ${p.div}` : ""}`;

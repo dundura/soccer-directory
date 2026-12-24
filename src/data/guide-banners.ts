@@ -3,7 +3,7 @@
 // for a year, so the new files have new names (-v2) next to the old ones.
 const CDN = "https://d2vm0l3c6tu9qp.cloudfront.net/soccer-directory/blog";
 
-export type TitledArt = { src: string; w960: string; social: string; alt: string };
+export type TitledArt = { src: string; w960: string; social: string; alt: string; w?: number; h?: number };
 
 function cf(dir: string, name: string, alt: string): TitledArt {
   return { src: `${CDN}/${dir}/${name}.jpg`, w960: `${CDN}/${dir}/${name}-960.jpg`, social: `${CDN}/${dir}/${name}-social.jpg`, alt };
@@ -17,6 +17,8 @@ export const PILLAR_ART = {
   world: cf("worlds-top-football-academies-2026-27/v2", "worlds-top-football-academies-v2", "World's top football academies 2026-27 guide"),
   worldRanking: cf("best-football-academies-world-ranked-2026-27/v2", "best-football-academies-ranked-v2", "Top 50 football academies ranked 2026-27"),
   ga: cf("girls-academy-clubs-list-rankings-2026-27", "girls-academy-clubs-v2", "Girls Academy clubs 2026-27 list + rankings"),
+  // College soccer in Canada (pack 192, set 154): the titled art is the 1200x630 card, used as hero and share card.
+  canada: { src: "/blog-canada/college-soccer-in-canada-v2.jpg", w960: "/blog-canada/college-soccer-in-canada-v2-960.jpg", social: "/blog-canada/college-soccer-in-canada-v2.jpg", alt: "College soccer in Canada 2026-27", w: 1200, h: 630 },
   tournaments: { src: "/blog-tournaments/tournaments-hero-v2.jpg", w960: "/blog-tournaments/tournaments-hero-v2-960.jpg", social: "/blog-tournaments/tournaments-social-v2.jpg", alt: "Youth soccer tournaments: every major event 2026-27" },
 } satisfies Record<string, TitledArt>;
 

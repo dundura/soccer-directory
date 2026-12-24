@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CANADA_MAP, CANADA_PROGRAMS, canadaPath, confLabel, genders, type CanadaProgram } from "@/data/canada-college";
+import { CANADA_MAP, CANADA_PROGRAMS, canadaCrest, canadaPath, confLabel, genders, type CanadaProgram } from "@/data/canada-college";
+import { ClubCrest } from "./club-crest";
 import "./ecnl-map.css";
 import "./world-map.css";
 
@@ -155,6 +156,7 @@ function Card({ a, nearby, style, below, onPick, onClose }: {
   return (
     <div id="cm-card" ref={ref} className={`em-card${below ? " em-below" : ""}`} style={style} role="region" aria-live="polite" aria-label={`${a.team} details`}>
       <button type="button" className="em-x" aria-label="Close" onClick={onClose}>×</button>
+      <ClubCrest key={a.slug} className="em-crest" src={canadaCrest(a.slug)} name={a.team} size={56} />
       <p className="em-rank">{confLabel(a)}</p>
       <p className="em-name">{a.team}</p>
       <p className="em-meta">

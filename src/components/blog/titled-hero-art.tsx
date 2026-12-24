@@ -3,16 +3,19 @@
 import type { TitledArt } from "@/data/guide-banners";
 
 export function TitledHeroArt({ art }: { art: TitledArt }) {
+  const w = art.w ?? 1600;
+  const h = art.h ?? 900;
   return (
     <div className="ih-art">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={art.src}
-        srcSet={`${art.w960} 960w, ${art.src} 1600w`}
-        sizes="(max-width: 1600px) 100vw, 1600px"
+        srcSet={`${art.w960} 960w, ${art.src} ${w}w`}
+        sizes={`(max-width: ${w}px) 100vw, ${w}px`}
         alt={art.alt}
-        width={1600}
-        height={900}
+        width={w}
+        height={h}
+        style={art.w ? { maxWidth: art.w } : undefined}
         fetchPriority="high"
         decoding="async"
       />

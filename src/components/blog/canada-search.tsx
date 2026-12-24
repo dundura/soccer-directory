@@ -5,7 +5,8 @@
 // "Find" with nothing typed goes to the full program table on the pillar. Used in the pillar hero and
 // on every program page.
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { CANADA_PILLAR, CANADA_PROGRAMS, CANADA_TABLE_ID, canadaPath, conferenceOf, type CanadaProgram } from "@/data/canada-college";
+import { CANADA_PILLAR, CANADA_PROGRAMS, CANADA_TABLE_ID, canadaCrest, canadaPath, conferenceOf, type CanadaProgram } from "@/data/canada-college";
+import { ClubCrest } from "./club-crest";
 import "./academy-search.css";
 
 const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
@@ -127,6 +128,7 @@ export function CanadaSearch({ compact = false, current }: { compact?: boolean; 
                 onClick={() => openGuide(a)}
               >
                 <span className="ac-rank ec-rank">{a.assoc === "CCAA" ? "CCAA" : "U SP"}</span>
+                <ClubCrest className="wh-crest" src={canadaCrest(a.slug)} name={a.team} size={24} />
                 <span className="ac-name">{a.team}</span>
                 <small className="ec-meta">{a.city}, {a.prov}</small>
               </li>
