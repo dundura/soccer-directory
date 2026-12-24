@@ -1,5 +1,5 @@
 "use client";
-// MyGuestPlayers header from the redesign (Neil 2026-12-19): logo, Find opportunities / Find players / Tryouts,
+// MyGuestPlayers header from the redesign (Neil 2026-12-19): logo, Find opportunities / Find players / Tryouts / Clubs,
 // a Resources menu, Sign in or My account, and Post a listing. Phones get one menu button.
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
@@ -53,6 +53,7 @@ export function MgpHeader() {
       <a href="/browse?tab=teams" {...cur(onBrowse && (tab === "teams" || !tab))}>Find opportunities</a>
       <a href="/browse?tab=players" {...cur(onBrowse && tab === "players")}>Find players</a>
       <a href="/tryouts" {...cur(path === "/tryouts")}>Tryouts</a>
+      <a href="/clubs" {...cur(path === "/clubs")}>Clubs</a>
     </>
   );
   const resources = RESOURCES.map(([href, label, icon]) => (

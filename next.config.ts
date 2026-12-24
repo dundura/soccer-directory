@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
     "/mgp/blog": ["./src/content/mgp-blog/**/*"],
     "/mgp/blog/[slug]": ["./src/content/mgp-blog/**/*"],
     "/mgp/sitemap.xml": ["./src/content/mgp-blog/**/*"],
+    // Club search reads the state club import when it is merged (no-op until then).
+    "/mgp/clubs": ["./src/data/state-clubs/**/*"],
   },
   // myguestplayers.com: its MyGuestPlayers routes are rewritten into app/mgp/*, which has
   // its own metadata (title, canonical, favicon, OG) and no Soccer Near Me header/footer.
@@ -42,6 +44,8 @@ const nextConfig: NextConfig = {
         { source: "/girls-academy/:club/:rest*", has: onMgp, destination: "/mgp/girls-academy/:club/:rest*" },
         // Independent MLS NEXT academy profiles (157, 2026-12-24): /mls-next/<club>.
         { source: "/mls-next/:club", has: onMgp, destination: "/mgp/mls-next/:club" },
+        // Club search (Neil 2026-12-24): one search on MyGuestPlayers; soccer-near-me.com/clubs keeps its own listings page.
+        { source: "/clubs", has: onMgp, destination: "/mgp/clubs" },
         { source: "/articles", has: onMgp, destination: "/mgp/articles" },
         { source: "/articles/:slug", has: onMgp, destination: "/mgp/articles/:slug" },
         { source: "/sitemap.xml", has: onMgp, destination: "/mgp/sitemap.xml" },
