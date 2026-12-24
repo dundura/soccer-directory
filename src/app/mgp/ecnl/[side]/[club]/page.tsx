@@ -5,6 +5,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MgpPage } from "@/components/mgp/mgp-ui";
+import { BestFit } from "@/components/best-fit/best-fit";
 import { EcnlClubHero } from "@/components/blog/ecnl-club-hero";
 import { EcnlSearch } from "@/components/blog/ecnl-search";
 import { ECNL } from "@/data/ecnl-clubs";
@@ -120,6 +121,8 @@ export default async function EcnlClubProfilePage({ params }: Props) {
 
   return (
     <MgpPage bare>
+      {/* "Find my best fit" wizard on every reference page (Neil 2026-12-24). */}
+      <BestFit guide="ecnl" defaultG={s} from={`/ecnl/${s}/${c.slug}`} />
       <div className="bl bl-mgp">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
         <EcnlClubHero variant="wide" side={s} name={c.n} line={line} art={art ? art.header : null} alt={`${c.n} ${label} 2026-27`}>

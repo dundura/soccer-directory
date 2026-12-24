@@ -1,0 +1,37 @@
+// Signed, expiring links for the best-fit emails (server only). token = base64url(payload).hmac
+// Kinds: "c" confirm (7 days), "r" resend handle for the check-inbox screen (1 day), "u" unsubscribe (no expiry).
+import { createHmac, timingSafeEqual } from "crypto";
+
+type Kind = "c" | "r" | "u";
+const TTL: Record<Kind, number> = { c: 7 * 86400, r: 86400, u: 0 };
+
+function secret(): string {
+  const s = process.env.BEST_FIT_SECRET || process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET;
+  if (!s) throw new Error("best-fit: no signing secret (BEST_FIT_SECRET / AUTH_SECRET)");
+  return s;
+}
+const b64 = (s: string) => Buffer.from(s).toString("base64url");
+const mac = (body: string) => createHmac("sha256", secret()).update(`best-fit:${body}`).digest("base64url");
+
+export function signToken(kind: Kind, id: string): string {
+  const exp = TTL[kind] ? Math.floor(Date.now() / 1000) + TTL[kind] : 0;
+  const body = b64(JSON.stringify({ k: kind, id, exp }));
+  return `${body}.${mac(body)}`;
+}
+
+/** The request id, "expired", or null for a bad/forged token. */
+export function verifyToken(kind: Kind, token: string | undefined | null): string | "expired" | null {
+  if (!token || typeof token !== "string" || token.length > 400) return null;
+  const [body, sig] = token.split(".");
+  if (!body || !sig) return null;
+  const want = Buffer.from(mac(body)); const got = Buffer.from(sig);
+  if (want.length !== got.length || !timingSafeEqual(want, got)) return null;
+  try {
+    const p = JSON.parse(Buffer.from(body, "base64url").toString()) as { k: string; id: string; exp: number };
+    if (p.k !== kind || typeof p.id !== "string") return null;
+    if (p.exp && p.exp < Date.now() / 1000) return "expired";
+    return p.id;
+  } catch {
+    return null;
+  }
+}

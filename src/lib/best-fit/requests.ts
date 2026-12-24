@@ -1,0 +1,158 @@
+// "Find my best fit" email requests (server only): save, rate-limit, confirm (double opt-in), send.
+// Table: best_fit_requests (migrations/create_best_fit_requests.sql). Until it exists, saving throws
+// MigrationPendingError and the form says "not switched on yet".
+//
+// Local testing: BEST_FIT_DRY_RUN=1 (ignored in production) keeps requests in memory instead of the
+// database and only ever emails neil@anytime-soccer.com.
+import { neon } from "@neondatabase/serverless";
+import { createHash, randomUUID } from "crypto";
+import { MigrationPendingError, isMissingSchema } from "@/lib/mgp-engagement";
+import { BF_SITE, confirmEmailHtml, listEmailHtml } from "./emails";
+import { GUIDES, answersQuery, uAge, TRAVEL_OPTS, type Answers, type Match } from "./shared";
+import { signToken } from "./token";
+
+const FROM = "MyGuestPlayers <notifications@soccer-near-me.com>";
+const NEIL = "neil@anytime-soccer.com";
+const dryRun = () => process.env.BEST_FIT_DRY_RUN === "1" && process.env.NODE_ENV !== "production";
+const sql = () => neon(process.env.DATABASE_URL!);
+
+export type BfRequest = {
+  id: string; email: string; first_name: string; guide: string; from_slug: string | null;
+  answers: Answers; matches: Match[]; notes: string[];
+  confirm_sends: number; last_confirm_sent_at: string; confirmed_at: string | null; list_sent_at: string | null; created_at: string;
+};
+
+// Dev-only in-memory store (survives hot reloads).
+const mem = ((globalThis as unknown as { __bf?: Map<string, BfRequest> }).__bf ??= new Map<string, BfRequest>());
+
+export const EMAIL_RE = /^[^\s@<>()[\]\\,;:"]{1,64}@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$/;
+export function validEmail(e: string): boolean {
+  return e.length <= 254 && EMAIL_RE.test(e) && /\.[A-Za-z]{2,}$/.test(e);
+}
+export function ipHash(ip: string): string {
+  return createHash("sha256").update(`bf:${process.env.BEST_FIT_SECRET || process.env.AUTH_SECRET || ""}:${ip}`).digest("hex").slice(0, 32);
+}
+
+// Best-effort per-instance limiter on top of the database counts.
+const hits = new Map<string, number[]>();
+export function burstLimited(key: string, max: number, windowMs: number): boolean {
+  const now = Date.now();
+  const list = (hits.get(key) ?? []).filter((t) => now - t < windowMs);
+  list.push(now);
+  hits.set(key, list);
+  if (hits.size > 5000) hits.clear();
+  return list.length > max;
+}
+
+/** Too many requests from this email (3 a day) or this address (10 an hour)? */
+export async function overLimit(email: string, ip: string): Promise<boolean> {
+  if (dryRun()) return false;
+  try {
+    const rows = await sql()`SELECT
+      (SELECT COUNT(*) FROM best_fit_requests WHERE email = ${email} AND created_at > NOW() - INTERVAL '1 day')::int AS by_email,
+      (SELECT COUNT(*) FROM best_fit_requests WHERE ip_hash = ${ip} AND created_at > NOW() - INTERVAL '1 hour')::int AS by_ip`;
+    return rows[0].by_email >= 3 || rows[0].by_ip >= 10;
+  } catch (err) {
+    if (isMissingSchema(err)) throw new MigrationPendingError();
+    throw err;
+  }
+}
+
+export async function saveRequest(r: Omit<BfRequest, "id" | "confirm_sends" | "last_confirm_sent_at" | "confirmed_at" | "list_sent_at" | "created_at">, ip: string): Promise<BfRequest> {
+  const id = randomUUID();
+  const now = new Date().toISOString();
+  const row: BfRequest = { ...r, id, confirm_sends: 1, last_confirm_sent_at: now, confirmed_at: null, list_sent_at: null, created_at: now };
+  if (dryRun()) { mem.set(id, row); return row; }
+  try {
+    await sql()`INSERT INTO best_fit_requests (id, email, first_name, guide, from_slug, answers, matches, notes, ip_hash)
+      VALUES (${id}, ${r.email}, ${r.first_name}, ${r.guide}, ${r.from_slug}, ${JSON.stringify(r.answers)}::jsonb, ${JSON.stringify(r.matches)}::jsonb, ${JSON.stringify(r.notes)}::jsonb, ${ip})`;
+  } catch (err) {
+    if (isMissingSchema(err)) throw new MigrationPendingError();
+    throw err;
+  }
+  return row;
+}
+
+export async function getRequest(id: string): Promise<BfRequest | null> {
+  if (dryRun()) return mem.get(id) ?? null;
+  try {
+    const rows = await sql()`SELECT * FROM best_fit_requests WHERE id = ${id} LIMIT 1`;
+    return (rows[0] as BfRequest | undefined) ?? null;
+  } catch (err) {
+    if (isMissingSchema(err)) return null;
+    throw err;
+  }
+}
+
+/** Resend the confirm email: at most 3 sends per request, one a minute. */
+export async function claimResend(id: string): Promise<BfRequest | "wait" | null> {
+  if (dryRun()) {
+    const r = mem.get(id);
+    if (!r || r.confirmed_at) return null;
+    if (r.confirm_sends >= 3 || Date.now() - Date.parse(r.last_confirm_sent_at) < 60_000) return "wait";
+    r.confirm_sends++; r.last_confirm_sent_at = new Date().toISOString();
+    return r;
+  }
+  const rows = await sql()`UPDATE best_fit_requests SET confirm_sends = confirm_sends + 1, last_confirm_sent_at = NOW()
+    WHERE id = ${id} AND confirmed_at IS NULL AND confirm_sends < 3 AND last_confirm_sent_at < NOW() - INTERVAL '60 seconds' RETURNING *`;
+  if (rows[0]) return rows[0] as BfRequest;
+  return (await getRequest(id)) ? "wait" : null;
+}
+
+/** Marks the request confirmed. Returns the row and whether this call confirmed it (send the list once). */
+export async function confirmRequest(id: string): Promise<{ row: BfRequest; first: boolean } | null> {
+  if (dryRun()) {
+    const r = mem.get(id);
+    if (!r) return null;
+    const first = !r.confirmed_at;
+    if (first) r.confirmed_at = new Date().toISOString();
+    return { row: r, first };
+  }
+  const rows = await sql()`UPDATE best_fit_requests SET confirmed_at = NOW() WHERE id = ${id} AND confirmed_at IS NULL RETURNING *`;
+  if (rows[0]) return { row: rows[0] as BfRequest, first: true };
+  const row = await getRequest(id);
+  return row ? { row, first: false } : null;
+}
+
+export async function markListSent(id: string) {
+  if (dryRun()) { const r = mem.get(id); if (r) r.list_sent_at = new Date().toISOString(); return; }
+  await sql()`UPDATE best_fit_requests SET list_sent_at = NOW() WHERE id = ${id}`;
+}
+
+export async function unsubscribe(id: string) {
+  if (dryRun()) return;
+  await sql()`UPDATE best_fit_requests SET unsubscribed_at = COALESCE(unsubscribed_at, NOW()) WHERE id = ${id}`;
+}
+
+async function send(to: string, subject: string, html: string) {
+  if (dryRun() && to.toLowerCase() !== NEIL) { console.log(`[best-fit] dry run: not emailing ${to}`); return; }
+  const key = process.env.RESEND_API_KEY;
+  if (!key) { console.log("[best-fit] RESEND_API_KEY missing; email not sent"); return; }
+  const { Resend } = await import("resend");
+  const { error } = await new Resend(key).emails.send({ from: FROM, to, replyTo: NEIL, subject, html });
+  if (error) throw new Error(`best-fit email failed: ${error.message}`);
+}
+
+export const confirmUrl = (id: string) => `${BF_SITE}/best-fit/confirm?t=${encodeURIComponent(signToken("c", id))}`;
+
+export async function sendConfirm(r: BfRequest) {
+  const guideName = GUIDES[r.guide]?.name ?? "clubs";
+  if (dryRun()) console.log(`[best-fit] dry run confirm link: ${confirmUrl(r.id)}`);
+  await send(r.email, "Confirm your email to get your list", confirmEmailHtml({ first: r.first_name, guideName, confirmUrl: confirmUrl(r.id) }));
+}
+
+export function answersLine(a: Answers, guide: string): string {
+  const lvl = a.lvl === "any" ? (GUIDES[guide]?.travel ? "Any level" : "Anywhere") : GUIDES[guide]?.level.opts.find((o) => o.v === a.lvl)?.label;
+  const tr = GUIDES[guide]?.travel ? TRAVEL_OPTS.find((o) => o.v === a.tr)?.label.toLowerCase() : "";
+  return [`${a.g === "girls" ? "Girls" : "Boys"}, born ${a.by} (U${uAge(a.by)})`, a.loc, lvl, tr].filter(Boolean).join(" · ");
+}
+
+export async function sendList(r: BfRequest) {
+  const guideName = GUIDES[r.guide]?.name ?? "clubs";
+  const html = listEmailHtml({
+    first: r.first_name, guideName, answersLine: answersLine(r.answers, r.guide), matches: r.matches, notes: r.notes,
+    resultsUrl: `${BF_SITE}/best-fit?${answersQuery(r.guide, r.answers, r.from_slug ?? undefined)}`,
+    unsubscribeUrl: `${BF_SITE}/api/best-fit/unsubscribe?t=${encodeURIComponent(signToken("u", r.id))}`,
+  });
+  await send(r.email, `Your 10 best-fit ${guideName}`, html);
+}

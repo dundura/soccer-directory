@@ -19,6 +19,8 @@ import { worldAcademyMode } from "@/data/world-academies";
 import { collegeHeader, collegeSocialImage } from "@/data/college-soccer";
 import { GA_ART, isGaPillar, linkGaPillarRows } from "@/data/ga-profiles";
 import { INDEP_PILLAR_SLUG, addIndepCrests, indepArt, indepForGuide, indepMode, indepProfilePath } from "@/data/mlsnext-independent";
+import { BestFit } from "@/components/best-fit/best-fit";
+import { bestFitForSlug } from "@/lib/best-fit/match";
 
 export const revalidate = 600;
 const SNM = "https://www.soccer-near-me.com";
@@ -164,8 +166,11 @@ export default async function MgpBlogPostPage({ params }: Props) {
   const prepared = prepareArticleHtml(content || `<p>${post.excerpt ?? ""}</p>`, { title: post.title, heroImage: hero, fallbackLead: post.excerpt });
   const audience = mgpAudience(post.title, "");
   const toc = prepared.toc.map((t) => t.label).join(" ");
+  // "Find my best fit" wizard on every reference guide (Neil 2026-12-24).
+  const fit = bestFitForSlug(slug);
   return (
     <MgpPage bare>
+      {fit && <BestFit guide={fit.guide} defaultG={fit.g} from={`/blog/${slug}`} />}
       <BlogArticle
         site="mgp"
         title={post.title}

@@ -38,6 +38,9 @@ const nextConfig: NextConfig = {
         { source: "/girls-academy/:club/:rest*", has: onMgp, destination: "/mgp/girls-academy/:club/:rest*" },
         // Independent MLS NEXT academy profiles (157, 2026-12-24): /mls-next/<club>.
         { source: "/mls-next/:club", has: onMgp, destination: "/mgp/mls-next/:club" },
+        // "Find my best fit" results + confirm pages (Neil 2026-12-24).
+        { source: "/best-fit", has: onMgp, destination: "/mgp/best-fit" },
+        { source: "/best-fit/confirm", has: onMgp, destination: "/mgp/best-fit/confirm" },
         { source: "/articles", has: onMgp, destination: "/mgp/articles" },
         { source: "/articles/:slug", has: onMgp, destination: "/mgp/articles/:slug" },
         { source: "/sitemap.xml", has: onMgp, destination: "/mgp/sitemap.xml" },

@@ -1,0 +1,38 @@
+# "Find my best fit" wizard (Neil 2026-12-24)
+
+Optional quiz on every MyGuestPlayers reference guide: a navy strip near the top ("Find my best fit")
+opens it, and it pops up once per visit (desktop: 20 s or 40% scroll; phones: only after scrolling).
+Closing hides it for the visit (sessionStorage `bf-shown`) and for 7 days (localStorage `bf-closed`).
+Questions: boys/girls -> birth year -> zip or state (required) -> level -> travel. The last answer opens
+`/best-fit?guide=..&g=..&by=..&loc=..&lvl=..&tr=..&from=..` (noindex): top 3 on screen, "Get all 10 by
+email" (double opt-in), "Change my answers", guest-player CTA. The name/email never go in the URL.
+
+## Files
+- `src/lib/best-fit/shared.ts`   client-safe: guide questions (`GUIDES`), answers parsing, types
+- `src/lib/best-fit/match.ts`    server: one matcher per guide + `bestFitForSlug(slug)` (which pages get it)
+- `src/data/best-fit/geo.json`   zip3 / state / "City, ST" coordinates (Census Gazetteer), built by
+                                 `python scripts/best-fit-geo.py <gazetteer dir>`
+- `src/components/best-fit/*`    strip + popup wizard, results cards, email form, CSS
+- `src/app/mgp/best-fit/page.tsx`, `src/app/mgp/best-fit/confirm/page.tsx`  results + confirm pages
+- `src/app/api/best-fit/*`       submit (rate-limited, validated), resend confirm, unsubscribe
+- `src/lib/best-fit/requests.ts`, `emails.ts`, `token.ts`  DB rows, Resend emails, signed links
+- `migrations/create_best_fit_requests.sql`  table (NOT run yet; until it is, the email form says
+  "not switched on yet" and everything else works)
+
+Env: `RESEND_API_KEY` (already set), `AUTH_SECRET` (already set; or `BEST_FIT_SECRET`) signs the links.
+Local testing: `BEST_FIT_DRY_RUN=1` keeps requests in memory and only emails neil@anytime-soccer.com.
+
+## Adding a guide (GA, NPL, HBCU, Canada, college, college club, tournaments, independent MLS NEXT)
+1. `shared.ts`: add a `GUIDES.<key>` entry: `name`, `noun`, the level question + options, `travel`.
+2. `match.ts`: write `<key>Matches(a, o)` from the guide's own data file (same rows the page renders):
+   build `Cand`s with `rank`, `place` ("City, ST"), `d` = `miles(o.at, placeAt(place))`, `inState`,
+   run `pick(cands, a.tr, o)`, map to `Match` (name, logo/crest URL or "" for initials, place, level,
+   why, href = the club's MyGuestPlayers page). Add it to `bestFit()`.
+   Tournaments: filter by age group + upcoming dates first, then the same distance `pick`.
+3. `match.ts` `bestFitForSlug()`: return `{ guide: "<key>", g? }` for the guide's pillar/guide slugs
+   (use the branch's own `xxxMode(slug)` helper). Blog posts then show the strip automatically
+   (`src/app/mgp/blog/[slug]/page.tsx` renders `<BestFit>` above `<BlogArticle>`; no change to
+   `blog-article.tsx`). A separate route (like `/ecnl/[side]/[club]`) adds one line:
+   `<BestFit guide="<key>" defaultG={...} from={path} />` at the top of its `<MgpPage bare>`.
+4. New cities: add any "City, ST" the guide uses that geo.json lacks to `scripts/best-fit-cities.txt`
+   (one per line) and rerun `scripts/best-fit-geo.py` (it reads ECNL + MLS cities itself).

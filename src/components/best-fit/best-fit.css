@@ -1,0 +1,98 @@
+/* "Find my best fit" wizard + results (Neil 2026-12-24). Brand navy #0F3154, red #DC373E. */
+.bfz{--bf-navy:#0f3154;--bf-red:#dc373e;--bf-line:#dce4eb;--bf-muted:#52667b;font-family:"MGP Inter",Inter,system-ui,sans-serif;color:var(--bf-navy)}
+.bfz *{box-sizing:border-box}
+.bfz-strip{background:var(--bf-navy);color:#fff}
+.bfz-strip-in{max-width:1200px;margin:0 auto;padding:12px clamp(16px,4vw,40px);display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap}
+.bfz-strip p{margin:0;font-size:16px;line-height:1.4}
+.bfz-strip p span{color:#c9d6e3}
+.bfz-open{appearance:none;border:0;border-radius:999px;background:var(--bf-red);color:#fff;font:700 16px/1 "MGP Inter",Inter,sans-serif;padding:14px 22px;min-height:46px;cursor:pointer;white-space:nowrap}
+.bfz-open:hover{background:#c52d34}
+.bfz-open:focus-visible,.bfz-tile:focus-visible,.bfz-x:focus-visible,.bfz-next:focus-visible,.bfz-backbtn:focus-visible,.bfz-no:focus-visible{outline:3px solid #2574ea;outline-offset:3px}
+@media (max-width:640px){.bfz-strip p span{display:none}.bfz-open{padding:12px 18px;font-size:15px}}
+
+.bfz-back{position:fixed;inset:0;z-index:2147483000;background:rgba(9,25,43,.62);display:flex;align-items:center;justify-content:center;padding:16px;animation:bfz-fade .15s ease-out}
+.bfz-modal{position:relative;width:100%;max-width:560px;max-height:calc(100dvh - 32px);overflow:auto;background:#fff;border-radius:18px;padding:18px 22px 22px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+@keyframes bfz-fade{from{opacity:0}to{opacity:1}}
+@media (max-width:640px){.bfz-back{align-items:flex-end;padding:0}.bfz-modal{border-radius:18px 18px 0 0;max-height:92dvh;padding:14px 16px 20px}}
+.bfz-top{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+.bfz-kicker{font:700 12px/1 "MGP Inter",Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--bf-red)}
+.bfz-backbtn{appearance:none;border:0;background:none;color:var(--bf-navy);font:700 16px/1 inherit;font-family:inherit;padding:10px 8px 10px 0;cursor:pointer;min-height:44px}
+.bfz-x{appearance:none;border:0;background:#eef3f8;color:var(--bf-navy);width:44px;height:44px;border-radius:50%;font-size:28px;line-height:1;cursor:pointer}
+.bfz-x:hover{background:#e1e9f1}
+.bfz-dots{display:flex;gap:6px;margin:6px 0 14px}
+.bfz-dots span{height:6px;flex:1;border-radius:3px;background:#e3eaf1}
+.bfz-dots span.done{background:var(--bf-navy)}
+.bfz-dots span.on{background:var(--bf-red)}
+.bfz-modal h2{font:800 clamp(24px,4vw,30px)/1.15 "MGP Geist","MGP Inter",Inter,sans-serif;letter-spacing:-.03em;margin:0 0 16px;color:var(--bf-navy);outline:none}
+.bfz-tiles{display:grid;gap:10px}
+.bfz-cols2{grid-template-columns:1fr 1fr}
+.bfz-cols3{grid-template-columns:repeat(3,1fr)}
+@media (min-width:520px){.bfz-cols3{grid-template-columns:repeat(4,1fr)}}
+.bfz-tile{appearance:none;text-align:left;border:2px solid var(--bf-line);background:#fff;border-radius:14px;padding:16px 18px;min-height:64px;cursor:pointer;color:var(--bf-navy);font-family:inherit;display:flex;flex-direction:column;justify-content:center;gap:3px;transition:border-color .12s,background .12s}
+.bfz-tile b{font-size:18px;line-height:1.2}
+.bfz-tile span{font-size:14px;color:var(--bf-muted);line-height:1.3}
+.bfz-tile:hover{border-color:var(--bf-navy);background:#f6f9fc}
+.bfz-tile[aria-pressed="true"]{border-color:var(--bf-red);background:#fff5f5}
+.bfz-cols2 .bfz-tile{align-items:center;text-align:center;min-height:96px}
+.bfz-cols2 .bfz-tile b{font-size:22px}
+.bfz-year{align-items:center;text-align:center;padding:12px 6px;min-height:60px}
+.bfz-loc{display:grid;gap:8px}
+.bfz-loc label{font-weight:700;font-size:15px}
+.bfz-loc input,.bfz-loc select,.bfz-form input{width:100%;min-height:52px;border:2px solid var(--bf-line);border-radius:12px;padding:0 14px;font:500 18px/1 inherit;font-family:inherit;color:var(--bf-navy);background:#fff}
+.bfz-loc input:focus,.bfz-loc select:focus,.bfz-form input:focus{border-color:var(--bf-navy);outline:none}
+.bfz-or{display:flex;align-items:center;gap:10px;color:var(--bf-muted);font-size:14px;margin:4px 0}
+.bfz-or::before,.bfz-or::after{content:"";flex:1;height:1px;background:var(--bf-line)}
+.bfz-next{appearance:none;border:0;border-radius:12px;background:var(--bf-red);color:#fff;font:700 18px/1 inherit;font-family:inherit;min-height:54px;margin-top:8px;cursor:pointer}
+.bfz-next[disabled]{background:#c9d3dd;cursor:not-allowed}
+.bfz-no{display:block;margin:16px auto 0;appearance:none;border:0;background:none;color:var(--bf-muted);font:600 15px/1 inherit;font-family:inherit;text-decoration:underline;padding:10px;cursor:pointer}
+.bfz-going{margin:14px 0 0;text-align:center;font-weight:700}
+
+/* Results page */
+.bfr{max-width:860px;margin:0 auto;padding:28px clamp(16px,4vw,32px) 48px}
+.bfr-kicker{font:700 12px/1 "MGP Inter",Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--bf-red);margin:0 0 8px}
+.bfr h1{font:800 clamp(28px,4.4vw,40px)/1.1 "MGP Geist","MGP Inter",Inter,sans-serif;letter-spacing:-.035em;margin:0 0 8px;color:var(--bf-navy)}
+.bfr-answers{margin:0 0 14px;color:var(--bf-muted);font-size:16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.bfr-answers .bfz-open{background:#fff;color:var(--bf-navy);border:2px solid var(--bf-navy);padding:10px 16px;min-height:42px;font-size:15px}
+.bfr-note{margin:0 0 12px;padding:12px 16px;background:#eff6fd;border-radius:12px;font-size:15px;line-height:1.45}
+.bfr-list{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:12px}
+.bfr-card{display:grid;grid-template-columns:auto 64px 1fr;gap:14px;align-items:start;background:#fff;border:1px solid var(--bf-line);border-radius:16px;padding:16px 18px;box-shadow:0 3px 9px #19375208}
+.bfr-num{font:800 20px/64px "MGP Geist",Inter,sans-serif;color:var(--bf-red);min-width:18px}
+.bfr-crest{width:64px;height:64px;object-fit:contain;display:block}
+.bfr-initials{width:64px;height:64px;border-radius:50%;background:var(--bf-navy);color:#fff;display:grid;place-items:center;font:800 20px/1 "MGP Geist",Inter,sans-serif}
+.bfr-card h2,.bfr-card h3{font:800 20px/1.2 "MGP Geist","MGP Inter",Inter,sans-serif;letter-spacing:-.02em;margin:2px 0 3px}
+.bfr-card h2 a,.bfr-card h3 a{color:var(--bf-navy);text-decoration:none}
+.bfr-card h2 a:hover,.bfr-card h3 a:hover{text-decoration:underline}
+.bfr-meta{font-size:14px;color:var(--bf-muted);margin:0 0 4px}
+.bfr-why{font-size:15px;line-height:1.45;margin:0 0 6px;color:#24384d}
+.bfr-go{font-weight:700;font-size:15px;color:var(--bf-red);text-decoration:none}
+.bfr-go:hover{text-decoration:underline}
+@media (max-width:520px){.bfr-card{grid-template-columns:48px 1fr;gap:12px;padding:14px}.bfr-num{display:none}.bfr-crest,.bfr-initials{width:48px;height:48px;font-size:16px}}
+.bfr-extra{margin-top:18px}
+.bfr-extra h2{font:800 18px/1.2 "MGP Geist",Inter,sans-serif;margin:0 0 8px}
+.bfr-mail{margin:26px 0 0;background:var(--bf-navy);color:#fff;border-radius:18px;padding:22px clamp(18px,3vw,28px)}
+.bfr-mail h2{font:800 clamp(22px,3vw,28px)/1.15 "MGP Geist","MGP Inter",Inter,sans-serif;letter-spacing:-.03em;margin:0 0 6px;color:#fff}
+.bfr-mail p{margin:0 0 14px;color:#d3deea}
+.bfz-form{display:grid;grid-template-columns:1fr 1.4fr auto;gap:10px;align-items:end}
+.bfz-form label{display:grid;gap:6px;font-weight:700;font-size:14px;color:#fff}
+.bfz-form button{appearance:none;border:0;border-radius:12px;background:var(--bf-red);color:#fff;font:700 17px/1 inherit;font-family:inherit;min-height:52px;padding:0 20px;cursor:pointer;white-space:nowrap}
+.bfz-form button[disabled]{opacity:.7;cursor:wait}
+.bfz-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.bfz-consent{grid-column:1/-1;margin:2px 0 0;font-size:13px;color:#c9d6e3}
+.bfz-err{grid-column:1/-1;margin:0;color:#ffd4d6;font-weight:700}
+@media (max-width:640px){.bfz-form{grid-template-columns:1fr}}
+.bfr-inbox{text-align:center;padding:8px 0}
+.bfr-inbox .bfr-env{font-size:40px;line-height:1}
+.bfr-inbox h2{margin-top:8px}
+.bfr-link{appearance:none;border:0;background:none;color:#fff;text-decoration:underline;font:700 15px/1 inherit;font-family:inherit;padding:10px;cursor:pointer}
+.bfr-cta{margin:22px 0 0;background:#fff2ef;border-radius:18px;padding:22px clamp(18px,3vw,28px);display:flex;align-items:center;justify-content:space-between;gap:14px 20px;flex-wrap:wrap}
+.bfr-cta h2{font:800 22px/1.2 "MGP Geist",Inter,sans-serif;margin:0 0 4px;color:var(--bf-navy)}
+.bfr-cta p{margin:0;color:var(--bf-muted)}
+.bfr-cta-btns{display:flex;gap:10px;flex-wrap:wrap}
+.bfr-btn{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:999px;background:var(--bf-red);color:#fff;font-weight:700;text-decoration:none}
+.bfr-btn.alt{background:#fff;color:var(--bf-navy);border:2px solid var(--bf-navy)}
+.bfr-backlink{display:inline-block;margin-top:18px;color:var(--bf-navy);font-weight:700}
+.bfz-hint{font-weight:500;color:var(--bf-muted)}
+.bfz-modal h2:focus,.bfz-modal h2:focus-visible{outline:none}
+/* Desktop: the card stays put between questions (no jumping as heights change). */
+@media (min-width:641px){.bfz-back{align-items:flex-start;padding-top:max(16px,9vh)}}
+@media (max-width:640px){.bfz-strip-in{flex-wrap:nowrap;padding:10px 16px;gap:10px}.bfz-strip p{font-size:14px}.bfz-open{padding:10px 14px;font-size:14px;min-height:44px}}
