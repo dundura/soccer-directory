@@ -1,6 +1,6 @@
 # "Find my best fit" wizard (Neil 2026-12-24)
 
-Optional quiz on every MyGuestPlayers reference guide: a navy strip near the top ("Find my best fit")
+Optional quiz on every MyGuestPlayers reference guide: a short strip near the top ("Which {noun} fit your player?" + "Find my best fit"; no question count)
 opens it, and it pops up once per visit (desktop: 20 s or 40% scroll; phones: only after scrolling).
 Closing hides it for the visit (sessionStorage `bf-shown`) and for 7 days (localStorage `bf-closed`).
 Questions: boys/girls -> birth year -> zip or state (required) -> level -> travel. The last answer opens

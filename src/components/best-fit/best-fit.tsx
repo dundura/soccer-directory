@@ -1,6 +1,7 @@
 "use client";
 // "Find my best fit" wizard (Neil 2026-12-24) on every MyGuestPlayers reference guide. Optional for
-// visitors: a strip near the top opens it, and it pops up once per visit after ~20 s or 40% scroll
+// visitors: a short strip near the top ("Which clubs fit your player?" + button, no question count,
+// Neil 2026-12-24) opens it, and it pops up once per visit after ~20 s or 40% scroll
 // (phones: only after scrolling). Closing hides it for the visit and for 7 days. One question per
 // screen like the Plan Wizard; the last answer opens the results page (/best-fit?...).
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
@@ -115,7 +116,7 @@ export function BestFit({ guide, from, defaultG, variant = "strip", label, initi
       {variant === "strip" ? (
         <div className="bfz bfz-strip">
           <div className="bfz-strip-in">
-            <p><b>Which {ui.stripNoun ?? ui.noun} fit your player?</b><span>Answer {ui.steps.filter((x) => x !== ui.optional).length} quick questions and see your top matches.</span></p>
+            <p><b>Which {ui.stripNoun ?? ui.noun} fit your player?</b></p>
             {button}
           </div>
         </div>
