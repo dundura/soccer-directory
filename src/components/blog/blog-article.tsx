@@ -24,6 +24,8 @@ import { WorldMap } from "./world-map";
 import { TournamentHero } from "./tournament-hero";
 import { TournamentMap, TournamentWorldList } from "./tournament-map";
 import { TOURNAMENTS, TOURNAMENT_TYPES, isTournamentPillar, tournamentDots, tournamentLogo } from "@/data/tournaments";
+import { GaHero } from "./ga-hero";
+import { GA_LABEL, gaMapClubs } from "@/data/ga-profiles";
 import "./blog-article.css";
 
 
@@ -138,6 +140,9 @@ export type BlogArticleProps = {
   /** World top academies posts (Neil 2026-12-24): the two pillars ("pillar", "ranking") get the world
    *  hero + search in place of the lead image and the academy map; each "guide" gets the compact search. */
   world?: { mode: "pillar" | "ranking" | "guide"; slug: string } | null;
+  /** Girls Academy clubs pillar (Neil 2026-12-24): the GA hero + club search in place of the lead
+   *  image, and the GA club map above the article body. */
+  ga?: boolean;
 };
 
 const US_TYPES = TOURNAMENT_TYPES.map((x) => x.t).filter((t) => t !== "International tournament");
@@ -219,6 +224,7 @@ export function BlogArticle(p: BlogArticleProps) {
       {p.ecnl && <EcnlHero gender={p.ecnl} />}
       {p.world && p.world.mode !== "guide" && <WorldHero mode={p.world.mode} />}
       {tourney && <TournamentHero />}
+      {p.ga && <GaHero />}
       <div className="bl-wrap">
         <article className="bl-article">
           <header className={`bl-head${p.banner ? " bl-head-banner" : ""}`}>
@@ -266,6 +272,7 @@ export function BlogArticle(p: BlogArticleProps) {
           )}
 
           {p.hero && !p.banner && p.academy?.mode !== "pillar" && !p.ecnl && !p.ecnlClub && !(p.world && p.world.mode !== "guide") && !tourney && (
+          {p.hero && !p.banner && p.academy?.mode !== "pillar" && !p.ecnl && !p.ga && !p.ecnlClub && !(p.world && p.world.mode !== "guide") && (
             <figure className="bl-cover">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={p.hero.src} alt={p.hero.alt} width={p.hero.width ?? 1280} height={p.hero.height ?? 720} fetchPriority="high" decoding="async" />
@@ -288,12 +295,7 @@ export function BlogArticle(p: BlogArticleProps) {
 
           {mapSide && <EcnlMap clubs={ecnlMapClubs(mapSide)} gender={mapSide} />}
           {p.world && p.world.mode !== "guide" && <WorldMap />}
-          {tourney && (
-            <>
-              <TournamentMap dots={tournamentDots()} types={US_TYPES} />
-              <TournamentWorldList rows={TOURNAMENTS.filter((t) => t.co !== "USA").map((t) => ({ s: t.s, n: t.n, c: t.c, co: t.co, m: t.m, lg: tournamentLogo(t.s) ?? "" }))} />
-            </>
-          )}
+          {p.hero && !p.banner && p.academy?.mode !== "pillar" && !p.ecnl && !p.ga && !p.ecnlClub && !(p.world && p.world.mode !== "guide") && !tourney && (
 
           <div className={`bl-body${prep.toc.length ? "" : " bl-notoc"}`}>
             {prep.lead && <p className="bl-lead" dangerouslySetInnerHTML={{ __html: prep.lead }} />}

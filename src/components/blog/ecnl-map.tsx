@@ -19,7 +19,9 @@ function snmLabel(l?: string) {
   return /RL/.test(l) ? "Soccer Near Me ranking (RL team)" : "Soccer Near Me ranking";
 }
 
-export function EcnlMap({ clubs, gender }: { clubs: EcnlMapClub[]; gender: "girls" | "boys" }) {
+/** label overrides the "ECNL Girls/Boys" name (the Girls Academy pillar reuses this map); topKey is the
+ *  legend text for the top-25 dots. */
+export function EcnlMap({ clubs, gender, label: labelProp, topKey }: { clubs: EcnlMapClub[]; gender: "girls" | "boys"; label?: string; topKey?: string }) {
   const [conf, setConf] = useState("");
   const [open, setOpen] = useState<number | null>(null);
   const [active, setActive] = useState(clubs[0]?.r ?? 1);
@@ -100,7 +102,7 @@ export function EcnlMap({ clubs, gender }: { clubs: EcnlMapClub[]; gender: "girl
     cardStyle = py > h / 2 ? { left, bottom: h - py + 16 } : { left, top: py + 16 };
   }
 
-  const label = gender === "girls" ? "ECNL Girls" : "ECNL Boys";
+  const label = labelProp ?? (gender === "girls" ? "ECNL Girls" : "ECNL Boys");
   return (
     <section className="em" aria-labelledby="em-title">
       <div className="em-head">
@@ -139,7 +141,7 @@ export function EcnlMap({ clubs, gender }: { clubs: EcnlMapClub[]; gender: "girl
       </div>
       {club && below && <Card club={club} nearby={nearby} below onPick={(r) => { setOpen(r); focusRank(r); }} onClose={() => { setOpen(null); dots.current.get(club.r)?.focus(); }} />}
       <p className="em-key">
-        <span><i className="em-k em-top" aria-hidden="true" />Top 25 (club guide)</span>
+        <span><i className="em-k em-top" aria-hidden="true" />{topKey ?? "Top 25 (club guide)"}</span>
         <span><i className="em-k" aria-hidden="true" />Ranked 26–{clubs.length}</span>
         <span className="em-tip">{below ? "Tap" : "Click"} a dot to see the club.</span>
       </p>

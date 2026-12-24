@@ -46,6 +46,43 @@ function makeSearchable(table: HTMLTableElement): () => void {
   };
 }
 
+// Tables marked <table data-filter="Filter clubs"> also get a type-to-filter box above them (Neil
+// 2026-12-24, Girls Academy clubs): rows that don't match the text are hidden and paging counts only
+// the matching rows.
+const fold = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+function makeFilter(table: HTMLTableElement): () => void {
+  const body = table.tBodies[0];
+  if (!body || table.dataset.filtering) return () => {};
+  table.dataset.filtering = "1";
+  const box = document.createElement("div");
+  box.className = "bl-filter";
+  const label = document.createElement("label");
+  const input = document.createElement("input");
+  const note = document.createElement("span");
+  input.type = "search";
+  input.placeholder = table.dataset.filter || "Filter rows";
+  input.setAttribute("aria-label", table.dataset.filter || "Filter rows");
+  input.autocomplete = "off";
+  note.setAttribute("aria-live", "polite");
+  label.append(input);
+  box.append(label, note);
+  const scroller = table.closest(".bl-table-wrap, .table-wrap") || table;
+  scroller.before(box);
+  input.oninput = () => {
+    const q = fold(input.value.trim());
+    let n = 0;
+    Array.from(body.rows).forEach((r) => {
+      const hit = !q || fold(r.textContent || "").includes(q);
+      if (hit) { delete r.dataset.out; n++; } else r.dataset.out = "1";
+    });
+    note.textContent = q ? `${n} match${n === 1 ? "" : "es"}` : "";
+    table.dispatchEvent(new Event("bl-sorted"));
+    if (!table.dataset.paged) Array.from(body.rows).forEach((r) => { r.style.display = r.dataset.out ? "none" : ""; });
+  };
+  return () => { box.remove(); Array.from(body.rows).forEach((r) => { delete r.dataset.out; r.style.display = ""; }); delete table.dataset.filtering; };
+}
+
 /** A cell's sort value: data-v if set, else the first number in its text, else its text. */
 function cellValue(td: HTMLTableCellElement | undefined): number | string {
   if (!td) return "";
@@ -109,6 +146,7 @@ export function TablePager() {
     const cleanups: (() => void)[] = [];
     document.querySelectorAll<HTMLTableElement>(".bl-story table[data-sortable]").forEach((t) => cleanups.push(makeSortable(t)));
     document.querySelectorAll<HTMLTableElement>(".bl-story table[data-searchable]").forEach((t) => cleanups.push(makeSearchable(t)));
+    document.querySelectorAll<HTMLTableElement>(".bl-story table[data-filter]").forEach((t) => cleanups.push(makeFilter(t)));
     document.querySelectorAll<HTMLTableElement>(".bl-story table").forEach((table) => {
       const body = table.tBodies[0];
       const all0 = body ? Array.from(body.rows) : [];
@@ -140,8 +178,8 @@ export function TablePager() {
       const heads = tools ? Array.from(table.tHead?.rows[0]?.cells ?? []) : [];
 
       const draw = (scroll: boolean) => {
-        // Rows hidden by a data-searchable box (data-miss) are skipped.
-        const live = rows.filter((r) => !r.dataset.miss);
+        // Rows hidden by a data-searchable box (data-miss) or a data-filter box (data-out) are skipped.
+        const live = rows.filter((r) => !r.dataset.miss && !r.dataset.out);
         const pages = Math.max(1, Math.ceil(live.length / PER));
         if (page > pages - 1) page = pages - 1;
         const visible = new Set(live.filter((_, i) => all || Math.floor(i / PER) === page));

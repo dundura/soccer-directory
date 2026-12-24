@@ -37,7 +37,8 @@ function jump(id: string) {
   }
 }
 
-export function EcnlSearch({ clubs, rankingId, label, side, pillarHref }: { clubs: EcnlClub[]; rankingId: string; label: string; side: "girls" | "boys"; pillarHref?: string }) {
+/** hrefBase: where a picked club opens (default /ecnl/<side>); the Girls Academy pages pass /girls-academy. */
+export function EcnlSearch({ clubs, rankingId, label, side, pillarHref, hrefBase }: { clubs: EcnlClub[]; rankingId: string; label: string; side: "girls" | "boys"; pillarHref?: string; hrefBase?: string }) {
   const id = useId();
   const listId = `${id}-list`;
   const formRef = useRef<HTMLFormElement>(null);
@@ -57,7 +58,7 @@ export function EcnlSearch({ clubs, rankingId, label, side, pillarHref }: { club
   function pick(c: EcnlClub) {
     setText(c[1]);
     setOpen(false);
-    window.location.href = `/ecnl/${side}/${c[4]}`;
+    window.location.href = `${hrefBase ?? `/ecnl/${side}`}/${c[4]}`;
   }
 
   function find() {
@@ -84,7 +85,7 @@ export function EcnlSearch({ clubs, rankingId, label, side, pillarHref }: { club
   }
 
   return (
-    <form ref={formRef} className="ac-search" role="search" aria-label={`Find an ${label} club`} onSubmit={(e) => { e.preventDefault(); find(); }}>
+    <form ref={formRef} className="ac-search" role="search" aria-label={`Find ${/^[AEIOU]/.test(label) ? "an" : "a"} ${label} club`} onSubmit={(e) => { e.preventDefault(); find(); }}>
       <div className="ac-field">
         <svg className="ac-shield" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
           <path d="M12 2.5 4.5 5.4v5.8c0 4.6 3.1 8.6 7.5 10.3 4.4-1.7 7.5-5.7 7.5-10.3V5.4L12 2.5Z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
