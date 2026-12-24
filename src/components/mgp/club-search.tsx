@@ -76,7 +76,8 @@ function initials(name: string) {
   return (words.length > 1 ? words.slice(0, 2).map((w) => w[0]) : [words[0]?.slice(0, 2) ?? "?"]).join("").toUpperCase();
 }
 
-export function ClubCard({ c }: { c: ClubResult }) {
+/** preview: a blurred teaser behind the email gate (no links, hidden from screen readers). */
+export function ClubCard({ c, preview = false }: { c: ClubResult; preview?: boolean }) {
   const place = [c.city, c.state || (c.country !== "United States" ? c.country : "")].filter(Boolean).join(", ");
   const ext = (href: string) => /^https?:/.test(href) && !href.startsWith("https://myguestplayers.com");
   const more = c.pages.slice(1, 4);
@@ -89,14 +90,14 @@ export function ClubCard({ c }: { c: ClubResult }) {
         <span className="cs-crest cs-crest-i" aria-hidden="true">{initials(c.name)}</span>
       )}
       <div className="cs-body">
-        <h3><a href={c.href} className="cs-main">{c.name}</a></h3>
+        <h3>{preview ? <span className="cs-main">{c.name}</span> : <a href={c.href} className="cs-main">{c.name}</a>}</h3>
         {place && <p className="cs-place">{place}</p>}
         {c.leagues.length > 0 && (
           <p className="cs-leagues">{c.leagues.map((l) => <span key={l}>{l}</span>)}</p>
         )}
         <p className="cs-open">
           {c.pages[0].label}{ext(c.href) && !/soccer near me/i.test(c.pages[0].label) ? " on Soccer Near Me" : ""} ›
-          {more.length > 0 && <span className="cs-more">{more.map((p) => <a key={p.href} href={p.href}>{p.label}</a>)}</span>}
+          {more.length > 0 && !preview && <span className="cs-more">{more.map((p) => <a key={p.href} href={p.href}>{p.label}</a>)}</span>}
         </p>
       </div>
     </li>

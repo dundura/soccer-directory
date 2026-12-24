@@ -2,6 +2,9 @@
 // already have (see src/lib/club-index.ts) and each one opens that page. soccer-near-me.com has no copy:
 // its "Clubs" menu item and search box ("powered by MyGuestPlayers") submit here.
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
+import { ClubGate } from "@/components/mgp/club-gate";
+import { CLUB_FREE_ROWS, CLUB_GATE_COOKIE } from "@/lib/club-leagues";
 import { MgpPage } from "@/components/mgp/mgp-ui";
 import { ClubCard, ClubLeagueChips, ClubPager, ClubSearchForm } from "@/components/mgp/club-search";
 import { LEAGUE_NAME, LEAGUE_SLUG, CLUB_LEAGUES, searchClubs, stateListPage, stateName } from "@/lib/club-index";
@@ -37,7 +40,13 @@ export async function generateMetadata({ searchParams }: { searchParams: SP }): 
 export default async function MgpClubsPage({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams;
   const params = { q: one(sp.q), state: one(sp.state).toUpperCase(), city: one(sp.city), league: one(sp.league), page: one(sp.page) };
-  const r = await searchClubs({ ...params, page: Number(params.page) || 1 });
+  // Email gate (Neil 2026-12-24): the first 6 results are open to everyone (and in the HTML for Google);
+  // the rest unlock after an email. Club pages themselves are never gated.
+  const unlocked = (await cookies()).get(CLUB_GATE_COOKIE)?.value === "1";
+  const r = await searchClubs({ ...params, page: unlocked ? Number(params.page) || 1 : 1 });
+  const locked = !unlocked && r.total > CLUB_FREE_ROWS;
+  const shown = locked ? r.rows.slice(0, CLUB_FREE_ROWS) : r.rows;
+  const teaser = locked ? r.rows.slice(CLUB_FREE_ROWS, CLUB_FREE_ROWS + 3) : [];
   const stateList = params.state ? stateListPage(params.state) : null;
   const title = heading(params.state, params.league);
   const typed = params.q || params.city;
@@ -56,15 +65,23 @@ export default async function MgpClubsPage({ searchParams }: { searchParams: SP 
           <h2>{r.total.toLocaleString()} {r.total === 1 ? "club" : "clubs"}{typed ? ` for “${[params.q, params.city].filter(Boolean).join(", ")}”` : ""}</h2>
           {stateList && <p><a href={stateList}>Every club in {stateName(params.state)}, with a map ›</a></p>}
         </div>
-        {r.rows.length ? (
-          <ul className="cs-grid">{r.rows.map((c) => <ClubCard key={c.key} c={c} />)}</ul>
+        {shown.length ? (
+          <>
+            <ul className="cs-grid">{shown.map((c) => <ClubCard key={c.key} c={c} />)}</ul>
+            {locked && (
+              <div className="cs-locked">
+                <ul className="cs-grid cs-blur" aria-hidden="true">{teaser.map((c) => <ClubCard key={c.key} c={c} preview />)}</ul>
+                <ClubGate total={r.total} />
+              </div>
+            )}
+          </>
         ) : (
           <div className="cs-empty">
             <p><strong>No clubs match that search.</strong></p>
             <p>Try fewer words, another state, or <a href="/clubs" className="font-bold underline">see all clubs</a>.</p>
           </div>
         )}
-        <ClubPager params={params} page={r.page} pages={r.pages} />
+        {!locked && <ClubPager params={params} page={r.page} pages={r.pages} />}
         <p className="cs-note">
           {r.allCount.toLocaleString()} clubs: ECNL, MLS NEXT, Girls Academy and MLS academy pages on MyGuestPlayers, plus club listings on Soccer Near Me.
           Missing your club? <a href="https://www.soccer-near-me.com/get-listed" className="font-bold underline">Add it on Soccer Near Me</a>.

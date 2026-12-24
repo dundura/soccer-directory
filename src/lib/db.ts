@@ -5299,3 +5299,32 @@ export async function getSlugUpdatedAt(table: string): Promise<Record<string, st
     return {};
   }
 }
+
+// ── Email leads (club search gate, Neil 2026-12-24) ──────────
+// No lead/subscriber store existed on these sites (mgp_alert_subscriptions sends listing alerts,
+// crm_contacts is the coach CRM), so gated features save the visitor's email here with a source tag.
+export async function ensureEmailLeadsTable(): Promise<void> {
+  await sql`
+    CREATE TABLE IF NOT EXISTS email_leads (
+      id SERIAL PRIMARY KEY,
+      email TEXT NOT NULL,
+      source TEXT NOT NULL,
+      page TEXT,
+      ip_hash TEXT,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      UNIQUE (email, source)
+    )`;
+}
+
+/** Sign-ups from this IP hash in the last 10 minutes (simple rate limit). */
+export async function recentEmailLeads(ipHash: string): Promise<number> {
+  await ensureEmailLeadsTable();
+  const rows = await sql`SELECT COUNT(*)::int AS n FROM email_leads WHERE ip_hash = ${ipHash} AND created_at > NOW() - INTERVAL '10 minutes'`;
+  return Number(rows[0]?.n || 0);
+}
+
+export async function saveEmailLead(email: string, source: string, page: string, ipHash: string): Promise<void> {
+  await ensureEmailLeadsTable();
+  await sql`INSERT INTO email_leads (email, source, page, ip_hash) VALUES (${email.toLowerCase()}, ${source}, ${page || null}, ${ipHash})
+    ON CONFLICT (email, source) DO UPDATE SET page = EXCLUDED.page`;
+}

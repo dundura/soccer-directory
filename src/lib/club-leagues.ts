@@ -9,3 +9,8 @@ export const LEAGUE_NAME: Record<ClubLeague, string> = {
   ECNL: "ECNL", "ECNL RL": "ECNL RL", "MLS NEXT": "MLS NEXT", GA: "Girls Academy", NPL: "NPL", EDP: "EDP", "USYS NL": "USYS National League", Rec: "Recreational", International: "International academies",
 };
 
+
+/** Cookie set after the club search email gate (full list unlocked). */
+export const CLUB_GATE_COOKIE = "mgp_clubs_unlocked";
+/** Results everyone sees before the email gate. */
+export const CLUB_FREE_ROWS = 6;
