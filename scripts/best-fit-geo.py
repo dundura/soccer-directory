@@ -1,6 +1,7 @@
 """Build src/data/best-fit/geo.json for the "Find my best fit" wizard (Neil 2026-12-24).
 
 Inputs (Census Gazetteer 2024, free, offline): 2024_Gaz_zcta_national.txt and 2024_Gaz_place_national.txt
+(optional 2024_Gaz_cousubs_national.txt: towns/townships that are not Census places, e.g. New England towns)
   https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2024_Gazetteer/
 Usage: python scripts/best-fit-geo.py <gazetteer dir>
 
@@ -78,14 +79,22 @@ extra = os.path.join(root, "scripts/best-fit-cities.txt")
 if os.path.exists(extra):
     cities |= {l.strip() for l in open(extra, encoding="utf-8") if l.strip() and not l.startswith("#")}
 
+# Fallback: county subdivisions (New England towns, PA/NJ/OH townships) for cities that aren't places.
+cousubs = {}
+if os.path.exists(os.path.join(gaz, "2024_Gaz_cousubs_national.txt")):
+    for r in rows("2024_Gaz_cousubs_national.txt"):
+        nm = re.sub(r"\s+(town|township|city|village|borough|plantation|charter township|gore|grant|location|purchase|unorganized territory)$", "", r["NAME"], flags=re.I).strip()
+        key = f"{nm}, {r['USPS']}".lower()
+        if key not in cousubs: cousubs[key] = (float(r["INTPTLAT"]), float(r["INTPTLONG"]), 0)
+
 place, missing = {}, []
 for c in sorted(cities - {"Not listed"}):
     if c in FIXED: place[c] = FIXED[c]; continue
     n = norm(c).lower()
-    hit = places.get(n) or places.get(n.replace("st. ", "saint ")) or places.get(n.replace("mount ", "mt. "))
+    hit = places.get(n) or places.get(n.replace("st. ", "saint ")) or places.get(n.replace("mount ", "mt. ")) or cousubs.get(n) or cousubs.get(n.replace(" township", ""))
     if hit: place[c] = [round(hit[0], 3), round(hit[1], 3)]
     else: missing.append(c)
 
 out = os.path.join(root, "src/data/best-fit/geo.json")
 json.dump({"zip3": zip3, "state": state, "place": place}, open(out, "w", encoding="utf-8"), separators=(",", ":"))
-print(f"zip3 {len(zip3)}  states {len(state)}  places {len(place)}  missing {missing}")
+print(f"zip3 {len(zip3)}  states {len(state)}  places {len(place)}  missing {len(missing)}: {missing[:80]}")

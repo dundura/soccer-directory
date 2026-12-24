@@ -1,5 +1,6 @@
 // "Find my best fit" emails (Neil 2026-12-24): a short confirm email (double opt-in), then the list
 // of 10. Same look as the MyGuestPlayers welcome email: white card, navy text, red buttons, navy foot.
+import { seeLabel } from "./shared";
 import { initials, type Match } from "./shared";
 
 export const BF_SITE = "https://myguestplayers.com";
@@ -7,6 +8,7 @@ const LOGO = `${BF_SITE}/myguestplayers-assets/brand/homepage-ring-logo-header.p
 export const BF_LINKS = {
   browse: `${BF_SITE}/browse`,
   player: `${BF_SITE}/guest-play/posts/new?kind=player`,
+  team: `${BF_SITE}/guest-play/posts/new?kind=team`,
 };
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
@@ -50,8 +52,8 @@ function matchRow(m: Match, i: number) {
 <td valign="top" width="60">${crestCell(m)}</td>
 <td valign="top"><a href="${esc(m.href)}" style="font:bold 17px/1.3 Arial;color:#0f3154;text-decoration:none">${esc(m.name)}</a>
 <div style="font:13px/1.5 Arial;color:#52667b">${esc([m.place, m.level].filter(Boolean).join(" · "))}</div>
-<div style="font:14px/1.45 Arial;color:#24384d;margin-top:3px">${esc(m.why)}</div>
-<a href="${esc(m.href)}" style="font:bold 14px/1.6 Arial;color:#DC373E;text-decoration:none">See the ${m.href.includes("/ecnl/") ? "club" : "guide"} &rarr;</a></td>
+<div style="font:14px/1.45 Arial;color:#24384d;margin-top:3px">${esc([...(m.chips ?? []), m.why].filter(Boolean).join(" · "))}</div>
+<a href="${esc(m.href)}" style="font:bold 14px/1.6 Arial;color:#DC373E;text-decoration:none">${esc(m.cta ?? seeLabel(m.href))} &rarr;</a></td>
 </tr></table></td></tr>`;
 }
 

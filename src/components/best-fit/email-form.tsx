@@ -1,9 +1,10 @@
 "use client";
 // "Get all 10 by email" (double opt-in): first name + email -> check-inbox screen with a resend link.
 import { useState } from "react";
+import { ArrowRight, Mail, MailCheck } from "lucide-react";
 import type { Answers } from "@/lib/best-fit/shared";
 
-export function BestFitEmailForm({ guide, answers, from, noun }: { guide: string; answers: Answers; from?: string; noun: string }) {
+export function BestFitEmailForm({ guide, answers, from, noun, blurb }: { guide: string; answers: Answers; from?: string; noun: string; blurb?: string }) {
   const [first, setFirst] = useState("");
   const [email, setEmail] = useState("");
   const [hp, setHp] = useState("");
@@ -40,10 +41,10 @@ export function BestFitEmailForm({ guide, answers, from, noun }: { guide: string
   if (rid !== null) {
     return (
       <section className="bfr-mail bfr-inbox" aria-live="polite">
-        <div className="bfr-env" aria-hidden="true">✉️</div>
+        <div className="bfr-env" aria-hidden="true"><MailCheck size={30} strokeWidth={1.8} /></div>
         <h2>Check your inbox</h2>
         <p>Confirm your email to get your list of 10 {noun}. We sent the link to <b>{email.trim()}</b>.</p>
-        {rid && <button type="button" className="bfr-link" onClick={resend}>Didn&apos;t get it? Resend the email</button>}
+        {rid && <p className="bfr-resend">Didn&apos;t get it? <button type="button" className="bfr-link" onClick={resend}>Resend the email</button></p>}
         {resent && <p role="status">{resent}</p>}
       </section>
     );
@@ -51,13 +52,15 @@ export function BestFitEmailForm({ guide, answers, from, noun }: { guide: string
 
   return (
     <section className="bfr-mail" aria-labelledby="bfr-mail-h">
-      <h2 id="bfr-mail-h">Get all 10 by email</h2>
-      <p>Your full list of 10 {noun}, with why each one fits and a link to every page.</p>
+      <div className="bfr-mail-intro">
+        <h2 id="bfr-mail-h"><span className="bfr-mail-ic" aria-hidden="true"><Mail size={20} strokeWidth={1.9} /></span>Get all 10 by email</h2>
+        <p>{blurb ?? `Your full list of 10 ${noun}, with why each one fits and a link to every page.`}</p>
+      </div>
       <form className="bfz-form" onSubmit={submit} noValidate>
         <label>First name<input name="first" autoComplete="given-name" maxLength={40} value={first} onChange={(e) => setFirst(e.target.value)} /></label>
         <label>Parent email<input name="email" type="email" autoComplete="email" maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} /></label>
         <div className="bfz-hp" aria-hidden="true"><label>Website<input tabIndex={-1} autoComplete="off" value={hp} onChange={(e) => setHp(e.target.value)} /></label></div>
-        <button type="submit" disabled={busy}>{busy ? "Sending…" : "Email me the 10"}</button>
+        <button type="submit" disabled={busy}>{busy ? "Sending…" : <>Email me the 10 <ArrowRight size={20} strokeWidth={2.2} aria-hidden="true" /></>}</button>
         {err && <p className="bfz-err" role="alert">{err}</p>}
         <p className="bfz-consent">We&apos;ll email your list and occasional guest-player tips. Unsubscribe anytime.</p>
       </form>

@@ -5,6 +5,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MgpPage } from "@/components/mgp/mgp-ui";
+import { BestFit } from "@/components/best-fit/best-fit";
 import { TournamentSearch } from "@/components/blog/tournament-search";
 import { TournamentLogo } from "@/components/blog/tournament-logo";
 import { TOURNAMENT_TABLE_ID } from "@/components/blog/tournament-hero";
@@ -137,6 +138,7 @@ export default async function TournamentPage({ params }: Props) {
 
   return (
     <MgpPage bare>
+      <BestFit guide="tournaments" from={`/youth-tournaments/${t.s}`} />
       <div className="bl bl-mgp">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
         <section className="ech-hero" aria-label={t.n}>

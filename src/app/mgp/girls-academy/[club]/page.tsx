@@ -6,6 +6,7 @@ import { Fragment } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MgpPage } from "@/components/mgp/mgp-ui";
+import { BestFit } from "@/components/best-fit/best-fit";
 import { EcnlClubHero } from "@/components/blog/ecnl-club-hero";
 import { EcnlSearch } from "@/components/blog/ecnl-search";
 import { ClubCrest } from "@/components/blog/club-crest";
@@ -103,6 +104,7 @@ export default async function GaClubProfilePage({ params }: Props) {
 
   return (
     <MgpPage bare>
+      <BestFit guide="ga" defaultG="girls" from={`/girls-academy/${c.slug}`} />
       <div className="bl bl-mgp">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
         <EcnlClubHero variant="wide" side="girls" kicker={GA_LABEL} overlay name={c.n} line={line} art={GA_ART.generic} alt={`${c.n} Girls Academy 2026-27`} badge={<ClubCrest src={gaCrest(c.slug)} name={c.n} size={96} />}>

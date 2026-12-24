@@ -1,0 +1,62 @@
+// "Find my best fit": distances and the shared travel rule (server only). Coordinates come from
+// src/data/best-fit/geo.json (Census Gazetteer centroids, built by scripts/best-fit-geo.py): the
+// visitor's zip (3-digit area) or state, and each club's "City, ST".
+import geo from "@/data/best-fit/geo.json";
+import { US_STATES, isZip, type Answers } from "./shared";
+
+export type LatLng = [number, number];
+const G = geo as unknown as { zip3: Record<string, [number, number, string]>; state: Record<string, [number, number, string]>; place: Record<string, LatLng> };
+
+/** byState: only a state was given, so distances are from its middle (said as "In Texas" / "Out of state"). */
+export type Origin = { at: LatLng; state: string; label: string; byState: boolean };
+
+/** The visitor's location from a zip or a state code; null for an unknown zip. */
+export function resolveOrigin(loc: string): Origin | null {
+  if (isZip(loc)) {
+    const z = G.zip3[loc.slice(0, 3)];
+    return z ? { at: [z[0], z[1]], state: z[2], label: loc, byState: false } : null;
+  }
+  const s = G.state[loc];
+  return s ? { at: [s[0], s[1]], state: loc, label: s[2], byState: true } : null;
+}
+
+export function miles(a: LatLng, b: LatLng): number {
+  const r = Math.PI / 180;
+  const h = Math.sin(((b[0] - a[0]) * r) / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(((b[1] - a[1]) * r) / 2) ** 2;
+  return 3959 * 2 * Math.asin(Math.sqrt(h));
+}
+
+export const placeAt = (place: string): LatLng | null => G.place[place] ?? null;
+export const stateOf = (place: string) => place.match(/,\s*([A-Z]{2})$/)?.[1] ?? "";
+export const stateName = (code: string) => US_STATES.find(([c]) => c === code)?.[1] ?? code;
+
+export type Cand<T> = { item: T; rank: number; place: string; d: number | null; inState: boolean };
+
+/** Shared travel rule: keep what fits the travel answer, best-ranked first; top up with the nearest
+ *  others (marked as a longer drive) so there are always 10. "Anywhere" blends rank and distance. */
+export function pick<T>(cands: Cand<T>[], tr: Answers["tr"], o: Origin, n = 10, radius: { local: number; region: number } = { local: 60, region: 150 }): (Cand<T> & { stretch: boolean })[] {
+  // With only a state, "close to home" can't be measured: it means in the state.
+  const fits = (c: Cand<T>) =>
+    tr === "any" ? true : tr === "local" && !o.byState ? c.d !== null && c.d <= radius.local : c.inState || (!o.byState && c.d !== null && c.d <= radius.region);
+  const score = (c: Cand<T>) => (tr === "any" ? c.rank + (c.d ?? 3000) / 60 : c.rank);
+  const inside = cands.filter(fits).sort((a, b) => score(a) - score(b));
+  const outside = cands.filter((c) => !fits(c)).sort((a, b) => (a.d ?? 1e9) - (b.d ?? 1e9) || a.rank - b.rank);
+  return [...inside.map((c) => ({ ...c, stretch: false })), ...outside.map((c) => ({ ...c, stretch: true }))].slice(0, n);
+}
+
+export function distanceWhy(c: { d: number | null; inState: boolean; stretch: boolean }, o: Origin): string {
+  if (o.byState || c.d === null) return c.inState ? `In ${stateName(o.state)}` : c.d === null ? "" : `Out of state (about ${Math.round(c.d / 50) * 50} mi)`;
+  const mi = Math.round(c.d);
+  if (mi < 15) return `Close to home (${mi} mi)`;
+  return c.stretch ? `A longer drive: ${mi} mi from ${o.label}` : `${mi} mi from ${o.label}`;
+}
+
+
+/** A candidate from a "City, ST" place (rank: lower is better). */
+export function candAt<T>(item: T, rank: number, place: string, o: Origin): Cand<T> {
+  const at = placeAt(place);
+  return { item, rank, place, d: at ? miles(o.at, at) : null, inState: stateOf(place) === o.state };
+}
+
+export const roundMiles = (d: number | null) => (d === null ? undefined : Math.round(d));
+export const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;

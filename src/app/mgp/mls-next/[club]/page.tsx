@@ -5,6 +5,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MgpPage } from "@/components/mgp/mgp-ui";
+import { BestFit } from "@/components/best-fit/best-fit";
 import { IndepSearch } from "@/components/blog/indep-search";
 import { IndepCrest as ClubCrest } from "@/components/blog/indep-crest";
 import {
@@ -101,6 +102,7 @@ export default async function IndepClubPage({ params }: Props) {
 
   return (
     <MgpPage bare>
+      <BestFit guide="indep" defaultG="boys" from={`/mls-next/${c.slug}`} />
       <div className="bl bl-mgp">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
         <section className="ech-hero" aria-label={`${c.n} MLS NEXT`}>

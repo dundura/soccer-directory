@@ -8,7 +8,7 @@ import { neon } from "@neondatabase/serverless";
 import { createHash, randomUUID } from "crypto";
 import { MigrationPendingError, isMissingSchema } from "@/lib/mgp-engagement";
 import { BF_SITE, confirmEmailHtml, listEmailHtml } from "./emails";
-import { GUIDES, answersQuery, uAge, TRAVEL_OPTS, type Answers, type Match } from "./shared";
+import { GUIDES, answersQuery, travelOf, uAge, type Answers, type Match } from "./shared";
 import { signToken } from "./token";
 
 const FROM = "MyGuestPlayers <notifications@soccer-near-me.com>";
@@ -142,9 +142,15 @@ export async function sendConfirm(r: BfRequest) {
 }
 
 export function answersLine(a: Answers, guide: string): string {
-  const lvl = a.lvl === "any" ? (GUIDES[guide]?.travel ? "Any level" : "Anywhere") : GUIDES[guide]?.level.opts.find((o) => o.v === a.lvl)?.label;
-  const tr = GUIDES[guide]?.travel ? TRAVEL_OPTS.find((o) => o.v === a.tr)?.label.toLowerCase() : "";
-  return [`${a.g === "girls" ? "Girls" : "Boys"}, born ${a.by} (U${uAge(a.by)})`, a.loc, lvl, tr].filter(Boolean).join(" · ");
+  const ui = GUIDES[guide];
+  if (!ui) return a.loc;
+  const label = (q: { opts: { v: string; label: string }[] } | null | undefined, v?: string) => (v ? q?.opts.find((o) => o.v === v)?.label : undefined);
+  const who = ui.fixedG ? "" : a.g === "both" ? "Boys and girls" : a.g === "girls" ? ui.gender?.girls ?? "Girls" : ui.gender?.boys ?? "Boys";
+  const age = !a.by ? "" : ui.age?.kind === "grad" ? `class of ${a.by}` : `born ${a.by} (U${uAge(a.by)})`;
+  const first = [who, age].filter(Boolean).join(", ");
+  const lvl = a.lvl === "any" ? (ui.key === "world" ? "Anywhere" : "Any level") : label(ui.level, a.lvl);
+  const tr = a.tr === "any" && ui.key === "world" ? "" : label(travelOf(ui), a.tr)?.toLowerCase();
+  return [first.charAt(0).toUpperCase() + first.slice(1), a.loc, label(ui.wh, a.wh), lvl, label(ui.pr, a.pr), tr].filter(Boolean).join(" · ");
 }
 
 export async function sendList(r: BfRequest) {

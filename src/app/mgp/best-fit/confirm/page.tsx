@@ -1,3 +1,4 @@
+import { Info } from "lucide-react";
 import type { Metadata } from "next";
 import { MgpPage } from "@/components/mgp/mgp-ui";
 import { GuestCta, MatchList } from "@/components/best-fit/match-list";
@@ -19,12 +20,12 @@ type Props = { searchParams: Promise<{ t?: string }> };
 function Message({ title, text }: { title: string; text: string }) {
   return (
     <MgpPage bare>
-      <div className="bfz bfr">
+      <div className="bfr-wrap"><div className="bfz bfr">
         <p className="bfr-kicker">Find my best fit</p>
         <h1>{title}</h1>
         <p className="bfr-answers">{text}</p>
         <a className="bfr-btn" href="/blog">Browse the guides</a>
-      </div>
+      </div></div>
     </MgpPage>
   );
 }
@@ -43,14 +44,14 @@ export default async function BestFitConfirmPage({ searchParams }: Props) {
   const ui = GUIDES[row.guide] ?? GUIDES.ecnl;
   return (
     <MgpPage bare>
-      <div className="bfz bfr">
+      <div className="bfr-wrap"><div className="bfz bfr">
         <p className="bfr-kicker">Confirmed</p>
         <h1>Confirmed! Your list is on its way</h1>
         <p className="bfr-answers">Here are your 10 best-fit {ui.name}{row.first_name ? `, ${row.first_name}` : ""}. We&apos;ve emailed them to you too.</p>
-        {row.notes.map((n) => <p key={n} className="bfr-note">{n}</p>)}
-        <MatchList matches={row.matches} />
-        <GuestCta />
-      </div>
+        {row.notes.map((n) => <p key={n} className="bfr-note"><Info size={20} strokeWidth={1.9} aria-hidden="true" />{n}</p>)}
+        <MatchList matches={row.matches} all />
+        <GuestCta guide={row.guide} />
+      </div></div>
     </MgpPage>
   );
 }
