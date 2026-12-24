@@ -2,7 +2,7 @@
 title: "How to Find a Guest Player Spot for a Tournament or Showcase"
 slug: "how-to-find-a-guest-player-spot"
 date: "2026-12-17"
-author: "Neil Crawford"
+author: "MyGuestPlayers"
 excerpt: "Want your player to guest play at a youth soccer tournament or showcase? Here is a step-by-step plan for finding a team, making contact, and locking in the spot."
 metaTitle: "How to Find a Youth Soccer Guest Player Spot"
 metaDescription: "Want your player to guest play at a youth soccer tournament or showcase? Here is a step-by-step plan for finding a team, making contact, and locking in the spot."

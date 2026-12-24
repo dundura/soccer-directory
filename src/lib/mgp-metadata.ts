@@ -6,6 +6,9 @@
 import type { Metadata } from "next";
 
 export const MGP_ORIGIN = "https://myguestplayers.com";
+export const MGP_LOGO = `${MGP_ORIGIN}/myguestplayers-assets/icons/android-chrome-512x512.png`;
+/** Every MyGuestPlayers post, guide and profile is credited to the brand, never a person (Neil 2026-12-24). */
+export const MGP_AUTHOR = { name: "MyGuestPlayers", type: "Organization" as const, url: MGP_ORIGIN, logo: MGP_LOGO };
 const SNM_ORIGIN = "https://www.soccer-near-me.com";
 export const MGP_TAGLINE = "Guest player spots for youth tournaments, showcases and trips.";
 
