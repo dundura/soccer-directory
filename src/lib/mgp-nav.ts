@@ -23,6 +23,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/clubs", label: "Club search", icon: "search", blurb: "Find youth soccer clubs near you." },
       { href: "/tryouts", label: "Tryouts", icon: "clipboard-list", blurb: "Upcoming tryouts and open spots." },
       { href: "/teams", label: "Teams", icon: "users", blurb: "Browse youth soccer teams." },
+      { href: "/top-soccer-clubs", label: "Top clubs by state", icon: "trophy", blurb: "Top-ranked clubs in every state and region." },
       { href: "/club-reviews", label: "Club reviews", icon: "star", blurb: "What parents say about clubs." },
       { href: "/futsal", label: "Futsal", icon: "zap", blurb: "Futsal clubs and programs." },
       { href: "/npl", label: "National 1 League (N1)", icon: "shield", blurb: "Clubs and leagues in the N1." },

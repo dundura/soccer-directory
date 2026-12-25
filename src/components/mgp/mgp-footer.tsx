@@ -23,6 +23,7 @@ const COLUMNS: { heading: string; links: { label: string; href: string }[] }[] =
     heading: "Find soccer near you",
     links: [
       { label: "Clubs", href: "/clubs" },
+      { label: "Top clubs by state", href: "/top-soccer-clubs" },
       { label: "Teams", href: "/teams" },
       { label: "Tryouts", href: "/tryouts" },
       { label: "Camps", href: "/camps" },

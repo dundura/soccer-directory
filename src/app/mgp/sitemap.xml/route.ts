@@ -67,6 +67,7 @@ export async function GET() {
     { loc: `${MGP_ORIGIN}/clubs`, freq: "weekly", pri: "0.8" },
     // Menu hub pages (Neil 2026-12-25)
     ...NAV_HUB_PATHS.map((p) => ({ loc: `${MGP_ORIGIN}${p}`, freq: "monthly", pri: "0.7" })),
+    { loc: `${MGP_ORIGIN}/top-soccer-clubs`, freq: "weekly", pri: "0.8" },
     { loc: `${MGP_ORIGIN}/coach-note`, freq: "monthly", pri: "0.5" },
     { loc: `${MGP_ORIGIN}/college-coach-email`, freq: "monthly", pri: "0.5" },
     { loc: `${MGP_ORIGIN}/blog`, lastmod: articles[0]?.date, freq: "weekly", pri: "0.7" },
