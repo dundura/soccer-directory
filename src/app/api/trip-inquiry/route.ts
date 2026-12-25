@@ -3,6 +3,7 @@ import { Resend } from "resend";
 import { getListingContact } from "@/lib/db";
 import { verifyCaptcha } from "@/lib/captcha";
 import { tripInquiryHtml } from "@/lib/e17-emails/emails";
+import { sendWithDailyBcc } from "@/lib/daily-bcc";
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 const NOTIFY_EMAIL = "neil@anytime-soccer.com";
@@ -28,10 +29,9 @@ export async function POST(req: Request) {
     if (resend) {
       const to = listing?.email || NOTIFY_EMAIL;
 
-      await resend.emails.send({
+      await sendWithDailyBcc(resend, "snm-trip-inquiry", {
         from: "Soccer Near Me <notifications@soccer-near-me.com>",
         to: [to],
-        bcc: to !== NOTIFY_EMAIL ? [NOTIFY_EMAIL] : undefined,
         replyTo: email,
         subject: `Trip Inquiry: ${playerName} for ${tripName} — ${destination}`,
         html: tripInquiryHtml({

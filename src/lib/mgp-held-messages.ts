@@ -3,6 +3,7 @@
 import { randomUUID } from "crypto";
 import { Resend } from "resend";
 import { neon } from "@neondatabase/serverless";
+import { sendWithDailyBcc } from "@/lib/daily-bcc";
 
 const sql = neon(process.env.DATABASE_URL!);
 
@@ -56,9 +57,9 @@ export async function sendInquiryEmail(m: { type: string; slug: string; listingN
   const key = process.env.RESEND_API_KEY;
   if (!key) return;
   const to = m.toEmail || NOTIFY_EMAIL;
-  await new Resend(key).emails.send({
+  await sendWithDailyBcc(new Resend(key), "mgp-contact:inquiry", {
     from: "MyGuestPlayers <notifications@soccer-near-me.com>",
-    to: [to], bcc: to !== NOTIFY_EMAIL ? [NOTIFY_EMAIL] : undefined, replyTo: m.senderEmail,
+    to: [to], replyTo: m.senderEmail,
     subject: `New inquiry for ${m.listingName} (${m.label})`,
     html: `
       <div style="font-family: sans-serif; max-width: 600px;">

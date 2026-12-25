@@ -1,6 +1,7 @@
 import { Resend } from "resend";
 import { enrollFollowups } from "@/lib/snm-mgp-followups";
 import { e04Html, firstNameOf, heroGender } from "@/lib/e04-emails/render";
+import { sendWithDailyBcc } from "@/lib/daily-bcc";
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 const NOTIFY_EMAIL = "neil@anytime-soccer.com";
@@ -40,10 +41,9 @@ export async function sendSignupEmails(user: { name: string; email: string }, fr
     // The welcome email is about the rankings, so it only goes to people who
     // signed up from a rankings page (Neil, 2026-11-30).
     fromRankings
-      ? Promise.resolve().then(() => resend.emails.send({
+      ? Promise.resolve().then(() => sendWithDailyBcc(resend, "snm-welcome", {
           from: FROM,
           to: [user.email],
-          bcc: [NOTIFY_EMAIL],
           replyTo: NOTIFY_EMAIL,
           subject: WELCOME_SUBJECT,
           html: welcomeHtml(first, backUrl, girls),

@@ -178,14 +178,16 @@ test("no duplicate enrollments; email 1 goes at once with Neil BCC'd on email 1 
   assert.equal(db.leads.length, 1);
   assert.equal(sent.length, 1);
   assert.equal(sent[0].to, "parent@example.com");
-  assert.equal(sent[0].bcc, "neil@anytime-soccer.com");
+  // Neil's BCC is added at send time by daily-bcc (first send of each step per day), keyed by step.
+  assert.equal(sent[0].bcc, undefined);
+  assert.equal(sent[0].key, "mgp-guide:1");
   assert.equal(sent[0].subject, "Your free guide is here");
   assert.match(sent[0].from, /^MyGuestPlayers <notifications@soccer-near-me\.com>$/);
   assert.match(sent[0].html, /Hi Jamie,/);
   const lead = db.leads[0] as unknown as store.GuideLead;
   assert.equal(lead.step, 1);
   await store.sendGuideStep({ ...lead }, 2, 7, sender);
-  assert.equal(sent[1].bcc, undefined, "no BCC after email 1");
+  assert.equal(sent[1].key, "mgp-guide:2");
   store.__setGuideSqlForTests(null);
 });
 
@@ -248,7 +250,7 @@ test("all 7 emails render through the real path: no leftover tags, CDN images, f
   if (out) {
     mkdirSync(out, { recursive: true });
     mails.forEach((m, i) => writeFileSync(join(out, `${String(i + 1).padStart(2, "0")}-day-${String(GUIDE_EMAILS[i].day).padStart(2, "0")}.html`), m.html));
-    writeFileSync(join(out, "00-index.html"), `<!doctype html><meta charset="utf-8"><title>MGP guide emails</title><body style="font:16px Arial;padding:20px"><h1>MyGuestPlayers guide emails (samples, not sent)</h1><ol>${mails.map((m, i) => `<li>Day ${GUIDE_EMAILS[i].day}${m.bcc ? " (BCC Neil)" : ""}: <a href="${String(i + 1).padStart(2, "0")}-day-${String(GUIDE_EMAILS[i].day).padStart(2, "0")}.html">${m.subject}</a></li>`).join("")}</ol><p>From: ${m0(mails)}</p>`);
+    writeFileSync(join(out, "00-index.html"), `<!doctype html><meta charset="utf-8"><title>MGP guide emails</title><body style="font:16px Arial;padding:20px"><h1>MyGuestPlayers guide emails (samples, not sent)</h1><ol>${mails.map((m, i) => `<li>Day ${GUIDE_EMAILS[i].day}: <a href="${String(i + 1).padStart(2, "0")}-day-${String(GUIDE_EMAILS[i].day).padStart(2, "0")}.html">${m.subject}</a></li>`).join("")}</ol><p>From: ${m0(mails)}</p>`);
   }
   store.__setGuideSqlForTests(null);
 });

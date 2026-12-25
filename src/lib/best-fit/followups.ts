@@ -130,7 +130,7 @@ export function followupHtml(row: Pick<FollowupRow, "id" | "first_name" | "g">, 
 export async function sendFollowup(row: FollowupRow, f: Followup): Promise<"sent" | "skipped"> {
   if (!(await claimStep(row.email, row.step, f.step))) return "skipped";
   try {
-    await send(row.email, f.subject, followupHtml(row, f), undefined, f.fromName);
+    await send(row.email, f.subject, followupHtml(row, f), undefined, f.fromName, `best-fit-followup:${f.step}:${f.subject}`);
     return "sent";
   } catch (err) {
     await releaseStep(row.email, row.step, f.step, row.last_sent_at);

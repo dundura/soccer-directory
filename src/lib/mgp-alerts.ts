@@ -7,6 +7,7 @@ import { MigrationPendingError, isMissingSchema } from "@/lib/mgp-engagement";
 import { normalizeState } from "@/lib/guest-community";
 import { enrollFollowups } from "@/lib/snm-mgp-followups";
 import { e04Html, heroGender } from "@/lib/e04-emails/render";
+import { sendWithDailyBcc } from "@/lib/daily-bcc";
 
 const sql = neon(process.env.DATABASE_URL!);
 
@@ -150,14 +151,13 @@ export async function alertSubscribersAboutListing(listing: AlertListing): Promi
 // ── Email (only reached when MGP_ALERTS_SEND === "true") ──────────────────────
 const SITE = "https://myguestplayers.com";
 
-async function send(to: string, subject: string, html: string) {
+/** emailKey names the email (not the recipient): Neil gets a BCC of the first one each day (daily-bcc). */
+async function send(emailKey: string, to: string, subject: string, html: string) {
   if (!alertsSendingEnabled()) return; // belt and braces
   const key = process.env.RESEND_API_KEY;
   if (!key) throw new Error("RESEND_API_KEY missing");
   const { Resend } = await import("resend");
-  // Neil gets a BCC of every alert (2026-12-20).
-  const bcc = to.toLowerCase() === "neil@anytime-soccer.com" ? undefined : ["neil@anytime-soccer.com"];
-  await new Resend(key).emails.send({ from: "MyGuestPlayers <notifications@soccer-near-me.com>", to, bcc, subject, html });
+  await sendWithDailyBcc(new Resend(key), emailKey, { from: "MyGuestPlayers <notifications@soccer-near-me.com>", to, subject, html });
 }
 
 // E04 design (Neil approved 2026-12-25). "Manage email preferences" in the confirm email is this sign-up's own
@@ -187,10 +187,10 @@ export function alertEmailHtml(listing: Pick<AlertListing, "kind" | "title" | "u
 async function sendConfirmationEmail(email: string, confirmToken: string, unsubscribeToken: string, gender?: string | null) {
   const link = `${SITE}/api/guest-play/alerts/confirm?token=${encodeURIComponent(confirmToken)}`;
   const unsub = `${SITE}/api/guest-play/alerts/unsubscribe?token=${encodeURIComponent(unsubscribeToken)}`;
-  await send(email, "Confirm your MyGuestPlayers alerts", alertConfirmHtml(link, unsub, gender));
+  await send("mgp-alerts-confirm", email, "Confirm your MyGuestPlayers alerts", alertConfirmHtml(link, unsub, gender));
 }
 
 async function sendAlertEmail(m: AlertMatch, listing: AlertListing) {
   const unsub = `${SITE}/api/guest-play/alerts/unsubscribe?token=${encodeURIComponent(m.unsubscribeToken)}`;
-  await send(m.email, `New on MyGuestPlayers: ${listing.title}`, alertEmailHtml(listing, unsub));
+  await send("mgp-new-alert", m.email, `New on MyGuestPlayers: ${listing.title}`, alertEmailHtml(listing, unsub));
 }

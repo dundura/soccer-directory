@@ -9,7 +9,8 @@ import { neon } from "@neondatabase/serverless";
 import { randomUUID } from "crypto";
 import { EVERGREEN_SIGNUP_URL } from "@/lib/best-fit/followups";
 import { signToken } from "@/lib/best-fit/token";
-import { GUIDE_BCC_STEPS, GUIDE_FROM, GUIDE_REPLY_TO, guideEmailHtml } from "./emails";
+import { GUIDE_FROM, GUIDE_REPLY_TO, guideEmailHtml } from "./emails";
+import { sendWithDailyBcc } from "@/lib/daily-bcc";
 import { GUIDE_LAST_STEP, GUIDE_SEQUENCE, guideEmailKey, guideFirstName, type GuideRow } from "./sequence";
 
 const NEIL = "neil@anytime-soccer.com";
@@ -53,7 +54,8 @@ export async function recordPopupEvent(popup: string, event: PopupEvent, path: s
 }
 
 // ---- sending --------------------------------------------------------------------------------------------
-export type GuideMail = { from: string; to: string; bcc?: string; replyTo: string; subject: string; html: string };
+/** key names the email ("mgp-guide:<step>"): Neil is BCC'd on the first send of each step each day (daily-bcc). */
+export type GuideMail = { from: string; to: string; bcc?: string; replyTo: string; subject: string; html: string; key?: string };
 export type GuideSender = (m: GuideMail) => Promise<void>;
 
 /** Resend, like the other MyGuestPlayers emails. Dry run (BEST_FIT_DRY_RUN=1, not production) only emails Neil. */
@@ -62,7 +64,7 @@ export const resendSender: GuideSender = async (m) => {
   const key = process.env.RESEND_API_KEY;
   if (!key) throw new Error("RESEND_API_KEY missing");
   const { Resend } = await import("resend");
-  const { error } = await new Resend(key).emails.send({ from: m.from, to: m.to, ...(m.bcc ? { bcc: m.bcc } : {}), replyTo: m.replyTo, subject: m.subject, html: m.html });
+  const { error } = await sendWithDailyBcc(new Resend(key), m.key ?? "mgp-guide:" + m.subject, { from: m.from, to: m.to, ...(m.bcc ? { bcc: m.bcc } : {}), replyTo: m.replyTo, subject: m.subject, html: m.html });
   if (error) throw new Error(`guide email failed: ${error.message}`);
 };
 
@@ -71,8 +73,7 @@ export const guideUnsubscribeUrl = (id: string) => `${MGP_SITE}/api/mgp-guide/un
 /** The finished message for one row and step (exported for the samples script). */
 export function buildGuideMail(row: Pick<GuideLead, "id" | "email" | "first_name">, step: number): GuideMail {
   const { subject, html } = guideEmailHtml(step, { first: row.first_name, unsubscribeUrl: guideUnsubscribeUrl(row.id) });
-  const bcc = GUIDE_BCC_STEPS.has(step) && row.email.toLowerCase() !== NEIL ? NEIL : undefined;
-  return { from: GUIDE_FROM, to: row.email, bcc, replyTo: GUIDE_REPLY_TO, subject, html };
+  return { from: GUIDE_FROM, to: row.email, replyTo: GUIDE_REPLY_TO, subject, html, key: `mgp-guide:${step}` };
 }
 
 /** Claims the step before sending, so two runs can't send it twice. */

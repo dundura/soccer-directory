@@ -3,6 +3,7 @@ import { Resend } from "resend";
 import { auth } from "@/lib/auth";
 import { getFundraiserBySlug, invitePlayerToRoster, getRosterWithPendingByFundraiserId, approveRosterRequest, rejectRosterRequest, getUserEmailById } from "@/lib/db";
 import { fundraiserAddedHtml, fundraiserInviteHtml } from "@/lib/e17-emails/emails";
+import { sendWithDailyBcc } from "@/lib/daily-bcc";
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 const BASE_URL = process.env.NEXTAUTH_URL || "https://www.soccer-near-me.com";
@@ -39,7 +40,7 @@ export async function POST(req: Request, { params }: Ctx) {
   const acceptUrl = `${BASE_URL}/fundraiser/join?token=${token}`;
 
   if (resend) {
-    await resend.emails.send({
+    await sendWithDailyBcc(resend, "snm-fundraiser-invite", {
       from: "Soccer Near Me <notifications@soccer-near-me.com>",
       to: [email.trim()],
       subject: `You're invited to join ${fundraiser.title}!`,
@@ -69,7 +70,7 @@ export async function PUT(req: Request, { params }: Ctx) {
       const playerEmail = await getUserEmailById(userId);
       if (playerEmail) {
         const fundraiserUrl = `${BASE_URL}/fundraiser/${slug}`;
-        await resend.emails.send({
+        await sendWithDailyBcc(resend, "snm-fundraiser-added", {
           from: "Soccer Near Me <notifications@soccer-near-me.com>",
           to: [playerEmail],
           subject: `You've been added to the roster: ${fundraiser.title}!`,

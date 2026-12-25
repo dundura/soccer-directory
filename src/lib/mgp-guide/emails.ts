@@ -12,8 +12,7 @@ export const GUIDE_FROM_ADDRESS = "notifications@soccer-near-me.com";
 export const GUIDE_FROM_NAME = "MyGuestPlayers";
 export const GUIDE_FROM = `${GUIDE_FROM_NAME} <${GUIDE_FROM_ADDRESS}>`;
 export const GUIDE_REPLY_TO = "neil@anytime-soccer.com";
-/** Neil is BCC'd on email 1 only (the sign-up), so he sees each new lead once. */
-export const GUIDE_BCC_STEPS = new Set([1]);
+// Neil's BCC: the first send of each step each day (daily-bcc, Neil 2026-12-25), set in store.ts.
 
 export function guideEmailFor(step: number): GuideEmail {
   const e = GUIDE_EMAILS.find((x) => x.step === step);

@@ -9,6 +9,7 @@ import { alertsSendingEnabled } from "@/lib/mgp-alerts";
 import { MGP_ORIGIN } from "@/lib/mgp-metadata";
 import { enrollFollowups } from "@/lib/snm-mgp-followups";
 import { e04Html, heroGender } from "@/lib/e04-emails/render";
+import { sendWithDailyBcc } from "@/lib/daily-bcc";
 
 const sql = neon(process.env.DATABASE_URL!);
 const token = () => randomBytes(24).toString("base64url");
@@ -127,7 +128,7 @@ export async function notifyFollowersOfNewEvent(n: { listingId: string; club: st
     for (const r of rows) {
       const unsub = `${MGP_ORIGIN}/api/guest-play/follow/unsubscribe?token=${encodeURIComponent(String(r.unsubscribe_token))}`;
       try {
-        await send(String(r.email), subject, newEventHtml(n, subject, unsub));
+        await send("mgp-new-event", String(r.email), subject, newEventHtml(n, subject, unsub));
         sent++;
       } catch (e) { console.error("[mgp-follows] email failed", e); }
     }
@@ -138,14 +139,13 @@ export async function notifyFollowersOfNewEvent(n: { listingId: string; club: st
   }
 }
 
-async function send(to: string, subject: string, html: string) {
+/** emailKey names the email (not the recipient): Neil gets a BCC of the first one each day (daily-bcc). */
+async function send(emailKey: string, to: string, subject: string, html: string) {
   if (!alertsSendingEnabled()) return; // belt and braces
   const key = process.env.RESEND_API_KEY;
   if (!key) throw new Error("RESEND_API_KEY missing");
   const { Resend } = await import("resend");
-  // Neil gets a BCC of every alert (2026-12-20).
-  const bcc = to.toLowerCase() === "neil@anytime-soccer.com" ? undefined : ["neil@anytime-soccer.com"];
-  await new Resend(key).emails.send({ from: "MyGuestPlayers <notifications@soccer-near-me.com>", to, bcc, subject, html });
+  await sendWithDailyBcc(new Resend(key), emailKey, { from: "MyGuestPlayers <notifications@soccer-near-me.com>", to, subject, html });
 }
 
 // E04 design (Neil approved 2026-12-25).
@@ -169,5 +169,5 @@ async function sendConfirm(email: string, confirmToken: string, unsubscribeToken
   }
   const link = `${MGP_ORIGIN}/api/guest-play/follow/confirm?token=${encodeURIComponent(confirmToken)}`;
   const unsub = `${MGP_ORIGIN}/api/guest-play/follow/unsubscribe?token=${encodeURIComponent(unsubscribeToken)}`;
-  await Promise.resolve().then(() => send(email, `Confirm: get emails when ${club} adds events`, followConfirmHtml(club, link, unsub, gender))).catch((e) => console.error("[mgp-follows] confirm email failed", e));
+  await Promise.resolve().then(() => send("mgp-follow-confirm", email, `Confirm: get emails when ${club} adds events`, followConfirmHtml(club, link, unsub, gender))).catch((e) => console.error("[mgp-follows] confirm email failed", e));
 }

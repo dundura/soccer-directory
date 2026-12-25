@@ -207,7 +207,7 @@ export async function sendSeriesEmail(row: SeriesRow, f: Followup): Promise<"sen
   if (!(await claim(row.id, row.step, f.step))) return "skipped";
   try {
     const m = await buildSeriesEmail(row, f);
-    await send(row.email, m.subject, m.html, undefined, m.fromName);
+    await send(row.email, m.subject, m.html, undefined, m.fromName, `snm-mgp-followup:${row.audience}:${f.step}:${m.subject}`);
     return "sent";
   } catch (err) {
     await release(row.id, row.step, f.step, row.sent_at);

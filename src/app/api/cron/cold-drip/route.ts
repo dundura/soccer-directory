@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { neon } from "@neondatabase/serverless";
 import { Resend } from "resend";
-import { getColdEmail, SENDER_NAME, SENDER_EMAIL, REPLY_TO, BCC } from "@/lib/cold-emails";
+import { getColdEmail, SENDER_NAME, SENDER_EMAIL, REPLY_TO } from "@/lib/cold-emails";
 import { coldUnsubscribeHeaders, coldUnsubscribeUrl, isColdUnsubscribed } from "@/lib/cold-unsubscribe";
+import { sendWithDailyBcc } from "@/lib/daily-bcc";
 
 export const dynamic = "force-dynamic";
 
@@ -70,10 +71,9 @@ export async function GET(req: Request) {
         results.push({ email: row.email, ok: false, error: "unsubscribed" });
         continue;
       }
-      const sent = await resend.emails.send({
+      const sent = await sendWithDailyBcc(resend, "cold-email:1", {
         from: `${SENDER_NAME} <${SENDER_EMAIL}>`,
         to: row.email,
-        bcc: BCC,
         replyTo: REPLY_TO,
         subject: email.subject(row.club),
         html: email.html(row.club, row.email, row.contact_name, coldUnsubscribeUrl(row.email)),

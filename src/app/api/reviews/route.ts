@@ -3,6 +3,7 @@ import { Resend } from "resend";
 import { auth } from "@/lib/auth";
 import { createReview, getListingNameById, getListingOwnerEmailById, getReviewInvitation } from "@/lib/db";
 import { newReviewHtml } from "@/lib/e17-emails/emails";
+import { sendWithDailyBcc } from "@/lib/daily-bcc";
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 const NOTIFY_EMAIL = "neil@anytime-soccer.com";
@@ -52,10 +53,9 @@ export async function POST(req: Request) {
       const stars = "\u2605".repeat(rating) + "\u2606".repeat(5 - rating);
       const to = ownerEmail || NOTIFY_EMAIL;
 
-      await resend.emails.send({
+      await sendWithDailyBcc(resend, "snm-review-new-owner", {
         from: "Soccer Near Me <notifications@soccer-near-me.com>",
         to: [to],
-        bcc: to !== NOTIFY_EMAIL ? [NOTIFY_EMAIL] : undefined,
         subject: `New Review for ${listingName || "a listing"}: ${stars}`,
         html: newReviewHtml({
           reviewerName: reviewerName.trim(), reviewerRole: String(reviewerRole), listingName: listingName || "a listing", rating: Number(rating),

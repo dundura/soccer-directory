@@ -3,6 +3,7 @@ import { Resend } from "resend";
 import { auth } from "@/lib/auth";
 import { createReviewInvitation, getListingOwnerIdById, getListingNameById } from "@/lib/db";
 import { reviewInviteHtml } from "@/lib/e17-emails/emails";
+import { sendWithDailyBcc } from "@/lib/daily-bcc";
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 const BASE_URL = "https://www.soccer-near-me.com";
@@ -39,7 +40,7 @@ export async function POST(req: Request) {
     const reviewUrl = `${BASE_URL}/api/reviews/accept/${token}`;
 
     if (resend) {
-      await resend.emails.send({
+      await sendWithDailyBcc(resend, "snm-review-invite", {
         from: "Soccer Near Me <notifications@soccer-near-me.com>",
         to: [email.trim()],
         subject: `You're invited to review ${listingName || "a listing"} on Soccer Near Me`,

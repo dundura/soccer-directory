@@ -4,6 +4,7 @@ import { completeDonation, getFundraiserById } from "@/lib/db";
 import { Resend } from "resend";
 import type Stripe from "stripe";
 import { coachNewDonationHtml, donorThankYouHtml } from "@/lib/e17-emails/emails";
+import { sendWithDailyBcc } from "@/lib/daily-bcc";
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 
@@ -43,7 +44,7 @@ export async function POST(req: Request) {
 
           // Email 1: Thank the donor
           if (resend) {
-            await resend.emails.send({
+            await sendWithDailyBcc(resend, "snm-donor-thank-you", {
               from: "Soccer Near Me <notifications@soccer-near-me.com>",
               to: [result.donorEmail],
               subject: `Thank you for your donation to ${fundraiser.title}!`,
@@ -55,7 +56,7 @@ export async function POST(req: Request) {
 
             // Email 2: Notify the fundraiser organizer
             if (fundraiser.coach_email) {
-              await resend.emails.send({
+              await sendWithDailyBcc(resend, "snm-donation-organizer", {
                 from: "Soccer Near Me <notifications@soccer-near-me.com>",
                 to: [fundraiser.coach_email as string],
                 subject: `New ${amountStr} donation to ${fundraiser.title}!`,

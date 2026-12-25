@@ -13,6 +13,7 @@ import { bfConfirmHtml, bfListHtml, bfReminderHtml } from "@/lib/e17-emails/emai
 import { GUIDES, answersQuery, travelOf, uAge, type Answers, type Match } from "./shared";
 import { signToken } from "./token";
 import { suggestEmail } from "./email-typo";
+import { sendWithDailyBcc } from "@/lib/daily-bcc";
 
 const FROM = "MyGuestPlayers <notifications@soccer-near-me.com>";
 const NEIL = "neil@anytime-soccer.com";
@@ -147,14 +148,15 @@ export async function unsubscribe(id: string) {
 
 type Attachment = { filename: string; content: Buffer; contentType?: string; contentId?: string };
 
-/** Sends one best-fit email. Every send BCCs Neil (unless it goes to Neil). fromName overrides
- *  "MyGuestPlayers" as the sender name (the address stays the same). */
-export async function send(to: string, subject: string, html: string, attachments?: Attachment[], fromName?: string) {
+/** Sends one best-fit email. fromName overrides "MyGuestPlayers" as the sender name (the address stays the same).
+ *  emailKey names the email (template / step, never the person): Neil gets a BCC of the first one each day
+ *  (daily-bcc, Neil 2026-12-25). */
+export async function send(to: string, subject: string, html: string, attachments?: Attachment[], fromName?: string, emailKey = "best-fit:" + subject) {
   if (dryRun() && to.toLowerCase() !== NEIL) { console.log(`[best-fit] dry run: not emailing ${to}`); return; }
   const key = process.env.RESEND_API_KEY;
   if (!key) { console.log("[best-fit] RESEND_API_KEY missing; email not sent"); return; }
   const { Resend } = await import("resend");
-  const { error } = await new Resend(key).emails.send({ from: fromName ? `${fromName} <notifications@soccer-near-me.com>` : FROM, to, ...(to.toLowerCase() === NEIL ? {} : { bcc: NEIL }), replyTo: NEIL, subject, html, ...(attachments?.length ? { attachments } : {}) });
+  const { error } = await sendWithDailyBcc(new Resend(key), emailKey, { from: fromName ? `${fromName} <notifications@soccer-near-me.com>` : FROM, to, replyTo: NEIL, subject, html, ...(attachments?.length ? { attachments } : {}) });
   if (error) throw new Error(`best-fit email failed: ${error.message}`);
 }
 
@@ -180,14 +182,14 @@ export async function markReminded(email: string) {
 }
 
 export async function sendConfirmReminder(r: BfRequest) {
-  await send(r.email, "Your list is waiting", bfReminderHtml({ first: r.first_name, noun: nounOf(r.guide), count: r.matches?.length ?? 0, confirmUrl: confirmUrl(r.id) }));
+  await send(r.email, "Your list is waiting", bfReminderHtml({ first: r.first_name, noun: nounOf(r.guide), count: r.matches?.length ?? 0, confirmUrl: confirmUrl(r.id) }), undefined, undefined, "best-fit-reminder");
 }
 
 export const confirmUrl = (id: string) => `${BF_SITE}/best-fit/confirm?t=${encodeURIComponent(signToken("c", id))}`;
 
 export async function sendConfirm(r: BfRequest) {
   if (dryRun()) console.log(`[best-fit] dry run confirm link: ${confirmUrl(r.id)}`);
-  await send(r.email, "Confirm your email to get your list", bfConfirmHtml({ first: r.first_name, noun: nounOf(r.guide), count: r.matches?.length ?? 0, confirmUrl: confirmUrl(r.id) }));
+  await send(r.email, "Confirm your email to get your list", bfConfirmHtml({ first: r.first_name, noun: nounOf(r.guide), count: r.matches?.length ?? 0, confirmUrl: confirmUrl(r.id) }), undefined, undefined, "best-fit-confirm");
 }
 
 export function answersLine(a: Answers, guide: string): string {
@@ -242,5 +244,5 @@ export async function buildListEmail(r: BfRequest) {
 
 export async function sendList(r: BfRequest) {
   const { subject, html, attachments } = await buildListEmail(r);
-  await send(r.email, subject, html, attachments);
+  await send(r.email, subject, html, attachments, undefined, "best-fit-list");
 }

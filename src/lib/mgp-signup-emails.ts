@@ -1,6 +1,7 @@
 import { Resend } from "resend";
 import { enrollFollowups } from "@/lib/snm-mgp-followups";
 import { e04Html, firstNameOf, heroGender, type HeroGender } from "@/lib/e04-emails/render";
+import { sendWithDailyBcc } from "@/lib/daily-bcc";
 
 // MyGuestPlayers sign-ups (Neil 2026-12-17): Neil gets a heads-up for every new account, and the
 // new user gets a MyGuestPlayers welcome email (BCC Neil). Never throws.
@@ -70,7 +71,7 @@ export async function sendMgpSignupEmails(user: { name: string; email: string })
   const first = firstNameOf(user.name); // empty: the welcome says just "Welcome."
   await Promise.allSettled([
     welcomeOn()
-      ? Promise.resolve().then(() => resend.emails.send({ from: FROM, to: [user.email], bcc: [NOTIFY_EMAIL], replyTo: NOTIFY_EMAIL, subject: MGP_WELCOME_SUBJECT, html: mgpWelcomeHtml(first) }))
+      ? Promise.resolve().then(() => sendWithDailyBcc(resend, "mgp-welcome", { from: FROM, to: [user.email], replyTo: NOTIFY_EMAIL, subject: MGP_WELCOME_SUBJECT, html: mgpWelcomeHtml(first) }))
       : Promise.resolve(),
     resend.emails.send({
       from: FROM, to: [NOTIFY_EMAIL], replyTo: user.email,
@@ -97,7 +98,7 @@ export async function sendTryoutOnMgpEmail(user: { name?: string | null; email?:
   if (!resend || !user.email) return;
   const first = firstNameOf(user.name); // empty: "Hi there,"
   try {
-    await resend.emails.send({ from: FROM, to: [user.email], bcc: [NOTIFY_EMAIL], replyTo: NOTIFY_EMAIL, subject: TRYOUT_SUBJECT, html: tryoutOnMgpHtml(first, tryoutName, heroGender(gender, tryoutName)) });
+    await sendWithDailyBcc(resend, "mgp-tryout", { from: FROM, to: [user.email], replyTo: NOTIFY_EMAIL, subject: TRYOUT_SUBJECT, html: tryoutOnMgpHtml(first, tryoutName, heroGender(gender, tryoutName)) });
     // Club/coach follow-ups: day 3, 7, 14 (E04, Neil 2026-12-25).
     await enrollFollowups({ email: user.email, firstName: user.name, source: "mgp-tryout", listing: { type: "tryout", slug: tryoutSlug } });
   } catch (e) { console.error("tryout MGP email failed", e); }

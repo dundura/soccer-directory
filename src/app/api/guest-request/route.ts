@@ -8,6 +8,7 @@ import { auth } from "@/lib/auth";
 import { followListing } from "@/lib/mgp-follows";
 import { revalidatePath } from "next/cache";
 import { LEGACY_EVENT_ID, formatEventDates, getListingEvents, openEvents } from "@/lib/guest-events";
+import { sendWithDailyBcc } from "@/lib/daily-bcc";
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 const NOTIFY_EMAIL = "neil@anytime-soccer.com";
@@ -58,10 +59,9 @@ export async function POST(req: Request) {
     if (resend) {
       const to = listing?.email || NOTIFY_EMAIL;
 
-      await resend.emails.send({
+      await sendWithDailyBcc(resend, "mgp-guest-player-request", {
         from: "MyGuestPlayers <notifications@soccer-near-me.com>", // guest play is MyGuestPlayers (Neil 2026-12-17)
         to: [to],
-        bcc: to !== NOTIFY_EMAIL ? [NOTIFY_EMAIL] : undefined,
         replyTo: email,
         subject: `Guest Player Request: ${playerName} for ${teamName} — ${tournament}`,
         html: guestRequestHtml({

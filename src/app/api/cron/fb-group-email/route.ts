@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { neon } from "@neondatabase/serverless";
 import { Resend } from "resend";
 import { shareListingHtml } from "@/lib/e17-emails/emails";
+import { sendWithDailyBcc } from "@/lib/daily-bcc";
 
 export const dynamic = "force-dynamic";
 
@@ -68,10 +69,9 @@ export async function GET(req: Request) {
 
       for (const listing of listings) {
         try {
-          await resend.emails.send({
+          await sendWithDailyBcc(resend, "snm-fb-group-share", {
             from: "Soccer Near Me <notifications@soccer-near-me.com>",
             to: listing.user_email,
-            bcc: NOTIFY_EMAIL,
             subject: "Share Your Listing With Thousands of Soccer Families",
             html: shareListingHtml({ first: String(listing.user_name || "").trim().split(/\s+/)[0] || "", listingName: listing.listing_name || "your listing", listingType: type }),
           });
