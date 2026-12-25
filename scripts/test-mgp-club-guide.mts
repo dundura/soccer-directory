@@ -227,8 +227,9 @@ test("all 6 emails render through the real path; email 3 links to the state or s
     assert.ok(m.html.includes(`href="${e.url}`), `button link in email ${i + 1}`);
     assert.ok(m.html.includes(e.preheader.replace(/'/g, "&#39;")) || m.html.includes(e.preheader), `preheader in email ${i + 1}`);
     const imgs = [...m.html.matchAll(/<img[^>]+src="([^"]+)"/g)].map((x) => x[1]);
-    assert.equal(imgs.length, 2);
-    for (const src of imgs) assert.match(src, /^https:\/\/d2vm0l3c6tu9qp\.cloudfront\.net\/email\/mgp-find-your-club\/(mgp\.png|0[1-6]-day-\d\d\.jpg)$/);
+    assert.equal(imgs.length, 1); // header image only: no logo at the top (Neil 2026-12-25)
+    assert.ok(!imgs.some((s) => s.endsWith("/mgp.png")), "no top logo");
+    for (const src of imgs) assert.match(src, /^https:\/\/d2vm0l3c6tu9qp\.cloudfront\.net\/email\/mgp-find-your-club\/0[1-6]-day-\d\d\.jpg$/);
     assert.match(m.html, /<b>Neil Crawford<\/b>/);
     assert.match(m.html, /Unsubscribe<\/a>/);
     assert.match(m.html, /1111 Brookhill Way, Cary, NC 27519/);

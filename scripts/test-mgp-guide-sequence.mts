@@ -238,7 +238,8 @@ test("all 7 emails render through the real path: no leftover tags, CDN images, f
     assert.ok(m.html.includes(e.url), `button link in email ${i + 1}`);
     assert.ok(m.html.includes(e.preheader.replace(/'/g, "'")) || m.html.includes(e.preheader), `preheader in email ${i + 1}`);
     const imgs = [...m.html.matchAll(/<img[^>]+src="([^"]+)"/g)].map((x) => x[1]);
-    assert.equal(imgs.length, 2);
+    assert.equal(imgs.length, 1); // header image only: no logo at the top (Neil 2026-12-25)
+    assert.ok(!imgs.some((s) => s.endsWith("/mgp.png")), "no top logo");
     for (const src of imgs) assert.match(src, /^https:\/\/d2vm0l3c6tu9qp\.cloudfront\.net\/email\/mgp-guestplay-guide\/.+\.(jpg|png)$/);
     assert.match(m.html, /Unsubscribe<\/a>/);
   });

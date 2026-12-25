@@ -5,7 +5,6 @@ import { e04Html, type E04Template, type HeroGender } from "@/lib/e04-emails/ren
 import { mailingAddressInline } from "@/lib/mailing-address";
 
 export const BF_SITE = "https://myguestplayers.com";
-const LOGO = `${BF_SITE}/myguestplayers-assets/brand/homepage-ring-logo-header.png`;
 export const BF_LINKS = {
   browse: `${BF_SITE}/browse`,
   coachNote: `${BF_SITE}/coach-note`,
@@ -17,17 +16,13 @@ export const BF_LINKS = {
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 
-// Soccer Near Me header for the SNM/MGP follow-up series (snm-mgp-followups.ts): pin icon + name (no PNG wordmark exists).
-const SNM_SITE = "https://www.soccer-near-me.com";
-const SNM_HEADER = `<a href="${SNM_SITE}" style="text-decoration:none"><img src="${SNM_SITE}/snm-icon-512.png" alt="" width="44" height="44" style="display:inline-block;width:44px;height:44px;border:0;vertical-align:middle"><span style="display:inline-block;vertical-align:middle;margin-left:10px;font:bold 24px/1 Arial,sans-serif;color:#0f3154">Soccer Near Me</span></a>`;
-
 function frame(title: string, preheader: string, body: string, footNote: string, navyFoot = true, heroSrc?: string, brand: "mgp" | "snm" = "mgp") {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><style>@media only screen and (max-width:520px){.pad{padding:22px 18px 12px!important}.title{font-size:24px!important}.crest{width:40px!important;height:40px!important}}</style></head>
 <body style="margin:0;background:#f2f6fa;font-family:Arial,sans-serif">
 <div style="display:none;max-height:0;overflow:hidden">${esc(preheader)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f6fa"><tr><td align="center" style="padding:16px 10px">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#fff;border-radius:15px;overflow:hidden;color:#0f3154;font:16px/1.5 Arial,sans-serif">
-${heroSrc ? `<tr><td><img src="${esc(heroSrc)}" width="600" alt="${esc(title)}" style="display:block;width:100%;height:auto;border:0"></td></tr>` : `<tr><td align="center" style="padding:20px 20px 16px;border-bottom:4px solid #DC373E">${brand === "snm" ? SNM_HEADER : `<a href="${BF_SITE}"><img src="${LOGO}" alt="MyGuestPlayers" width="200" style="display:block;width:200px;height:auto;border:0"></a>`}</td></tr>`}
+${heroSrc ? `<tr><td><img src="${esc(heroSrc)}" width="600" alt="${esc(title)}" style="display:block;width:100%;height:auto;border:0"></td></tr>` : ""}
 <tr><td class="pad" style="padding:26px 28px 22px">${body}</td></tr>
 ${navyFoot ? `<tr><td align="center" style="padding:13px;background:#0f3154;font:14px/1.5 Arial;color:#fff"><a style="color:#fff;text-decoration:none" href="${BF_SITE}"><b>MyGuestPlayers.com</b></a></td></tr>` : ""}</table>
 <div style="padding:14px 10px;color:#53657b;font:12px/1.6 Arial;max-width:560px">${footNote}${mailingAddressInline(brand)}</div>
@@ -157,7 +152,7 @@ export const followupHeroUrl = (step: number) => `${BF_SITE}/images/email/best-f
 /** The follow-up email. With f.template (every live follow-up) it is the E04 design: brand picks the logo and site
  *  name, g the -boys/-girls hero, "Manage email preferences" is the recipient's unsubscribe link, listUrl fills the
  *  tournament "See my list" button and listingEditUrl the club "Update my listing" button. subject overrides f.subject
- *  (page title). Without a template: the older frame (heroSrc: a 600px header image in place of the logo bar). */
+ *  (page title). Without a template: the older frame (heroSrc: an optional 600px header image; no logo bar, Neil 2026-12-25). */
 export function followupEmailHtml(f: Followup, opts: {
   first: string; unsubscribeUrl: string; heroSrc?: string; brand?: "mgp" | "snm"; g?: HeroGender; listUrl?: string; listingEditUrl?: string; subject?: string;
 }) {

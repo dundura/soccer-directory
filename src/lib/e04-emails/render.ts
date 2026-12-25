@@ -1,6 +1,6 @@
 // E04 email look for Soccer Near Me + MyGuestPlayers (Neil approved 2026-12-25, Downloads/E04 SNM MyGuestPlayers Emails (handoff)).
 // One layout for both brands; each email is a Handlebars-style template in ./templates.ts. Values are HTML-escaped.
-// Heroes (1200x600, -boys / -girls) and logos are on S3 (anytime-soccer-media, email/e04/) behind CloudFront.
+// No brand logo at the top (Neil 2026-12-25): each email starts with its hero. Heroes (1200x600, -boys / -girls) are on S3 (anytime-soccer-media, email/e04/) behind CloudFront.
 import { E04_TEMPLATES, type E04Template } from "./templates";
 import { addMailingAddress } from "@/lib/mailing-address";
 
@@ -10,10 +10,6 @@ export type HeroGender = "boys" | "girls";
 
 export const E04_ASSETS = "https://d2vm0l3c6tu9qp.cloudfront.net/email/e04";
 export const E04_SITE_NAME: Record<E04Brand, string> = { snm: "Soccer Near Me", mgp: "MyGuestPlayers" };
-export const E04_LOGO: Record<E04Brand, string> = {
-  snm: `${E04_ASSETS}/logos/soccer-near-me/snm-logo.png`,
-  mgp: `${E04_ASSETS}/logos/myguestplayers/homepage-ring-logo-header.png`,
-};
 export const e04HeroUrl = (template: E04Template, g: HeroGender) => `${E04_ASSETS}/heroes/${template}-${g}.jpg`;
 
 /** Girls hero when any hint says girls/women (a gender field, a team or tryout name, a rankings path); else boys. */
@@ -64,7 +60,6 @@ export function e04Html(template: E04Template, o: E04Options): string {
   if (!first) src = src.replace("Welcome, {{first_name}}.", "Welcome.");
   const html = renderTemplate(src, {
     site_name: E04_SITE_NAME[o.brand],
-    logo_url: E04_LOGO[o.brand],
     hero_url: e04HeroUrl(template, o.g),
     ...o.values,
     first_name: first || "there",

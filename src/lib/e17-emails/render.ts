@@ -1,5 +1,5 @@
 // E17 email look for Soccer Near Me + MyGuestPlayers (Neil's approved final pass, 2026-12-25,
-// Downloads/E17 All Emails (final)). One shell for every E17 email: brand logo, 1200px hero, short copy with
+// Downloads/E17 All Emails (final)). One shell for every E17 email: 1200px hero (no top logo since 2026-12-25), short copy with
 // optional stat tiles and text links, one navy pill button, optional footer link (unsubscribe).
 // The markup below is the pack's own markup, byte for byte (checked 2026-12-25 by rebuilding every pack email from
 // its sample values and comparing). Every value is HTML-escaped; a missing required value throws, so a broken email
@@ -93,9 +93,7 @@ export function e17Preheader(s: string, max = 140) {
 
 /** The finished HTML for one E17 email. */
 export function e17Html(e: E17Email): string {
-  const logo = e.brand
-    ? `<tr><td style="padding:16px 28px"><img alt="${E17_SITE_NAME[e.brand]}" width="187" src="${e17Asset(`${e.brand}.png`)}" style="display:block;width:187px;height:auto"></td></tr>`
-    : "";
+  // No brand logo at the top (Neil 2026-12-25: "no one cares about that"): the email starts with its hero.
   const hero = `<tr><td bgcolor="#0F3154"><img src="${href(e17Asset(req(e.hero, "hero")), "hero")}" width="600" height="${e.heroHeight ?? 222}" alt="${text(e.heroAlt, "hero alt")}" style="display:block;width:100%;height:auto;color:white;border:0;font:bold 26px Arial"></td></tr>`;
   const body = e.blocks.map((b) => ("p" in b ? `${P}${segs(b.p)}</p>\n` : stats(b.stats))).join("");
   const links = (e.links ?? []).filter((l): l is E17Link => !!l)
@@ -109,7 +107,7 @@ export function e17Html(e: E17Email): string {
   const foot = e.footer
     ? `<tr><td align="center" style="padding:3px 0 20px;font:13px/18px Arial"><a style="color:#0F527F;text-decoration:underline" href="${href(e.footer.href, "footer link")}">${text(e.footer.text, "footer text")}</a>${mailingAddressInline(addressBrand)}</td></tr>`
     : mailingAddressRow(addressBrand);
-  const html = `${HEAD}${e17Esc(req(e.subject, "subject"))}${STYLE}${text(e.preheader, "preheader")}${PAD}${OPEN}${logo}${hero}${copy}${cta}${foot}${CLOSE}`;
+  const html = `${HEAD}${e17Esc(req(e.subject, "subject"))}${STYLE}${text(e.preheader, "preheader")}${PAD}${OPEN}${hero}${copy}${cta}${foot}${CLOSE}`;
   // The <style> block has "}}" of its own (nested @media), so only the content after it is checked for "}}".
   if (html.includes("{{") || html.slice(html.indexOf("</style>")).includes("}}")) throw new Error("E17 email: leftover template tag");
   return html;
