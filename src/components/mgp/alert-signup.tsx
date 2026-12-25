@@ -116,7 +116,7 @@ export function AlertSignup({ defaultKind = "both", compact = false }: { default
   if (!bannerOpen && !status) {
     return (
       <section id="alerts" className="scroll-mt-24 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-xl bg-primary px-5 py-4 sm:px-6 sm:py-5">
-        <h2 className="text-lg sm:text-xl font-bold text-white">Get alerts for new listings near you</h2>
+        <h2 className="text-lg sm:text-xl font-bold text-white">Get alerts for new listings near you.</h2>
         <button type="button" onClick={() => setBannerOpen(true)} className="shrink-0 rounded-lg bg-accent px-6 py-2.5 text-[16px] font-bold text-white hover:bg-accent-hover">Set up alerts</button>
       </section>
     );
@@ -125,7 +125,7 @@ export function AlertSignup({ defaultKind = "both", compact = false }: { default
   return (
     <section id="alerts" aria-labelledby="alerts-heading" className="scroll-mt-24 rounded-xl border border-gray-200 bg-[#F5F6F8] px-4 py-3.5 sm:px-5 sm:py-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 id="alerts-heading" className="text-lg sm:text-xl font-bold text-primary">Get alerts for new listings near you</h2>
+        <h2 id="alerts-heading" className="text-lg sm:text-xl font-bold text-primary">Get alerts for new listings near you.</h2>
       </div>
       {status && STATUS_TEXT[status] && <p className="mt-1 text-[14px] font-bold text-primary">{STATUS_TEXT[status]}</p>}
       {done ? (
