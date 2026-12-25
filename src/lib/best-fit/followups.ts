@@ -8,6 +8,7 @@
 import { neon } from "@neondatabase/serverless";
 import { LIST_URL, followupEmailHtml, followupFor, followupHeroUrl, groupOf, type Followup, type FollowupGroup } from "./emails";
 import { listUrl, send, unsubscribeUrl } from "./requests";
+import { ensureSeriesTable } from "@/lib/snm-mgp-followups";
 
 /** Email 5 (from Neil, approved 2026-12-25). Set false to stop it; Evergreen then follows email 4. */
 export const FOLLOWUP_5_ENABLED = true;
@@ -77,6 +78,8 @@ function ensureColumns() {
 export async function followupCandidates(): Promise<FollowupRow[]> {
   if (dryRun()) return [];
   await ensureColumns();
+  await ensureSeriesTable();
+  // Skips anyone who already started the SNM/MGP sign-up series (same emails) before their best-fit series began.
   const rows = await sql()`WITH addr AS (
       SELECT lower(email) AS e, MAX(followup_step)::int AS step, MAX(followup_sent_at) AS last_sent_at,
         MAX(evergreen_added_at) AS evergreen_added_at, BOOL_OR(unsubscribed_at IS NOT NULL) AS unsub
@@ -84,6 +87,7 @@ export async function followupCandidates(): Promise<FollowupRow[]> {
     SELECT DISTINCT ON (lower(r.email)) r.id, r.email, r.first_name, r.guide, r.list_sent_at, a.step, a.last_sent_at, a.evergreen_added_at
     FROM best_fit_requests r JOIN addr a ON a.e = lower(r.email)
     WHERE r.list_sent_at IS NOT NULL AND NOT a.unsub AND (a.step < 5 OR a.evergreen_added_at IS NULL)
+      AND NOT (a.step = 0 AND EXISTS (SELECT 1 FROM snm_mgp_followups s WHERE s.email = lower(r.email) AND s.audience = 'parent' AND s.step > 0))
     ORDER BY lower(r.email), r.list_sent_at DESC`;
   return rows as FollowupRow[];
 }

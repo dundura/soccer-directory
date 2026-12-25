@@ -283,7 +283,7 @@ export async function POST(req: Request) {
     // The owner's welcome goes out on its own now; awaited so the function is not frozen before it sends.
     await sendWelcomeForNewListing(type, slug);
     // Tryouts also show on myguestplayers.com/tryouts: tell the owner (Neil 2026-12-17).
-    if (type === "tryout") await sendTryoutOnMgpEmail(session.user, String(data.name || "Your tryout"));
+    if (type === "tryout") await sendTryoutOnMgpEmail(session.user, String(data.name || "Your tryout"), slug);
 
     return NextResponse.json({ success: true, slug });
   } catch (err) {

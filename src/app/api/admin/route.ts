@@ -89,7 +89,7 @@ export async function PUT(req: Request) {
         if (data.featured && data.name && data.slug) {
           const ownerEmail = await getListingOwnerEmailById(data.type, data.id);
           if (ownerEmail) {
-            notifyListingFeatured(data.type, data.name, data.slug, ownerEmail).catch(() => {});
+            await notifyListingFeatured(data.type, data.name, data.slug, ownerEmail, data.id).catch(() => {});
           }
         }
         break;

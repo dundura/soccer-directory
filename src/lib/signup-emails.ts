@@ -1,4 +1,5 @@
 import { Resend } from "resend";
+import { enrollFollowups } from "@/lib/snm-mgp-followups";
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 const NOTIFY_EMAIL = "neil@anytime-soccer.com";
@@ -71,4 +72,6 @@ export async function sendSignupEmails(user: { name: string; email: string }, fr
       </p>`,
     }),
   ]).then((r) => r.forEach((x) => { if (x.status === "rejected") console.error("Signup email failed:", x.reason); }));
+  // Parents who got the "rankings unlocked" welcome get the 5 follow-ups, then Evergreen (E04, Neil 2026-12-25).
+  if (fromRankings) await enrollFollowups({ email: user.email, firstName: user.name, source: "snm-welcome" });
 }

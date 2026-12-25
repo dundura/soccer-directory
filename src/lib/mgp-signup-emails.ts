@@ -1,4 +1,5 @@
 import { Resend } from "resend";
+import { enrollFollowups } from "@/lib/snm-mgp-followups";
 
 // MyGuestPlayers sign-ups (Neil 2026-12-17): Neil gets a heads-up for every new account, and the
 // new user gets a MyGuestPlayers welcome email (BCC Neil). Never throws.
@@ -93,6 +94,8 @@ export async function sendMgpSignupEmails(user: { name: string; email: string })
       html: `<p style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#0F3154;"><strong>New MyGuestPlayers account</strong><br/>Name: ${esc(user.name)}<br/>Email: ${esc(user.email)}</p>`,
     }),
   ]).then((r) => r.forEach((x) => { if (x.status === "rejected") console.error("MGP signup email failed:", x.reason); }));
+  // Welcome email sent: 5 follow-ups, then Evergreen (E04, Neil 2026-12-25).
+  if (welcomeOn()) await enrollFollowups({ email: user.email, firstName: user.name, source: "mgp-welcome" });
 }
 
 /** After a tryout is created on Soccer Near Me: it is shared on myguestplayers.com/tryouts too (approved by Neil 2026-12-17). */
@@ -118,10 +121,13 @@ export function tryoutOnMgpHtml(first: string, tryoutName: string) {
 </table>`;
 }
 
-export async function sendTryoutOnMgpEmail(user: { name?: string | null; email?: string | null }, tryoutName: string) {
+/** tryoutSlug: the new tryout, so the club follow-ups can link to its edit page. */
+export async function sendTryoutOnMgpEmail(user: { name?: string | null; email?: string | null }, tryoutName: string, tryoutSlug?: string) {
   if (!resend || !user.email) return;
   const first = (user.name || "").trim().split(/\s+/)[0] || "there";
   try {
     await resend.emails.send({ from: FROM, to: [user.email], bcc: [NOTIFY_EMAIL], replyTo: NOTIFY_EMAIL, subject: "Your tryout is on MyGuestPlayers too", html: tryoutOnMgpHtml(first, tryoutName) });
+    // Club/coach follow-ups: day 3, 7, 14 (E04, Neil 2026-12-25).
+    await enrollFollowups({ email: user.email, firstName: user.name, source: "mgp-tryout", listing: { type: "tryout", slug: tryoutSlug } });
   } catch (e) { console.error("tryout MGP email failed", e); }
 }

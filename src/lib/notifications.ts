@@ -1,4 +1,5 @@
 import { Resend } from "resend";
+import { enrollFollowups } from "@/lib/snm-mgp-followups";
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 
@@ -210,7 +211,8 @@ export async function notifyNewPost(
 
 // ── Featured listing notification ───────────────────────────
 
-export async function notifyListingFeatured(type: string, listingName: string, slug: string, ownerEmail: string) {
+/** listingId: lets the club follow-ups link to the listing's edit page. */
+export async function notifyListingFeatured(type: string, listingName: string, slug: string, ownerEmail: string, listingId?: string) {
   if (!resend || !ownerEmail) return;
 
   const label = TYPE_LABELS[type] || type;
@@ -244,6 +246,8 @@ export async function notifyListingFeatured(type: string, listingName: string, s
         </div>
       `,
     });
+    // Club/coach follow-ups: day 3, 7, 14 (E04, Neil 2026-12-25).
+    await enrollFollowups({ email: ownerEmail, source: "snm-featured", listing: { type, id: listingId } });
   } catch (err) {
     console.error("Failed to send featured notification email:", err);
   }

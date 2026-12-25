@@ -5,6 +5,7 @@ import { neon } from "@neondatabase/serverless";
 import { randomBytes, randomUUID } from "node:crypto";
 import { MigrationPendingError, isMissingSchema } from "@/lib/mgp-engagement";
 import { normalizeState } from "@/lib/guest-community";
+import { enrollFollowups } from "@/lib/snm-mgp-followups";
 
 const sql = neon(process.env.DATABASE_URL!);
 
@@ -60,6 +61,8 @@ export async function confirmAlertSubscription(confirmToken: string): Promise<bo
     // Same sign-up, other states: rows for this email made within 10 minutes of this one.
     await sql`UPDATE mgp_alert_subscriptions SET confirmed_at = NOW() WHERE email = ${rows[0].email} AND confirmed_at IS NULL AND unsubscribed_at IS NULL
       AND created_at BETWEEN ${rows[0].created_at}::timestamptz - INTERVAL '10 minutes' AND ${rows[0].created_at}::timestamptz + INTERVAL '10 minutes'`;
+    // Confirmed (double opt-in): 5 follow-ups, then Evergreen (E04, Neil 2026-12-25).
+    await enrollFollowups({ email: String(rows[0].email), source: "mgp-alerts" });
     return true;
   } catch (err) {
     if (isMissingSchema(err)) return false;

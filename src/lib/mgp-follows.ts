@@ -7,6 +7,7 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { MigrationPendingError, isMissingSchema } from "@/lib/mgp-engagement";
 import { alertsSendingEnabled } from "@/lib/mgp-alerts";
 import { MGP_ORIGIN } from "@/lib/mgp-metadata";
+import { enrollFollowups } from "@/lib/snm-mgp-followups";
 
 const sql = neon(process.env.DATABASE_URL!);
 const token = () => randomBytes(24).toString("base64url");
@@ -30,6 +31,7 @@ export async function followListing(listingId: string, email: string, userId: st
     if (existing[0]) {
       if (userId) {
         await sql`UPDATE mgp_listing_follows SET user_id = ${userId}, confirmed_at = COALESCE(confirmed_at, NOW()), unsubscribed_at = NULL, updated_at = NOW() WHERE id = ${existing[0].id}`;
+        if (!existing[0].confirmed_at) await enrollFollowups({ email: addr, source: "mgp-follow" });
         return { confirmed: true };
       }
       await sql`UPDATE mgp_listing_follows SET unsubscribed_at = NULL, updated_at = NOW() WHERE id = ${existing[0].id}`;
@@ -40,6 +42,8 @@ export async function followListing(listingId: string, email: string, userId: st
     const confirmToken = token();
     if (userId) {
       await sql`INSERT INTO mgp_listing_follows (id, opportunity_id, email, user_id, confirm_token, unsubscribe_token, confirmed_at) VALUES (${randomUUID()}, ${listingId}, ${addr}, ${userId}, ${confirmToken}, ${token()}, NOW())`;
+      // Signed-in follows are confirmed at once: 5 follow-ups, then Evergreen (E04, Neil 2026-12-25).
+      await enrollFollowups({ email: addr, source: "mgp-follow" });
       return { confirmed: true };
     }
     const unsubscribeToken = token();
@@ -85,7 +89,9 @@ export async function getFollowerCount(listingId: string): Promise<number> {
 
 export async function confirmFollow(confirmToken: string): Promise<string | null> {
   try {
-    const rows = await sql`UPDATE mgp_listing_follows f SET confirmed_at = COALESCE(f.confirmed_at, NOW()), updated_at = NOW() FROM guest_opportunities o WHERE f.confirm_token = ${confirmToken} AND f.unsubscribed_at IS NULL AND o.id = f.opportunity_id RETURNING o.slug`;
+    const rows = await sql`UPDATE mgp_listing_follows f SET confirmed_at = COALESCE(f.confirmed_at, NOW()), updated_at = NOW() FROM guest_opportunities o WHERE f.confirm_token = ${confirmToken} AND f.unsubscribed_at IS NULL AND o.id = f.opportunity_id RETURNING o.slug, f.email`;
+    // Confirmed (double opt-in): 5 follow-ups, then Evergreen (E04, Neil 2026-12-25).
+    if (rows[0]) await enrollFollowups({ email: String(rows[0].email), source: "mgp-follow" });
     return rows[0] ? String(rows[0].slug) : null;
   } catch (err) {
     if (isMissingSchema(err)) return null;
