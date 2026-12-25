@@ -7,51 +7,93 @@ import { useEffect, useState } from "react";
 import { MgpIcon } from "./mgp-icon";
 import type { ResourceHit } from "@/lib/resources-search";
 
-export type HubLink = { href: string; label: string; blurb?: string; icon: string };
+export type HubLink = { href: string; label: string; blurb?: string; icon: string; image?: string };
+
+/** How many links show as big photo tiles before the "More." cards (matches NAV_TOP in mgp-nav). */
+const TOP = 3;
+
+/** "Tournaments near you" -> "Tournaments near" + red "you." (tile headings end with a period). */
+function TileTitle({ label }: { label: string }) {
+  const i = label.lastIndexOf(" ");
+  const end = label.endsWith(".") ? "" : ".";
+  return i < 0 ? <em>{label}{end}</em> : <>{label.slice(0, i)} <em>{label.slice(i + 1)}{end}</em></>;
+}
+
+function Art({ l }: { l: HubLink }) {
+  return l.image ? (
+    <img className="mh-photo" src={l.image} alt="" width={960} height={540} loading="lazy" decoding="async" />
+  ) : (
+    <span className="mh-photo mh-noimg"><MgpIcon name={l.icon} size={40} /></span>
+  );
+}
 
 export function MgpHubLinks({ links, placeholder, searchInside = false }: { links: HubLink[]; placeholder: string; searchInside?: boolean }) {
   const [q, setQ] = useState("");
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-  const shown = words.length
-    ? links.filter((l) => {
-        const text = `${l.label} ${l.blurb ?? ""}`.toLowerCase();
-        return words.every((w) => text.includes(w));
-      })
-    : links;
+  const match = (l: HubLink) => {
+    const text = `${l.label} ${l.blurb ?? ""}`.toLowerCase();
+    return words.every((w) => text.includes(w));
+  };
+  const count = words.length ? links.filter(match).length : links.length;
+  const top = links.slice(0, TOP);
+  const more = links.slice(TOP);
+  const topShown = top.filter(match).length;
+  const moreShown = more.filter(match).length;
   return (
     <>
-      <div className="relative mb-5 max-w-xl">
-        <MgpIcon name="search" size={20} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#90a5bb] pointer-events-none" />
-        <label htmlFor="hub-search" className="sr-only">Search</label>
-        <input id="hub-search" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={placeholder}
-          className="w-full h-12 pl-12 pr-4 rounded-[12px] border border-[#dce4eb] bg-white text-[17px] text-[#0f3154] outline-none focus:border-[#90a5bb]" />
+      <div className="mh-wrap mh-toolbar">
+        <form className="mh-search" role="search" onSubmit={(e) => e.preventDefault()}>
+          <MgpIcon name="search" size={19} />
+          <label htmlFor="hub-search" className="sr-only">Search</label>
+          <input id="hub-search" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={placeholder} enterKeyHint="search" />
+          {q && <button type="button" className="mh-clear" aria-label="Clear search" onClick={() => setQ("")}><MgpIcon name="x" size={18} /></button>}
+        </form>
+        {words.length > 0 && (
+          <p className="mh-count" aria-live="polite">
+            {count} {count === 1 ? "result" : "results"} · <button type="button" onClick={() => setQ("")}>Reset</button>
+          </p>
+        )}
       </div>
-      {words.length > 0 && (
-        <p className="text-[15px] text-[#52667b] mb-3" aria-live="polite">
-          {shown.length} {shown.length === 1 ? "result" : "results"} ·{" "}
-          <button type="button" onClick={() => setQ("")} className="text-[#c32933] font-semibold">Reset</button>
-        </p>
-      )}
-      <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {shown.map((l) => (
-          <li key={l.href}>
-            <a href={l.href} className="group flex items-center gap-4 h-full min-h-[96px] p-5 rounded-[14px] bg-white border border-[#dce4eb] shadow-[0_3px_9px_#19375208] text-[#0f3154] no-underline hover:border-[#90a5bb]">
-              <span className="flex-none grid place-items-center w-12 h-12 rounded-full bg-[#fdecec] text-[#dc373e]">
-                <MgpIcon name={l.icon} size={24} />
-              </span>
-              <span className="flex-1 min-w-0">
-                <b className="block text-[19px] leading-tight group-hover:text-[#c32933]">{l.label}</b>
-                <small className="block text-[15px] text-[#52667b] mt-1">{l.blurb}</small>
-              </span>
-              <MgpIcon name="chevron-right" size={20} className="flex-none text-[#90a5bb]" />
-            </a>
-          </li>
+
+      {/* Every link stays in the server HTML; search only hides the ones that don't match. */}
+      <div className="mh-wrap mh-tiles" hidden={topShown === 0}>
+        {top.map((l) => (
+          <a key={l.href} href={l.href} className="mh-tile" hidden={!match(l)}>
+            <Art l={l} />
+            <span className="mh-tiletitle"><TileTitle label={l.label} /></span>
+            {l.blurb && <span className="mh-tileline">{l.blurb}</span>}
+            <span className="mh-go"><MgpIcon name="arrow-right" size={22} /></span>
+          </a>
         ))}
-      </ul>
-      {words.length > 0 && shown.length === 0 && (
-        <p className="text-[17px] text-[#52667b] mt-2">{searchInside ? "No pages match that." : "Nothing matches that. Try another word."}</p>
+      </div>
+
+      {more.length > 0 && (
+        <section className="mh-band" aria-labelledby="hub-more" hidden={moreShown === 0}>
+          <div className="mh-wrap">
+            <h2 id="hub-more" className="mh-bandtitle">{words.length ? <>Search <em>results.</em></> : <>More <em>to explore.</em></>}</h2>
+            <ul className="mh-cards">
+              {more.map((l) => (
+                <li key={l.href} hidden={!match(l)}>
+                  <a href={l.href} className="mh-card">
+                    <Art l={l} />
+                    <span className="mh-cardtext">
+                      <b>{l.label}</b>
+                      {l.blurb && <small>{l.blurb}</small>}
+                    </span>
+                    <span className="mh-cardgo" aria-hidden="true"><MgpIcon name="chevron-right" size={20} /></span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
       )}
-      {searchInside && <InsideResults q={q} />}
+
+      {words.length > 0 && count === 0 && (
+        <p className="mh-wrap mh-empty">{searchInside ? "No pages match that." : "Nothing matches that. Try another word."}</p>
+      )}
+      {searchInside && <div className="mh-wrap"><InsideResults q={q} /></div>}
+      <div className="mh-end" />
     </>
   );
 }

@@ -1,5 +1,6 @@
 import { getTeamBySlug, getTeamSlugs, getClubById, getListingOwner, getOpenGuestPostsForTeam } from "@/lib/db";
-import { ClubTeamProfile, ProfileMedia } from "@/components/snm/club-profile";
+import { ProfileMedia } from "@/components/snm/club-profile";
+import { TeamProfile, type TeamDetail } from "@/components/mgp/team-profile";
 import { EditSectionLink } from "@/components/manage-listing-button";
 import { InlineEditField } from "@/components/inline-edit";
 import { VideoEmbed } from "@/components/profile-ui";
@@ -87,29 +88,35 @@ export default async function TeamDetailPage({ params }: Props) {
   const clubName = club ? club.name : team.clubName;
   const edit = <EditSectionLink ownerId={ownerId} listingType="team" listingId={team.id} />;
 
-  const details: [string, React.ReactNode][] = [
-    ["Club", clubName ? (club ? <a href={`/clubs/${club.slug}`}>{clubName}</a> : clubName) : null],
-    ["Coach", team.coach || null],
-    ["League", team.season || null],
-    ["Recruiting", team.lookingForPlayers ? (team.positionsNeeded ? `Yes: ${team.positionsNeeded}` : "Yes") : null],
-    ["Practices", practiceDays.length ? practiceDays.join(", ") : null],
-    ["Practice location", team.address || null],
-    ["Phone", team.phone ? <a href={`tel:${team.phone.replace(/[^\d+]/g, "")}`}>{team.phone}</a> : null],
-    ["Annual tournaments", team.annualTournaments && team.annualTournaments.length ? team.annualTournaments.join(", ") : null],
-    ["Scholarships", team.scholarshipsAvailable === "Yes" ? "Available" : null],
-    ["Guest players", team.guestPlayersWelcomed === "Yes" ? "Welcome" : null],
-    ["Follow", (team.socialMedia?.instagram || team.socialMedia?.facebook) ? (
+  // NPL is now the National 1 League (N1) (Neil 2026-12-24).
+  const n1 = (v?: string | null) => (v ? v.trim().replace(/\bNPL\b/g, "National 1 League (N1)") : v);
+  const season = n1(team.season);
+  const mapUrl = team.address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(team.address)}` : null;
+  const instagram = webUrl(team.socialMedia?.instagram);
+  const facebook = webUrl(team.socialMedia?.facebook);
+
+  const details: [string, string, React.ReactNode][] = [
+    ["shield", "Club", clubName ? (club ? <a href={`/clubs/${club.slug}`}>{clubName}</a> : clubName) : null],
+    ["user-round", "Coach", team.coach || null],
+    ["trophy", season && /^\d{4}/.test(season) ? "Season" : "League", season || null],
+    ["user-round-plus", "Recruiting", team.lookingForPlayers ? (team.positionsNeeded ? `Yes: ${team.positionsNeeded}` : "Yes") : null],
+    ["calendar-days", "Practices", practiceDays.length ? practiceDays.join(", ") : null],
+    ["map-pin", "Practice location", team.address ? (mapUrl ? <a href={mapUrl} target="_blank" rel="noopener noreferrer">{team.address}</a> : team.address) : null],
+    ["phone", "Phone", team.phone ? <a href={`tel:${team.phone.replace(/[^\d+]/g, "")}`}>{team.phone}</a> : null],
+    ["calendar-check", "Annual tournaments", team.annualTournaments && team.annualTournaments.length ? team.annualTournaments.join(", ") : null],
+    ["award", "Scholarships", team.scholarshipsAvailable === "Yes" ? "Available" : null],
+    ["users", "Guest players", team.guestPlayersWelcomed === "Yes" ? "Welcome" : null],
+    ["share", "Follow", (instagram || facebook) ? (
       <span className="sp-follow">
-        {webUrl(team.socialMedia?.instagram) && <a href={webUrl(team.socialMedia?.instagram)!} target="_blank" rel="noopener noreferrer">Instagram</a>}
-        {webUrl(team.socialMedia?.facebook) && <a href={webUrl(team.socialMedia?.facebook)!} target="_blank" rel="noopener noreferrer">Facebook</a>}
+        {instagram && <a href={instagram} target="_blank" rel="noopener noreferrer">Instagram</a>}
+        {facebook && <a href={facebook} target="_blank" rel="noopener noreferrer">Facebook</a>}
       </span>
     ) : null],
   ];
-  const shownDetails = details.filter(([, v]) => v);
+  const shownDetails: TeamDetail[] = details.filter(([, , v]) => v).map(([icon, label, value]) => ({ icon, label, value }));
 
   return (
-    <ClubTeamProfile
-      listingType="team"
+    <TeamProfile
       listingId={team.id}
       slug={slug}
       nameText={team.name}
@@ -119,64 +126,48 @@ export default async function TeamDetailPage({ params }: Props) {
       photoPosition={team.heroImagePosition ?? undefined}
       useDirectoryArt={team.useDirectoryArt}
       tagline={team.tagline ? <InlineEditField ownerId={ownerId} listingType="team" listingId={team.id} field="tagline" value={team.tagline} tag="p" /> : undefined}
-      facts={[
-        { icon: "map-pin", label: "Location", value: [team.city, team.state].filter(Boolean).join(", ") },
+      chips={[
+        { icon: "map-pin", label: "Location", value: [team.city?.trim(), team.state?.trim()].filter(Boolean).join(", ") },
         { icon: "users", label: "Age group", value: team.ageGroup },
         { icon: "user-round", label: "Gender", value: team.gender },
-        { icon: "chart-no-axes-column", label: "Level", value: team.level },
+        { icon: "chart-no-axes-column", label: "Level", value: n1(team.level) },
       ]}
       events={events}
-      aboutTitle="About the team"
-      aboutSide={<div className="sp-posts sp-sideposts"><ListingPostsSidebar listingType="team" listingId={String(team.id)} slug={slug} ownerId={ownerId} /></div>}
+      side={<div className="sp-posts sp-sideposts"><ListingPostsSidebar listingType="team" listingId={String(team.id)} slug={slug} ownerId={ownerId} /></div>}
       aboutVideo={aboutVideoUrl ? <VideoEmbed url={aboutVideoUrl} /> : undefined}
       about={team.description ? (
         <div className="sp-abouttext">
           <InlineEditField ownerId={ownerId} listingType="team" listingId={team.id} field="description" value={team.description} tag="div" className="sn-profiletext whitespace-pre-line [&>p]:mb-3 [&>p:last-child]:mb-0" multiline />
         </div>
       ) : undefined}
-      aboutExtra={shownDetails.length > 0 ? (
-        <>
-          <dl className="sp-detaillist">
-            {shownDetails.slice(0, 5).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
-          </dl>
-          {shownDetails.length > 5 && (
-            <details className="sp-glancemore">
-              <summary>More</summary>
-              <dl className="sp-detaillist">
-                {shownDetails.slice(5).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
-              </dl>
-            </details>
-          )}
-        </>
-      ) : undefined}
+      details={shownDetails}
       website={webUrl(club?.website)}
       ownerId={ownerId}
       crumbs={[["Teams", "/teams"], [team.state, `/teams?state=${encodeURIComponent(team.state)}`], [team.name]]}
-      save={{ href: `/teams/${slug}`, name: team.name, kind: "Team", place: `${team.city}, ${team.state}`, image: team.logo || team.teamPhoto || team.imageUrl }}
+      save={{ href: `/teams/${slug}`, name: team.name, kind: "Team", place: `${team.city?.trim()}, ${team.state}`, image: team.logo || team.teamPhoto || team.imageUrl }}
       shareUrl={pageUrl}
-    >
-      {/* Guest spots from MyGuestPlayers (one team, two sites; Neil 2026-12-17) */}
-      {guestSpots.length > 0 && (
-        <section className="sp-block">
-          <div className="sp-blockhead"><h2>Looking for guest players</h2></div>
-          <ul className="divide-y divide-[var(--sn-line)]">
+      guestSpots={guestSpots.length > 0 ? (
+        /* Guest spots from MyGuestPlayers (one team, two sites; Neil 2026-12-17) */
+        <>
+          <h2 id="tp-spots-h">Looking for guest players.</h2>
+          <ul className="tp-spotlist">
             {guestSpots.map((g) => (
               <li key={g.id}>
-                <a href={`https://myguestplayers.com/guest-play/posts/${g.slug}`} className="group flex items-center justify-between gap-3 py-3">
+                <a href={`https://myguestplayers.com/guest-play/posts/${g.slug}`}>
                   <span className="min-w-0">
-                    <span className="block font-bold text-primary group-hover:text-accent">{g.eventName || g.title}</span>
-                    <span className="block text-sm text-muted">{[g.eventDates, g.ageGroup, g.position].filter(Boolean).join(" · ")}</span>
+                    <b>{g.eventName || g.title}</b>
+                    <small>{[g.eventDates, g.ageGroup, g.position].filter(Boolean).join(" · ")}</small>
                   </span>
-                  <span className="sn-btn shrink-0 !min-h-0 !py-2 !px-3 text-sm">Request to play ›</span>
+                  <span className="sn-btn">Request to play ›</span>
                 </a>
               </li>
             ))}
           </ul>
-        </section>
-      )}
-
+        </>
+      ) : undefined}
+    >
       {(team.announcementHeading || team.announcementText || team.announcementImage || team.announcementHeading2 || team.announcementText2 || team.announcementImage2 || team.announcementHeading3 || team.announcementText3 || team.announcementImage3) && (
-        <div className="sp-block space-y-4">
+        <div className="sp-block tp-ann">
           {(team.announcementHeading || team.announcementText || team.announcementImage) && <AnnouncementSection heading={team.announcementHeading} text={team.announcementText} image={team.announcementImage} ctaUrl={normalizeUrl(team.announcementCtaUrl || club?.website)} ctaLabel={team.announcementCta || "Learn More →"} />}
           {(team.announcementHeading2 || team.announcementText2 || team.announcementImage2) && <AnnouncementSection heading={team.announcementHeading2} text={team.announcementText2} image={team.announcementImage2} ctaUrl={normalizeUrl(team.announcementCtaUrl2 || club?.website)} ctaLabel={team.announcementCta2 || "Learn More →"} />}
           {(team.announcementHeading3 || team.announcementText3 || team.announcementImage3) && <AnnouncementSection heading={team.announcementHeading3} text={team.announcementText3} image={team.announcementImage3} ctaUrl={normalizeUrl(team.announcementCtaUrl3 || club?.website)} ctaLabel={team.announcementCta3 || "Learn More →"} />}
@@ -219,6 +210,6 @@ export default async function TeamDetailPage({ params }: Props) {
 
 
       {team.sponsors && team.sponsors.length > 0 && <div className="sp-block"><SponsorsSection sponsors={team.sponsors} /></div>}
-    </ClubTeamProfile>
+    </TeamProfile>
   );
 }

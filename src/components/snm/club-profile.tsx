@@ -164,7 +164,7 @@ export function ClubTeamProfile({
   );
 }
 
-function EventRow({ event: e, listingType, slug, recipient }: { event: ProfileEvent; listingType: "club" | "team"; slug: string; recipient: string }) {
+export function EventRow({ event: e, listingType, slug, recipient }: { event: ProfileEvent; listingType: "club" | "team"; slug: string; recipient: string }) {
   const panel = `contact-${e.key}`;
   const mapUrl = e.location ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(e.location)}` : "";
   const facts: [string, string, string | undefined, string?][] = [

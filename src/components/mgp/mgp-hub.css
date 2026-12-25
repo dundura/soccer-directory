@@ -1,0 +1,83 @@
+/* Menu hub pages (src/components/mgp/mgp-hub.tsx), styled like the anytime-soccer.com Free Resource Hub
+   (Neil 2026-12-25) in MyGuestPlayers colors and fonts. Every rule is scoped to .mh. */
+.mh{--navy:#0f3154;--red:#dc373e;--line:#dce6ef;--ice:#f2f6fa;--muted:#52667b;color:var(--navy);background:#fff}
+.mh [hidden]{display:none!important}
+.mh a{color:inherit;text-decoration:none}
+.mh em{font-style:normal;color:var(--red)}
+.mh h1,.mh .mh-bandtitle,.mh .mh-tiletitle{font-family:"MGP Geist","MGP Inter",Inter,sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:-.03em;margin:0}
+.mh-wrap{width:min(1320px,100% - 2*clamp(16px,4vw,60px));margin-inline:auto}
+
+/* Hero: solid navy on the left, fading into the photo on the right (no hard edge). */
+.mh-hero{position:relative;overflow:hidden;background:var(--navy);color:#fff;min-height:300px;display:flex;align-items:center;isolation:isolate}
+.mh-banner{position:absolute;z-index:-1;right:0;top:0;width:62%;height:100%;object-fit:cover;object-position:60% 45%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 42%);mask-image:linear-gradient(90deg,transparent,#000 42%)}
+.mh-herotext{padding-block:44px}
+.mh-hero h1{font-size:clamp(54px,6.4vw,96px);line-height:.98;max-width:9.5em;color:#fff;text-wrap:balance;text-shadow:0 2px 18px #0f315466}
+.mh-hero p{margin:16px 0 0;font-size:clamp(17px,1.5vw,21px);font-weight:600;color:#e7eff8;border-left:4px solid var(--red);padding-left:12px;max-width:30ch}
+
+/* Search */
+.mh-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px;padding-block:22px}
+.mh-search{display:flex;align-items:center;gap:10px;height:48px;padding:0 18px;border-radius:26px;background:var(--ice);color:#48617c;width:min(440px,100%)}
+.mh-search:focus-within{outline:2px solid #94d6ff}
+.mh-search input{flex:1;min-width:0;height:100%;border:0;background:transparent;outline:0;font-size:16px;color:var(--navy)}
+.mh-search input::placeholder{color:#48617c;opacity:1}
+.mh-search input::-webkit-search-cancel-button{display:none}
+.mh-clear{display:grid;place-items:center;color:#48617c;cursor:pointer}
+.mh-count{margin:0;font-size:15px;color:var(--muted)}
+.mh-count button{color:#c32933;font-weight:700;cursor:pointer}
+
+/* Top 3: big photo tiles */
+.mh-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;padding-bottom:44px}
+.mh-tile{position:relative;isolation:isolate;display:flex;flex-direction:column;height:clamp(380px,32vw,500px);padding:26px 24px 0;border-radius:17px;overflow:hidden;background:#fff;box-shadow:0 3px 18px #0f31541a;outline:1px solid #e2e9f1;transition:box-shadow .15s}
+.mh-tile:hover{box-shadow:0 8px 26px #0f315426}
+.mh-tile .mh-photo{position:absolute;z-index:-1;left:0;right:0;bottom:0;top:34%;width:100%;height:66%;object-fit:cover;object-position:62% 45%;-webkit-mask-image:linear-gradient(transparent,#000 12%);mask-image:linear-gradient(transparent,#000 12%)}
+.mh-tiletitle{font-size:clamp(30px,2.75vw,42px);line-height:1}
+.mh-tileline{display:block;margin-top:14px;border-left:4px solid var(--red);padding-left:10px;font-weight:700;font-size:clamp(15px,1.15vw,18px);line-height:1.3}
+.mh-go{position:absolute;right:18px;bottom:18px;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--red);color:#fff;box-shadow:0 3px 10px #15223533;transition:background .15s}
+.mh-tile:hover .mh-go{background:var(--navy)}
+.mh-noimg{display:grid!important;place-items:center;color:#fff;background:linear-gradient(120deg,#0f3154,#1d5286)}
+.mh-noimg svg{color:#fff;opacity:.9}
+
+/* More: photo cards */
+.mh-band{border-top:1px solid var(--line);padding:40px 0 8px}
+.mh-bandtitle{font-size:clamp(30px,3vw,42px);margin-bottom:22px}
+.mh-cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.mh-card{position:relative;display:flex;flex-direction:column;height:100%;border-radius:15px;overflow:hidden;background:#fff;box-shadow:0 3px 18px #0f31541a;outline:1px solid #e2e9f1;transition:box-shadow .15s}
+.mh-card:hover{box-shadow:0 8px 26px #0f315426}
+.mh-card .mh-photo{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover}
+.mh-cardtext{display:block;padding:14px 46px 16px 16px}
+.mh-cardtext b{display:block;font-size:18px;line-height:1.2}
+.mh-cardtext small{display:block;margin-top:5px;font-size:15px;line-height:1.35;color:var(--muted)}
+.mh-card:hover b{color:#c32933}
+.mh-cardgo{position:absolute;right:12px;bottom:16px;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff}
+.mh-empty{font-size:17px;color:var(--muted);padding-bottom:20px}
+.mh-end{height:48px}
+
+@media (max-width:1000px){
+  .mh-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+}
+@media (max-width:900px){
+  .mh-hero{min-height:200px}
+  .mh-banner{width:64%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 46%);mask-image:linear-gradient(90deg,transparent,#000 46%)}
+  .mh-herotext{padding-block:30px}
+  .mh-hero h1{font-size:clamp(36px,9.6vw,54px);max-width:8em}
+  .mh-hero p{font-size:16px;margin-top:12px;max-width:20ch}
+  .mh-toolbar{padding-block:16px}
+  .mh-tiles{grid-template-columns:1fr;gap:14px;padding-bottom:30px}
+  /* Phone tiles: text on the left, photo fading in on the right (like the reference). */
+  .mh-tile{height:178px;padding:20px 18px}
+  .mh-tile .mh-photo{top:0;left:44%;width:56%;height:100%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 30%);mask-image:linear-gradient(90deg,transparent,#000 30%)}
+  .mh-tiletitle{font-size:clamp(25px,7.2vw,32px);max-width:62%}
+  .mh-tileline{font-size:14px;max-width:48%;margin-top:10px;border-left-width:3px;padding-left:8px}
+  .mh-go{left:18px;right:auto;bottom:14px;width:34px;height:34px}
+  .mh-go svg{width:18px;height:18px}
+  .mh-band{padding-top:28px}
+}
+@media (max-width:700px){
+  .mh-cards{grid-template-columns:1fr;gap:12px}
+  .mh-card{flex-direction:row;align-items:center;min-height:96px}
+  .mh-card .mh-photo{flex:none;width:104px;height:100%;min-height:96px;aspect-ratio:auto;align-self:stretch}
+  .mh-noimg svg{width:30px;height:30px}
+  .mh-cardtext{padding:12px 50px 12px 14px}
+  .mh-cardtext b{font-size:17px}
+  .mh-cardgo{top:50%;bottom:auto;transform:translateY(-50%)}
+}
