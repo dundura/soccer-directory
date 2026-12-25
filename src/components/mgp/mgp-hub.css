@@ -92,7 +92,6 @@
 .mh-flag{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#edf4fa;color:var(--navy);flex:none}
 .mh-flag:hover{color:var(--red)!important}
 .mh-tilebox{position:relative}
-.mh-tilebox .mh-tile{height:100%}
 .mh-flagtile{position:absolute;top:16px;right:16px;background:#fffffff2;box-shadow:0 2px 8px #0f315426}
 .mh-flagcard{position:absolute;right:12px;bottom:14px}
 
