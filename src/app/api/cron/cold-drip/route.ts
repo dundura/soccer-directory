@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { neon } from "@neondatabase/serverless";
 import { Resend } from "resend";
 import { getColdEmail, SENDER_NAME, SENDER_EMAIL, REPLY_TO, BCC } from "@/lib/cold-emails";
+import { coldUnsubscribeHeaders, coldUnsubscribeUrl, isColdUnsubscribed } from "@/lib/cold-unsubscribe";
 
 export const dynamic = "force-dynamic";
 
@@ -63,13 +64,20 @@ export async function GET(req: Request) {
   const results: { email: string; ok: boolean; error?: string }[] = [];
   for (const row of due) {
     try {
+      // Unsubscribed (from the cold emails or any other MGP/SNM list): marked so the queue moves on, never sent.
+      if (await isColdUnsubscribed(row.email, sql)) {
+        await sql`UPDATE cold_drip SET error = 'unsubscribed' WHERE id = ${row.id}`;
+        results.push({ email: row.email, ok: false, error: "unsubscribed" });
+        continue;
+      }
       const sent = await resend.emails.send({
         from: `${SENDER_NAME} <${SENDER_EMAIL}>`,
         to: row.email,
         bcc: BCC,
         replyTo: REPLY_TO,
         subject: email.subject(row.club),
-        html: email.html(row.club, row.email, row.contact_name),
+        html: email.html(row.club, row.email, row.contact_name, coldUnsubscribeUrl(row.email)),
+        headers: coldUnsubscribeHeaders(row.email),
       });
       if (sent.error) throw new Error(sent.error.message || "Resend rejected the message.");
       const messageId = sent.data?.id ? `<${sent.data.id}@${SENDER_EMAIL.split("@")[1]}>` : null;

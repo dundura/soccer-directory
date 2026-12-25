@@ -25,7 +25,8 @@ export type ColdEmail = {
   name: string;
   timing: string;
   subject: (club?: string) => string;
-  html: (club: string, clubEmail: string, contactName?: string | null) => string;
+  /** unsubscribeUrl: the signed link from coldUnsubscribeUrl() (server only). Left out, only for the Focus preview. */
+  html: (club: string, clubEmail: string, contactName?: string | null, unsubscribeUrl?: string) => string;
 };
 
 export const COLD_EMAILS: ColdEmail[] = [
@@ -34,14 +35,14 @@ export const COLD_EMAILS: ColdEmail[] = [
     name: "SNM Cold 1 — Free club listing",
     timing: "Day 0",
     subject: (club) => `Listing ${club} on Soccer Near Me`,
-    html: (club, _clubEmail, contactName) => coldHtml(1, { club, contactName, subject: COLD_EMAILS[0].subject(club) }),
+    html: (club, _clubEmail, contactName, unsubscribeUrl) => coldHtml(1, { club, contactName, unsubscribeUrl, subject: COLD_EMAILS[0].subject(club) }),
   },
   {
     n: 2,
     name: "SNM Cold 2 — Blog write-up",
     timing: "4–5 days after email 1, non-repliers only",
     subject: (club) => `Re: Listing ${club} on Soccer Near Me`,
-    html: (club, _clubEmail, contactName) => coldHtml(2, { club, contactName, subject: COLD_EMAILS[1].subject(club) }),
+    html: (club, _clubEmail, contactName, unsubscribeUrl) => coldHtml(2, { club, contactName, unsubscribeUrl, subject: COLD_EMAILS[1].subject(club) }),
   },
   {
     n: 3,
@@ -50,7 +51,7 @@ export const COLD_EMAILS: ColdEmail[] = [
     // A different reason for writing, so a new subject and a new thread rather
     // than a third message stacked under the listing conversation.
     subject: () => "Something for your players",
-    html: (club, _clubEmail, contactName) => coldHtml(3, { club, contactName, subject: COLD_EMAILS[2].subject(club) }),
+    html: (club, _clubEmail, contactName, unsubscribeUrl) => coldHtml(3, { club, contactName, unsubscribeUrl, subject: COLD_EMAILS[2].subject(club) }),
   },
   {
     n: 4,
@@ -60,7 +61,7 @@ export const COLD_EMAILS: ColdEmail[] = [
     // watch than read" concedes the last email was a chore before this one is
     // even open.
     subject: () => "A session your players can do at home",
-    html: (club, _clubEmail, contactName) => coldHtml(4, { club, contactName, subject: COLD_EMAILS[3].subject(club) }),
+    html: (club, _clubEmail, contactName, unsubscribeUrl) => coldHtml(4, { club, contactName, unsubscribeUrl, subject: COLD_EMAILS[3].subject(club) }),
   },
   {
     n: 5,
@@ -69,7 +70,7 @@ export const COLD_EMAILS: ColdEmail[] = [
     // The exit, offered rather than chased. A question they can answer in one
     // word is what gets a reply out of somebody who has ignored four emails.
     subject: () => "Should I close this out?",
-    html: (club, _clubEmail, contactName) => coldHtml(5, { club, contactName, subject: COLD_EMAILS[4].subject(club) }),
+    html: (club, _clubEmail, contactName, unsubscribeUrl) => coldHtml(5, { club, contactName, unsubscribeUrl, subject: COLD_EMAILS[4].subject(club) }),
   },
 ];
 

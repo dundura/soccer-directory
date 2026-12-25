@@ -2,7 +2,7 @@
 // 15 (best-fit confirm / reminder / list), 17-18 (the ones E04 did not cover), 19 (inquiries), 20 (fundraisers)
 // and 21 (club cold outreach). Copy is the pack's, word for word, with the sample values swapped for live ones.
 // Each function returns the finished HTML; the senders keep their own subjects, recipients, BCC and attachments.
-import { cap, e17First, e17Html, e17Preheader, namePrefix, quoted, type E17Block, type E17Brand, type E17Seg } from "./render";
+import { cap, e17First, e17Html, e17Preheader, namePrefix, quoted, type E17Block, type E17Brand, type E17Email, type E17Seg } from "./render";
 
 const SNM = "https://www.soccer-near-me.com";
 const PLAN_URL = "https://www.anytime-soccer.com/free-soccer-drills-for-kids";
@@ -320,53 +320,61 @@ export function coachNewDonationHtml(o: { donorName: string; donorEmail: string;
 
 const hi = (contactName?: string | null) => `Hi ${e17First(contactName) || "there"},`;
 
-export function coldHtml(n: number, o: { club: string; contactName?: string | null; subject: string }): string {
+/** Where a cold email's Unsubscribe link goes when the sender gives none (the Focus preview only; the real senders
+ *  always pass the signed link from src/lib/cold-unsubscribe.ts). */
+export const COLD_UNSUBSCRIBE_PAGE = `${SNM}/api/cold/unsubscribe`;
+
+export function coldHtml(n: number, o: { club: string; contactName?: string | null; subject: string; unsubscribeUrl?: string }): string {
+  return e17Html({ ...coldEmail(n, o), footer: { text: "Unsubscribe", href: o.unsubscribeUrl || COLD_UNSUBSCRIBE_PAGE } });
+}
+
+function coldEmail(n: number, o: { club: string; contactName?: string | null; subject: string }): E17Email {
   const club = o.club.trim();
   const sign = { p: "Neil" };
   switch (n) {
     case 1: {
       const p = `I started a Facebook group for soccer parents, then built Soccer Near Me to help them compare clubs. Would ${club} like a free listing?`;
-      return e17Html({
+      return {
         brand: "snm", hero: "243.jpg", heroAlt: "Feature your club.", subject: o.subject, preheader: e17Preheader(p),
         blocks: [{ p: hi(o.contactName) }, { p }, { stats: [{ num: "100,000", label: "Group members", color: "#F1EBFF" }] },
           { p: "Reply and I’ll draft the page for you. Once it’s live, I’ll share it with the group so families can contact you directly." }, sign],
         links: [{ text: "Facebook group", href: "https://www.facebook.com/groups/guestplayers" }],
         cta: { text: "See a sample listing", href: `${SNM}/clubs/kc-legends` },
-      });
+      };
     }
     case 2: {
       const p = `Clubs in the directory also get a blog feature. I’ll write the first draft for ${club}. You tell me what to change.`;
-      return e17Html({
+      return {
         brand: "snm", hero: "244.jpg", heroAlt: "Your club’s story.", subject: o.subject, preheader: e17Preheader(p),
         blocks: [{ p: hi(o.contactName) }, { p }, { p: "Nothing goes live until you approve it. Then I’ll share it with the group. Reply if you’d like to get started." }, sign],
         cta: { text: "Read the sample feature", href: `${SNM}/blog/kc-legends-soccer-revolutionizing-player-development` },
-      });
+      };
     }
     case 3: {
       const p = "The listing is there whenever you want it. In the meantime, here’s a plan you can send to your families.";
-      return e17Html({
+      return {
         brand: null, hero: "245.jpg", heroAlt: "For your families.", subject: o.subject, preheader: p,
         blocks: [{ p: hi(o.contactName) }, { p }, { stats: [{ num: "7 days", label: "Free training plan", color: "#DFF7F7" }] },
           { p: "Players can press play and follow along at home. It’s free to keep." }, sign],
         cta: { text: "Get the free plan", href: PLAN_URL },
-      });
+      };
     }
     case 4: {
       const p = "Here’s a ball mastery session from last week’s plan. Players can follow along at home. Share the plan with your families if it helps.";
-      return e17Html({
+      return {
         brand: null, hero: "246.jpg", heroAlt: "Try a session.", subject: o.subject, preheader: p,
         blocks: [{ p: hi(o.contactName) }, { p }, { stats: [{ num: "7 days", label: "Free sample plan", color: "#E8F4FF" }, { num: "1 season", label: "Free team offer", color: "#E3F8EE" }] },
           { p: "Want to try the full program and see who trains between practices? Reply and I’ll set up your team." }, sign],
         links: [{ text: "Beginner Ball Mastery", href: "https://youtu.be/4ZBEfaLB7rM" }],
         cta: { text: "Share the free plan", href: PLAN_URL },
-      });
+      };
     }
     case 5: {
       const p = `It sounds like the timing may be off. If you’d still like a free Soccer Near Me listing for ${club}, reply and I’ll draft it.`;
-      return e17Html({
+      return {
         brand: "snm", hero: "247.jpg", heroAlt: "An open offer.", subject: o.subject, preheader: e17Preheader(p),
         blocks: [{ p: hi(o.contactName) }, { p }, { p: "Your team can also try Anytime Soccer Training free this season. Let me know if you’re interested." }, sign],
-      });
+      };
     }
     default:
       throw new Error(`E17 cold email ${n} does not exist`);

@@ -3,6 +3,7 @@ import { Resend } from "resend";
 import { neon } from "@neondatabase/serverless";
 import { auth } from "@/lib/auth";
 import { getColdEmail, sentAtColumn, sentStatus, SENDER_NAME, SENDER_EMAIL, REPLY_TO, BCC } from "@/lib/cold-emails";
+import { coldUnsubscribeHeaders, coldUnsubscribeUrl, isColdUnsubscribed } from "@/lib/cold-unsubscribe";
 
 const sql = neon(process.env.DATABASE_URL!);
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
@@ -41,6 +42,9 @@ export async function POST(req: NextRequest) {
       { status: 409 }
     );
   }
+  if (await isColdUnsubscribed(club.email, sql)) {
+    return NextResponse.json({ error: `${club.email} unsubscribed. No more cold emails go to them.` }, { status: 409 });
+  }
   if (email.n === 2 && !club.email1_sent_at) {
     return NextResponse.json({ error: "Send email 1 first — email 2 is a follow-up on the same thread." }, { status: 400 });
   }
@@ -50,8 +54,10 @@ export async function POST(req: NextRequest) {
   // conversation instead of showing two unrelated messages.
   let messageId: string | null = null;
   const parent = club.email1_message_id as string | null;
-  const headers =
-    email.n === 2 && parent ? { "In-Reply-To": parent, References: parent } : undefined;
+  const headers: Record<string, string> = {
+    ...coldUnsubscribeHeaders(club.email),
+    ...(email.n === 2 && parent ? { "In-Reply-To": parent, References: parent } : {}),
+  };
 
   try {
     const sent = await resend.emails.send({
@@ -60,8 +66,8 @@ export async function POST(req: NextRequest) {
       bcc: BCC,
       replyTo: REPLY_TO,
       subject: email.subject(club.name),
-      html: email.html(club.name, club.email, club.contact_name),
-      ...(headers ? { headers } : {}),
+      html: email.html(club.name, club.email, club.contact_name, coldUnsubscribeUrl(club.email)),
+      headers,
     });
     if (sent.error) {
       return NextResponse.json({ error: sent.error.message || "Resend rejected the message." }, { status: 502 });
