@@ -57,6 +57,8 @@ export async function GET() {
     { loc: `${MGP_ORIGIN}/browse`, freq: "daily", pri: "0.9" },
     { loc: `${MGP_ORIGIN}/tryouts`, freq: "daily", pri: "0.7" },
     { loc: `${MGP_ORIGIN}/clubs`, freq: "weekly", pri: "0.8" },
+    { loc: `${MGP_ORIGIN}/coach-note`, freq: "monthly", pri: "0.5" },
+    { loc: `${MGP_ORIGIN}/college-coach-email`, freq: "monthly", pri: "0.5" },
     { loc: `${MGP_ORIGIN}/blog`, lastmod: articles[0]?.date, freq: "weekly", pri: "0.7" },
     ...articles.map((a) => ({ loc: `${MGP_ORIGIN}/blog/${a.slug}`, lastmod: a.date, freq: "monthly", pri: "0.6" })),
     // Short versions of anytime-soccer.com articles (Neil 2026-12-20)

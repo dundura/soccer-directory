@@ -146,12 +146,14 @@ export async function unsubscribe(id: string) {
 
 type Attachment = { filename: string; content: Buffer; contentType?: string; contentId?: string };
 
-async function send(to: string, subject: string, html: string, attachments?: Attachment[]) {
+/** Sends one best-fit email. Every send BCCs Neil (unless it goes to Neil). fromName overrides
+ *  "MyGuestPlayers" as the sender name (the address stays the same). */
+export async function send(to: string, subject: string, html: string, attachments?: Attachment[], fromName?: string) {
   if (dryRun() && to.toLowerCase() !== NEIL) { console.log(`[best-fit] dry run: not emailing ${to}`); return; }
   const key = process.env.RESEND_API_KEY;
   if (!key) { console.log("[best-fit] RESEND_API_KEY missing; email not sent"); return; }
   const { Resend } = await import("resend");
-  const { error } = await new Resend(key).emails.send({ from: FROM, to, ...(to.toLowerCase() === NEIL ? {} : { bcc: NEIL }), replyTo: NEIL, subject, html, ...(attachments?.length ? { attachments } : {}) });
+  const { error } = await new Resend(key).emails.send({ from: fromName ? `${fromName} <notifications@soccer-near-me.com>` : FROM, to, ...(to.toLowerCase() === NEIL ? {} : { bcc: NEIL }), replyTo: NEIL, subject, html, ...(attachments?.length ? { attachments } : {}) });
   if (error) throw new Error(`best-fit email failed: ${error.message}`);
 }
 

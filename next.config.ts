@@ -57,6 +57,9 @@ const nextConfig: NextConfig = {
         { source: "/best-fit", has: onMgp, destination: "/mgp/best-fit" },
         { source: "/best-fit/confirm", has: onMgp, destination: "/mgp/best-fit/confirm" },
         { source: "/best-fit/list", has: onMgp, destination: "/mgp/best-fit/list" },
+        // Coach note to copy (best-fit follow-up email 2, Neil 2026-12-25).
+        { source: "/coach-note", has: onMgp, destination: "/mgp/coach-note" },
+        { source: "/college-coach-email", has: onMgp, destination: "/mgp/college-coach-email" },
         // Club search (Neil 2026-12-24): one search on MyGuestPlayers; soccer-near-me.com/clubs keeps its own listings page.
         { source: "/clubs", has: onMgp, destination: "/mgp/clubs" },
         { source: "/articles", has: onMgp, destination: "/mgp/articles" },
