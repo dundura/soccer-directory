@@ -55,8 +55,9 @@ function Crest({ c, size }: { c: { name: string; crest: string }; size: number }
   );
 }
 
-const stats = (c: TopClub) =>
-  c.ranked ? `${c.ranked} ranked ${c.ranked === 1 ? "team" : "teams"} · top team No. ${c.best} (${tableLabel(c.bestTable)})` : "No ranked teams right now";
+/** Each state is its own ranking (Neil 2026-12-25); national ranking info is a callout, only when the club has it. */
+const nationally = (c: TopClub) =>
+  c.ranked ? `Nationally ranked: ${c.ranked} ${c.ranked === 1 ? "team" : "teams"} · top national team No. ${c.best} (${tableLabel(c.bestTable)})` : "";
 
 /** First data-ranked club, when it clearly has the most ranked teams (no tie). */
 function leaderKey(list: TopClub[]): string | null {
@@ -78,10 +79,10 @@ function ClubRow({ c, n, note }: { c: TopClub; n: number; note: string }) {
           {c.city && <span>{c.city}</span>}
           {c.leagues.map((l) => <span key={l} className="tc-lg">{l}</span>)}
         </p>
-        <p className="tc-stat">{stats(c)}</p>
+        {c.ranked > 0 && <p className="tc-stat tc-nat">{nationally(c)}</p>}
         {note && <p className="tc-note">{note}</p>}
         <p className="tc-links">
-          <a href={c.href}>Club page ›</a>
+          {!(c.listed && c.website) && <a href={c.href}>Club page ›</a>}
           {c.tryout && <a href={c.tryout}>Tryouts ›</a>}
           {c.website && <a href={c.website} target="_blank" rel="nofollow noopener">Website ↗</a>}
         </p>
@@ -96,7 +97,7 @@ function StateSection({ s }: { s: StateTop }) {
     <details className="tc-state" id={s.slug}>
       <summary>
         <h3>{s.name}.</h3>
-        <span>{s.rankedClubs ? `${s.rankedClubs} ranked ${s.rankedClubs === 1 ? "club" : "clubs"}` : "No ranked clubs yet"}</span>
+        <span>{`${s.totalClubs} ${s.totalClubs === 1 ? "club" : "clubs"}`}</span>
       </summary>
       <div className="tc-sbody">
         {/* Each state has its own free PDF (Neil 2026-12-25): opens the Find Your Club popup with this state picked. */}
@@ -106,12 +107,18 @@ function StateSection({ s }: { s: StateTop }) {
             <ol className="tc-list">
               {s.clubs.map((c, i) => <ClubRow key={c.key} c={c} n={i + 1} note={i < 3 ? clubNote(c, c.key === lead, s.name) : ""} />)}
             </ol>
+            {s.listSources.length > 0 && (
+              <p className="tc-more">
+                {s.rankedClubs ? "Clubs with no ranking data come after the ranked clubs, " : `No ${s.name} teams are in the national rankings this week, so these clubs are `}
+                from {s.listSources.map((x, i) => <span key={x.url}>{i ? " and " : ""}<a href={x.url} target="_blank" rel="nofollow noopener">{x.label}</a></span>)}: league clubs first, then competitive clubs, then A to Z.
+              </p>
+            )}
             {s.totalClubs > s.clubs.length && (
               <p className="tc-more">Showing the top {s.clubs.length} of {s.totalClubs} clubs. <a href={`/clubs?state=${s.code}`}>See every club in {s.name} ›</a></p>
             )}
           </>
         ) : (
-          <p className="tc-empty">No teams from {s.name} are in the national rankings right now. <a href={`/clubs?state=${s.code}`}>Search clubs in {s.name} ›</a></p>
+          <p className="tc-empty"><a href={`/clubs?state=${s.code}`}>Search clubs in {s.name} ›</a></p>
         )}
         {s.regions.map((r) => (
           <section key={r.slug} className="tc-region" id={r.anchor} aria-labelledby={`${r.anchor}-h`}>
@@ -123,7 +130,7 @@ function StateSection({ s }: { s: StateTop }) {
                   <Crest c={c} size={28} />
                   <a href={c.href}>{c.name}</a>
                   {c.localPick && <span className="tc-badge">Local pick</span>}
-                  <small>{[c.city, c.ranked ? `${c.ranked} ranked` : "no ranked teams"].filter(Boolean).join(" · ")}</small>
+                  <small>{[c.city, c.ranked ? `${c.ranked} nationally ranked` : ""].filter(Boolean).join(" · ")}</small>
                 </li>
               ))}
             </ol>
@@ -232,7 +239,7 @@ export default async function TopSoccerClubsPage() {
           <h2>Pick a state.</h2>
           <ul>
             {states.map((s) => (
-              <li key={s.code}><a href={`#${s.slug}`}>{s.name}<small>{s.rankedClubs}</small></a></li>
+              <li key={s.code}><a href={`#${s.slug}`}>{s.name}<small>{s.totalClubs}</small></a></li>
             ))}
             <li><a href="#around-the-world">Around the world</a></li>
           </ul>
@@ -287,9 +294,11 @@ export default async function TopSoccerClubsPage() {
           <p>This list is built from public information: published game results and team rankings. It is not a measure of player development or coaching. This is one way to look at it.</p>
           <ul>
             <li>We start with the <a href="/rankings">national rankings</a>. They rank teams, not clubs: boys and girls, U13 to U19, 12 tables and {teams.toLocaleString()} teams in all.</li>
-            <li>We count how many of each club&apos;s teams are in those tables. More ranked teams puts a club higher.</li>
+            <li>Each state is its own ranking: clubs are ranked against the other clubs in that state. When a club also has teams in the national rankings, its card says so.</li>
+            <li>We count how many of each club&apos;s teams are in those tables. More ranked teams puts a club higher in its state.</li>
             <li>If clubs tie, the club with the better top team rank goes first. If they still tie, we look at league level: MLS NEXT, then ECNL, then Girls Academy (GA), then National 1 League (N1), then ECNL Regional League (ECNL RL), then other leagues.</li>
             <li>Clubs with no ranked teams come after that, by league level, then A to Z.</li>
+            <li>States with few clubs in that data also list clubs from the state soccer association&apos;s member list and the US Club Soccer club directory: league clubs first, then competitive clubs, then A to Z.</li>
             <li>Regions use the city on each team&apos;s ranking page or the club&apos;s page. Some clubs don&apos;t list a city, so they are in their state list but not in a region.</li>
             <li>In North Carolina, IDF is our local pick and is listed first; the rest follow the public-information ranking.</li>
             <li>Big clubs with many teams do well on this list. A small club can still be the best place for your child.</li>

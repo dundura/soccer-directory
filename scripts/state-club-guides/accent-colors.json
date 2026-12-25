@@ -1,0 +1,311 @@
+{
+ "_about": "Accent color per state guide (Neil 2026-12-25): the primary (or, where noted, the main secondary) color of the state's best-known state university, from that school's published brand colors. Values were taken from the schools' official color palettes as commonly published; the source pages were not re-fetched in this build. Only the color is used; no school names or logos appear in the guides. The build script derives readable variants (text on white, on navy, text on the color) to keep AA contrast.",
+ "states": {
+  "AL": {
+   "school": "University of Alabama",
+   "hex": "#9E1B32",
+   "color": "Crimson",
+   "source": "University of Alabama official brand colors"
+  },
+  "AK": {
+   "school": "University of Alaska Fairbanks",
+   "hex": "#FFCD00",
+   "color": "Gold",
+   "source": "University of Alaska Fairbanks official brand colors"
+  },
+  "AZ": {
+   "school": "University of Arizona",
+   "hex": "#AB0520",
+   "color": "Arizona Red",
+   "source": "University of Arizona official brand colors"
+  },
+  "AR": {
+   "school": "University of Arkansas",
+   "hex": "#9D2235",
+   "color": "Cardinal",
+   "source": "University of Arkansas official brand colors"
+  },
+  "CA": {
+   "school": "UCLA",
+   "hex": "#2774AE",
+   "color": "UCLA Blue",
+   "source": "UCLA official brand colors"
+  },
+  "CO": {
+   "school": "University of Colorado Boulder",
+   "hex": "#CFB87C",
+   "color": "Gold",
+   "source": "University of Colorado Boulder official brand colors"
+  },
+  "CT": {
+   "school": "University of Connecticut",
+   "hex": "#E4002B",
+   "color": "UConn Red (accent; primary is National Flag Blue #000E2F, too close to the guide's navy)",
+   "source": "University of Connecticut official brand colors"
+  },
+  "DE": {
+   "school": "University of Delaware",
+   "hex": "#00539F",
+   "color": "Blue",
+   "source": "University of Delaware official brand colors"
+  },
+  "DC": {
+   "school": "Howard University",
+   "hex": "#E51937",
+   "color": "Red (accent; primary is Howard Blue #003A63)",
+   "source": "Howard University official brand colors"
+  },
+  "FL": {
+   "school": "University of Florida",
+   "hex": "#FA4616",
+   "color": "Orange",
+   "source": "University of Florida official brand colors"
+  },
+  "GA": {
+   "school": "University of Georgia",
+   "hex": "#BA0C2F",
+   "color": "Red",
+   "source": "University of Georgia official brand colors"
+  },
+  "HI": {
+   "school": "University of Hawaii at Manoa",
+   "hex": "#024731",
+   "color": "Green",
+   "source": "University of Hawaii at Manoa official brand colors"
+  },
+  "ID": {
+   "school": "Boise State University",
+   "hex": "#0033A0",
+   "color": "Blue",
+   "source": "Boise State University official brand colors"
+  },
+  "IL": {
+   "school": "University of Illinois Urbana-Champaign",
+   "hex": "#FF5F05",
+   "color": "Illinois Orange",
+   "source": "University of Illinois Urbana-Champaign official brand colors"
+  },
+  "IN": {
+   "school": "Indiana University",
+   "hex": "#990000",
+   "color": "Crimson",
+   "source": "Indiana University official brand colors"
+  },
+  "IA": {
+   "school": "University of Iowa",
+   "hex": "#FFCD00",
+   "color": "Gold",
+   "source": "University of Iowa official brand colors"
+  },
+  "KS": {
+   "school": "University of Kansas",
+   "hex": "#0051BA",
+   "color": "KU Blue",
+   "source": "University of Kansas official brand colors"
+  },
+  "KY": {
+   "school": "University of Kentucky",
+   "hex": "#0033A0",
+   "color": "Wildcat Blue",
+   "source": "University of Kentucky official brand colors"
+  },
+  "LA": {
+   "school": "Louisiana State University",
+   "hex": "#FDD023",
+   "color": "Gold (LSU Purple #461D7C is close to the guide's navy)",
+   "source": "Louisiana State University official brand colors"
+  },
+  "ME": {
+   "school": "University of Maine",
+   "hex": "#B0D7FF",
+   "color": "Light Blue (Maine Blue #003263 is close to the guide's navy)",
+   "source": "University of Maine official brand colors"
+  },
+  "MD": {
+   "school": "University of Maryland",
+   "hex": "#E21833",
+   "color": "Red",
+   "source": "University of Maryland official brand colors"
+  },
+  "MA": {
+   "school": "University of Massachusetts Amherst",
+   "hex": "#881C1C",
+   "color": "Maroon",
+   "source": "University of Massachusetts Amherst official brand colors"
+  },
+  "MI": {
+   "school": "University of Michigan",
+   "hex": "#FFCB05",
+   "color": "Maize (Michigan Blue #00274C is close to the guide's navy)",
+   "source": "University of Michigan official brand colors"
+  },
+  "MN": {
+   "school": "University of Minnesota",
+   "hex": "#7A0019",
+   "color": "Maroon",
+   "source": "University of Minnesota official brand colors"
+  },
+  "MS": {
+   "school": "University of Mississippi",
+   "hex": "#CE1126",
+   "color": "Red (Ole Miss navy #14213D is close to the guide's navy)",
+   "source": "University of Mississippi official brand colors"
+  },
+  "MO": {
+   "school": "University of Missouri",
+   "hex": "#F1B82D",
+   "color": "Mizzou Gold",
+   "source": "University of Missouri official brand colors"
+  },
+  "MT": {
+   "school": "University of Montana",
+   "hex": "#70002E",
+   "color": "Maroon",
+   "source": "University of Montana official brand colors"
+  },
+  "NE": {
+   "school": "University of Nebraska-Lincoln",
+   "hex": "#D00000",
+   "color": "Scarlet",
+   "source": "University of Nebraska-Lincoln official brand colors"
+  },
+  "NV": {
+   "school": "University of Nevada, Las Vegas",
+   "hex": "#CF0A2C",
+   "color": "Scarlet",
+   "source": "University of Nevada, Las Vegas official brand colors"
+  },
+  "NH": {
+   "school": "University of New Hampshire",
+   "hex": "#003591",
+   "color": "UNH Blue",
+   "source": "University of New Hampshire official brand colors"
+  },
+  "NJ": {
+   "school": "Rutgers University",
+   "hex": "#CC0033",
+   "color": "Scarlet",
+   "source": "Rutgers University official brand colors"
+  },
+  "NM": {
+   "school": "University of New Mexico",
+   "hex": "#BA0C2F",
+   "color": "Cherry",
+   "source": "University of New Mexico official brand colors"
+  },
+  "NY": {
+   "school": "Syracuse University",
+   "hex": "#F76900",
+   "color": "Orange",
+   "source": "Syracuse University official brand colors"
+  },
+  "NC": {
+   "school": "University of North Carolina at Chapel Hill",
+   "hex": "#4B9CD3",
+   "color": "Carolina Blue",
+   "source": "University of North Carolina at Chapel Hill official brand colors"
+  },
+  "ND": {
+   "school": "University of North Dakota",
+   "hex": "#009A44",
+   "color": "Kelly Green",
+   "source": "University of North Dakota official brand colors"
+  },
+  "OH": {
+   "school": "The Ohio State University",
+   "hex": "#BB0000",
+   "color": "Scarlet",
+   "source": "The Ohio State University official brand colors"
+  },
+  "OK": {
+   "school": "University of Oklahoma",
+   "hex": "#841617",
+   "color": "Crimson",
+   "source": "University of Oklahoma official brand colors"
+  },
+  "OR": {
+   "school": "University of Oregon",
+   "hex": "#154733",
+   "color": "Green",
+   "source": "University of Oregon official brand colors"
+  },
+  "PA": {
+   "school": "Penn State University",
+   "hex": "#1E407C",
+   "color": "Beaver Blue (Nittany Navy #041E42 is close to the guide's navy)",
+   "source": "Penn State University official brand colors"
+  },
+  "RI": {
+   "school": "University of Rhode Island",
+   "hex": "#68ABE8",
+   "color": "Keaney Blue (URI navy #002147 is close to the guide's navy)",
+   "source": "University of Rhode Island official brand colors"
+  },
+  "SC": {
+   "school": "University of South Carolina",
+   "hex": "#73000A",
+   "color": "Garnet",
+   "source": "University of South Carolina official brand colors"
+  },
+  "SD": {
+   "school": "University of South Dakota",
+   "hex": "#AD0000",
+   "color": "Red",
+   "source": "University of South Dakota official brand colors"
+  },
+  "TN": {
+   "school": "University of Tennessee",
+   "hex": "#FF8200",
+   "color": "Tennessee Orange",
+   "source": "University of Tennessee official brand colors"
+  },
+  "TX": {
+   "school": "University of Texas at Austin",
+   "hex": "#BF5700",
+   "color": "Burnt Orange",
+   "source": "University of Texas at Austin official brand colors"
+  },
+  "UT": {
+   "school": "University of Utah",
+   "hex": "#CC0000",
+   "color": "Utah Red",
+   "source": "University of Utah official brand colors"
+  },
+  "VT": {
+   "school": "University of Vermont",
+   "hex": "#154734",
+   "color": "Green",
+   "source": "University of Vermont official brand colors"
+  },
+  "VA": {
+   "school": "University of Virginia",
+   "hex": "#E57200",
+   "color": "Orange (UVA Blue #232D4B is close to the guide's navy)",
+   "source": "University of Virginia official brand colors"
+  },
+  "WA": {
+   "school": "University of Washington",
+   "hex": "#4B2E83",
+   "color": "Husky Purple",
+   "source": "University of Washington official brand colors"
+  },
+  "WV": {
+   "school": "West Virginia University",
+   "hex": "#EAAA00",
+   "color": "Old Gold",
+   "source": "West Virginia University official brand colors"
+  },
+  "WI": {
+   "school": "University of Wisconsin-Madison",
+   "hex": "#C5050C",
+   "color": "Badger Red",
+   "source": "University of Wisconsin-Madison official brand colors"
+  },
+  "WY": {
+   "school": "University of Wyoming",
+   "hex": "#FFC425",
+   "color": "Gold",
+   "source": "University of Wyoming official brand colors"
+  }
+ }
+}

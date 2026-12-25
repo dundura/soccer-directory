@@ -77,3 +77,18 @@ test("emails 2-6 are the same with or without a state (email 3 links to the stat
     else assert.equal(a.html, b.html);
   }
 });
+
+test("accent colors: 51 states, valid hex, readable (AA) variants on white, navy and the fill", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { accentVars, contrast, NAVY_BASE } = await import("./state-club-guides/accent");
+  const table = JSON.parse(readFileSync(join(process.cwd(), "scripts", "state-club-guides", "accent-colors.json"), "utf8")).states as Record<string, { hex: string; school: string; source: string }>;
+  assert.deepEqual(Object.keys(table).sort(), Object.values(US_STATE_CODES).sort());
+  for (const [code, row] of Object.entries(table)) {
+    assert.match(row.hex, /^#[0-9A-Fa-f]{6}$/, code);
+    assert.ok(row.school && row.source, code);
+    const v = accentVars(code);
+    assert.ok(contrast(v.h, "#ffffff") >= 3, `${code} heading on white`);
+    assert.ok(contrast(v.d, NAVY_BASE) >= 3, `${code} accent on navy`);
+    assert.ok(contrast(v.acc, v.on) >= 4.5, `${code} text on the color`);
+  }
+});

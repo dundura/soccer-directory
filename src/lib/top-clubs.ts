@@ -19,6 +19,7 @@ import { ecnlProfiles } from "@/data/ecnl-profiles";
 import { gaProfiles } from "@/data/ga-profiles";
 import { INDEP_CLUBS } from "@/data/mlsnext-independent";
 import { CLUB_REGIONS, LOCAL_PICKS, MIN_REGION_CLUBS } from "@/data/top-club-regions";
+import STATE_LISTS from "@/data/top-clubs-state-lists.json";
 
 /** League levels, in ranking order. */
 export const LEVELS = ["MLS NEXT", "ECNL", "GA", "N1", "ECNL RL", "GA Aspire", "Elite Academy", "EDP", "USYS NL"] as const;
@@ -47,6 +48,8 @@ export type TopClub = {
   region: string | null;
   localPick?: boolean;
   localNote?: string;
+  /** From the state association / US Club Soccer member list (no ranking or league data). */
+  listed?: boolean;
 };
 
 export type RegionTop = { slug: string; name: string; anchor: string; total: number; clubs: TopClub[] };
@@ -60,6 +63,8 @@ export type StateTop = {
   totalClubs: number;
   clubs: TopClub[];
   regions: RegionTop[];
+  /** Where the member-list clubs come from, when the state has any (state association, US Club Soccer). */
+  listSources: { label: string; url: string }[];
 };
 
 /** Clubs shown per state section and per region subsection (keeps the one page light). */
@@ -296,6 +301,32 @@ export async function buildTopClubs(): Promise<TopClub[]> {
   return clubs;
 }
 
+/** States with fewer clubs than this in the rankings / league data are filled from the state's member club list. */
+export const FILL_TO = 10;
+type StateList = { sources: { label: string; url: string }[]; clubs: { n: string; c?: string; v?: string[]; w?: string }[] };
+const LIST_LEVEL: Record<string, Level> = { "MLS NEXT": "MLS NEXT", ECNL: "ECNL", "ECNL RL": "ECNL RL", GA: "GA", "National 1 League": "N1", "Elite Academy": "Elite Academy" };
+/** Member-list clubs of a state not already listed, league clubs first, then competitive, then with a website, then A-Z. */
+function listClubs(code: string, have: TopClub[]): { clubs: TopClub[]; sources: StateList["sources"] } {
+  const l = (STATE_LISTS as unknown as { states: Record<string, StateList> }).states[code];
+  if (!l) return { clubs: [], sources: [] };
+  const seen = new Set(have.flatMap((c) => [keyOf(c.name, code), trailKey(c.name, code), c.key]));
+  const out: TopClub[] = [];
+  for (const c of l.clubs) {
+    const name = decode(c.n).trim();
+    if (!name || seen.has(keyOf(name, code)) || seen.has(trailKey(name, code))) continue;
+    seen.add(keyOf(name, code));
+    const site = c.w && /^https?:\/\//.test(c.w) ? c.w : null;
+    out.push({
+      key: `list:${trailKey(name, code)}`, name, state: code, city: tidyCity(c.c?.split(",")[0] || ""),
+      leagues: LEVELS.filter((lv) => (c.v || []).some((v) => LIST_LEVEL[v] === lv)), ranked: 0, boys: 0, girls: 0, best: null, bestTable: "",
+      crest: "", href: site || `/clubs?q=${encodeURIComponent(name)}&state=${code}`, tryout: null, website: site, region: null, listed: true,
+    });
+  }
+  const comp = (c: TopClub) => (l.clubs.find((x) => decode(x.n).trim() === c.name)?.v || []).includes("Competitive");
+  out.sort((a, b) => levelRank(a.leagues) - levelRank(b.leagues) || Number(comp(b)) - Number(comp(a)) || Number(!!b.website) - Number(!!a.website) || a.name.localeCompare(b.name));
+  return { clubs: out, sources: l.sources };
+}
+
 /** Every state (50 + DC), with its ranked clubs and region lists. The state PDFs
  *  (scripts/build-state-club-guides.mts) ask for longer lists than the page shows. */
 export async function getTopClubsByState(opts: { stateRows?: number; regionRows?: number } = {}): Promise<StateTop[]> {
@@ -320,6 +351,10 @@ export async function getTopClubsByState(opts: { stateRows?: number; regionRows?
     const ranked = rest.filter((c) => c.ranked > 0).sort(byRank);
     const unranked = rest.filter((c) => c.ranked === 0).sort(byLevel);
     const ordered = [...(pick ? [pick] : []), ...ranked, ...unranked];
+    // Few clubs in the rankings / league data: add the state's member-list clubs after them (Neil 2026-12-25:
+    // every state guide lists real clubs in that state).
+    const fill = ordered.length < FILL_TO ? listClubs(code, ordered) : { clubs: [], sources: [] };
+    ordered.push(...fill.clubs);
     const regions: RegionTop[] = [];
     for (const r of CLUB_REGIONS[code] || []) {
       const inR = ordered.filter((c) => c.region === r.slug);
@@ -333,6 +368,7 @@ export async function getTopClubsByState(opts: { stateRows?: number; regionRows?
       totalClubs: ordered.length,
       clubs: ordered.slice(0, stateRows),
       regions,
+      listSources: fill.clubs.length ? fill.sources : [],
     });
   }
   return out.sort((a, b) => a.name.localeCompare(b.name));
