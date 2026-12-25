@@ -10,42 +10,27 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 // Only paths on this site, e.g. "/rankings/national/boys/u14".
 const safePath = (p?: string) => (p && /^\/[A-Za-z0-9/_-]*$/.test(p) ? p : "");
 
-function welcomeHtml(first: string, backUrl: string, fromRankings: boolean) {
-  return `
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f1f5f9;margin:0;">
-  <tr>
-    <td align="center" style="padding:28px 12px;">
-      <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" align="center" style="max-width:600px;width:100%;font-family:Arial,Helvetica,sans-serif;">
-        <tr>
-          <td bgcolor="#1e3a8a" style="background:#1e3a8a;background-color:#1e3a8a;background-image:linear-gradient(135deg,#1e3a8a,#2563eb);border-radius:16px 16px 0 0;padding:30px 36px;text-align:center;">
-            <div style="color:#bfdbfe;font-size:11px;font-weight:bold;letter-spacing:3px;margin-bottom:10px;">SOCCER NEAR ME</div>
-            <div style="color:#ffffff;font-size:26px;font-weight:800;line-height:1.25;">Welcome to Soccer Near Me</div>
-          </td>
-        </tr>
-        <tr>
-          <td style="background:#ffffff;border-top:5px solid #DC373E;padding:30px 36px 8px;font-size:16px;line-height:1.65;color:#334155;">
-            <p style="margin:0 0 14px;">Hi ${esc(first)},</p>
-            <p style="margin:0 0 22px;">Thanks for creating your free account. ${fromRankings ? "The full national rankings are now unlocked for you: every ranked team, U13 to U19, boys and girls, with search." : "You now have full access to the national youth soccer rankings: every ranked team, U13 to U19, boys and girls, with search."}</p>
-            <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto 26px;">
-              <tr>
-                <td align="center" bgcolor="#DC373E" style="background-color:#DC373E;border-radius:28px;">
-                  <a href="${backUrl}" target="_blank" style="display:block;padding:15px 38px;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:28px;"><span style="color:#ffffff;">See the full rankings</span></a>
-                </td>
-              </tr>
-            </table>
-            <p style="margin:0 0 22px;">You can also use Soccer Near Me to find clubs, camps, tryouts, trainers and tournaments near you.</p>
-          </td>
-        </tr>
-        <tr>
-          <td style="background:#ffffff;border-radius:0 0 16px 16px;padding:8px 36px 32px;font-size:16px;line-height:1.65;color:#334155;">
-            <p style="margin:0 0 18px;">If you have any questions, just reply to this email.</p>
-            <p style="margin:0;">The Soccer Near Me Team</p>
-          </td>
-        </tr>
-      </table>
-    </td>
-  </tr>
-</table>`;
+const HERO = "https://d2vm0l3c6tu9qp.cloudfront.net/email/snm-rankings/v1";
+
+// Approved design (Neil, 2026-12-24): photo banner, "Find your team." card, navy button.
+// One hero per message: girls when they signed up from a girls rankings page, else boys.
+function welcomeHtml(first: string, backUrl: string, girls: boolean) {
+  const url = esc(backUrl);
+  const hero = esc(`${HERO}/${girls ? "girls" : "boys"}.jpg`);
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Welcome to Soccer Near Me - your full rankings are unlocked</title></head>
+<body style="margin:0;padding:0;background:#F5F7FA;font-family:Inter,Arial,Helvetica,sans-serif">
+<div style="display:none;max-height:0;overflow:hidden;mso-hide:all">Search every ranked boys’ and girls’ team from U13 to U19.</div>
+<table role="presentation" width="100%" bgcolor="#F5F7FA" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:16px 10px">
+<!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0"><tr><td><![endif]-->
+<table role="presentation" width="100%" bgcolor="#ffffff" cellpadding="0" cellspacing="0" style="max-width:600px;border-radius:14px;text-align:left;table-layout:fixed">
+<tr><td><a href="${url}"><img width="600" src="${hero}" alt="Rankings unlocked." style="border:0;width:100%;height:auto;display:block;border-radius:14px 14px 0 0;color:#0f3154;font:bold 25px Arial"></a></td></tr>
+<tr><td style="padding:23px 6% 0;font:16px/24px Inter,Arial,sans-serif;color:#23364a;overflow-wrap:anywhere">Hi ${esc(first)},<br><br>Welcome to <strong>Soccer Near Me</strong>! Your free account now gives you access to the full national rankings.</td></tr>
+<tr><td style="padding:18px 6% 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#F5F7FA" style="border-left:3px solid #DC373E;border-radius:6px"><tr><td style="padding:15px 17px;font:16px/23px Inter,Arial,sans-serif;color:#0F3154"><strong>Find your team.</strong><div style="padding-top:6px">Search every ranked boys’ and girls’ team from <strong>U13 to U19</strong>.</div></td></tr></table></td></tr>
+<tr><td align="center" style="padding:22px 6%"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td bgcolor="#0F3154" style="border-radius:30px;mso-padding-alt:15px 32px"><a href="${url}" style="font:bold 16px/20px Inter,Arial,sans-serif;padding:15px 32px;display:inline-block;color:#ffffff;text-decoration:none">See the full rankings</a></td></tr></table></td></tr>
+</table>
+<!--[if mso]></td></tr></table><![endif]-->
+<p style="margin:15px 0 2px;font:12px/18px Arial;color:#53667a">Soccer Near Me</p>
+</td></tr></table></body></html>`;
 }
 
 /**
@@ -70,7 +55,7 @@ export async function sendSignupEmails(user: { name: string; email: string }, fr
           bcc: [NOTIFY_EMAIL],
           replyTo: NOTIFY_EMAIL,
           subject: "Welcome to Soccer Near Me - your full rankings are unlocked",
-          html: welcomeHtml(first, backUrl, fromRankings),
+          html: welcomeHtml(first, backUrl, path.startsWith("/rankings/national/girls")),
         })
       : Promise.resolve(),
     resend.emails.send({
