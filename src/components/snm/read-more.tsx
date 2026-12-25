@@ -1,6 +1,7 @@
 "use client";
 // Long owner text (About the club/team) starts collapsed to a few lines; "Read more" opens it.
-// The button only appears when the text is actually longer than the collapsed height.
+// The button (and the fade) only appear when the text is actually longer than the collapsed height,
+// so a short About is never faded out (2026-12-25).
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 export function ReadMore({ children, lines = 8 }: { children: ReactNode; lines?: number }) {
@@ -23,7 +24,7 @@ export function ReadMore({ children, lines = 8 }: { children: ReactNode; lines?:
     <div className="sp-readmore">
       <div
         ref={box}
-        className={open ? "" : "sp-readmore-closed"}
+        className={!open && long ? "sp-readmore-closed" : ""}
         style={open ? undefined : { maxHeight: max, overflow: "hidden" }}
       >
         {children}
