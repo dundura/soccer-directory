@@ -52,3 +52,7 @@
 .sw-row{display:flex!important;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px!important;background:#f2f6fa!important;border-top:1px solid #dce4eb;cursor:default!important}
 .sw-row span{font:700 14px/1.3 "MGP Inter",Inter,Arial,sans-serif;color:#0f3154}
 .sw-row button{border:0;border-radius:999px;background:#dc373e;color:#fff;font:700 14px/1 "MGP Inter",Inter,Arial,sans-serif;padding:9px 16px;cursor:pointer}
+/* The dialog is portaled to <body>, outside .mgpx where --red is defined, so .mg-primary's var(--red) background was
+   empty there and the submit button showed white on white (found 2026-12-25). Set it here. */
+.gg-dialog .gg-submit,.gg-card .gg-submit{background:#dc373e;color:#fff}
+.gg-dialog .gg-submit:hover,.gg-card .gg-submit:hover{background:#c32933}
