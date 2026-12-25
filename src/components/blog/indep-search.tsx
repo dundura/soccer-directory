@@ -5,6 +5,7 @@
 // Each result shows the club crest (initials when there is none). "Find" with nothing typed goes to the ranking table. Used in the pillar hero, on the top-10 guides and
 // on every club profile page.
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { WallRow, useSignupWall } from "@/components/mgp/guest-guide";
 import { INDEP_CLUBS, INDEP_PILLAR_SLUG, INDEP_RANKING_ID, indepCrest, indepProfilePath, type IndepClub } from "@/data/mlsnext-independent";
 import { IndepCrest as ClubCrest } from "./indep-crest";
 import "./academy-search.css";
@@ -34,7 +35,10 @@ export function IndepSearch({ compact = false, current }: { compact?: boolean; c
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const [miss, setMiss] = useState(false);
-  const shown = useMemo(() => matches(text), [text]);
+  const all = useMemo(() => matches(text), [text]);
+  // Sign-up wall (Neil 2026-12-25): the first 3 matches, then "Sign up free to see all N results."
+  const wall = useSignupWall();
+  const shown = wall.unlocked ? all : all.slice(0, 3);
 
   useEffect(() => {
     if (!open) return;
@@ -131,6 +135,7 @@ export function IndepSearch({ compact = false, current }: { compact?: boolean; c
                 <small className="ec-meta">{a.l}</small>
               </li>
             ))}
+          {!wall.unlocked && all.length > shown.length && <WallRow total={all.length} onOpen={() => wall.open()} />}
           </ul>
         )}
       </div>

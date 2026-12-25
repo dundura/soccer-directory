@@ -10,6 +10,7 @@ import { Icon } from "./icon";
 import { GridCard, RowCard, Crumbs, ListCTA, type CardListing } from "./cards";
 import { AnytimeInlineCTA } from "@/components/ui";
 import { FilterToolbar, ResultCount } from "./filter-toolbar";
+import { SignupWall, useSignupWall } from "@/components/mgp/guest-guide";
 
 export type DirItem = CardListing & {
   id: string;
@@ -46,6 +47,8 @@ type DirectoryProps = {
   belowResults?: ReactNode;
   /** Extra controls under a result row (e.g. the admin-only "Move to past" button on tryouts). */
   rowExtra?: (item: DirItem) => ReactNode;
+  /** Sign-up wall (Neil 2026-12-25, the team search): the first 3 results, then "Sign up free to see all N". */
+  wall?: boolean;
 };
 
 // useSearchParams makes the page render client-side only, so without a fallback the server HTML
@@ -80,8 +83,9 @@ function DirectoryFallback({ title, intro, items, nounPlural }: DirectoryProps) 
 }
 
 function DirectoryViewInner({
-  title, intro, items, filters, noun, nounPlural, featuredTitle, tabs, searchPlaceholder, aboveResults, belowResults, rowExtra,
+  title, intro, items, filters, noun, nounPlural, featuredTitle, tabs, searchPlaceholder, aboveResults, belowResults, rowExtra, wall,
 }: DirectoryProps) {
+  const { unlocked } = useSignupWall();
   const params = useSearchParams();
   const [search, setSearch] = useState(params.get("search") || params.get("q") || "");
   const [values, setValues] = useState<Record<string, string>>(() =>
@@ -131,9 +135,11 @@ function DirectoryViewInner({
   const top = !hasFilters ? featured.slice(0, 3) : [];
   const topIds = new Set(top.map((t) => t.id));
   const rest = [...filtered.filter((i) => !topIds.has(i.id))].sort((a, b) => Number(!!b.featured) - Number(!!a.featured));
-  const pages = Math.max(1, Math.ceil(rest.length / PER_PAGE));
+  const walled = !!wall && !unlocked && rest.length > 3;
+  const pages = walled ? 1 : Math.max(1, Math.ceil(rest.length / PER_PAGE));
   const current = Math.min(page, pages);
-  const visible = rest.slice((current - 1) * PER_PAGE, current * PER_PAGE);
+  const visible = walled ? rest.slice(0, 3) : rest.slice((current - 1) * PER_PAGE, current * PER_PAGE);
+  const behind = walled ? rest.slice(3, 5) : [];
 
   function change(key: string, v: string) { setValues((old) => ({ ...old, [key]: v })); setPage(1); }
   function clearAll() { setSearch(""); setValues(Object.fromEntries(filters.map((f) => [f.key, ""]))); setPage(1); }
@@ -210,6 +216,13 @@ function DirectoryViewInner({
           <div className="sn-cards">{visible.map((l) => <GridCard key={l.id} l={l} />)}</div>
         ) : (
           <div className="sn-results">{visible.map((l) => <RowCard key={l.id} l={l} extra={rowExtra?.(l)} />)}</div>
+        )}
+
+        {walled && (
+          <div className="relative mt-3">
+            <div className="sn-results sw-behind" aria-hidden="true">{behind.map((l) => <RowCard key={l.id} l={{ ...l, href: "#" }} />)}</div>
+            <SignupWall total={filtered.length} noun={filtered.length === 1 ? "result" : "results"} />
+          </div>
         )}
 
         {pages > 1 && (

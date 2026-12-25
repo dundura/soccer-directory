@@ -10,7 +10,8 @@
 // (scripts/state-club-guides/book-club-details.json) for clubs the site has no website for. Nothing is made up.
 // North Carolina lists IDF first (LOCAL_PICKS in src/data/top-club-regions.ts).
 //
-// Also writes a 1200x630 Facebook image per state (--fb-dir) and page-1 PNGs (--png-dir, for --png states).
+// Also writes a 1200x630 Facebook image per state (--fb-dir), page-1 PNGs (--png-dir, for --png states) and the
+// popup cover thumbnail per state (public/guides/find-your-club/covers/<state>.webp).
 // Read-only (rankings JSON + read-only DB queries). Run from the repo root:
 //   npx tsx --env-file=<.env with DATABASE_URL> scripts/build-state-club-guides.mts [--only=north-carolina,texas]
 //     [--fb-dir=<folder>] [--png-dir=<folder> --png=north-carolina,texas,rhode-island]
@@ -41,6 +42,8 @@ const only = arg("only")?.split(",").filter(Boolean);
 const fbDir = arg("fb-dir");
 const pngDir = arg("png-dir");
 const pngStates = new Set(arg("png")?.split(",").filter(Boolean) || []);
+/** Page-1 cover thumbnails for the Find Your Club popup (public/guides/find-your-club/covers/<state>.webp, 440x569). */
+const COVERS = path.join(ROOT, "public", "guides", "find-your-club", "covers");
 
 /** Clubs per state in the PDF, and per metro area. */
 const STATE_ROWS = 25;
@@ -176,8 +179,9 @@ function cover(s: StateTop, hasRegions: boolean, few: boolean): string {
 .cover h1{font:normal 69px/1.13 Anton;white-space:nowrap;text-wrap:nowrap}
 .cover h1 strong{display:block;font:normal 104px/1.15 Anton;margin-bottom:7px}
 .cover .hero{position:relative;height:348px;overflow:hidden;background:#0f3154;margin-top:32px}
-.hero img{position:absolute;height:100%;right:-137px}
-.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0f3154 30%,#0f3154ea 34%,#0f315455 42%,transparent 48%)}
+.hero img{position:absolute;top:0;height:100%;right:-137px}
+/* Everything blends (Neil 2026-12-25): solid navy behind the copy, then a long smooth fade into the photo. */
+.hero:after{content:"";position:absolute;inset:-1px;background:linear-gradient(90deg,#0f3154 0%,#0f3154 36%,rgba(15,49,84,.9) 42%,rgba(15,49,84,.62) 50%,rgba(15,49,84,.3) 59%,rgba(15,49,84,.1) 67%,rgba(15,49,84,0) 75%)}
 .copy{position:relative;z-index:1;color:white;font:33px/1.18 Anton;text-transform:uppercase;padding:44px 0 0 25px}
 .copy:before{content:"";display:block;width:43px;height:6px;background:var(--acc-d);margin-bottom:18px}
 .copy b{font-weight:400;color:var(--acc-d)}
@@ -337,6 +341,7 @@ const byCode = new Map(states.map((s) => [s.code, s]));
 fs.mkdirSync(OUT, { recursive: true });
 if (fbDir) fs.mkdirSync(fbDir, { recursive: true });
 if (pngDir) fs.mkdirSync(pngDir, { recursive: true });
+fs.mkdirSync(COVERS, { recursive: true });
 
 const puppeteer = require(PUPPETEER);
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ["--allow-file-access-from-files"] });
@@ -355,6 +360,13 @@ try {
     const pages = await pg.evaluate("document.querySelectorAll('article').length");
     const pdf = path.join(ROOT, "public", stateGuidePublicPath(s.slug));
     await pg.pdf({ path: pdf, format: "letter", printBackground: true, preferCSSPageSize: true, tagged: false });
+    {
+      // The popup's cover when this state is picked (same size as /guides/find-your-club-cover.webp).
+      await pg.setViewport({ width: 816, height: 1056, deviceScaleFactor: 440 / 816 });
+      await pg.emulateMediaType("print");
+      const el = await pg.$("article");
+      await el.screenshot({ path: path.join(COVERS, `${s.slug}.webp`), type: "webp", quality: 82 });
+    }
     if (pngDir && pngStates.has(s.slug)) {
       await pg.setViewport({ width: 816, height: 1056, deviceScaleFactor: 1.5 });
       await pg.emulateMediaType("print");

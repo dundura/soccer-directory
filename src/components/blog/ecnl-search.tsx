@@ -5,6 +5,7 @@
 // (/ecnl/<side>/<club>, Neil 2026-12-24). "Find" with nothing typed goes to the ranking table, or to
 // the pillar post when the search sits on a profile page.
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { WallRow, useSignupWall } from "@/components/mgp/guest-guide";
 import type { EcnlClub } from "@/data/ecnl-clubs";
 import { ClubCrest } from "./club-crest";
 import "./academy-search.css";
@@ -48,7 +49,10 @@ export function EcnlSearch({ clubs, rankingId, label, side, pillarHref, hrefBase
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const [miss, setMiss] = useState(false);
-  const shown = useMemo(() => matches(clubs, text), [clubs, text]);
+  const all = useMemo(() => matches(clubs, text), [clubs, text]);
+  // Sign-up wall (Neil 2026-12-25): the first 3 matches, then "Sign up free to see all N results."
+  const wall = useSignupWall();
+  const shown = wall.unlocked ? all : all.slice(0, 3);
 
   useEffect(() => {
     if (!open) return;
@@ -136,6 +140,7 @@ export function EcnlSearch({ clubs, rankingId, label, side, pillarHref, hrefBase
                 <small className="ec-meta">{[c[2], c[3]].filter(Boolean).join(" · ")}</small>
               </li>
             ))}
+          {!wall.unlocked && all.length > shown.length && <WallRow total={all.length} onOpen={() => wall.open()} />}
           </ul>
         )}
       </div>

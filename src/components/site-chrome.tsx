@@ -12,7 +12,7 @@ import { MgpHeader } from "@/components/mgp/mgp-header";
 import { MgpSiteFooter } from "@/components/mgp/mgp-footer";
 import { HelpBubble } from "@/components/mgp/help-bubble";
 import { MgpHostProvider } from "@/components/mgp/mgp-host";
-import { ClubGuideCard, ClubGuidePopup, FutsalGuideCard, FutsalGuidePopup } from "@/components/mgp/guest-guide";
+import { ClubGuideCard, ClubGuidePopup, FutsalGuideCard, FutsalGuidePopup, SignupWallHost } from "@/components/mgp/guest-guide";
 import "@/components/mgp/mgp-site.css";
 
 export const MGP_SEGMENT = "mgp";
@@ -36,6 +36,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
         <HelpBubble />
       </div>
       <ClubGuidePopup />
+      <SignupWallHost />
       <FutsalGuidePopup />
     </MgpHostProvider>
   );

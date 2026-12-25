@@ -26,6 +26,7 @@ export function TeamFilters({ teams }: { teams: Team[] }) {
       noun="team"
       nounPlural="teams"
       searchPlaceholder="Search by team, club, city or state"
+      wall
     />
   );
 }

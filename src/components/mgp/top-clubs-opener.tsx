@@ -1,6 +1,6 @@
 "use client";
 // Top soccer clubs page: state sections are <details>, closed in the HTML so phones get a short page.
-// On wider screens they all open; a link to #state or #state-region opens that state and scrolls to it.
+// On wider screens they all open; a link to #state or #state-region opens that state and scrolls to it (phones too).
 import { useEffect } from "react";
 
 export function TopClubsOpener() {
@@ -14,7 +14,12 @@ export function TopClubsOpener() {
       const box = el?.closest("details.tc-state") as HTMLDetailsElement | null;
       if (!el || !box) return;
       if (!box.open) box.open = true;
-      requestAnimationFrame(() => el.scrollIntoView({ block: "start" }));
+      // Again after layout settles (fonts, crests, the header): arriving from a link such as #north-carolina on a
+      // phone lands on the state, opened.
+      const to = () => el.scrollIntoView({ block: "start" });
+      requestAnimationFrame(to);
+      window.setTimeout(to, 350);
+      if (document.readyState !== "complete") window.addEventListener("load", () => window.setTimeout(to, 50), { once: true });
     };
     go();
     window.addEventListener("hashchange", go);

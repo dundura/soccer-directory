@@ -13,4 +13,4 @@ export const LEAGUE_NAME: Record<ClubLeague, string> = {
 /** Cookie set after the club search email gate (full list unlocked). */
 export const CLUB_GATE_COOKIE = "mgp_clubs_unlocked";
 /** Results everyone sees before the email gate. */
-export const CLUB_FREE_ROWS = 6;
+export const CLUB_FREE_ROWS = 3;

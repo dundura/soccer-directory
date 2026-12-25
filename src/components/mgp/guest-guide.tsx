@@ -22,6 +22,7 @@ import { usePathname } from "next/navigation";
 import { X } from "lucide-react";
 import { clubGuideScrollOnly, isClubGuidePath, isFutsalGuidePath, isGuestGuidePath, normalizeGuidePath } from "@/lib/mgp-guide/routes";
 import { US_STATES } from "@/lib/best-fit/shared";
+import { CLUB_GATE_COOKIE } from "@/lib/club-leagues";
 import "./guest-guide.css";
 
 type GuideUi = {
@@ -139,8 +140,152 @@ function track(popup: string, event: "shown" | "closed", path: string) {
   } catch { /* tracking never breaks the page */ }
 }
 
+/** Club guide with a state picked: the headline says that state (no "every state") and the cover is its own PDF's
+ *  page 1 (public/guides/find-your-club/covers/<state>.webp, written by scripts/build-state-club-guides.mts). */
+const stateOf = (slug: string) => STATE_OPTIONS.find((o) => o.slug === slug);
+const stateLabel = (o: { code: string; n: string }) => (o.code === "DC" ? "Washington, DC" : o.n);
+function headlineFor(ui: GuideUi, slug: string): string {
+  const o = ui.copy.state && slug ? stateOf(slug) : undefined;
+  return o ? `Free guide: Top-ranked youth soccer clubs in ${stateLabel(o)}.` : ui.copy.headline;
+}
+function coverFor(ui: GuideUi, slug: string): string {
+  return ui.copy.state && slug && stateOf(slug) ? `/guides/find-your-club/covers/${slug}.webp` : ui.cover;
+}
+
+// ---------------------------------------------------------------- sign-up wall (Neil 2026-12-25)
+// "They see some, and then it's walled": club and team searches and /top-soccer-clubs show the first 3 results; the rest
+// sit behind <SignupWall>, whose button opens the Find Your Club sign-up (first name, email, optional state). Signing up
+// starts the Find Your Club emails, sets localStorage + the mgp_clubs_unlocked cookie (the server pages read the cookie)
+// and shows everything right away. Signed-in visitors pass. Club pages themselves are never walled.
+const WALL_OPEN = "mgp-signup-wall:open";
+const WALL_UNLOCKED = "mgp-signup-wall:unlocked";
+
+/** Signed up on this device (wall, Find Your Club popup or card, or the older club search email gate). */
+export function isClubUnlocked(): boolean {
+  return safe(() => localStorage.getItem(CLUB_GATE_COOKIE) === "1" || localStorage.getItem(CLUB_UI.doneKey) === "1"
+    || document.cookie.split("; ").includes(`${CLUB_GATE_COOKIE}=1`), false);
+}
+function unlockClubs() {
+  safe(() => localStorage.setItem(CLUB_GATE_COOKIE, "1"), undefined);
+  safe(() => { document.cookie = `${CLUB_GATE_COOKIE}=1; path=/; max-age=31536000; samesite=lax${location.protocol === "https:" ? "; secure" : ""}`; }, undefined);
+  safe(() => window.dispatchEvent(new Event(WALL_UNLOCKED)), undefined);
+}
+
+/** unlocked: false until mounted (matches the server HTML), then the device's state; open(): the sign-up. */
+export function useSignupWall() {
+  const [unlocked, setUnlocked] = useState(false);
+  useEffect(() => {
+    setUnlocked(isClubUnlocked());
+    const on = () => setUnlocked(true);
+    window.addEventListener(WALL_UNLOCKED, on);
+    return () => window.removeEventListener(WALL_UNLOCKED, on);
+  }, []);
+  const open = useCallback((o?: { state?: string }) => window.dispatchEvent(new CustomEvent(WALL_OPEN, { detail: o ?? {} })), []);
+  return { unlocked, open };
+}
+
+/** The panel under the first 3 results: "Sign up free to see all N <noun>." + one red button.
+ *  server: the page decided on the server (cookie) what to show, so unlocking reloads it. */
+export function SignupWall({ total, noun = "results", state, server = false, className = "" }: { total: number; noun?: string; state?: string; server?: boolean; className?: string }) {
+  const { open } = useSignupWall();
+  useEffect(() => {
+    if (!server) return;
+    // Signed up on this device but the cookie is gone (cleared, blocked): put it back and reload once.
+    if (isClubUnlocked() && !document.cookie.split("; ").includes(`${CLUB_GATE_COOKIE}=1`) && !safe(() => sessionStorage.getItem("mgp-wall-reloaded"), null)) {
+      safe(() => sessionStorage.setItem("mgp-wall-reloaded", "1"), undefined);
+      unlockClubs();
+      window.location.reload();
+      return;
+    }
+    const on = () => window.setTimeout(() => window.location.reload(), 900);
+    window.addEventListener(WALL_UNLOCKED, on);
+    return () => window.removeEventListener(WALL_UNLOCKED, on);
+  }, [server]);
+  return (
+    <div className={`sw-panel ${className}`} data-signup-wall="">
+      <p className="sw-h">Sign up free to see all {total.toLocaleString()} {noun}.</p>
+      <button type="button" className="sw-btn" onClick={() => open({ state })}>Sign up free</button>
+    </div>
+  );
+}
+
+const WALL_UI: GuideUi = {
+  ...CLUB_UI,
+  copy: { ...CLUB_UI.copy, button: "Sign up free", success: "You're in. Showing all results…" },
+};
+
+/** The sign-up dialog for the wall. Mounted in the MyGuestPlayers layout and SiteChrome (only the first one answers). */
+export function SignupWallHost() {
+  const [open, setOpen] = useState(false);
+  const [preset, setPreset] = useState<string | undefined>(undefined);
+  const [picked, setPicked] = useState("");
+  const dialog = useRef<HTMLDivElement>(null);
+  const opener = useRef<HTMLElement | null>(null);
+  const titleId = useId();
+
+  useEffect(() => {
+    const onOpen = async (e: Event) => {
+      e.stopImmediatePropagation(); // a second host on the page stays quiet
+      const slug = (e as CustomEvent<{ state?: string }>).detail?.state || "";
+      opener.current = (document.activeElement as HTMLElement) ?? null;
+      // Signed in: no form, just unlock.
+      const user = await fetch("/api/auth/session", { credentials: "same-origin" }).then((r) => r.json()).then((j) => !!j?.user).catch(() => false);
+      if (user) { unlockClubs(); return; }
+      setPreset(STATE_OPTIONS.some((o) => o.slug === slug) ? slug : undefined);
+      setOpen(true);
+      track(CLUB_UI.popup, "shown", normalizeGuidePath(window.location.pathname));
+    };
+    window.addEventListener(WALL_OPEN, onOpen);
+    return () => window.removeEventListener(WALL_OPEN, onOpen);
+  }, []);
+
+  const close = useCallback(() => {
+    setOpen(false);
+    opener.current?.focus?.();
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = prev; };
+  }, [open]);
+
+  const onKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (e.key === "Escape") { e.stopPropagation(); close(); return; }
+    if (e.key !== "Tab" || !dialog.current) return;
+    const items = Array.from(dialog.current.querySelectorAll<HTMLElement>("button, input:not([tabindex='-1']), select, a[href]")).filter((el) => !el.hasAttribute("disabled"));
+    if (!items.length) return;
+    const firstEl = items[0], lastEl = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === firstEl) { e.preventDefault(); lastEl.focus(); }
+    else if (!e.shiftKey && document.activeElement === lastEl) { e.preventDefault(); firstEl.focus(); }
+  };
+
+  if (!open) return null;
+  const o = picked ? stateOf(picked) : undefined;
+  return createPortal(
+    <div className="gg-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
+      <div ref={dialog} className="gg-dialog" role="dialog" aria-modal="true" aria-labelledby={titleId} onKeyDown={onKeyDown}>
+        <button type="button" className="gg-close" onClick={close} aria-label="Close">
+          <X size={20} strokeWidth={2.4} aria-hidden="true" />
+        </button>
+        <div className="gg-body">
+          <img className="gg-cover" src={coverFor(WALL_UI, picked)} width={440} height={569} alt="" />
+          <div className="gg-text">
+            <h2 id={titleId} className="gg-title">Sign up free to unlock club search and the rankings.</h2>
+            <p className="gg-line">You also get the free {o ? stateLabel(o) : "state"} club guide by email.</p>
+            <GuideForm key={preset ?? ""} ui={WALL_UI} via="popup" autoFocus initialState={preset} onStateChange={setPicked}
+              onDone={() => window.setTimeout(close, 1200)} />
+          </div>
+        </div>
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
 /** The form (popup and card). */
-function GuideForm({ ui, via, onDone, autoFocus, initialState }: { ui: GuideUi; via: "popup" | "card"; onDone?: () => void; autoFocus?: boolean; initialState?: string }) {
+function GuideForm({ ui, via, onDone, autoFocus, initialState, onStateChange }: { ui: GuideUi; via: "popup" | "card"; onDone?: () => void; autoFocus?: boolean; initialState?: string; onStateChange?: (slug: string) => void }) {
   const COPY = ui.copy;
   const id = useId();
   const pathname = usePathname();
@@ -156,6 +301,8 @@ function GuideForm({ ui, via, onDone, autoFocus, initialState }: { ui: GuideUi; 
   useEffect(() => { if (autoFocus) firstRef.current?.focus(); }, [autoFocus]);
   // The page's state (/clubs?state=NC, /top-soccer-clubs#north-carolina) when no button picked one.
   useEffect(() => { if (COPY.state && initialState === undefined) { const s = pageState(); if (s) setState((v) => v || s); } }, [COPY.state, initialState]);
+  // The popup's headline and cover follow the picked state.
+  useEffect(() => { onStateChange?.(state); }, [state, onStateChange]);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -172,6 +319,8 @@ function GuideForm({ ui, via, onDone, autoFocus, initialState }: { ui: GuideUi; 
       if (!res.ok) { setError(typeof data.error === "string" ? data.error : COPY.badEmail); return; }
       safe(() => localStorage.setItem(ui.doneKey, "1"), undefined);
       hideFor(ui, 100 * 365 * 86400_000);
+      // Any Find Your Club sign-up also unlocks club search and the rankings (the sign-up wall).
+      if (ui.guide === "find-your-club") unlockClubs();
       setDone(true);
       onDone?.();
     } catch {
@@ -220,6 +369,7 @@ function GuidePopup({ ui }: { ui: GuideUi }) {
   const [open, setOpen] = useState(false);
   /** Set when a state button opened the popup (undefined = the page's own state). */
   const [preset, setPreset] = useState<string | undefined>(undefined);
+  const [picked, setPicked] = useState("");
   const dialog = useRef<HTMLDivElement>(null);
   const opener = useRef<HTMLElement | null>(null);
   const titleId = useId();
@@ -309,11 +459,11 @@ function GuidePopup({ ui }: { ui: GuideUi }) {
           <X size={20} strokeWidth={2.4} aria-hidden="true" />
         </button>
         <div className="gg-body">
-          <img className="gg-cover" src={ui.cover} width={440} height={569} alt="" />
+          <img className="gg-cover" src={coverFor(ui, picked)} width={440} height={569} alt="" />
           <div className="gg-text">
-            <h2 id={titleId} className="gg-title">{COPY.headline}</h2>
+            <h2 id={titleId} className="gg-title">{headlineFor(ui, picked)}</h2>
             <p className="gg-line">{COPY.line}</p>
-            <GuideForm key={preset ?? ""} ui={ui} via="popup" autoFocus initialState={preset} />
+            <GuideForm key={preset ?? ""} ui={ui} via="popup" autoFocus initialState={preset} onStateChange={setPicked} />
           </div>
         </div>
       </div>
@@ -327,16 +477,17 @@ function GuideCard({ ui }: { ui: GuideUi }) {
   const COPY = ui.copy;
   const pathname = usePathname();
   const titleId = useId();
+  const [picked, setPicked] = useState("");
   if (!ui.isPath(pathname)) return null;
   return (
     <section className="gg-card-wrap" aria-labelledby={titleId}>
       <div className="mg-wrap">
         <div className="gg-card mg-panel">
-          <img className="gg-cover gg-cover-card" src={ui.cover} width={440} height={569} alt="" loading="lazy" />
+          <img className="gg-cover gg-cover-card" src={coverFor(ui, picked)} width={440} height={569} alt="" loading="lazy" />
           <div className="gg-text">
-            <h2 id={titleId} className="gg-title">{COPY.headline}</h2>
+            <h2 id={titleId} className="gg-title">{headlineFor(ui, picked)}</h2>
             <p className="gg-line">{COPY.line}</p>
-            <GuideForm ui={ui} via="card" />
+            <GuideForm ui={ui} via="card" onStateChange={setPicked} />
           </div>
         </div>
       </div>
@@ -361,3 +512,12 @@ export function ClubGuideStateButton({ slug, name }: { slug: string; name: strin
 /** Futsal guide: popup + card on the futsal pages (SiteChrome). */
 export const FutsalGuidePopup = () => <GuidePopup ui={FUTSAL_UI} />;
 export const FutsalGuideCard = () => <GuideCard ui={FUTSAL_UI} />;
+/** Autocomplete lists (ECNL, Girls Academy, MLS NEXT, N1 club searches): the row after the first 3 matches. */
+export function WallRow({ total, onOpen }: { total: number; onOpen: () => void }) {
+  return (
+    <li className="sw-row" role="presentation" onMouseDown={(e) => e.preventDefault()}>
+      <span>Sign up free to see all {total.toLocaleString()} results.</span>
+      <button type="button" onClick={onOpen}>Sign up free</button>
+    </li>
+  );
+}

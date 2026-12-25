@@ -67,13 +67,14 @@ test("email 1 sends the state's PDF and names the state; no state = the approved
   for (const s of POPUP_SLUGS) assert.ok(clubGuideEmailHtml(1, { first: "", unsubscribeUrl: unsub, state: s }).html.includes(`/find-your-club/${s}.pdf`), s);
 });
 
-test("emails 2-6 are the same with or without a state (email 3 links to the state anchor)", () => {
+test("emails 2-6 are the same with or without a state (email 3 links to the state anchor and names it)", () => {
   for (let step = 2; step <= 6; step++) {
     const a = clubGuideEmailHtml(step, { first: "Jamie", unsubscribeUrl: unsub, state: "texas" });
     const b = clubGuideEmailHtml(step, { first: "Jamie", unsubscribeUrl: unsub, state: null });
     assert.equal(a.subject, club.CLUB_GUIDE_EMAILS[step - 1].subject);
     assert.ok(!a.html.includes("/guides/find-your-club/"));
-    if (step === 3) assert.ok(a.html.includes("top-soccer-clubs#texas"));
+    if (step === 3) { assert.ok(a.html.includes("top-soccer-clubs#texas")); assert.ok(a.html.includes(">See the top clubs in Texas</a>")); }
+    else if (step === 5) { assert.equal(a.html, b.html); assert.ok(a.html.includes("20 Questions to Ask Before Choosing a Club.</p>")); }
     else assert.equal(a.html, b.html);
   }
 });

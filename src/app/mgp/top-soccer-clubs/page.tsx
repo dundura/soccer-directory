@@ -6,16 +6,23 @@
 // Mount it here, next to <TopClubsOpener />. No college popup on this page.
 // Each state section has a "Get the <State> guide (free)." button: the Find Your Club popup opens with that state picked,
 // and email 1 sends that state's PDF (public/guides/find-your-club/<state>.pdf, scripts/build-state-club-guides.mts).
+//
+// SIGN-UP WALL (Neil 2026-12-25): each state shows its name, club count, the guide button and its top 3 clubs (crest,
+// name, city). Rankings, notes, leagues, the rest of the list and the metro lists show after the Find Your Club sign-up
+// (mgp_clubs_unlocked cookie) or for signed-in visitors. Locked visitors get none of that in the HTML, so the page reads
+// the cookie and renders per request.
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { MgpPage } from "@/components/mgp/mgp-ui";
 import { TopClubsOpener } from "@/components/mgp/top-clubs-opener";
-import { ClubGuideStateButton } from "@/components/mgp/guest-guide";
+import { ClubGuideStateButton, SignupWall } from "@/components/mgp/guest-guide";
+import { CLUB_GATE_COOKIE } from "@/lib/club-leagues";
+import { auth } from "@/lib/auth";
 import { clubNote, getTopClubsByState, tableLabel, type StateTop, type TopClub } from "@/lib/top-clubs";
 import { loadIndex } from "@/lib/usys-rankings";
 import { WORLD_ACADEMIES, worldCrest } from "@/data/world-academies";
 import "@/components/mgp/top-clubs.css";
 
-export const revalidate = 86400;
 
 const URL_ = "https://myguestplayers.com/top-soccer-clubs";
 const CONTACT = "/contact";
@@ -91,8 +98,68 @@ function ClubRow({ c, n, note }: { c: TopClub; n: number; note: string }) {
   );
 }
 
-function StateSection({ s }: { s: StateTop }) {
+/** Before sign-up: crest, name, city (and IDF's Local pick badge). */
+function OpenRow({ c, n }: { c: TopClub; n: number }) {
+  return (
+    <li className={`tc-row${c.localPick ? " tc-pick" : ""}`}>
+      <span className="tc-n">{n}</span>
+      <Crest c={c} size={44} />
+      <div className="tc-body">
+        <p className="tc-h">
+          <a href={c.href}>{c.name}</a>
+          {c.localPick && <span className="tc-badge">Local pick</span>}
+        </p>
+        {c.city && <p className="tc-meta"><span>{c.city}</span></p>}
+      </div>
+    </li>
+  );
+}
+
+/** Placeholder rows behind the wall (no club data in the HTML). */
+const GhostRows = ({ from }: { from: number }) => (
+  <ol className="tc-list sw-behind" aria-hidden="true">
+    {[0, 1].map((i) => (
+      <li key={i} className="tc-row">
+        <span className="tc-n">{from + i}</span>
+        <span className="tc-crest tc-ini" style={{ width: 44, height: 44 }} />
+        <div className="tc-body"><p className="tc-h">Youth Soccer Club</p><p className="tc-meta"><span>City</span><span className="tc-lg">League</span></p><p className="tc-stat tc-nat">Nationally ranked teams</p></div>
+      </li>
+    ))}
+  </ol>
+);
+
+const FREE = 3;
+
+function StateSection({ s, unlocked }: { s: StateTop; unlocked: boolean }) {
   const lead = leaderKey(s.clubs);
+  const name = s.code === "DC" ? "Washington, DC" : s.name;
+  if (!unlocked) {
+    return (
+      <details className="tc-state" id={s.slug}>
+        <summary>
+          <h3>{s.name}.</h3>
+          <span>{`${s.totalClubs} ${s.totalClubs === 1 ? "club" : "clubs"}`}</span>
+        </summary>
+        <div className="tc-sbody">
+          <p className="tc-guide"><ClubGuideStateButton slug={s.slug} name={name} /></p>
+          {s.clubs.length ? (
+            <>
+              <ol className="tc-list">{s.clubs.slice(0, FREE).map((c, i) => <OpenRow key={c.key} c={c} n={i + 1} />)}</ol>
+              {(s.totalClubs > FREE || s.clubs.length > FREE || s.regions.length > 0) && (
+                <div className="tc-wall">
+                  <GhostRows from={FREE + 1} />
+                  <SignupWall total={Math.max(s.totalClubs, s.clubs.length)} noun={`${name} clubs and rankings`} state={s.slug} server />
+                </div>
+              )}
+            </>
+          ) : (
+            <p className="tc-empty"><a href={`/clubs?state=${s.code}`}>Search clubs in {s.name} ›</a></p>
+          )}
+          <p className="tc-more"><a href="/tryouts">Find tryouts ›</a> <a href="/browse?tab=teams">Guest play spots ›</a></p>
+        </div>
+      </details>
+    );
+  }
   return (
     <details className="tc-state" id={s.slug}>
       <summary>
@@ -144,7 +211,8 @@ function StateSection({ s }: { s: StateTop }) {
 }
 
 export default async function TopSoccerClubsPage() {
-  const [states, idx] = await Promise.all([getTopClubsByState(), loadIndex()]);
+  const [states, idx, jar, session] = await Promise.all([getTopClubsByState(), loadIndex(), cookies(), auth().catch(() => null)]);
+  const unlocked = jar.get(CLUB_GATE_COOKIE)?.value === "1" || !!session?.user;
   const teams = Object.values(idx.tables).reduce((a, b) => a + b, 0);
   const updated = idx.updated ? idx.updated.replace(/ at .*$/, "") : "";
   const world = WORLD_PICKS.map((s) => WORLD_ACADEMIES.find((w) => w.slug === `${s}-academy-guide-2026-27`)).filter(Boolean) as typeof WORLD_ACADEMIES;
@@ -172,7 +240,7 @@ export default async function TopSoccerClubsPage() {
             "@type": "ItemList",
             name: `Top soccer clubs in ${s.name}`,
             url: `${URL_}#${s.slug}`,
-            itemListElement: s.clubs.slice(0, 5).map((c, j) => ({
+            itemListElement: s.clubs.slice(0, unlocked ? 5 : FREE).map((c, j) => ({
               "@type": "ListItem",
               position: j + 1,
               item: { "@type": "SportsOrganization", name: c.name, url: c.href.startsWith("/") ? `https://myguestplayers.com${c.href}` : c.href },
@@ -246,7 +314,7 @@ export default async function TopSoccerClubsPage() {
         </nav>
 
         <div className="tc-states">
-          {states.map((s) => <StateSection key={s.code} s={s} />)}
+          {states.map((s) => <StateSection key={s.code} s={s} unlocked={unlocked} />)}
         </div>
 
         <section id="around-the-world" className="tc-sec" aria-labelledby="tc-world">

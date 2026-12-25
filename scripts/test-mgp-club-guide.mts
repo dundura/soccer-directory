@@ -240,7 +240,7 @@ test("all 6 emails render through the real path; email 3 links to the state or s
     assert.ok(!/fun games|\b\d{1,3},\d{3}\b|\bNPL\b/i.test(m.html), `copy rule in email ${i + 1}`);
   });
   assert.ok(mails[2].html.includes('href="https://myguestplayers.com/top-soccer-clubs#north-carolina"'));
-  assert.match(mails[2].html, />See the top clubs in your state<\/a>/);
+  assert.match(mails[2].html, />See the top clubs in North Carolina<\/a>/); // email 3 names the state on its button
   const noState = store.buildGuideMail({ id: "n", email: "n@example.com", first_name: "", state: null }, 3, CLUB_GUIDE);
   assert.ok(noState.html.includes('href="https://myguestplayers.com/top-soccer-clubs"'));
   assert.match(noState.html, />Find your state<\/a>/);

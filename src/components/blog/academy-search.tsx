@@ -5,6 +5,7 @@
 // match, or with nothing typed goes to the full ranking table on the pillar post. No native select.
 // Used in the pillar hero and, compact, near the top of each of the 30 club guides.
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { WallRow, useSignupWall } from "@/components/mgp/guest-guide";
 import { MLS_ACADEMIES, MLS_PILLAR_SLUG, MLS_RANKING_ID, type MlsAcademy } from "@/data/mls-academies";
 import "./academy-search.css";
 
@@ -41,7 +42,10 @@ export function AcademySearch({ compact = false, current }: { compact?: boolean;
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const [miss, setMiss] = useState(false);
-  const shown = useMemo(() => matches(text), [text]);
+  const all = useMemo(() => matches(text), [text]);
+  // Sign-up wall (Neil 2026-12-25): the first 3 matches, then "Sign up free to see all N results."
+  const wall = useSignupWall();
+  const shown = wall.unlocked ? all : all.slice(0, 3);
 
   // Close the list on a tap or click anywhere outside the search (works the same on iOS Safari).
   useEffect(() => {
@@ -138,6 +142,7 @@ export function AcademySearch({ compact = false, current }: { compact?: boolean;
                 <span className="ac-rank">#{a.rank}</span>
               </li>
             ))}
+          {!wall.unlocked && all.length > shown.length && <WallRow total={all.length} onOpen={() => wall.open()} />}
           </ul>
         )}
       </div>
