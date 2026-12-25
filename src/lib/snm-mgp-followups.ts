@@ -12,7 +12,8 @@
 import { neon } from "@neondatabase/serverless";
 import { randomUUID } from "crypto";
 import { BF_LINKS, followupEmailHtml, followupFor, type Followup } from "@/lib/best-fit/emails";
-import { EVERGREEN_SIGNUP_URL, FOLLOWUP_5_ENABLED, heroFor } from "@/lib/best-fit/followups";
+import { EVERGREEN_SIGNUP_URL, FOLLOWUP_5_ENABLED } from "@/lib/best-fit/followups";
+import type { HeroGender } from "@/lib/e04-emails/render";
 import { ensureBestFitTable, send } from "@/lib/best-fit/requests";
 import { signToken } from "@/lib/best-fit/token";
 
@@ -44,12 +45,16 @@ export const listingEditUrl = (type: string | null, id: string | null) =>
 export const EDIT_URL = "__EDIT_URL__";
 export const CLUB_FOLLOWUPS: Followup[] = [
   { step: 1, day: 3, subject: "Make your listing stand out", heading: "Add photos and details.",
-    paras: ["Listings with a logo, photos and tryout dates get more parents reaching out."], button: { text: "Update my listing", href: EDIT_URL } },
+    paras: ["Listings with a logo, photos and tryout dates get more parents reaching out."], button: { text: "Update my listing", href: EDIT_URL }, template: "club-followup-1" },
   { step: 2, day: 7, subject: "Post your tryouts for free", heading: "Let parents find your tryouts.",
-    paras: ["Post your tryout dates on MyGuestPlayers and Soccer Near Me in one step."], button: { text: "Post a tryout", href: POST_TRYOUT_URL } },
+    paras: ["Post your tryout dates on MyGuestPlayers and Soccer Near Me in one step."], button: { text: "Post a tryout", href: POST_TRYOUT_URL }, template: "club-followup-2" },
   { step: 3, day: 14, subject: "Need a guest player?", heading: "Fill your roster fast.",
-    paras: ["Short a player for a game or tournament? Post a guest spot and players near you can reach out."], button: { text: "Post a guest spot", href: BF_LINKS.team } },
+    paras: ["Short a player for a game or tournament? Post a guest spot and players near you can reach out."], button: { text: "Post a guest spot", href: BF_LINKS.team }, template: "club-followup-3" },
 ];
+
+/** Parent email 1's approved subject ("Get seen by the clubs on your list") is for best-fit list parents; these parents
+ *  have no list, so they get this one (same email otherwise). */
+export const PARENT_1_SUBJECT_NO_LIST = "Get seen by new coaches";
 
 /** The parent emails: the best-fit "clubs" copy (emails 1-4) and email 5 from Neil, on day 2/5/9/14/21. */
 export function parentFollowups(): Followup[] {
@@ -69,6 +74,8 @@ const ms = (v: string | Date | null) => (v == null ? NaN : v instanceof Date ? v
 export type SeriesRow = {
   id: string; email: string; first_name: string; audience: SeriesAudience; brand: SeriesBrand; source: SeriesSource;
   listing_type: string | null; listing_id: string | null; started_at: string; step: number; sent_at: string | null; evergreen_added_at: string | null;
+  /** boys/girls hero for the E04 emails (null: boys). */
+  gender?: string | null;
 };
 
 let tableReady: Promise<void> | null = null;
@@ -80,6 +87,7 @@ export function ensureSeriesTable(): Promise<void> {
       source TEXT NOT NULL, listing_type TEXT, listing_id TEXT, started_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       step INT NOT NULL DEFAULT 0, sent_at TIMESTAMPTZ, evergreen_added_at TIMESTAMPTZ, unsubscribed_at TIMESTAMPTZ, stopped_at TIMESTAMPTZ,
       UNIQUE (email, audience))`;
+    await q`ALTER TABLE snm_mgp_followups ADD COLUMN IF NOT EXISTS gender TEXT`;
   })().catch((e) => { tableReady = null; throw e; });
   return tableReady;
 }
@@ -93,7 +101,7 @@ async function accountFirstName(email: string): Promise<string> {
 }
 
 /** Starts the series for this address (once per address and audience; later sign-ups are ignored). Never throws. */
-export async function enrollFollowups(input: { email: string | null | undefined; firstName?: string | null; source: SeriesSource; listing?: { type: string; id?: string | null; slug?: string | null } }) {
+export async function enrollFollowups(input: { email: string | null | undefined; firstName?: string | null; source: SeriesSource; listing?: { type: string; id?: string | null; slug?: string | null }; gender?: HeroGender }) {
   try {
     const email = String(input.email ?? "").trim().toLowerCase();
     if (!email || !email.includes("@") || !process.env.DATABASE_URL) return;
@@ -105,8 +113,8 @@ export async function enrollFollowups(input: { email: string | null | undefined;
       const rows = await sql()`SELECT id FROM tryouts WHERE slug = ${input.listing.slug} LIMIT 1`;
       listingId = rows[0] ? String(rows[0].id) : null;
     }
-    await sql()`INSERT INTO snm_mgp_followups (id, email, first_name, audience, brand, source, listing_type, listing_id)
-      VALUES (${randomUUID()}, ${email}, ${first}, ${audience}, ${brand}, ${input.source}, ${input.listing?.type ?? null}, ${listingId})
+    await sql()`INSERT INTO snm_mgp_followups (id, email, first_name, audience, brand, source, listing_type, listing_id, gender)
+      VALUES (${randomUUID()}, ${email}, ${first}, ${audience}, ${brand}, ${input.source}, ${input.listing?.type ?? null}, ${listingId}, ${input.gender ?? null})
       ON CONFLICT (email, audience) DO NOTHING`;
   } catch (err) {
     console.error("[snm-mgp followups] enroll failed:", (err as Error).message);
@@ -134,7 +142,7 @@ export function seriesEvergreenDue(row: Pick<SeriesRow, "audience" | "step" | "s
 /** Everyone still in a series (not unsubscribed, emails or the Evergreen handoff left). */
 export async function seriesCandidates(): Promise<SeriesRow[]> {
   await ensureSeriesTable();
-  const rows = await sql()`SELECT id, email, first_name, audience, brand, source, listing_type, listing_id, started_at, step, sent_at, evergreen_added_at
+  const rows = await sql()`SELECT id, email, first_name, audience, brand, source, listing_type, listing_id, started_at, step, sent_at, evergreen_added_at, gender
     FROM snm_mgp_followups WHERE unsubscribed_at IS NULL AND stopped_at IS NULL
       AND ((audience = 'club' AND step < ${seriesLastStep("club")}) OR (audience = 'parent' AND (step < ${seriesLastStep("parent")} OR evergreen_added_at IS NULL)))
     ORDER BY started_at`;
@@ -179,10 +187,15 @@ export const seriesUnsubscribeUrl = (row: Pick<SeriesRow, "id" | "brand">) =>
 
 /** The finished email (subject, html, sender name) for this row and step. Exported for samples. */
 export async function buildSeriesEmail(row: SeriesRow, f: Followup) {
-  if (f.button?.href === EDIT_URL) f = { ...f, button: { ...f.button, href: listingEditUrl(row.listing_type, row.listing_id) } };
-  const heroSrc = row.audience === "parent" ? await heroFor(f.step) : undefined;
-  const html = followupEmailHtml(f, { first: row.first_name, unsubscribeUrl: seriesUnsubscribeUrl(row), heroSrc, brand: row.brand });
-  return { subject: f.subject, html, fromName: f.fromName ?? brandName(row.brand) };
+  const editUrl = listingEditUrl(row.listing_type, row.listing_id);
+  if (f.button?.href === EDIT_URL) f = { ...f, button: { ...f.button, href: editUrl } };
+  const subject = row.audience === "parent" && f.step === 1 ? PARENT_1_SUBJECT_NO_LIST : f.subject;
+  // E04 design: the sign-up brand's logo and name (A and D), girls hero when we know it's a girls player/team.
+  const html = followupEmailHtml(f, {
+    first: row.first_name, unsubscribeUrl: seriesUnsubscribeUrl(row), brand: row.brand,
+    g: row.gender === "girls" ? "girls" : "boys", listingEditUrl: editUrl, subject,
+  });
+  return { subject, html, fromName: f.fromName ?? brandName(row.brand) };
 }
 
 export async function sendSeriesEmail(row: SeriesRow, f: Followup): Promise<"sent" | "skipped"> {

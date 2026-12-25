@@ -180,7 +180,7 @@ async function notifyNewEvents(listingId: string, added: GuestEvent[]): Promise<
       kind: "team", title: `${e.name} · ${l.team_name}`, url,
       ageGroups: e.ageGroups, gender: e.gender, state: e.state || listing.state, city: e.city || (e.state ? "" : listing.city),
     });
-    await notifyFollowersOfNewEvent({ listingId, club: String(l.team_name), event: e.name, dates: formatEventDates(e), location, url });
+    await notifyFollowersOfNewEvent({ listingId, club: String(l.team_name), event: e.name, dates: formatEventDates(e), location, url, gender: e.gender });
   }
 }
 

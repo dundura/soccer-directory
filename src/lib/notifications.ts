@@ -1,5 +1,6 @@
 import { Resend } from "resend";
 import { enrollFollowups } from "@/lib/snm-mgp-followups";
+import { e04Html, heroGender } from "@/lib/e04-emails/render";
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 
@@ -211,6 +212,19 @@ export async function notifyNewPost(
 
 // ── Featured listing notification ───────────────────────────
 
+/** E04 design (Neil approved 2026-12-25). The approved copy says "club"; other listing types say their own label
+ *  ("a Featured Camp", "your listing"). No email-settings page yet: "Manage email preferences" opens the dashboard. */
+export function featuredHtml({ type, label, listingName, listingUrl }: { type: string; label: string; listingName: string; listingUrl: string }) {
+  const word = type === "club" ? null : type === "team" || type === "futsal" ? "team" : "listing";
+  const swaps: [string, string][] = word
+    ? [["Your club is in the spotlight.", `Your ${word} is in the spotlight.`], ["is now a Featured Club on", `is now a Featured ${label} on`], ["can spot your club.", `can spot your ${word}.`]]
+    : [];
+  return e04Html("snm-featured", {
+    brand: "snm", g: heroGender(listingName), subject: `Your ${label} has been featured on Soccer Near Me!`, swaps,
+    values: { club_name: listingName, listing_url: listingUrl, preferences_url: "https://www.soccer-near-me.com/dashboard" },
+  });
+}
+
 /** listingId: lets the club follow-ups link to the listing's edit page. */
 export async function notifyListingFeatured(type: string, listingName: string, slug: string, ownerEmail: string, listingId?: string) {
   if (!resend || !ownerEmail) return;
@@ -224,27 +238,7 @@ export async function notifyListingFeatured(type: string, listingName: string, s
       to: [ownerEmail],
       bcc: [NOTIFY_EMAIL],
       subject: `Your ${label} has been featured on Soccer Near Me!`,
-      html: `
-        <div style="font-family: sans-serif; max-width: 600px;">
-          <div style="background: #FEF3C7; border-radius: 12px; padding: 24px; text-align: center; margin-bottom: 24px;">
-            <span style="font-size: 48px;">&#11088;</span>
-            <h1 style="color: #1a365d; margin: 12px 0 4px;">Congratulations!</h1>
-            <p style="color: #92400E; font-size: 16px; margin: 0;">Your listing has been featured</p>
-          </div>
-          <p style="color: #333; font-size: 15px; line-height: 1.6;">
-            Great news! <strong>${listingName}</strong> has been selected as a <strong>Featured ${label}</strong> on Soccer Near Me.
-          </p>
-          <p style="color: #666; font-size: 14px; line-height: 1.6;">
-            Featured listings appear at the top of search results and are highlighted with a special badge, giving you greater visibility to families and players looking for soccer resources in your area.
-          </p>
-          <div style="text-align: center; margin: 28px 0;">
-            <a href="${listingUrl}" style="display: inline-block; padding: 14px 32px; background: #DC373E; color: white; text-decoration: none; border-radius: 10px; font-weight: bold; font-size: 15px;">View Your Listing</a>
-          </div>
-          <p style="color: #999; font-size: 13px; text-align: center;">
-            Thank you for being part of the Soccer Near Me community!
-          </p>
-        </div>
-      `,
+      html: featuredHtml({ type, label, listingName, listingUrl }),
     });
     // Club/coach follow-ups: day 3, 7, 14 (E04, Neil 2026-12-25).
     await enrollFollowups({ email: ownerEmail, source: "snm-featured", listing: { type, id: listingId } });

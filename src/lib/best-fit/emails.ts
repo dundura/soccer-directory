@@ -1,6 +1,8 @@
 // "Find my best fit" emails (Neil 2026-12-24): a short confirm email (double opt-in), then the list
 // of 10. Same look as the MyGuestPlayers welcome email: white card, navy text, red buttons, navy foot.
 
+import { e04Html, type E04Template, type HeroGender } from "@/lib/e04-emails/render";
+
 export const BF_SITE = "https://myguestplayers.com";
 const LOGO = `${BF_SITE}/myguestplayers-assets/brand/homepage-ring-logo-header.png`;
 const WORDMARK = `${BF_SITE}/myguestplayers-assets/brand/wordmark-exact.png`;
@@ -94,7 +96,11 @@ ${opts.pdfAttached ? `<p style="margin:18px 0 0;color:#0f3154">Your list is atta
  *  footer bar of frame() is left off here. */
 export type FollowupGroup = "clubs" | "tournaments" | "college";
 export type FollowupCopy = { subject: string; heading: string; paras: string[]; button?: { text: string; href: string }; fromName?: string };
-export type Followup = FollowupCopy & { step: number; day: number };
+/** template: the E04 design for this email (Neil approved 2026-12-25); the copy above stays for reference and subjects. */
+export type Followup = FollowupCopy & { step: number; day: number; template?: E04Template };
+
+/** E04 templates per group: A = clubs (and the SNM/MGP sign-up parents), B = college, C = tournaments. */
+const GROUP_TEMPLATE_PREFIX: Record<FollowupGroup, string> = { clubs: "parent-followup", college: "college-parent-followup", tournaments: "tournament-parent-followup" };
 
 /** Stands in for the person's own saved-list link; followups.ts swaps it before sending. */
 export const LIST_URL = "__LIST_URL__";
@@ -190,16 +196,25 @@ export const FOLLOWUP_5: FollowupCopy = {
 /** The email for this group and step, or null if it has no copy. */
 export function followupFor(group: FollowupGroup, step: number): Followup | null {
   const copy = step === 5 ? FOLLOWUP_5 : FOLLOWUP_COPY[group][step as 1 | 2 | 3 | 4];
-  return copy && FOLLOWUP_DAYS[step] ? { ...copy, step, day: FOLLOWUP_DAYS[step] } : null;
+  return copy && FOLLOWUP_DAYS[step] ? { ...copy, step, day: FOLLOWUP_DAYS[step], template: `${GROUP_TEMPLATE_PREFIX[group]}-${step}` as E04Template } : null;
 }
 
 /** Header image slot per email (ChatGPT makes them). Only used once the file is live; see followups.ts. */
 export const followupHeroUrl = (step: number) => `${BF_SITE}/images/email/best-fit/followup-${step}.jpg`;
 
-/** heroSrc: a 600px header image at the top (in place of the logo bar), like the list email's hero.
- *  Leave it out until the image exists, so no broken image shows. brand "snm" swaps the logo bar for Soccer Near Me
- *  (the SNM/MGP sign-up series uses this same email). */
-export function followupEmailHtml(f: Followup, opts: { first: string; unsubscribeUrl: string; heroSrc?: string; brand?: "mgp" | "snm" }) {
+/** The follow-up email. With f.template (every live follow-up) it is the E04 design: brand picks the logo and site
+ *  name, g the -boys/-girls hero, "Manage email preferences" is the recipient's unsubscribe link, listUrl fills the
+ *  tournament "See my list" button and listingEditUrl the club "Update my listing" button. subject overrides f.subject
+ *  (page title). Without a template: the older frame (heroSrc: a 600px header image in place of the logo bar). */
+export function followupEmailHtml(f: Followup, opts: {
+  first: string; unsubscribeUrl: string; heroSrc?: string; brand?: "mgp" | "snm"; g?: HeroGender; listUrl?: string; listingEditUrl?: string; subject?: string;
+}) {
+  if (f.template) {
+    return e04Html(f.template, {
+      brand: opts.brand ?? "mgp", g: opts.g ?? "boys", subject: opts.subject ?? f.subject,
+      values: { first_name: opts.first, preferences_url: opts.unsubscribeUrl, list_url: opts.listUrl, listing_edit_url: opts.listingEditUrl },
+    });
+  }
   const hi = opts.first ? `Hi ${esc(opts.first)},` : "Hi,";
   const p = (t: string, last: boolean) => `<p style="margin:0 0 ${last ? 20 : 14}px;color:#42566b">${esc(t)}</p>`;
   const body = `<h1 class="title" style="font:bold 28px/1.2 Arial,sans-serif;margin:0 0 12px;color:#0f3154">${esc(f.heading)}</h1>

@@ -6,6 +6,7 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { MigrationPendingError, isMissingSchema } from "@/lib/mgp-engagement";
 import { normalizeState } from "@/lib/guest-community";
 import { enrollFollowups } from "@/lib/snm-mgp-followups";
+import { e04Html, heroGender } from "@/lib/e04-emails/render";
 
 const sql = neon(process.env.DATABASE_URL!);
 
@@ -49,20 +50,20 @@ export async function createAlertSubscription(input: AlertSignup): Promise<{ id:
     throw err;
   }
   if (alreadyMailed) console.log('[mgp-alerts] same sign-up batch; one confirmation email already sent');
-  else if (alertsSendingEnabled()) await sendConfirmationEmail(input.email, confirmToken).catch((e) => console.error("[mgp-alerts] confirm email failed", e));
+  else if (alertsSendingEnabled()) await sendConfirmationEmail(input.email, confirmToken, unsubscribeToken, input.gender).catch((e) => console.error("[mgp-alerts] confirm email failed", e));
   else console.log("[mgp-alerts] sign-up stored; confirmation email NOT sent (MGP_ALERTS_SEND is off)");
   return { id, confirmToken, unsubscribeToken };
 }
 
 export async function confirmAlertSubscription(confirmToken: string): Promise<boolean> {
   try {
-    const rows = await sql`UPDATE mgp_alert_subscriptions SET confirmed_at = COALESCE(confirmed_at, NOW()) WHERE confirm_token = ${confirmToken} AND unsubscribed_at IS NULL RETURNING id, email, created_at`;
+    const rows = await sql`UPDATE mgp_alert_subscriptions SET confirmed_at = COALESCE(confirmed_at, NOW()) WHERE confirm_token = ${confirmToken} AND unsubscribed_at IS NULL RETURNING id, email, created_at, gender`;
     if (!rows.length) return false;
     // Same sign-up, other states: rows for this email made within 10 minutes of this one.
     await sql`UPDATE mgp_alert_subscriptions SET confirmed_at = NOW() WHERE email = ${rows[0].email} AND confirmed_at IS NULL AND unsubscribed_at IS NULL
       AND created_at BETWEEN ${rows[0].created_at}::timestamptz - INTERVAL '10 minutes' AND ${rows[0].created_at}::timestamptz + INTERVAL '10 minutes'`;
     // Confirmed (double opt-in): 5 follow-ups, then Evergreen (E04, Neil 2026-12-25).
-    await enrollFollowups({ email: String(rows[0].email), source: "mgp-alerts" });
+    await enrollFollowups({ email: String(rows[0].email), source: "mgp-alerts", gender: heroGender(rows[0].gender as string | null) });
     return true;
   } catch (err) {
     if (isMissingSchema(err)) return false;
@@ -148,7 +149,6 @@ export async function alertSubscribersAboutListing(listing: AlertListing): Promi
 
 // ── Email (only reached when MGP_ALERTS_SEND === "true") ──────────────────────
 const SITE = "https://myguestplayers.com";
-const esc = (v: string) => v.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 async function send(to: string, subject: string, html: string) {
   if (!alertsSendingEnabled()) return; // belt and braces
@@ -160,13 +160,37 @@ async function send(to: string, subject: string, html: string) {
   await new Resend(key).emails.send({ from: "MyGuestPlayers <notifications@soccer-near-me.com>", to, bcc, subject, html });
 }
 
-async function sendConfirmationEmail(email: string, confirmToken: string) {
+// E04 design (Neil approved 2026-12-25). "Manage email preferences" in the confirm email is this sign-up's own
+// unsubscribe link (there is no alert settings page).
+export function alertConfirmHtml(confirmUrl: string, preferencesUrl: string, gender?: string | null) {
+  return e04Html("mgp-alerts-confirm", {
+    brand: "mgp", g: heroGender(gender), subject: "Confirm your MyGuestPlayers alerts",
+    values: { confirm_url: confirmUrl, preferences_url: preferencesUrl },
+  });
+}
+
+/** A team listing uses the approved copy as is; a player listing (a player looking for a team) says so. */
+const PLAYER_ALERT_SWAPS: [string, string][] = [
+  ["A team near you needs a player.", "A player near you needs a team."],
+  ["A local team is looking for guest players. Take a look at the opening.", "A local player is looking for a team to guest with. Take a look at the post."],
+  ["See the details and how to contact the team.", "See the details and how to get in touch."],
+  ["See the guest spot", "See the player"],
+];
+export function alertEmailHtml(listing: Pick<AlertListing, "kind" | "title" | "url" | "gender">, unsubscribeUrl: string) {
+  return e04Html("mgp-new-alert", {
+    brand: "mgp", g: heroGender(listing.gender, listing.title), subject: `New on MyGuestPlayers: ${listing.title}`,
+    swaps: listing.kind === "player" ? PLAYER_ALERT_SWAPS : [],
+    values: { listing_title: listing.title, listing_url: listing.url, unsubscribe_url: unsubscribeUrl },
+  });
+}
+
+async function sendConfirmationEmail(email: string, confirmToken: string, unsubscribeToken: string, gender?: string | null) {
   const link = `${SITE}/api/guest-play/alerts/confirm?token=${encodeURIComponent(confirmToken)}`;
-  await send(email, "Confirm your MyGuestPlayers alerts", `<p>Please confirm you want emails about new guest play listings near you.</p><p><a href="${link}">Confirm my alerts</a></p><p>If you didn't sign up, ignore this email and nothing will be sent.</p>`);
+  const unsub = `${SITE}/api/guest-play/alerts/unsubscribe?token=${encodeURIComponent(unsubscribeToken)}`;
+  await send(email, "Confirm your MyGuestPlayers alerts", alertConfirmHtml(link, unsub, gender));
 }
 
 async function sendAlertEmail(m: AlertMatch, listing: AlertListing) {
   const unsub = `${SITE}/api/guest-play/alerts/unsubscribe?token=${encodeURIComponent(m.unsubscribeToken)}`;
-  const what = listing.kind === "team" ? "A team near you is looking for guest players" : "A player near you is looking for a team";
-  await send(m.email, `New on MyGuestPlayers: ${listing.title}`, `<p>${what}:</p><p><a href="${esc(listing.url)}">${esc(listing.title)}</a></p><p style="font-size:12px;color:#666"><a href="${unsub}">Unsubscribe</a></p>`);
+  await send(m.email, `New on MyGuestPlayers: ${listing.title}`, alertEmailHtml(listing, unsub));
 }

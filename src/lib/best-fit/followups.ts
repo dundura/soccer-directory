@@ -39,7 +39,8 @@ export function enabledFollowups(group: FollowupGroup): Followup[] {
 /** The last step a group gets (0 if it gets none). */
 export const lastStep = (group: FollowupGroup) => Math.max(0, ...enabledFollowups(group).map((f) => f.step));
 
-export type FollowupRow = { id: string; email: string; first_name: string; guide: string; list_sent_at: string; step: number; last_sent_at: string | null; evergreen_added_at: string | null };
+/** g: the list's boys/girls answer (picks the E04 hero). */
+export type FollowupRow = { id: string; email: string; first_name: string; guide: string; list_sent_at: string; step: number; last_sent_at: string | null; evergreen_added_at: string | null; g?: string | null };
 
 const ms = (v: string | Date | null) => (v == null ? NaN : v instanceof Date ? v.getTime() : Date.parse(v));
 
@@ -84,7 +85,7 @@ export async function followupCandidates(): Promise<FollowupRow[]> {
       SELECT lower(email) AS e, MAX(followup_step)::int AS step, MAX(followup_sent_at) AS last_sent_at,
         MAX(evergreen_added_at) AS evergreen_added_at, BOOL_OR(unsubscribed_at IS NOT NULL) AS unsub
       FROM best_fit_requests GROUP BY lower(email))
-    SELECT DISTINCT ON (lower(r.email)) r.id, r.email, r.first_name, r.guide, r.list_sent_at, a.step, a.last_sent_at, a.evergreen_added_at
+    SELECT DISTINCT ON (lower(r.email)) r.id, r.email, r.first_name, r.guide, r.list_sent_at, a.step, a.last_sent_at, a.evergreen_added_at, r.answers->>'g' AS g
     FROM best_fit_requests r JOIN addr a ON a.e = lower(r.email)
     WHERE r.list_sent_at IS NOT NULL AND NOT a.unsub AND (a.step < 5 OR a.evergreen_added_at IS NULL)
       AND NOT (a.step = 0 AND EXISTS (SELECT 1 FROM snm_mgp_followups s WHERE s.email = lower(r.email) AND s.audience = 'parent' AND s.step > 0))
@@ -120,12 +121,16 @@ export function heroFor(step: number, fetchImpl: typeof fetch = fetch): Promise<
 }
 export const resetHeroCache = () => heroLive.clear();
 
+/** The E04 follow-up for this best-fit row (MyGuestPlayers brand; girls hero for a girls list). Exported for samples. */
+export function followupHtml(row: Pick<FollowupRow, "id" | "first_name" | "g">, f: Followup) {
+  if (f.button?.href === LIST_URL) f = { ...f, button: { ...f.button, href: listUrl(row.id) } };
+  return followupEmailHtml(f, { first: row.first_name, unsubscribeUrl: unsubscribeUrl(row.id), brand: "mgp", g: row.g === "girls" ? "girls" : "boys", listUrl: listUrl(row.id) });
+}
+
 export async function sendFollowup(row: FollowupRow, f: Followup): Promise<"sent" | "skipped"> {
   if (!(await claimStep(row.email, row.step, f.step))) return "skipped";
   try {
-    const heroSrc = await heroFor(f.step);
-    if (f.button?.href === LIST_URL) f = { ...f, button: { ...f.button, href: listUrl(row.id) } };
-    await send(row.email, f.subject, followupEmailHtml(f, { first: row.first_name, unsubscribeUrl: unsubscribeUrl(row.id), heroSrc }), undefined, f.fromName);
+    await send(row.email, f.subject, followupHtml(row, f), undefined, f.fromName);
     return "sent";
   } catch (err) {
     await releaseStep(row.email, row.step, f.step, row.last_sent_at);
