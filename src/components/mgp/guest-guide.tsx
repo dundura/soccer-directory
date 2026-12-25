@@ -20,6 +20,7 @@ import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type K
 import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import { X } from "lucide-react";
+import { ALL_GUIDE_STATES_PUBLISHED } from "@/lib/mgp-guide/club/landing";
 import { clubGuideScrollOnly, isClubGuidePath, isFutsalGuidePath, isGuestGuidePath, normalizeGuidePath } from "@/lib/mgp-guide/routes";
 import { US_STATES } from "@/lib/best-fit/shared";
 import { CLUB_CONFIRMED_COOKIE } from "@/lib/club-leagues";
@@ -283,7 +284,7 @@ export function SignupWallHost() {
 }
 
 /** The form (popup and card). */
-function GuideForm({ ui, via, onDone, autoFocus, initialState, onStateChange, wall = false, ret }: { ui: GuideUi; via: "popup" | "card"; onDone?: () => void; autoFocus?: boolean; initialState?: string; onStateChange?: (slug: string) => void; wall?: boolean; ret?: (state: string) => string }) {
+function GuideForm({ ui, via, onDone, autoFocus, initialState, onStateChange, wall = false }: { ui: GuideUi; via: "popup" | "card"; onDone?: () => void; autoFocus?: boolean; initialState?: string; onStateChange?: (slug: string) => void; wall?: boolean }) {
   const COPY = ui.copy;
   const id = useId();
   const pathname = usePathname();
@@ -313,7 +314,7 @@ function GuideForm({ ui, via, onDone, autoFocus, initialState, onStateChange, wa
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ guide: ui.guide, first: first.trim(), email: addr, ...(COPY.state && state ? { state } : {}), website: hp, via, path: normalizeGuidePath(pathname),
           // The wall: also send the confirm email, whose link comes back to this page.
-          ...(wall ? { wall: true, ret: ret ? ret(state) : window.location.pathname + window.location.search + window.location.hash } : {}) }),
+          ...(wall ? { wall: true, ret: window.location.pathname + window.location.search + window.location.hash } : {}) }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) { setError(typeof data.error === "string" ? data.error : COPY.badEmail); return; }
@@ -499,7 +500,8 @@ function GuideCard({ ui }: { ui: GuideUi }) {
 export const GuestGuidePopup = () => <GuidePopup ui={GUEST_UI} />;
 export const GuestGuideCard = () => <GuideCard ui={GUEST_UI} />;
 /** Club guide (Find Your Club): popup + card on the club pages (MgpLayout/MgpPage and SiteChrome). */
-export const ClubGuidePopup = () => <GuidePopup ui={CLUB_UI} />;
+// Off until all 50 states + DC have their landing page (Neil 2026-12-25 rollout; src/lib/mgp-guide/club/landing.ts).
+export const ClubGuidePopup = () => (ALL_GUIDE_STATES_PUBLISHED ? <GuidePopup ui={CLUB_UI} /> : null);
 export const ClubGuideCard = () => <GuideCard ui={CLUB_UI} />;
 /** "Get the <State> guide (free)." on each state of /top-soccer-clubs: opens the club guide popup with the state picked. */
 export function ClubGuideStateButton({ slug, name }: { slug: string; name: string }) {
@@ -519,29 +521,5 @@ export function WallRow({ total, onOpen }: { total: number; onOpen: () => void }
       <span>Sign up free to see all {total.toLocaleString()} results.</span>
       <button type="button" onClick={onOpen}>Sign up free</button>
     </li>
-  );
-}
-
-// ---------------------------------------------------------------- /club-guide (Neil 2026-12-25)
-// "It will be a dropdown and that's the book they get": the sign-up on its own page. The state picked in the dropdown is
-// the PDF they get (?state=<slug> picks it first, e.g. from a Facebook post). Same sign-up as the wall: the guide
-// emails plus "Confirm my email", whose link opens /top-soccer-clubs at their state, unlocked.
-const PAGE_UI: GuideUi = {
-  ...CLUB_UI,
-  copy: { ...CLUB_UI.copy, state: "Your state", button: "Send me the guide", successTitle: "Check your email.", success: "Your guide is on its way. Tap Confirm my email in the second email to unlock every club and ranking on MyGuestPlayers." },
-};
-export function ClubGuideSignup({ initialState }: { initialState: string }) {
-  const [picked, setPicked] = useState(initialState);
-  const titleId = useId();
-  return (
-    <section className="cg-card" aria-labelledby={titleId}>
-      <img className="cg-cover" src={coverFor(PAGE_UI, picked)} width={440} height={569} alt="" />
-      <div className="cg-text">
-        <h1 id={titleId} className="gg-title cg-title">{headlineFor(PAGE_UI, picked)}</h1>
-        <p className="gg-line">Pick your state. That&apos;s the guide we send you.</p>
-        <GuideForm ui={PAGE_UI} via="popup" wall initialState={initialState} onStateChange={setPicked}
-          ret={(st) => (st ? `/top-soccer-clubs#${st}` : "/top-soccer-clubs")} />
-      </div>
-    </section>
   );
 }

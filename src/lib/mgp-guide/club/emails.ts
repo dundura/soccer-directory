@@ -42,6 +42,15 @@ export function clubGuideEmailHtml(step: number, v: { first: string | null | und
     html = html.replace('alt="Your guide is ready."', `alt="Your ${escapeHtml(stateName)} guide is ready."`);
     subject = `Your guide: Top-ranked soccer clubs in ${stateName}`;
   }
+  if (step === 1) {
+    // Email 1 also links the full club list (Neil 2026-12-25 rollout: "Deliver the PDF and full club list link through
+    // email 1"). The list unlocks once they tap Confirm my email (club search wall, ./wall.ts).
+    const P_S = '<div style="padding-top:22px"><p style="font:17px/26px Arial,sans-serif;color:#0f3154;margin:0 0 15px;">P.S.';
+    if (!html.includes(P_S)) throw new Error("club guide email 1: P.S. missing");
+    const listUrl = `https://myguestplayers.com/top-soccer-clubs${state ? `#${state}` : ""}`;
+    const label = stateName ? `See the full ${escapeHtml(stateName)} club list` : "See the full club list";
+    html = html.replace(P_S, `<p style="font:17px/26px Arial,sans-serif;color:#0f3154;margin:22px 0 0;text-align:center"><a href="${listUrl}" style="color:#dc373e;font-weight:bold;text-decoration:underline">${label}</a></p>${P_S}`);
+  }
   if (/\{first(_name)?\}|\{guide_pdf_url\}|\{state_slug\}|\{\{|images\//.test(html)) throw new Error(`club guide email ${step}: leftover tag or relative image`);
   if (!html.includes(url)) throw new Error(`club guide email ${step}: button link missing`);
   // CAN-SPAM: the business mailing address under the Unsubscribe link.

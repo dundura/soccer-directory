@@ -74,8 +74,8 @@ const nextConfig: NextConfig = {
         { source: "/resources", has: onMgp, destination: "/mgp/resources" },
         // Top soccer clubs by state + region, one reference page (Neil 2026-12-25; the ebook emails link here).
         { source: "/top-soccer-clubs", has: onMgp, destination: "/mgp/top-soccer-clubs" },
-        // State club guide sign-up page (Neil 2026-12-25: "it will be a dropdown and that's the book they get"); ?state=<slug>.
-        { source: "/club-guide", has: onMgp, destination: "/mgp/club-guide" },
+        // State club guide landing pages, one per published state (Neil 2026-12-25; src/lib/mgp-guide/club/landing.ts).
+        { source: "/club-guide/:state", has: onMgp, destination: "/mgp/club-guide/:state" },
         { source: "/articles", has: onMgp, destination: "/mgp/articles" },
         { source: "/articles/:slug", has: onMgp, destination: "/mgp/articles/:slug" },
         { source: "/sitemap.xml", has: onMgp, destination: "/mgp/sitemap.xml" },

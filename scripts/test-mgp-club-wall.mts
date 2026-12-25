@@ -1,6 +1,7 @@
 // Unit checks for the club search sign-up wall's email confirmation (src/lib/mgp-guide/club/wall.ts, the store helpers):
 // signed confirm links (7 days, return path, our hosts only), the unlock cookie only from a real confirmation, the
 // confirm email (headline first, no logo, button, mailing address), and confirmed_at in the store (database in memory).
+// Also: the state landing page config (./landing.ts) and email 1's club list link.
 //   npx tsx --test scripts/test-mgp-club-wall.mts
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -92,4 +93,33 @@ test("store: confirmed_at is set on the lead, first click wins; unknown lead is 
     assert.equal(rows.get("lead-1")!.confirmed_at, first);
     assert.equal(await store.confirmGuideLead("nope"), false);
   } finally { store.__setGuideSqlForTests(null); }
+});
+
+test("state landing pages: only published states, NC first; popup off until all are published", async () => {
+  const L = await import("../src/lib/mgp-guide/club/landing");
+  const fs = await import("node:fs");
+  assert.ok(L.PUBLISHED_GUIDE_STATES.includes("north-carolina"));
+  const nc = L.landingState("north-carolina")!;
+  assert.equal(nc.name, "North Carolina");
+  assert.equal(nc.areas, "the Triangle and Charlotte");
+  assert.equal(nc.ogImage, "/guides/club-guide/north-carolina-facebook.jpg");
+  assert.equal(L.landingPath("north-carolina"), "/club-guide/north-carolina");
+  for (const bad of ["texas", "nowhere", "", null, "NORTH-CAROLINA-x"]) assert.equal(L.landingState(bad), null, String(bad));
+  assert.equal(L.ALL_GUIDE_STATES_PUBLISHED, false);
+  for (const s of L.PUBLISHED_GUIDE_STATES) {
+    const st = L.landingState(s)!;
+    assert.ok(st, s);
+    for (const f of [st.cover, st.hero, st.ogImage]) assert.ok(fs.existsSync(`public${f}`), `${s}: ${f}`);
+    assert.ok(fs.existsSync(`public/guides/find-your-club/${s}.pdf`), `${s}: PDF`);
+  }
+});
+
+test("guide email 1 links the state PDF and the full club list", async () => {
+  const { clubGuideEmailHtml } = await import("../src/lib/mgp-guide/club/emails");
+  const a = clubGuideEmailHtml(1, { first: "Neil", unsubscribeUrl: "https://myguestplayers.com/u/x", state: "north-carolina" });
+  assert.ok(a.html.includes("guides/find-your-club/north-carolina.pdf"));
+  assert.ok(a.html.includes('href="https://myguestplayers.com/top-soccer-clubs#north-carolina"'));
+  assert.ok(a.html.includes(">See the full North Carolina club list</a>"));
+  const b = clubGuideEmailHtml(1, { first: "", unsubscribeUrl: "https://myguestplayers.com/u/x" });
+  assert.ok(b.html.includes('href="https://myguestplayers.com/top-soccer-clubs"') && b.html.includes(">See the full club list</a>"));
 });
