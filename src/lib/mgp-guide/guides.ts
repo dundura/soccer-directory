@@ -2,12 +2,15 @@
 // sender name, popup ids and Evergreen source; the store, sign-up route, unsubscribe link and crons are shared.
 //   guest-top10     "Top 10 Tournaments and College Showcases to Guest Play In" (guest play pages, live 2026-12-25)
 //   find-your-club  "Find Your Club: Top-Ranked Youth Soccer Clubs in Every State." (club pages)
+//   futsal-clubs    "Top Youth Futsal Clubs in the U.S." (futsal pages)
 import { GUIDE_FROM, GUIDE_FROM_ADDRESS, GUIDE_REPLY_TO, guideEmailHtml } from "./emails";
 import { GUEST_SCHEDULE, type GuideSchedule } from "./sequence";
 import { CLUB_GUIDE_FROM_NAME, clubGuideEmailHtml } from "./club/emails";
 import { CLUB_SCHEDULE } from "./club/sequence";
+import { FUTSAL_GUIDE_FROM_NAME, futsalGuideEmailHtml } from "./futsal/emails";
+import { FUTSAL_SCHEDULE } from "./futsal/sequence";
 
-export type GuideId = "guest-top10" | "find-your-club";
+export type GuideId = "guest-top10" | "find-your-club" | "futsal-clubs";
 
 export type GuideDef = GuideSchedule & {
   id: GuideId;
@@ -59,7 +62,22 @@ export const CLUB_GUIDE: GuideDef = {
   render: (step, v) => clubGuideEmailHtml(step, v),
 };
 
-export const GUIDES: readonly GuideDef[] = [GUEST_GUIDE, CLUB_GUIDE];
+export const FUTSAL_GUIDE: GuideDef = {
+  ...FUTSAL_SCHEDULE,
+  id: "futsal-clubs",
+  lastStep: FUTSAL_SCHEDULE.emails[FUTSAL_SCHEDULE.emails.length - 1].step,
+  from: `${FUTSAL_GUIDE_FROM_NAME} <${GUIDE_FROM_ADDRESS}>`,
+  replyTo: GUIDE_REPLY_TO,
+  bccKeyPrefix: "mgp-futsal-guide", // keys mgp-futsal-guide:<step>
+  leadSource: "mgp-guide-futsal-clubs",
+  popups: { popup: "guide-futsal-popup", card: "guide-futsal-card" },
+  evergreenSource: "mgp-futsal-guide",
+  dedupeOtherSequences: true,
+  unsubscribedMessage: "You're unsubscribed. We won't send you these futsal guide emails again.",
+  render: (step, v) => futsalGuideEmailHtml(step, v),
+};
+
+export const GUIDES: readonly GuideDef[] = [GUEST_GUIDE, CLUB_GUIDE, FUTSAL_GUIDE];
 export const guideById = (id: unknown): GuideDef | null => GUIDES.find((g) => g.id === id) ?? null;
 export const guideBySequence = (seq: unknown): GuideDef | null => GUIDES.find((g) => g.sequence === seq) ?? null;
 /** Every popup id the event route accepts. */

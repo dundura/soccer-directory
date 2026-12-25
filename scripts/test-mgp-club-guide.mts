@@ -71,8 +71,10 @@ test("popup pages: club pages yes; team, rankings, ranked-club profiles, college
   for (const p of ["/", "/browse", "/teams", "/teams/x", "/npl/x", "/rankings", "/rankings/boys/u13", "/ecnl/girls/ncfc", "/girls-academy/x", "/mls-next/x", "/clubs-and-teams", "/clubs/x/edit", "/hbcu-soccer/howard", "/best-fit", "/guest-play/u12-team", "/youth-soccer-clubs/north-carolina"])
     assert.ok(!routes.isClubGuidePath(p), p);
   const all = ["/", "/browse", "/quick-posts/a", "/guest-play/x", "/players/x", "/clubs", "/clubs/x", "/top-soccer-clubs", "/blog/guest-player-paperwork-checklist"];
-  for (const p of all) assert.ok(!(routes.isClubGuidePath(p) && routes.isGuestGuidePath(p)), `two ebook popups on ${p}`);
-  for (const p of all) assert.equal(routes.isEbookPopupPath(p), routes.isClubGuidePath(p) || routes.isGuestGuidePath(p));
+  all.push("/futsal", "/futsal/x", "/clubs/futsal");
+  const checks = [routes.isGuestGuidePath, routes.isClubGuidePath, routes.isFutsalGuidePath];
+  for (const p of all) assert.ok(checks.filter((f) => f(p)).length <= 1, `two ebook popups on ${p}`);
+  for (const p of all) assert.equal(routes.isEbookPopupPath(p), checks.some((f) => f(p)));
   assert.ok(routes.clubGuideScrollOnly("/top-soccer-clubs"));
   assert.ok(!routes.clubGuideScrollOnly("/clubs"));
 });

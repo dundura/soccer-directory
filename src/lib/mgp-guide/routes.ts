@@ -5,6 +5,8 @@
 //   Club guide (Find Your Club): club pages - /clubs (the one club search), /clubs/<slug> (club profiles) and
 //   /top-soccer-clubs (the book's own web page: there the popup opens on scroll only, no timer). Not team pages,
 //   rankings or the ranked-club profiles (/ecnl, /girls-academy, /mls-next), which are kept for the other ebooks.
+//   Futsal guide (Top Youth Futsal Clubs in the U.S.): futsal pages - /futsal (the futsal team directory) and
+//   /futsal/<slug> (each futsal team page). Not /api/futsal, and no other page.
 
 /** The 4 guest play articles on the MyGuestPlayers blog (src/content/mgp-blog). */
 const GUEST_PLAY_POSTS = new Set([
@@ -54,5 +56,16 @@ export function isClubGuidePath(pathname: string | null | undefined): boolean {
 /** The club guide's popup waits for the scroll rule only on the page that is the book itself. */
 export const clubGuideScrollOnly = (pathname: string | null | undefined) => normalizeGuidePath(pathname) === "/top-soccer-clubs";
 
+const FUTSAL_PATTERNS: RegExp[] = [
+  /^\/futsal$/, // futsal team directory (app/futsal)
+  /^\/futsal\/[^/]+$/, // one futsal team (app/futsal/[slug])
+];
+
+export function isFutsalGuidePath(pathname: string | null | undefined): boolean {
+  const p = normalizeGuidePath(pathname);
+  return FUTSAL_PATTERNS.some((re) => re.test(p));
+}
+
 /** Any free-guide popup on this page (best fit skips its auto-popup there). */
-export const isEbookPopupPath = (pathname: string | null | undefined) => isGuestGuidePath(pathname) || isClubGuidePath(pathname);
+export const isEbookPopupPath = (pathname: string | null | undefined) =>
+  isGuestGuidePath(pathname) || isClubGuidePath(pathname) || isFutsalGuidePath(pathname);

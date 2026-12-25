@@ -12,7 +12,7 @@ import { MgpHeader } from "@/components/mgp/mgp-header";
 import { MgpSiteFooter } from "@/components/mgp/mgp-footer";
 import { HelpBubble } from "@/components/mgp/help-bubble";
 import { MgpHostProvider } from "@/components/mgp/mgp-host";
-import { ClubGuideCard, ClubGuidePopup } from "@/components/mgp/guest-guide";
+import { ClubGuideCard, ClubGuidePopup, FutsalGuideCard, FutsalGuidePopup } from "@/components/mgp/guest-guide";
 import "@/components/mgp/mgp-site.css";
 
 export const MGP_SEGMENT = "mgp";
@@ -29,11 +29,14 @@ export function SiteChrome({ children }: { children: ReactNode }) {
         <div id="mg-main" className="mg-main snm-site" tabIndex={-1}>{children}</div>
         {/* "Find Your Club" free guide: club profile pages only (/clubs/<slug>, src/lib/mgp-guide/routes.ts). */}
         <ClubGuideCard />
+        {/* "Top Youth Futsal Clubs" free guide: futsal pages only (/futsal, /futsal/<slug>). */}
+        <FutsalGuideCard />
         <AmazonPicksStrip site="mgp" />
         <MgpSiteFooter />
         <HelpBubble />
       </div>
       <ClubGuidePopup />
+      <FutsalGuidePopup />
     </MgpHostProvider>
   );
 }

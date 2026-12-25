@@ -11,16 +11,19 @@
 //   Copy: Downloads/Find Your Club (final)/source/03-Popup-and-Email-Sequence.txt (part 1), word for word. Adds an
 //   optional state (email 3 links to it), waits while the visitor is typing in a form, and on /top-soccer-clubs opens on
 //   the scroll rule only.
+//   Futsal guide (Top Youth Futsal Clubs in the U.S., Neil approved 2026-12-25), futsal pages (/futsal, /futsal/<slug>).
+//   Copy: Downloads/Futsal-Campaign (final)/03-Popup-and-Email-Sequence.txt (part 1), word for word. Waits while the
+//   visitor is typing in a form or using the page's filters.
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import { X } from "lucide-react";
-import { clubGuideScrollOnly, isClubGuidePath, isGuestGuidePath, normalizeGuidePath } from "@/lib/mgp-guide/routes";
+import { clubGuideScrollOnly, isClubGuidePath, isFutsalGuidePath, isGuestGuidePath, normalizeGuidePath } from "@/lib/mgp-guide/routes";
 import { US_STATES } from "@/lib/best-fit/shared";
 import "./guest-guide.css";
 
 type GuideUi = {
-  guide: "guest-top10" | "find-your-club";
+  guide: "guest-top10" | "find-your-club" | "futsal-clubs";
   copy: { headline: string; line: string; first: string; email: string; button: string; small: string; success: string; badEmail: string; state?: string };
   cover: string;
   /** localStorage: ms; shown/closed = now + 30 days, signed up = forever */
@@ -76,6 +79,26 @@ const CLUB_UI: GuideUi = {
   waitWhileTyping: true,
 };
 
+const FUTSAL_UI: GuideUi = {
+  guide: "futsal-clubs",
+  copy: {
+    headline: "Free guide: Top youth futsal clubs in the U.S.",
+    line: "20 notable clubs, why futsal builds quick feet, and how to find a program near you.",
+    first: "First name",
+    email: "Email",
+    button: "Send me the guide",
+    small: "We'll also send a few futsal tips. Unsubscribe anytime.",
+    success: "Check your inbox. Your guide is on its way.",
+    badEmail: "Please enter a valid email.",
+  },
+  cover: "/guides/top-youth-futsal-clubs-cover.webp",
+  hideKey: "futsal-guide-closed",
+  doneKey: "futsal-guide-done",
+  popup: "guide-futsal-popup",
+  isPath: isFutsalGuidePath,
+  waitWhileTyping: true,
+};
+
 /** "North Carolina" -> "north-carolina" (the state's anchor on /top-soccer-clubs; the server checks it again). */
 const stateSlug = (n: string) => n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const STATE_OPTIONS = US_STATES.map(([, n]) => ({ n, slug: stateSlug(n) }));
@@ -88,10 +111,11 @@ function safe<T>(fn: () => T, fallback: T): T {
 }
 const hideFor = (ui: GuideUi, ms: number) => safe(() => localStorage.setItem(ui.hideKey, String(Date.now() + ms)), undefined);
 const signedUp = (ui: GuideUi) => safe(() => localStorage.getItem(ui.doneKey) === "1", false);
-/** A field on the page has focus (not counting our own dialog). */
+/** A field on the page has focus, or anything in a search/filter toolbar (not counting our own dialog). */
 const typingInForm = () => {
   const el = document.activeElement as HTMLElement | null;
-  return !!el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && !el.closest(".gg-dialog");
+  if (!el || el.closest(".gg-dialog")) return false;
+  return /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || !!el.closest("[role='search']");
 };
 
 function track(popup: string, event: "shown" | "closed", path: string) {
@@ -292,3 +316,6 @@ export const GuestGuideCard = () => <GuideCard ui={GUEST_UI} />;
 /** Club guide (Find Your Club): popup + card on the club pages (MgpLayout/MgpPage and SiteChrome). */
 export const ClubGuidePopup = () => <GuidePopup ui={CLUB_UI} />;
 export const ClubGuideCard = () => <GuideCard ui={CLUB_UI} />;
+/** Futsal guide: popup + card on the futsal pages (SiteChrome). */
+export const FutsalGuidePopup = () => <GuidePopup ui={FUTSAL_UI} />;
+export const FutsalGuideCard = () => <GuideCard ui={FUTSAL_UI} />;
