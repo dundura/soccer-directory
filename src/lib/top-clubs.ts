@@ -296,8 +296,11 @@ export async function buildTopClubs(): Promise<TopClub[]> {
   return clubs;
 }
 
-/** Every state (50 + DC), with its ranked clubs and region lists. */
-export async function getTopClubsByState(): Promise<StateTop[]> {
+/** Every state (50 + DC), with its ranked clubs and region lists. The state PDFs
+ *  (scripts/build-state-club-guides.mts) ask for longer lists than the page shows. */
+export async function getTopClubsByState(opts: { stateRows?: number; regionRows?: number } = {}): Promise<StateTop[]> {
+  const stateRows = opts.stateRows ?? STATE_ROWS;
+  const regionRows = opts.regionRows ?? REGION_ROWS;
   const clubs = await buildTopClubs();
   const out: StateTop[] = [];
   for (const [stName, code] of Object.entries(US_STATE_CODES)) {
@@ -322,13 +325,13 @@ export async function getTopClubsByState(): Promise<StateTop[]> {
       const inR = ordered.filter((c) => c.region === r.slug);
       // The local pick's region always shows (Neil: IDF first in the Triangle list).
       if (inR.length < MIN_REGION_CLUBS && !(pick && pick.region === r.slug)) continue;
-      regions.push({ slug: r.slug, name: r.name, anchor: `${stateSlug(stName)}-${r.slug}`, total: inR.length, clubs: inR.slice(0, REGION_ROWS) });
+      regions.push({ slug: r.slug, name: r.name, anchor: `${stateSlug(stName)}-${r.slug}`, total: inR.length, clubs: inR.slice(0, regionRows) });
     }
     out.push({
       code, name: stName, slug: stateSlug(stName),
       rankedClubs: ranked.length + (pick && pick.ranked > 0 ? 1 : 0),
       totalClubs: ordered.length,
-      clubs: ordered.slice(0, STATE_ROWS),
+      clubs: ordered.slice(0, stateRows),
       regions,
     });
   }

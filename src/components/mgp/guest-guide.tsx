@@ -10,7 +10,9 @@
 //   Club guide (Find Your Club: Top-Ranked Youth Soccer Clubs in Every State., Neil approved 2026-12-25), club pages.
 //   Copy: Downloads/Find Your Club (final)/source/03-Popup-and-Email-Sequence.txt (part 1), word for word. Adds an
 //   optional state (email 3 links to it), waits while the visitor is typing in a form, and on /top-soccer-clubs opens on
-//   the scroll rule only.
+//   the scroll rule only. Each state on /top-soccer-clubs has a "Get the <State> guide (free)." button
+//   (ClubGuideStateButton) that opens this popup with its state picked; /clubs?state=XX and /top-soccer-clubs#<state>
+//   pick that state too. Email 1 then sends the state's own PDF (src/lib/mgp-guide/club/state-pdfs.ts).
 //   Futsal guide (Top Youth Futsal Clubs in the U.S., Neil approved 2026-12-25), futsal pages (/futsal, /futsal/<slug>).
 //   Copy: Downloads/Futsal-Campaign (final)/03-Popup-and-Email-Sequence.txt (part 1), word for word. Waits while the
 //   visitor is typing in a form or using the page's filters.
@@ -101,7 +103,20 @@ const FUTSAL_UI: GuideUi = {
 
 /** "North Carolina" -> "north-carolina" (the state's anchor on /top-soccer-clubs; the server checks it again). */
 const stateSlug = (n: string) => n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-const STATE_OPTIONS = US_STATES.map(([, n]) => ({ n, slug: stateSlug(n) }));
+const STATE_OPTIONS = US_STATES.map(([code, n]) => ({ code, n, slug: stateSlug(n) }));
+/** Event the state buttons send to open the club guide popup with a state picked. */
+const CLUB_OPEN_EVENT = "mgp-club-guide:open";
+/** The state the page is about: /clubs?state=NC or /top-soccer-clubs#north-carolina (or #north-carolina-charlotte). */
+function pageState(): string {
+  return safe(() => {
+    const q = new URLSearchParams(window.location.search).get("state")?.toUpperCase();
+    const byCode = q && STATE_OPTIONS.find((o) => o.code === q);
+    if (byCode) return byCode.slug;
+    const h = decodeURIComponent(window.location.hash.slice(1));
+    const byHash = h && [...STATE_OPTIONS].sort((a, b) => b.slug.length - a.slug.length).find((o) => h === o.slug || h.startsWith(`${o.slug}-`));
+    return byHash ? byHash.slug : "";
+  }, "");
+}
 
 const DAYS_30 = 30 * 86400_000;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/;
@@ -125,13 +140,13 @@ function track(popup: string, event: "shown" | "closed", path: string) {
 }
 
 /** The form (popup and card). */
-function GuideForm({ ui, via, onDone, autoFocus }: { ui: GuideUi; via: "popup" | "card"; onDone?: () => void; autoFocus?: boolean }) {
+function GuideForm({ ui, via, onDone, autoFocus, initialState }: { ui: GuideUi; via: "popup" | "card"; onDone?: () => void; autoFocus?: boolean; initialState?: string }) {
   const COPY = ui.copy;
   const id = useId();
   const pathname = usePathname();
   const [first, setFirst] = useState("");
   const [email, setEmail] = useState("");
-  const [state, setState] = useState("");
+  const [state, setState] = useState(initialState ?? "");
   const [hp, setHp] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -139,6 +154,8 @@ function GuideForm({ ui, via, onDone, autoFocus }: { ui: GuideUi; via: "popup" |
   const firstRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => { if (autoFocus) firstRef.current?.focus(); }, [autoFocus]);
+  // The page's state (/clubs?state=NC, /top-soccer-clubs#north-carolina) when no button picked one.
+  useEffect(() => { if (COPY.state && initialState === undefined) { const s = pageState(); if (s) setState((v) => v || s); } }, [COPY.state, initialState]);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -201,6 +218,8 @@ function GuidePopup({ ui }: { ui: GuideUi }) {
   const pathname = usePathname();
   const active = ui.isPath(pathname);
   const [open, setOpen] = useState(false);
+  /** Set when a state button opened the popup (undefined = the page's own state). */
+  const [preset, setPreset] = useState<string | undefined>(undefined);
   const dialog = useRef<HTMLDivElement>(null);
   const opener = useRef<HTMLElement | null>(null);
   const titleId = useId();
@@ -243,6 +262,21 @@ function GuidePopup({ ui }: { ui: GuideUi }) {
     return cleanup;
   }, [active, open, pathname, ui]);
 
+  // A "Get the <State> guide" button: open now (even if closed before), with that state picked.
+  useEffect(() => {
+    if (!active || !ui.copy.state) return;
+    const onOpen = (e: Event) => {
+      const slug = (e as CustomEvent<{ state?: string }>).detail?.state || "";
+      opener.current = (document.activeElement as HTMLElement) ?? null;
+      setPreset(STATE_OPTIONS.some((o) => o.slug === slug) ? slug : "");
+      hideFor(ui, DAYS_30); // no second auto-popup after this one
+      setOpen(true);
+      track(ui.popup, "shown", normalizeGuidePath(window.location.pathname));
+    };
+    window.addEventListener(CLUB_OPEN_EVENT, onOpen);
+    return () => window.removeEventListener(CLUB_OPEN_EVENT, onOpen);
+  }, [active, ui]);
+
   const close = useCallback((tracked = true) => {
     setOpen(false);
     if (tracked) track(ui.popup, "closed", normalizeGuidePath(window.location.pathname));
@@ -279,7 +313,7 @@ function GuidePopup({ ui }: { ui: GuideUi }) {
           <div className="gg-text">
             <h2 id={titleId} className="gg-title">{COPY.headline}</h2>
             <p className="gg-line">{COPY.line}</p>
-            <GuideForm ui={ui} via="popup" autoFocus />
+            <GuideForm key={preset ?? ""} ui={ui} via="popup" autoFocus initialState={preset} />
           </div>
         </div>
       </div>
@@ -316,6 +350,14 @@ export const GuestGuideCard = () => <GuideCard ui={GUEST_UI} />;
 /** Club guide (Find Your Club): popup + card on the club pages (MgpLayout/MgpPage and SiteChrome). */
 export const ClubGuidePopup = () => <GuidePopup ui={CLUB_UI} />;
 export const ClubGuideCard = () => <GuideCard ui={CLUB_UI} />;
+/** "Get the <State> guide (free)." on each state of /top-soccer-clubs: opens the club guide popup with the state picked. */
+export function ClubGuideStateButton({ slug, name }: { slug: string; name: string }) {
+  return (
+    <button type="button" className="mg-btn mg-primary tc-guide-btn" onClick={() => window.dispatchEvent(new CustomEvent(CLUB_OPEN_EVENT, { detail: { state: slug } }))}>
+      Get the {name} guide (free).
+    </button>
+  );
+}
 /** Futsal guide: popup + card on the futsal pages (SiteChrome). */
 export const FutsalGuidePopup = () => <GuidePopup ui={FUTSAL_UI} />;
 export const FutsalGuideCard = () => <GuideCard ui={FUTSAL_UI} />;

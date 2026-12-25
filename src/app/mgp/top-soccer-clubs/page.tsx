@@ -4,9 +4,12 @@
 //
 // POPUP HOOK: the "development roadmap by age" ebook popup goes on this page later (Neil 2026-12-25).
 // Mount it here, next to <TopClubsOpener />. No college popup on this page.
+// Each state section has a "Get the <State> guide (free)." button: the Find Your Club popup opens with that state picked,
+// and email 1 sends that state's PDF (public/guides/find-your-club/<state>.pdf, scripts/build-state-club-guides.mts).
 import type { Metadata } from "next";
 import { MgpPage } from "@/components/mgp/mgp-ui";
 import { TopClubsOpener } from "@/components/mgp/top-clubs-opener";
+import { ClubGuideStateButton } from "@/components/mgp/guest-guide";
 import { clubNote, getTopClubsByState, tableLabel, type StateTop, type TopClub } from "@/lib/top-clubs";
 import { loadIndex } from "@/lib/usys-rankings";
 import { WORLD_ACADEMIES, worldCrest } from "@/data/world-academies";
@@ -96,6 +99,8 @@ function StateSection({ s }: { s: StateTop }) {
         <span>{s.rankedClubs ? `${s.rankedClubs} ranked ${s.rankedClubs === 1 ? "club" : "clubs"}` : "No ranked clubs yet"}</span>
       </summary>
       <div className="tc-sbody">
+        {/* Each state has its own free PDF (Neil 2026-12-25): opens the Find Your Club popup with this state picked. */}
+        <p className="tc-guide"><ClubGuideStateButton slug={s.slug} name={s.code === "DC" ? "Washington, DC" : s.name} /></p>
         {s.clubs.length ? (
           <>
             <ol className="tc-list">

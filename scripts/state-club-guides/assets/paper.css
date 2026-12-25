@@ -1,0 +1,45 @@
+.inside header span{text-transform:uppercase}
+.inside main{font-size:18px;line-height:1.46}
+.inside h1{font:54px/1.16 Anton;margin:0 0 22px;text-wrap:initial}
+.inside h3{font:bold 1.12em/1.27 Inter;margin:0 0 .27em}
+.inside h3:empty{display:none}
+.inside .panel{padding:1em 1.2em;margin:1em 0 0;border-radius:7px}
+.rose{background:#fff2f1;border-left:5px solid var(--r)}.rose h3{color:#b8222a}
+.dark,.strip,.best,u{background:var(--n);color:white}
+.welcome p:last-child{margin:26px 0;font-weight:bold}
+.inside .step,.academy,.explain{display:flex;align-items:flex-start;gap:1em;border-bottom:1px solid var(--l);padding:.94em 0}
+.inside i{font:normal 1.72em/1 Anton;color:var(--r);min-width:1em}
+.inside li{margin:.28em 0;list-style-position:inside}
+.inside li::marker{color:var(--r)}
+.method main{font-size:15px;line-height:1.32}.method .step{padding:.52em 0}.method .step+h3{margin-top:.8em}
+.plan main{font-size:17px}.plan .step{padding:.7em 0}
+.directory main{margin-top:23px;font-size:14px;line-height:1.27}
+.strip{font:1.55em/1.12 Anton;padding:.34em .65em;border-left:6px solid var(--r);text-transform:uppercase;border-radius:3px}
+.club{display:flex;align-items:center;gap:1em;padding:.5em .45em;border-bottom:1px solid #dae3eb}
+.club+.strip,.directory aside+.strip{margin-top:.6em}
+.crest,u{width:4.1em;height:4.1em;object-fit:contain;flex:none}
+u{border-radius:50%;display:grid;place-items:center;font-weight:bold;text-decoration:none}
+.details{flex:1}.details strong{display:block;font-size:1.18em;margin-bottom:.12em}.details span{font-size:.89em;font-weight:400;color:#415c77}
+.details>div{display:inline}.details>div+div:before{content:'  /  ';white-space:pre;color:#94a8ba}
+.details a{color:#164e87}
+mark{color:white;background:#cb3039;font:bold 11px Inter;display:inline-block;border-radius:22px;padding:4px 10px;letter-spacing:.3px}
+.directory aside{font-size:1em;padding:.6em;background:#f2f5f8}.metro .club{padding:.24em .52em}.metro .crest,.metro u{width:2.35em;height:2.35em}.metro u{font-size:.83em}
+.metro .details{display:flex;align-items:center;gap:9px;justify-content:space-between}.metro .details>div{white-space:nowrap}.metro .details strong{font-size:1.07em}
+.metro .club i{font-size:1.25em}.metro .strip{font-size:1.35em}
+.menu{display:grid;grid-template-rows:repeat(15,1fr);grid-auto-flow:column;grid-auto-columns:1fr;gap:7px 14px;margin-top:28px}
+.menu a,.option{background:#f2f5f8;padding:11px 12px;display:flex;justify-content:space-between;align-items:center;text-decoration:none;border-radius:4px;font:bold 15px/1.35 Inter}
+.menu b{color:#c22b32}.metros .menu{grid-template-rows:repeat(12,1fr)}.metros .menu a{padding:8px 10px;gap:6px}
+.option{font:17px/1.49 Inter;margin:10px 0;padding:15px;display:block}.closing .option{display:flex;flex-wrap:wrap;gap:3px;padding:12px}
+.inside .best{display:block;width:fit-content;margin:24px 0 18px;padding:15px 36px;font-weight:bold;border-radius:40px;background:var(--r);text-decoration:none}
+.grey{background:#f2f5f8;font-size:.92em}
+.sample .club{padding:22px 16px;background:#f1f6fa;margin:20px 0}.sample .details>div{display:block}.sample .details>div+div:before{display:none}.explain{padding:13px 0}.explain i{font:24px Arial}
+.world main{font-size:16px}.academy{align-items:center;padding:1.25em 0}.academy img{width:5em;height:5em;margin:0 12px}
+.question{padding:16px 0 37px;border-bottom:1px solid #7f94a8;font:bold 16px/1.4 Inter}
+.scene{width:100%;height:294px;object-fit:cover;object-position:center 39%;margin-top:20px;border-radius:7px}
+@media screen{body{background:#e1e9f0}article{margin:20px auto}}
+.menu a{padding:9px 11px}.metros .menu{grid-template-rows:repeat(12,auto);gap:6px 15px}.metros .menu a{min-height:43px;padding:9px;line-height:1.22}
+.inside .menu a:hover{color:#c22b32}
+.inside h1{text-wrap:balance}.index h1{font-size:49px}.index main>p{font-size:17px}
+.crest[src*="albion-hurricanes"]{background:#0f3154;border-radius:50%;padding:4px}
+.method .step i,.plan .step i{min-width:3.4em;font:18px Anton;text-transform:uppercase}
+.menu b{flex:none;white-space:nowrap;margin-left:6px}.metro .details>div{flex:none}.metros .menu a{font-size:14px}

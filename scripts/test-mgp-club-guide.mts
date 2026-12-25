@@ -149,14 +149,16 @@ test("no duplicate enrollments; email 1 at once from Neil Crawford, daily-BCC ke
   assert.equal(db.leads[0].sequence, "find-your-club-2027");
   assert.equal(db.leads[0].state, "north-carolina");
   assert.equal(sent.length, 1);
-  assert.equal(sent[0].subject, "Your guide: Top-ranked soccer clubs in every state");
+  // A state was picked: email 1 names it and sends its own PDF.
+  assert.equal(sent[0].subject, "Your guide: Top-ranked soccer clubs in North Carolina");
   assert.equal(sent[0].from, "Neil Crawford <notifications@soccer-near-me.com>");
   assert.equal(sent[0].replyTo, "neil@anytime-soccer.com");
   // Neil's BCC is added at send time by daily-bcc (first send of each step per day), keyed by step.
   assert.equal(sent[0].bcc, undefined);
   assert.equal(sent[0].key, "mgp-club-guide:1");
   assert.match(sent[0].html, /Hi Jamie,/);
-  assert.ok(sent[0].html.includes(club.CLUB_GUIDE_PDF_URL));
+  assert.ok(sent[0].html.includes("https://myguestplayers.com/guides/find-your-club/north-carolina.pdf"));
+  assert.ok(!sent[0].html.includes(club.CLUB_GUIDE_PDF_URL));
   const lead = db.leads[0] as unknown as store.GuideLead;
   assert.equal(await store.sendGuideStep({ ...lead }, 2, 6, sender), "sent", "picks the club guide from the row's sequence");
   assert.equal(sent[1].subject, "Start with three clubs, not thirty");
@@ -220,7 +222,7 @@ test("all 6 emails render through the real path; email 3 links to the state or s
   assert.ok(db.leads[0].done_at, "done after email 6");
   assert.equal(db.leads[0].evergreen_status, "evergreen_pending");
   mails.forEach((m, i) => {
-    const e = CLUB_GUIDE_EMAILS[i];
+    const e = i === 0 ? { ...CLUB_GUIDE_EMAILS[0], subject: "Your guide: Top-ranked soccer clubs in North Carolina", url: "https://myguestplayers.com/guides/find-your-club/north-carolina.pdf" } : CLUB_GUIDE_EMAILS[i];
     assert.equal(m.subject, e.subject);
     assert.ok(!/\{first|\{guide_pdf_url\}|\{state_slug\}|\{\{|images\//.test(m.html), `leftover in email ${i + 1}`);
     assert.match(m.html, /Hi Jamie,/);
