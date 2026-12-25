@@ -19,6 +19,10 @@
     {
       "path": "/api/cron/cold-drip",
       "schedule": "0 14 * * 1-5"
+    },
+    {
+      "path": "/api/cron/best-fit-reminder",
+      "schedule": "0 15 * * *"
     }
   ]
 }

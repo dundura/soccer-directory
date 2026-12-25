@@ -39,6 +39,17 @@ ${button(opts.confirmUrl, "Confirm &amp; get my list")}
   return frame("Confirm your email", "One tap and your list of 10 is on its way.", body, "You're getting this because someone used the Find my best fit tool on MyGuestPlayers with this email.");
 }
 
+/** Reminder: sent once, about a day after the confirm email, if they never confirmed (Neil 2026-12-25). */
+export function confirmReminderHtml(opts: { first: string; guideName: string; confirmUrl: string }) {
+  const hi = opts.first ? `Hi ${esc(opts.first)},` : "Hi,";
+  const body = `<h1 class="title" style="font:bold 28px/1.2 Arial,sans-serif;margin:0 0 12px;color:#0f3154">Your list is waiting.</h1>
+<p style="margin:0 0 8px;color:#42566b">${hi}</p>
+<p style="margin:0 0 20px;color:#42566b">Your list of the 10 best-fit ${esc(opts.guideName)} for your player is ready. Tap the button to confirm your email, and we'll send it right away.</p>
+<p style="margin:0 0 20px;color:#6a7c90;font-size:13px">This is the only reminder. Didn't ask for this? Ignore this email and we won't send anything.</p>
+${button(opts.confirmUrl, "Confirm &amp; get my list")}`;
+  return frame("Your list is waiting.", "One tap and your list of 10 is on its way.", body, "You're getting this because someone used the Find my best fit tool on MyGuestPlayers with this email.");
+}
+
 /** Email 2: the list is ready (sent after the confirm click). ChatGPT design (Neil 2026-12-24, To Do 211):
  *  boys/girls "Your best fit" hero, "{first}, your 10 best-fit clubs are ready", the answers box, the red
  *  "See my matches" pill to the saved list (/best-fit/list), "Change your answers", footer + unsubscribe.

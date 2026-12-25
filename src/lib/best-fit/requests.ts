@@ -8,7 +8,7 @@
 import { neon } from "@neondatabase/serverless";
 import { createHash, randomUUID } from "crypto";
 import { MigrationPendingError, isMissingSchema } from "@/lib/mgp-engagement";
-import { BF_SITE, confirmEmailHtml, listEmailHtml } from "./emails";
+import { BF_SITE, confirmEmailHtml, confirmReminderHtml, listEmailHtml } from "./emails";
 import { GUIDES, answersQuery, travelOf, uAge, type Answers, type Match } from "./shared";
 import { signToken } from "./token";
 import { suggestEmail } from "./email-typo";
@@ -153,6 +153,32 @@ async function send(to: string, subject: string, html: string, attachments?: Att
   const { Resend } = await import("resend");
   const { error } = await new Resend(key).emails.send({ from: FROM, to, ...(to.toLowerCase() === NEIL ? {} : { bcc: NEIL }), replyTo: NEIL, subject, html, ...(attachments?.length ? { attachments } : {}) });
   if (error) throw new Error(`best-fit email failed: ${error.message}`);
+}
+
+/** Unconfirmed requests whose confirm email went out 20h to 6 days ago and got no reminder yet.
+ *  One per email address (the newest request), so someone who asked twice gets one reminder. */
+export async function dueReminders(): Promise<BfRequest[]> {
+  if (dryRun()) return [];
+  const q = sql();
+  await q`ALTER TABLE best_fit_requests ADD COLUMN IF NOT EXISTS reminder_sent_at TIMESTAMPTZ`;
+  const rows = await q`SELECT DISTINCT ON (lower(email)) * FROM best_fit_requests r
+    WHERE confirmed_at IS NULL AND unsubscribed_at IS NULL AND reminder_sent_at IS NULL
+      AND last_confirm_sent_at < NOW() - INTERVAL '20 hours' AND created_at > NOW() - INTERVAL '6 days'
+      AND NOT EXISTS (SELECT 1 FROM best_fit_requests o WHERE lower(o.email) = lower(r.email)
+        AND (o.confirmed_at IS NOT NULL OR o.unsubscribed_at IS NOT NULL OR o.reminder_sent_at IS NOT NULL))
+    ORDER BY lower(email), created_at DESC`;
+  return rows as BfRequest[];
+}
+
+/** Marks every request from this address as reminded, so no second reminder goes out. */
+export async function markReminded(email: string) {
+  if (dryRun()) return;
+  await sql()`UPDATE best_fit_requests SET reminder_sent_at = NOW() WHERE lower(email) = lower(${email}) AND reminder_sent_at IS NULL`;
+}
+
+export async function sendConfirmReminder(r: BfRequest) {
+  const guideName = GUIDES[r.guide]?.name ?? "clubs";
+  await send(r.email, "Your list is waiting", confirmReminderHtml({ first: r.first_name, guideName, confirmUrl: confirmUrl(r.id) }));
 }
 
 export const confirmUrl = (id: string) => `${BF_SITE}/best-fit/confirm?t=${encodeURIComponent(signToken("c", id))}`;
