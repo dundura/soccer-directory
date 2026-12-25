@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { auth } from "@/lib/auth";
-import { getClubReviewComments, createClubReviewComment, getClubReviewById, getUserEmailById } from "@/lib/db";
+import { getClubReviewComments, createClubReviewComment, getClubReviewById, getUserById } from "@/lib/db";
+import { reviewCommentHtml } from "@/lib/e17-emails/emails";
 import { escapeHtml } from "@/lib/utils";
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
@@ -67,19 +68,17 @@ export async function POST(req: Request, { params }: Props) {
 
         // Review owner email — no account details
         if (review.userId && review.userId !== session.user.id) {
-          const ownerEmail = await getUserEmailById(review.userId);
+          const owner = await getUserById(review.userId);
+          const ownerEmail = owner?.email ?? null;
           if (ownerEmail && ownerEmail !== NOTIFY_EMAIL) {
             await resend.emails.send({
               from: "Soccer Near Me <notifications@soccer-near-me.com>",
               to: [ownerEmail],
               subject: `New comment on your review: ${review.clubName}`,
-              html: `
-                <div style="font-family:sans-serif;max-width:600px;">
-                  <h2 style="color:#1a365d;">New Comment on Your Club Review</h2>
-                  <p><strong>${safeDisplayName}</strong> commented on your review for <strong>${safeClubName}</strong>:</p>
-                  ${commentHtml}
-                </div>
-              `,
+              html: reviewCommentHtml({
+                first: (owner?.name || "").trim().split(/\s+/)[0] || "", commenter: displayName, clubName: review.clubName, body: body.trim(),
+                subject: `New comment on your review: ${review.clubName}`,
+              }),
             }).catch(() => {});
           }
         }

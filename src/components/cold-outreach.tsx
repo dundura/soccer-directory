@@ -306,9 +306,11 @@ export function ColdOutreach() {
               <p style={{ margin: "4px 0 0", fontSize: 13, color: "#0F3154" }}>
                 <strong>Subject:</strong> {e.subject("Example FC")}
               </p>
-              <div
-                style={{ marginTop: 12, padding: 14, background: "#f8fafc", border: "1px solid #E1E8EF", borderRadius: 8 }}
-                dangerouslySetInnerHTML={{ __html: e.html("Example FC", "club@example.com") }}
+              {/* A full HTML email with its own <style>: in a frame so it cannot restyle this page. */}
+              <iframe
+                title={`Email ${e.n} preview`}
+                srcDoc={e.html("Example FC", "club@example.com")}
+                style={{ marginTop: 12, width: "100%", height: 760, background: "#f8fafc", border: "1px solid #E1E8EF", borderRadius: 8 }}
               />
             </div>
           ))}

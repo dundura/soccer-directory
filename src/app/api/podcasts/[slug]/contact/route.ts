@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { getListingContact } from "@/lib/db";
 import { verifyCaptcha } from "@/lib/captcha";
+import { socialContactHtml } from "@/lib/e17-emails/emails";
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 const NOTIFY_EMAIL = "neil@anytime-soccer.com";
@@ -35,22 +36,10 @@ export async function POST(req: Request, { params }: Props) {
         bcc: to !== NOTIFY_EMAIL ? [NOTIFY_EMAIL] : undefined,
         replyTo: email,
         subject: `Guest request for podcast: ${listing.name}`,
-        html: `
-          <div style="font-family: sans-serif; max-width: 600px;">
-            <h2 style="color: #1a365d;">New Podcast Guest Request</h2>
-            <p style="color: #666;">Someone wants to be a guest on ${listing.name} on Soccer Near Me.</p>
-            <table style="width: 100%; border-collapse: collapse; margin: 16px 0;">
-              <tr><td style="padding: 8px 0; color: #666; width: 120px;">Podcast</td><td style="padding: 8px 0; font-weight: bold;">${listing.name}</td></tr>
-              <tr><td style="padding: 8px 0; color: #666;">From</td><td style="padding: 8px 0; font-weight: bold;">${name}</td></tr>
-              <tr><td style="padding: 8px 0; color: #666;">Email</td><td style="padding: 8px 0;"><a href="mailto:${email}">${email}</a></td></tr>
-              ${topic ? `<tr><td style="padding: 8px 0; color: #666;">Topic/Expertise</td><td style="padding: 8px 0;">${topic}</td></tr>` : ""}
-            </table>
-            <div style="background: #f7f7f7; padding: 16px; border-radius: 8px; margin: 16px 0;">
-              <p style="color: #333; line-height: 1.6; margin: 0; white-space: pre-wrap;">${message}</p>
-            </div>
-            <a href="https://www.soccer-near-me.com/podcasts/${slug}" style="display: inline-block; padding: 12px 24px; background: #DC373E; color: white; text-decoration: none; border-radius: 8px; margin-top: 16px;">View Podcast</a>
-          </div>
-        `,
+        html: socialContactHtml("podcast", {
+          listingName: listing.name, senderName: String(name), senderEmail: String(email), topic: topic ? String(topic) : "", message: String(message),
+          listingUrl: `https://www.soccer-near-me.com/podcasts/${slug}`, subject: `Guest request for podcast: ${listing.name}`,
+        }),
       });
     }
 

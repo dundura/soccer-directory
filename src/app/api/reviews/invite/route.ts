@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { auth } from "@/lib/auth";
 import { createReviewInvitation, getListingOwnerIdById, getListingNameById } from "@/lib/db";
-import { escapeHtml } from "@/lib/utils";
+import { reviewInviteHtml } from "@/lib/e17-emails/emails";
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 const BASE_URL = "https://www.soccer-near-me.com";
@@ -37,27 +37,16 @@ export async function POST(req: Request) {
     const { token } = await createReviewInvitation(listingType, listingId, email.trim(), name?.trim() || undefined, session.user.id);
     const listingName = await getListingNameById(listingType, listingId);
     const reviewUrl = `${BASE_URL}/api/reviews/accept/${token}`;
-    const safeName = escapeHtml(name?.trim() || "");
-    const safeListingName = escapeHtml(listingName || "a listing");
-    const greeting = safeName ? `Hi ${safeName},` : "Hi,";
 
     if (resend) {
       await resend.emails.send({
         from: "Soccer Near Me <notifications@soccer-near-me.com>",
         to: [email.trim()],
         subject: `You're invited to review ${listingName || "a listing"} on Soccer Near Me`,
-        html: `
-          <div style="font-family:sans-serif;max-width:600px;">
-            <h2 style="color:#1a365d;">You've Been Invited to Leave a Review</h2>
-            <p style="color:#333;line-height:1.6;">${greeting}</p>
-            <p style="color:#333;line-height:1.6;">You've been invited to share your experience with <strong>${safeListingName}</strong> on Soccer Near Me.</p>
-            <p style="color:#333;line-height:1.6;">Your feedback helps other families find the right soccer programs for their kids.</p>
-            <div style="margin:32px 0;text-align:center;">
-              <a href="${reviewUrl}" style="display:inline-block;padding:14px 32px;background:#DC373E;color:white;text-decoration:none;border-radius:8px;font-weight:bold;font-size:16px;">Write Your Review</a>
-            </div>
-            <p style="color:#999;font-size:12px;line-height:1.5;">This invitation was sent by the listing owner. If you didn't expect this email, you can safely ignore it.</p>
-          </div>
-        `,
+        html: reviewInviteHtml({
+          first: name?.trim() || "", listingName: listingName || "a listing", listingType,
+          reviewUrl, subject: `You're invited to review ${listingName || "a listing"} on Soccer Near Me`,
+        }),
       }).catch(() => {});
     }
 

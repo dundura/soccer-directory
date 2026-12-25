@@ -1,6 +1,7 @@
 import { Resend } from "resend";
 import { enrollFollowups } from "@/lib/snm-mgp-followups";
 import { e04Html, heroGender } from "@/lib/e04-emails/render";
+import { listingLiveHtml } from "@/lib/e17-emails/emails";
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 
@@ -247,71 +248,9 @@ export async function notifyListingFeatured(type: string, listingName: string, s
   }
 }
 
-const LISTING_LIVE_HERO = "https://d2vm0l3c6tu9qp.cloudfront.net/soccer-directory/uploads/email/listing-live/v1/listing-live.jpg";
-
-const escHtml = (s: string) =>
-  String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-
-/**
- * The listing-live welcome (v2, 2026-12-24): photo banner, short note, one tips card, navy pill button.
- * `heroUrl` lets the sample send swap in an inline cid image; live sends use the CloudFront banner.
- */
-export function listingWelcomeHtml({ first, listingName, label, listingUrl, past = false, heroUrl = LISTING_LIVE_HERO }: { first: string; listingName: string; label: string; listingUrl: string; past?: boolean; heroUrl?: string }) {
-  void label;
-  const name = escHtml(listingName);
-  const hi = escHtml(first || "there");
-  const url = escHtml(listingUrl);
-  const intro = past
-    ? `Thanks for being on Soccer Near Me with <strong>${name}</strong>. Here are a few ways to help more families find it.`
-    : `Thanks for listing <strong>${name}</strong> on Soccer Near Me. Your page is live and ready to share.`;
-  const preheader = past ? "A few easy ways to help families find your listing." : "Your listing is ready to share. Here's how to help families find it.";
-  const tip = (title: string, text: string) => `
-                  <tr><td width="18" valign="top" style="padding:8px 0 0;font:bold 16px/23px Arial,Helvetica,sans-serif;color:#DC373E;">&bull;</td><td valign="top" style="padding:8px 0 0;font:16px/23px Arial,Helvetica,sans-serif;color:#0F3154;text-align:left;"><strong>${title}</strong> ${text}</td></tr>`;
-  return `
-<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;">${preheader}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F5F7FA" style="background:#F5F7FA;margin:0;">
-  <tr>
-    <td align="center" style="padding:16px 10px;">
-      <!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="max-width:600px;background:#ffffff;border-radius:14px;text-align:left;table-layout:fixed;font-family:Arial,Helvetica,sans-serif;">
-        <tr>
-          <td style="padding:0;">
-            <a href="${url}" target="_blank" style="text-decoration:none;"><img src="${heroUrl}" width="600" alt="You're live on Soccer Near Me." style="border:0;width:100%;max-width:600px;height:auto;display:block;border-radius:14px 14px 0 0;color:#0F3154;font:bold 24px Arial,Helvetica,sans-serif;" /></a>
-          </td>
-        </tr>
-        <tr>
-          <td style="padding:24px 6% 0;font:16px/24px Arial,Helvetica,sans-serif;color:#23364A;overflow-wrap:anywhere;">
-            <p style="margin:0 0 16px;">Hi ${hi},</p>
-            <p style="margin:0;">${intro}</p>
-          </td>
-        </tr>
-        <tr>
-          <td style="padding:20px 6% 0;">
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F5F7FA" style="background:#F5F7FA;border-left:3px solid #DC373E;border-radius:6px;">
-              <tr><td style="padding:15px 17px 16px;">
-                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-                  <tr><td colspan="2" style="font:bold 17px/23px Arial,Helvetica,sans-serif;color:#0F3154;">Help families find you.</td></tr>${tip("Add photos and videos.", "They make your page stand out.")}${tip("Post updates.", "New posts help people find you on Google.")}${tip("Share your link in our Facebook groups.", "Add a sentence about what you offer.")}
-                </table>
-              </td></tr>
-            </table>
-          </td>
-        </tr>
-        <tr>
-          <td align="center" style="padding:24px 6%;">
-            <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center">
-              <tr>
-                <td align="center" bgcolor="#0F3154" style="background-color:#0F3154;border-radius:30px;mso-padding-alt:15px 32px;">
-                  <a href="${url}" target="_blank" style="display:inline-block;padding:15px 32px;font:bold 16px/20px Arial,Helvetica,sans-serif;color:#ffffff;text-decoration:none;border-radius:30px;"><span style="color:#ffffff;">View my listing</span></a>
-                </td>
-              </tr>
-            </table>
-          </td>
-        </tr>
-      </table>
-      <!--[if mso]></td></tr></table><![endif]-->
-    </td>
-  </tr>
-</table>`;
+/** The listing-live welcome: E17 design (Neil's approved final pass, 2026-12-25). */
+export function listingWelcomeHtml({ first, listingName, type, listingUrl }: { first: string; listingName: string; type: string; listingUrl: string }) {
+  return listingLiveHtml({ first, listingName, type, listingUrl, subject: `${listingName} is live on Soccer Near Me` });
 }
 
 /**
@@ -333,9 +272,8 @@ export async function notifyListingWelcome(
 ) {
   if (!resend || !owner?.email) return false;
 
-  const label = TYPE_LABELS[type] || type;
   const listingUrl = `https://www.soccer-near-me.com/${typeToPath(type)}/${slug}`;
-  const first = (owner.name || "").trim().split(/\s+/)[0] || "there";
+  const first = (owner.name || "").trim().split(/\s+/)[0] || "";
 
   try {
     await resend.emails.send({
@@ -344,7 +282,7 @@ export async function notifyListingWelcome(
       bcc: [NOTIFY_EMAIL],
       replyTo: NOTIFY_EMAIL,
       subject: `${listingName} is live on Soccer Near Me`,
-      html: listingWelcomeHtml({ first, listingName, label, listingUrl }),
+      html: listingWelcomeHtml({ first, listingName, type, listingUrl }),
     });
     return true;
   } catch (err) {

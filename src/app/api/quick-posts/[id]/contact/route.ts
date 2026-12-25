@@ -2,10 +2,10 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { MigrationPendingError } from "@/lib/mgp-engagement";
 import { MGP_ORIGIN } from "@/lib/mgp-metadata";
+import { quickPostReplyHtml } from "@/lib/e17-emails/emails";
 import { contactAllowed, getQuickPost, getQuickPostOwnerEmail, recordQuickPostContact, revalidateQuickPosts } from "@/lib/mgp-quick-posts";
 
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
-const esc = (v: string) => v.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 // "Contact" on a Quick Post: emails the poster's account with Reply-To set to the sender,
 // so they carry on by email. The poster's address is never sent to the browser.
@@ -36,11 +36,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     if (!to) return bad("This poster can't be reached right now.", 404);
     const link = `${MGP_ORIGIN}/quick-posts/${post.id}`;
     const subject = `MyGuestPlayers: ${name} replied to your Quick Post`;
-    const html = `<p><strong>${esc(name)}</strong> replied to your Quick Post on MyGuestPlayers:</p>
-<blockquote style="border-left:3px solid #DC373E;margin:0;padding:4px 12px;color:#0F3154">${esc(post.title)}</blockquote>
-<p style="white-space:pre-line">${esc(message)}</p>
-<p>Reply to this email to answer ${esc(name)} directly.</p>
-<p style="font-size:12px;color:#666"><a href="${link}">View your post</a> to edit it, mark it filled or delete it.</p>`;
+    const html = quickPostReplyHtml({ name, postTitle: post.title, message, postUrl: link, subject });
 
     const key = process.env.RESEND_API_KEY;
     if (!key) {

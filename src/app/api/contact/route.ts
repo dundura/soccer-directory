@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { getListingContact, getGuestPostContact, getPlayerContactAvailability } from "@/lib/db";
 import { verifyCaptcha } from "@/lib/captcha";
+import { listingInquiryHtml } from "@/lib/e17-emails/emails";
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 const NOTIFY_EMAIL = "neil@anytime-soccer.com";
@@ -30,10 +31,9 @@ const TYPE_PATHS: Record<string, string> = {
 export async function POST(req: Request) {
   try {
     const { type, slug, senderName, senderEmail, message, videoUrl, website, _t, captchaToken, eventTitle } = await req.json();
-    // Optional: the event a club/team profile visitor is asking about (inline event contact form).
-    const aboutEvent = typeof eventTitle === "string"
-      ? eventTitle.trim().slice(0, 200).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c] as string))
-      : "";
+    // Optional: the event a club/team profile visitor is asking about (inline event contact form). The E17 email
+    // escapes it.
+    const aboutEvent = typeof eventTitle === "string" ? eventTitle.trim().slice(0, 200) : "";
 
     // Honeypot check — bots fill hidden fields
     if (website) {
@@ -101,23 +101,11 @@ export async function POST(req: Request) {
         bcc: to !== NOTIFY_EMAIL ? [NOTIFY_EMAIL] : undefined,
         replyTo: senderEmail,
         subject: aboutEvent ? `New inquiry for ${listing.name}: ${eventTitle.replace(/\s+/g, " ").trim().slice(0, 120)}` : `New inquiry for ${listing.name} (${label})`,
-        html: `
-          <div style="font-family: sans-serif; max-width: 600px;">
-            <h2 style="color: #1a365d;">New Contact Inquiry</h2>
-            <p style="color: #666;">${type === "player" || type === "guestpost" ? "You are receiving this as the parent/guardian contact for this listing." : `Someone is interested in your ${label.toLowerCase()} listing on ${siteName}.`}</p>
-            <table style="width: 100%; border-collapse: collapse; margin: 16px 0;">
-              <tr><td style="padding: 8px 0; color: #666; width: 120px;">Listing</td><td style="padding: 8px 0; font-weight: bold;">${listing.name}</td></tr>
-              ${aboutEvent ? `<tr><td style="padding: 8px 0; color: #666;">Event</td><td style="padding: 8px 0; font-weight: bold;">${aboutEvent}</td></tr>` : ''}
-              <tr><td style="padding: 8px 0; color: #666;">From</td><td style="padding: 8px 0; font-weight: bold;">${senderName}</td></tr>
-              <tr><td style="padding: 8px 0; color: #666;">Email</td><td style="padding: 8px 0;"><a href="mailto:${senderEmail}">${senderEmail}</a></td></tr>
-              ${videoUrl ? `<tr><td style="padding: 8px 0; color: #666;">Video</td><td style="padding: 8px 0;"><a href="${videoUrl}" style="color: #DC373E;">${videoUrl}</a></td></tr>` : ''}
-            </table>
-            <div style="background: #f7f7f7; padding: 16px; border-radius: 8px; margin: 16px 0;">
-              <p style="color: #333; line-height: 1.6; margin: 0; white-space: pre-wrap;">${message}</p>
-            </div>
-            <a href="${listingUrl}" style="display: inline-block; padding: 12px 24px; background: #DC373E; color: white; text-decoration: none; border-radius: 8px; margin-top: 16px;">View Listing</a>
-          </div>
-        `,
+        html: listingInquiryHtml({
+          brand: isMgp ? "mgp" : "snm", type, listingName: listing.name, senderName: String(senderName), senderEmail: String(senderEmail),
+          message: String(message), eventTitle: aboutEvent, videoUrl, listingUrl,
+          subject: aboutEvent ? `New inquiry for ${listing.name}: ${eventTitle.replace(/\s+/g, " ").trim().slice(0, 120)}` : `New inquiry for ${listing.name} (${label})`,
+        }),
       });
     }
 

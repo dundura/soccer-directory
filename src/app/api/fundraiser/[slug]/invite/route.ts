@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { auth } from "@/lib/auth";
 import { getFundraiserBySlug, invitePlayerToRoster, getRosterWithPendingByFundraiserId, approveRosterRequest, rejectRosterRequest, getUserEmailById } from "@/lib/db";
+import { fundraiserAddedHtml, fundraiserInviteHtml } from "@/lib/e17-emails/emails";
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 const BASE_URL = process.env.NEXTAUTH_URL || "https://www.soccer-near-me.com";
@@ -42,25 +43,7 @@ export async function POST(req: Request, { params }: Ctx) {
       from: "Soccer Near Me <notifications@soccer-near-me.com>",
       to: [email.trim()],
       subject: `You're invited to join ${fundraiser.title}!`,
-      html: `
-        <div style="font-family:sans-serif;max-width:600px;margin:0 auto;">
-          <div style="background:linear-gradient(135deg,#0f1e35,#1a365d);border-radius:12px;padding:32px;text-align:center;margin-bottom:24px;">
-            <span style="font-size:48px;">&#9917;</span>
-            <h1 style="color:white;margin:12px 0 4px;font-size:24px;">You're Invited!</h1>
-            <p style="color:rgba(255,255,255,0.7);font-size:16px;margin:0;">Join the roster for <strong>${fundraiser.title}</strong></p>
-          </div>
-          <p style="color:#333;font-size:15px;line-height:1.6;">
-            You've been invited to join the fundraiser roster for <strong>${fundraiser.title}</strong> on Soccer Near Me.
-            Once you join, supporters can donate on your behalf and you'll be featured on the fundraiser page.
-          </p>
-          <div style="text-align:center;margin:28px 0;">
-            <a href="${acceptUrl}" style="display:inline-block;padding:14px 32px;background:#DC373E;color:white;text-decoration:none;border-radius:10px;font-weight:bold;font-size:15px;">Join the Roster</a>
-          </div>
-          <p style="color:#999;font-size:12px;text-align:center;">
-            If you didn't expect this email, you can safely ignore it.
-          </p>
-        </div>
-      `,
+      html: fundraiserInviteHtml({ title: fundraiser.title, acceptUrl, subject: `You're invited to join ${fundraiser.title}!` }),
     }).catch((err) => console.error("Failed to send roster invite:", err));
   }
 
@@ -90,22 +73,7 @@ export async function PUT(req: Request, { params }: Ctx) {
           from: "Soccer Near Me <notifications@soccer-near-me.com>",
           to: [playerEmail],
           subject: `You've been added to the roster: ${fundraiser.title}!`,
-          html: `
-            <div style="font-family:sans-serif;max-width:600px;margin:0 auto;">
-              <div style="background:linear-gradient(135deg,#0f1e35,#1a365d);border-radius:12px;padding:32px;text-align:center;margin-bottom:24px;">
-                <span style="font-size:48px;">&#127881;</span>
-                <h1 style="color:white;margin:12px 0 4px;font-size:24px;">You're on the Team!</h1>
-                <p style="color:rgba(255,255,255,0.7);font-size:16px;margin:0;">${fundraiser.title}</p>
-              </div>
-              <p style="color:#333;font-size:15px;line-height:1.6;">
-                Great news! Your request to join the roster for <strong>${fundraiser.title}</strong> has been approved.
-                You're now featured on the fundraiser page and supporters can donate on your behalf.
-              </p>
-              <div style="text-align:center;margin:28px 0;">
-                <a href="${fundraiserUrl}" style="display:inline-block;padding:14px 32px;background:#DC373E;color:white;text-decoration:none;border-radius:10px;font-weight:bold;font-size:15px;">View Fundraiser</a>
-              </div>
-            </div>
-          `,
+          html: fundraiserAddedHtml({ title: fundraiser.title, fundraiserUrl, subject: `You've been added to the roster: ${fundraiser.title}!` }),
         }).catch((err) => console.error("Failed to send approval email:", err));
       }
     }

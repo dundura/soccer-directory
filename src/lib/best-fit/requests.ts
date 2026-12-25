@@ -8,7 +8,8 @@
 import { neon } from "@neondatabase/serverless";
 import { createHash, randomUUID } from "crypto";
 import { MigrationPendingError, isMissingSchema } from "@/lib/mgp-engagement";
-import { BF_SITE, confirmEmailHtml, confirmReminderHtml, listEmailHtml } from "./emails";
+import { BF_SITE } from "./emails";
+import { bfConfirmHtml, bfListHtml, bfReminderHtml } from "@/lib/e17-emails/emails";
 import { GUIDES, answersQuery, travelOf, uAge, type Answers, type Match } from "./shared";
 import { signToken } from "./token";
 import { suggestEmail } from "./email-typo";
@@ -179,16 +180,14 @@ export async function markReminded(email: string) {
 }
 
 export async function sendConfirmReminder(r: BfRequest) {
-  const guideName = GUIDES[r.guide]?.name ?? "clubs";
-  await send(r.email, "Your list is waiting", confirmReminderHtml({ first: r.first_name, guideName, confirmUrl: confirmUrl(r.id) }));
+  await send(r.email, "Your list is waiting", bfReminderHtml({ first: r.first_name, noun: nounOf(r.guide), count: r.matches?.length ?? 0, confirmUrl: confirmUrl(r.id) }));
 }
 
 export const confirmUrl = (id: string) => `${BF_SITE}/best-fit/confirm?t=${encodeURIComponent(signToken("c", id))}`;
 
 export async function sendConfirm(r: BfRequest) {
-  const guideName = GUIDES[r.guide]?.name ?? "clubs";
   if (dryRun()) console.log(`[best-fit] dry run confirm link: ${confirmUrl(r.id)}`);
-  await send(r.email, "Confirm your email to get your list", confirmEmailHtml({ first: r.first_name, guideName, confirmUrl: confirmUrl(r.id) }));
+  await send(r.email, "Confirm your email to get your list", bfConfirmHtml({ first: r.first_name, noun: nounOf(r.guide), count: r.matches?.length ?? 0, confirmUrl: confirmUrl(r.id) }));
 }
 
 export function answersLine(a: Answers, guide: string): string {
@@ -203,6 +202,15 @@ export function answersLine(a: Answers, guide: string): string {
   return [first.charAt(0).toUpperCase() + first.slice(1), a.loc, label(ui.wh, a.wh), lvl, label(ui.pr, a.pr), tr].filter(Boolean).join(" · ");
 }
 
+/** The list email's second tile (E17): "U10" over "Boys born in 2016"; college guides show the grad year. */
+export function listAgeTile(a: Answers, guide: string): { num: string; label: string } | null {
+  const ui = GUIDES[guide];
+  if (!a.by) return null;
+  const g = ui?.fixedG ?? a.g;
+  const who = g === "both" ? "Boys and girls" : g === "girls" ? "Girls" : "Boys";
+  return ui?.age?.kind === "grad" ? { num: String(a.by), label: `${who} · class of ${a.by}` } : { num: `U${uAge(a.by)}`, label: `${who} born in ${a.by}` };
+}
+
 export const listUrl = (id: string) => `${BF_SITE}/best-fit/list?t=${encodeURIComponent(signToken("v", id))}`;
 
 const nounOf = (guide: string) => GUIDES[guide]?.noun ?? "clubs";
@@ -214,19 +222,19 @@ export const listSubject = (r: Pick<BfRequest, "first_name" | "guide" | "matches
   return `${r.first_name ? `${r.first_name}, your` : "Your"} ${n} best-fit ${noun} ${n === 1 ? "is" : "are"} ready`;
 };
 
-/** Email 2 (Neil 2026-12-24, ChatGPT design To Do 211): no clubs in the email, one button to the saved
- *  list on the site, the same list attached as a PDF. If the PDF fails the email still goes, without it. */
-export async function buildListEmail(r: BfRequest, o: { heroSrc?: string } = {}) {
+/** Email 2 (E17 design, Neil 2026-12-25): no clubs in the email, one button to the saved list on the site, the
+ *  same list attached as a PDF. If the PDF fails the email still goes, without it (and without the PDF line). */
+export async function buildListEmail(r: BfRequest) {
   const line = answersLine(r.answers, r.guide);
   let pdf: Buffer | null = null;
   try {
     const { listPdfHtml, renderListPdf } = await import("./list-pdf");
     pdf = await renderListPdf(await listPdfHtml({ guide: r.guide, matches: r.matches, answersLine: line, listUrl: listUrl(r.id) }));
   } catch (e) { console.error("[best-fit] list PDF failed; sending without it", e); }
-  const html = listEmailHtml({
-    first: r.first_name, noun: nounOf(r.guide), count: r.matches.length, answersLine: line, listUrl: listUrl(r.id),
-    changeUrl: changeUrl(r), unsubscribeUrl: unsubscribeUrl(r.id), g: r.answers.g === "girls" ? "girls" : "boys",
-    pdfAttached: !!pdf, heroSrc: o.heroSrc,
+  const html = bfListHtml({
+    subject: listSubject(r), first: r.first_name, noun: nounOf(r.guide), count: r.matches.length, loc: r.answers.loc ?? "",
+    allLevels: r.answers.lvl === "any", pdfAttached: !!pdf, age: listAgeTile(r.answers, r.guide),
+    listUrl: listUrl(r.id), changeUrl: changeUrl(r), unsubscribeUrl: unsubscribeUrl(r.id),
   });
   const attachments: Attachment[] = pdf ? [{ filename: `Best-Fit-${nounOf(r.guide).charAt(0).toUpperCase()}${nounOf(r.guide).slice(1)}.pdf`, content: pdf, contentType: "application/pdf" }] : [];
   return { subject: listSubject(r), html, attachments, pdf };

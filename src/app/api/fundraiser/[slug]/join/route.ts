@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { auth } from "@/lib/auth";
 import { getFundraiserBySlug, requestToJoinRoster, getUserRosterEntryForFundraiser } from "@/lib/db";
+import { fundraiserRosterRequestHtml } from "@/lib/e17-emails/emails";
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 const BASE_URL = process.env.NEXTAUTH_URL || "https://www.soccer-near-me.com";
@@ -48,23 +49,10 @@ export async function POST(req: Request, { params }: Ctx) {
       from: "Soccer Near Me <notifications@soccer-near-me.com>",
       to: [fundraiser.coachEmail],
       subject: `Roster request: ${playerName.trim()} wants to join ${fundraiser.title}`,
-      html: `
-        <div style="font-family:sans-serif;max-width:600px;margin:0 auto;">
-          <div style="background:linear-gradient(135deg,#0f1e35,#1a365d);border-radius:12px;padding:32px;text-align:center;margin-bottom:24px;">
-            <span style="font-size:48px;">&#9917;</span>
-            <h1 style="color:white;margin:12px 0 4px;font-size:24px;">New Roster Request</h1>
-            <p style="color:rgba(255,255,255,0.7);font-size:16px;margin:0;">${fundraiser.title}</p>
-          </div>
-          <p style="color:#333;font-size:15px;line-height:1.6;">
-            <strong>${playerName.trim()}</strong> has requested to join your fundraiser roster.
-            ${position ? `<br/>Position: ${position.trim()}` : ""}
-            ${ageGroup ? `<br/>Age Group: ${ageGroup.trim()}` : ""}
-          </p>
-          <div style="text-align:center;margin:28px 0;">
-            <a href="${editUrl}" style="display:inline-block;padding:14px 32px;background:#DC373E;color:white;text-decoration:none;border-radius:10px;font-weight:bold;font-size:15px;">Review Request</a>
-          </div>
-        </div>
-      `,
+      html: fundraiserRosterRequestHtml({
+        playerName: playerName.trim(), title: fundraiser.title, position: position?.trim() || "", ageGroup: ageGroup?.trim() || "", editUrl,
+        subject: `Roster request: ${playerName.trim()} wants to join ${fundraiser.title}`,
+      }),
     }).catch((err) => console.error("Failed to send roster request email:", err));
   }
 

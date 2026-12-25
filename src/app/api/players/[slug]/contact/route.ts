@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { getListingContact, getPlayerContactAvailability } from "@/lib/db";
 import { verifyCaptcha } from "@/lib/captcha";
+import { playerProfileInquiryHtml } from "@/lib/e17-emails/emails";
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 const NOTIFY_EMAIL = "neil@anytime-soccer.com";
@@ -46,22 +47,10 @@ export async function POST(req: Request, { params }: Props) {
         bcc: to !== NOTIFY_EMAIL ? [NOTIFY_EMAIL] : undefined,
         replyTo: email,
         subject: `New inquiry for player profile: ${listing.name}`,
-        html: `
-          <div style="font-family: sans-serif; max-width: 600px;">
-            <h2 style="color: #1a365d;">New Player Profile Inquiry</h2>
-            <p style="color: #666;">Someone is interested in the player profile for ${listing.name} on Soccer Near Me.</p>
-            <table style="width: 100%; border-collapse: collapse; margin: 16px 0;">
-              <tr><td style="padding: 8px 0; color: #666; width: 120px;">Player</td><td style="padding: 8px 0; font-weight: bold;">${listing.name}</td></tr>
-              <tr><td style="padding: 8px 0; color: #666;">From</td><td style="padding: 8px 0; font-weight: bold;">${name}</td></tr>
-              <tr><td style="padding: 8px 0; color: #666;">Email</td><td style="padding: 8px 0;"><a href="mailto:${email}">${email}</a></td></tr>
-              ${team ? `<tr><td style="padding: 8px 0; color: #666;">Team/Club</td><td style="padding: 8px 0;">${team}</td></tr>` : ""}
-            </table>
-            <div style="background: #f7f7f7; padding: 16px; border-radius: 8px; margin: 16px 0;">
-              <p style="color: #333; line-height: 1.6; margin: 0; white-space: pre-wrap;">${message}</p>
-            </div>
-            <a href="https://www.soccer-near-me.com/players/${slug}" style="display: inline-block; padding: 12px 24px; background: #DC373E; color: white; text-decoration: none; border-radius: 8px; margin-top: 16px;">View Profile</a>
-          </div>
-        `,
+        html: playerProfileInquiryHtml({
+          playerName: listing.name, senderName: String(name), senderEmail: String(email), team: team ? String(team) : "", message: String(message),
+          profileUrl: `https://www.soccer-near-me.com/players/${slug}`, subject: `New inquiry for player profile: ${listing.name}`,
+        }),
       });
     }
 

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { getListingContact, getGuestPostContact, getGuestBySlug } from "@/lib/db";
 import { verifyCaptcha } from "@/lib/captcha";
+import { guestRequestHtml } from "@/lib/e17-emails/emails";
 import { MigrationPendingError, recordGuestPlayRequest } from "@/lib/mgp-engagement";
 import { auth } from "@/lib/auth";
 import { followListing } from "@/lib/mgp-follows";
@@ -53,7 +54,6 @@ export async function POST(req: Request) {
     const listingUrl = isPost
       ? `https://myguestplayers.com/guest-play/posts/${slug}`
       : `https://myguestplayers.com/guest-play/${slug}${event ? `#event-${event.id}` : ""}`;
-    const h = (v: unknown) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
     if (resend) {
       const to = listing?.email || NOTIFY_EMAIL;
@@ -64,27 +64,11 @@ export async function POST(req: Request) {
         bcc: to !== NOTIFY_EMAIL ? [NOTIFY_EMAIL] : undefined,
         replyTo: email,
         subject: `Guest Player Request: ${playerName} for ${teamName} — ${tournament}`,
-        html: `
-          <div style="font-family: sans-serif; max-width: 600px;">
-            <h2 style="color: #1a365d;">Guest Player Spot Request</h2>
-            <p style="color: #666;">A player has requested a spot on your team for <strong>${h(tournament)}</strong>.</p>
-
-            <table style="width: 100%; border-collapse: collapse; margin: 16px 0;">
-              <tr><td style="padding: 8px 0; color: #666; width: 140px;">Team</td><td style="padding: 8px 0; font-weight: bold;">${h(teamName)}</td></tr>
-              <tr><td style="padding: 8px 0; color: #666;">Tournament</td><td style="padding: 8px 0;">${h(tournament)}</td></tr>
-              <tr style="border-top: 1px solid #eee;"><td style="padding: 8px 0; color: #666;">Parent / Guardian</td><td style="padding: 8px 0; font-weight: bold;">${h(parentName)}</td></tr>
-              <tr><td style="padding: 8px 0; color: #666;">Player Name</td><td style="padding: 8px 0; font-weight: bold;">${h(playerName)}</td></tr>
-              <tr><td style="padding: 8px 0; color: #666;">Position</td><td style="padding: 8px 0;">${h(position)}</td></tr>
-              <tr><td style="padding: 8px 0; color: #666;">Email</td><td style="padding: 8px 0;"><a href="mailto:${h(email)}">${h(email)}</a></td></tr>
-              ${phone ? `<tr><td style="padding: 8px 0; color: #666;">Phone</td><td style="padding: 8px 0;">${h(phone)}</td></tr>` : ""}
-              ${videoLink ? `<tr><td style="padding: 8px 0; color: #666;">Video / Highlights</td><td style="padding: 8px 0;"><a href="${h(videoLink)}">${h(videoLink)}</a></td></tr>` : ""}
-            </table>
-
-            ${message ? `<div style="background: #f7f7f7; padding: 16px; border-radius: 8px; margin: 16px 0;"><p style="color: #333; line-height: 1.6; margin: 0; white-space: pre-wrap;">${h(message)}</p></div>` : ""}
-
-            <a href="${listingUrl}" style="display: inline-block; padding: 12px 24px; background: #DC373E; color: white; text-decoration: none; border-radius: 8px; margin-top: 16px;">View Listing</a>
-          </div>
-        `,
+        html: guestRequestHtml({
+          parentName: String(parentName), playerName: String(playerName), position: String(position), teamName: teamName ? String(teamName) : "",
+          tournament: tournament ? String(tournament) : "", email: String(email), phone: phone ? String(phone) : "", videoLink: videoLink ? String(videoLink) : "",
+          message: message ? String(message) : "", listingUrl, subject: `Guest Player Request: ${playerName} for ${teamName} — ${tournament}`,
+        }),
       });
     }
 

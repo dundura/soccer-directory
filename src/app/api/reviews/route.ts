@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { auth } from "@/lib/auth";
 import { createReview, getListingNameById, getListingOwnerEmailById, getReviewInvitation } from "@/lib/db";
-import { escapeHtml } from "@/lib/utils";
+import { newReviewHtml } from "@/lib/e17-emails/emails";
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 const NOTIFY_EMAIL = "neil@anytime-soccer.com";
@@ -51,32 +51,16 @@ export async function POST(req: Request) {
       const rejectUrl = `${BASE_URL}/api/reviews/reject/${approvalToken}`;
       const stars = "\u2605".repeat(rating) + "\u2606".repeat(5 - rating);
       const to = ownerEmail || NOTIFY_EMAIL;
-      const safeReviewerName = escapeHtml(reviewerName.trim());
-      const safeReviewerRole = escapeHtml(reviewerRole);
-      const safeListingName = escapeHtml(listingName || "a listing");
-      const safeReviewText = reviewText?.trim() ? escapeHtml(reviewText.trim()) : "";
 
       await resend.emails.send({
         from: "Soccer Near Me <notifications@soccer-near-me.com>",
         to: [to],
         bcc: to !== NOTIFY_EMAIL ? [NOTIFY_EMAIL] : undefined,
         subject: `New Review for ${listingName || "a listing"}: ${stars}`,
-        html: `
-          <div style="font-family:sans-serif;max-width:600px;">
-            <h2 style="color:#1a365d;">New Review Submitted</h2>
-            <p style="color:#666;">A new review has been submitted for <strong>${safeListingName}</strong>.</p>
-            <table style="width:100%;border-collapse:collapse;margin:16px 0;">
-              <tr><td style="padding:8px 0;color:#666;width:120px;">Reviewer</td><td style="padding:8px 0;font-weight:bold;">${safeReviewerName}</td></tr>
-              <tr><td style="padding:8px 0;color:#666;">Role</td><td style="padding:8px 0;">${safeReviewerRole}</td></tr>
-              <tr><td style="padding:8px 0;color:#666;">Rating</td><td style="padding:8px 0;font-size:18px;">${stars}</td></tr>
-            </table>
-            ${safeReviewText ? `<div style="background:#f7f7f7;padding:16px;border-radius:8px;margin:16px 0;"><p style="color:#333;line-height:1.6;margin:0;white-space:pre-wrap;">${safeReviewText}</p></div>` : ""}
-            <div style="margin-top:24px;">
-              <a href="${approveUrl}" style="display:inline-block;padding:12px 24px;background:#22c55e;color:white;text-decoration:none;border-radius:8px;margin-right:12px;font-weight:bold;">Approve</a>
-              <a href="${rejectUrl}" style="display:inline-block;padding:12px 24px;background:#DC373E;color:white;text-decoration:none;border-radius:8px;font-weight:bold;">Reject</a>
-            </div>
-          </div>
-        `,
+        html: newReviewHtml({
+          reviewerName: reviewerName.trim(), reviewerRole: String(reviewerRole), listingName: listingName || "a listing", rating: Number(rating),
+          reviewText: reviewText?.trim() || "", approveUrl, rejectUrl, subject: `New Review for ${listingName || "a listing"}: ${stars}`,
+        }),
       }).catch(() => {});
     }
 
