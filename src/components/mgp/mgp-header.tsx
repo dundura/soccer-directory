@@ -33,7 +33,6 @@ export const NAV_GROUPS: { key: string; label: string; wide?: boolean; links: Na
     ["/youth-soccer-camps", "Top youth soccer camps"],
     ["/special-events", "Special events"],
     ["/international-trips", "International trips"],
-    ["/fundraiser", "Fundraisers"],
   ] },
   { key: "college", label: "College", links: [
     ["/college-recruiting", "College recruiting"],

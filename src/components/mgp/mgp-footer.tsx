@@ -43,7 +43,6 @@ const COLUMNS: { heading: string; links: { label: string; href: string }[] }[] =
       { label: "7 best training apps", href: "/blog/best-soccer-training-apps-2027" },
       { label: "Get listed", href: "/get-listed" },
       { label: "Forum", href: "/forum" },
-      { label: "Start a fundraiser", href: "/fundraiser" },
       { label: "Help center", href: "/faq" },
     ],
   },
