@@ -15,6 +15,16 @@ export interface MgpRoundup {
 
 export const MGP_ROUNDUPS: MgpRoundup[] = [
   {
+    id: "december-24-2026",
+    title: "Guest player opportunities: December 24, 2026",
+    intro: "Teams looking for guest players, from the Youth Soccer Guest Player Opportunities group. Tap any listing for the details and to contact the team.",
+    slugs: [
+      "2016-girls-for-united-futsal-greensboro-regionals-greensboro-dioa",
+      "anonymous-team-2019-goalkeeper-for-copa-talento-springfield-va-tjce",
+      "2014-boys-goalkeeper-for-orlando-cup-kissimmee-3x8b",
+    ],
+  },
+  {
     id: "december-19-2026",
     title: "Guest player opportunities: December 19, 2026",
     intro: "Teams looking for guest players, from the Youth Soccer Guest Player Opportunities group. Tap any listing for the details and to contact the team.",
