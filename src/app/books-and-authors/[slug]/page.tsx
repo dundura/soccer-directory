@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!service) return {};
   const { ogMeta } = await import("@/lib/og");
   return ogMeta(
-    `${service.name} | Books & Authors | Soccer Near Me`,
+    `${service.name} | Books & Authors | MyGuestPlayers`,
     service.description || `${service.category} by ${service.author}`,
     service.imageUrl,
     `/books-and-authors/${slug}`,
@@ -76,7 +76,7 @@ export default async function ServiceDetailPage({ params }: Props) {
     seriesPageSlug = undefined;
   }
 
-  const pageUrl = `https://www.soccer-near-me.com/books-and-authors/${slug}`;
+  const pageUrl = `https://myguestplayers.com/books-and-authors/${slug}`;
   const image = service.imageUrl || DEFAULT_IMAGE;
   let photos: string[] = [];
   if (service.photos && service.photos.length > 0) {

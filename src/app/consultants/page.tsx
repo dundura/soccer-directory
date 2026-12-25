@@ -6,7 +6,7 @@ import type { Metadata } from "next";
 
 export const revalidate = 3600;
 
-export const metadata = pageMeta("/consultants", "Soccer Performance Consultants | Soccer Near Me", "Find expert soccer performance consultants specializing in biomechanics, injury prevention, sports science, and athlete development for elite soccer players.");
+export const metadata = pageMeta("/consultants", "Soccer Performance Consultants | MyGuestPlayers", "Find expert soccer performance consultants specializing in biomechanics, injury prevention, sports science, and athlete development for elite soccer players.");
 
 export default async function ConsultantsPage() {
   const consultants = await getConsultants();

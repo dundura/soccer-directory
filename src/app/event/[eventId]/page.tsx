@@ -62,7 +62,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!event) return {};
   const listingName = await getListingNameById(event.listingType, event.listingId) || "";
   return {
-    title: `${event.title} | ${listingName} | Soccer Near Me`,
+    title: `${event.title} | ${listingName} | MyGuestPlayers`,
     description: event.description || `${event.title} - ${listingName}`,
     openGraph: {
       title: `${event.title} | ${listingName}`,
@@ -81,7 +81,7 @@ export default async function EventPage({ params }: Props) {
   const listingSlug = await getListingSlugById(event.listingType, event.listingId) || "";
   const ownerId = await getListingOwnerIdById(event.listingType, event.listingId).catch(() => null);
   const pathPrefix = TYPE_PATHS[event.listingType] || event.listingType;
-  const pageUrl = `https://www.soccer-near-me.com/event/${event.slug || event.id}`;
+  const pageUrl = `https://myguestplayers.com/event/${event.slug || event.id}`;
   // Expired events keep their URL; the page says so and points to the organizer's current events.
   const range = parseDayRange(event.endDate ? `${event.eventDate || ""} ${event.endDate}` : event.eventDate);
   const ended = dayRangeEnded(range);

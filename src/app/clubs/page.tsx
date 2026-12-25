@@ -6,7 +6,7 @@ import type { Metadata } from "next";
 
 export const revalidate = 3600;
 
-export const metadata = pageMeta("/clubs", "Youth Soccer Clubs | Soccer Near Me", "Find youth soccer clubs near you. Browse verified clubs across ECNL, MLS Next, GA, and recreational leagues.");
+export const metadata = pageMeta("/clubs", "Youth Soccer Clubs | MyGuestPlayers", "Find youth soccer clubs near you. Browse verified clubs across ECNL, MLS Next, GA, and recreational leagues.");
 
 export default async function ClubsPage() {
   const clubs = await getClubs();

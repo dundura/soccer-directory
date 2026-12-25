@@ -28,7 +28,7 @@ export default async function MgpTryoutsPage() {
   const previous: BoardItem[] = tryouts.filter(isPast).map((t) => ({ ...toItem(t), past: true }));
   return (
     <MgpPage bare>
-      <MgpBanner variant="try" title="Soccer tryouts" text="Clubs and teams offering permanent roster spots. Holding tryouts? Post them on Soccer Near Me and they show here too."
+      <MgpBanner variant="try" title="Soccer tryouts" text="Clubs and teams offering permanent roster spots. Holding tryouts? Post them from your account and they show here."
         action={<a className="mg-btn mg-secondary" href={SNM_POST_TRYOUT_URL}>Post a tryout <MgpIcon name="external-link" size={16} /></a>} />
       <div className="mg-wrap mg-page mg-dir">
         <nav className="mg-seg" aria-label="Tryouts">

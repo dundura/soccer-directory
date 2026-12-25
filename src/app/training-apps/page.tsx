@@ -6,7 +6,7 @@ import type { Metadata } from "next";
 
 export const revalidate = 3600;
 
-export const metadata = pageMeta("/training-apps", "Training Apps | Soccer Near Me", "Discover soccer training apps for players, coaches, and families. Improve your game with the best tools available.");
+export const metadata = pageMeta("/training-apps", "Training Apps | MyGuestPlayers", "Discover soccer training apps for players, coaches, and families. Improve your game with the best tools available.");
 
 export default async function TrainingAppsPage() {
   const apps = await getTrainingApps();

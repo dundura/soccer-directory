@@ -22,9 +22,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug, n } = await params;
   const d = await load(slug, n);
   if (!d) return {};
-  const title = `${d.ev.name} | ${d.team.name} | Soccer Near Me`;
+  const title = `${d.ev.name} | ${d.team.name} | MyGuestPlayers`;
   const description = `${d.team.name} is hosting ${d.ev.name}${d.ev.date ? ` on ${d.ev.date}` : ""} in ${[d.team.city, d.team.state].filter(Boolean).join(", ")}.`;
-  return { title, description, alternates: { canonical: `https://www.soccer-near-me.com/teams/${slug}/events/${n}` } };
+  return { title, description, alternates: { canonical: `https://myguestplayers.com/teams/${slug}/events/${n}` } };
 }
 
 export default async function TeamScheduleEventPage({ params }: Props) {

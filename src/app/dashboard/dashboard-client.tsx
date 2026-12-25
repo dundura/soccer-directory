@@ -163,7 +163,7 @@ function AuthForm() {
           {mode === "forgot"
             ? "Enter your email and we'll send you a reset link"
             : mode === "login"
-            ? "Manage your listings on Soccer Near Me"
+            ? "Manage your listings on MyGuestPlayers"
             : "Start listing your club, team, camp, or training services"}
         </p>
 
@@ -399,7 +399,9 @@ function DashboardContent() {
   const isMgp = useIsMgpHost();
   const tab: "guest" | "snm" = isMgp ? "guest" : "snm";
   const isGuestType = (t: string) => t === "guest" || t === "player";
-  const shown = listings.filter((l) => (tab === "guest") === isGuestType(String(l.type)));
+  // Since the merge (2026-12-25) myguestplayers.com is the one account page: guest play listings and the
+  // former Soccer Near Me listings (clubs, teams, trainers, camps ...) both show there.
+  const shown = isMgp ? listings : listings.filter((l) => !isGuestType(String(l.type)));
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(!!typeParam);
   const [formDefaultType, setFormDefaultType] = useState<ListingType | undefined>(typeParam || undefined);
@@ -593,11 +595,10 @@ function DashboardContent() {
 
       {/* The pills are a MyGuestPlayers thing; soccer-near-me.com shows only its own listings (Neil 2026-12-17). */}
       {/* myguestplayers.com is guest play only: no Soccer Near Me tab (Neil 2026-12-17). */}
-      <div className={tab === "guest" ? "hidden" : "flex gap-3 flex-wrap mb-8"}>
-        {/* myguestplayers.com: no add buttons here, "Post a listing" is in the menu (Neil 2026-12-17). */}
-        {tab === "guest" ? null : (
-          <button onClick={() => { setFormDefaultType(undefined); setShowForm(true); }} className="px-6 py-2.5 rounded-xl bg-accent text-white font-semibold hover:bg-accent-hover transition-colors text-sm">+ New Listing</button>
-        )}
+      {/* myguestplayers.com: "Post a listing" (guest play) is in the menu; this button adds a club, team, camp,
+          trainer or other directory listing (merged from Soccer Near Me, 2026-12-25). */}
+      <div className="flex gap-3 flex-wrap mb-8">
+        <button onClick={() => { setFormDefaultType(undefined); setShowForm(true); }} className="px-6 py-2.5 rounded-xl bg-accent text-white font-semibold hover:bg-accent-hover transition-colors text-sm">{tab === "guest" ? "+ Add a club, team, camp or trainer" : "+ New Listing"}</button>
       </div>
 
       {/* Guest play listings and posts: Mark filled (renders nothing when there are none) */}

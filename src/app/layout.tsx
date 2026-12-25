@@ -3,26 +3,31 @@ import AuthProvider from "@/components/session-provider";
 import { SiteChrome } from "@/components/site-chrome";
 import "./globals.css";
 
+// Soccer Near Me merged into MyGuestPlayers (2026-12-25): every page is on myguestplayers.com now.
+// "Find soccer near you" stays as the directory's section name and in titles.
 export const metadata: Metadata = {
-  metadataBase: new URL("https://www.soccer-near-me.com"),
-  title: "Soccer Near Me | Find Youth Soccer Teams, Clubs, Camps & Trainers",
-  description: "The #1 directory for youth soccer. Find clubs, teams, private trainers, camps, and guest player opportunities near you. Powered by Anytime Soccer Training.",
-  keywords: "youth soccer, soccer teams, soccer clubs, soccer camps, private soccer trainer, guest player, ECNL, MLS Next",
+  metadataBase: new URL("https://myguestplayers.com"),
+  title: "Find Soccer Near You: Youth Clubs, Teams, Camps & Trainers | MyGuestPlayers",
+  description: "Find youth soccer near you: clubs, teams, tryouts, camps, trainers, tournaments, rankings and guest player spots. Powered by Anytime Soccer Training.",
+  keywords: "youth soccer, soccer near me, soccer teams, soccer clubs, soccer camps, private soccer trainer, guest player, ECNL, MLS Next",
+  applicationName: "MyGuestPlayers",
   openGraph: {
-    title: "Soccer Near Me | Find Youth Soccer Teams, Clubs, Camps & Trainers Near You",
-    description: "The #1 directory for youth soccer. Find clubs, teams, private trainers, camps, and guest player opportunities near you.",
-    siteName: "Soccer Near Me",
-    images: [{ url: "https://d2vm0l3c6tu9qp.cloudfront.net/soccer-directory/uploads/1774543421478-69mfuk.png", width: 1200, height: 630, type: "image/png" }],
+    title: "Find Soccer Near You | MyGuestPlayers",
+    description: "Find youth soccer near you: clubs, teams, tryouts, camps, trainers, tournaments, rankings and guest player spots.",
+    siteName: "MyGuestPlayers",
+    images: [{ url: "https://myguestplayers.com/myguestplayers-assets/social/og-home.jpg", width: 1200, height: 630, type: "image/jpeg" }],
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Soccer Near Me | Find Youth Soccer Teams, Clubs, Camps & Trainers Near You",
-    description: "The #1 directory for youth soccer. Find clubs, teams, private trainers, camps, and guest player opportunities near you.",
-    images: ["https://d2vm0l3c6tu9qp.cloudfront.net/soccer-directory/uploads/1774543421478-69mfuk.png"],
+    title: "Find Soccer Near You | MyGuestPlayers",
+    description: "Find youth soccer near you: clubs, teams, tryouts, camps, trainers, tournaments, rankings and guest player spots.",
+    images: ["https://myguestplayers.com/myguestplayers-assets/social/og-home.jpg"],
   },
+  // Both Search Console properties: myguestplayers.com (also set in app/mgp/layout.tsx) and the old
+  // soccer-near-me.com tag, kept so nothing that checks it breaks during the change of address.
   verification: {
-    google: "x81LGGZFw2fYxi9m7wUWT4jam4lgxU2jvE8tHdtFk0Q",
+    google: ["rm_Zsy1W9g5YuwdoOpIdgM6w3JR9wlFcC-0EdzqeSqw", "x81LGGZFw2fYxi9m7wUWT4jam4lgxU2jvE8tHdtFk0Q"],
   },
 };
 
@@ -36,8 +41,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="bg-surface antialiased">
         <AuthProvider>
-          {/* Soccer Near Me header, banner, footer and PWA head tags. Not rendered at all
-              under the MyGuestPlayers segment (app/mgp, served on myguestplayers.com). */}
+          {/* MyGuestPlayers header, footer and icons for the directory pages (the former Soccer Near Me
+              sections). app/mgp pages bring their own MgpPage frame, so it renders nothing there. */}
           <SiteChrome>
             <main className="min-h-screen">{children}</main>
           </SiteChrome>

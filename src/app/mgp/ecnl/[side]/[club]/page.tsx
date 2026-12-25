@@ -83,7 +83,7 @@ export default async function EcnlClubProfilePage({ params }: Props) {
   const mates = all.filter((m) => m.slug !== c.slug && ecnlConferences(m).some((x) => confs.includes(x)));
   const sameState = state ? all.filter((m) => m.slug !== c.slug && ecnlState(m) === state && !mates.includes(m)) : [];
   const line = [`#${c.r} of ${total}`, place, `${confText(c)} conference`].filter(Boolean).join(" · ");
-  const snmLabel = /club page/i.test(c.snl) ? "Club page on Soccer Near Me" : /RL/.test(c.snl) ? "Soccer Near Me ranking (ECNL RL team)" : "Soccer Near Me team ranking";
+  const snmLabel = /club page/i.test(c.snl) ? "Club page on MyGuestPlayers" : /RL/.test(c.snl) ? "MyGuestPlayers ranking (ECNL RL team)" : "MyGuestPlayers team ranking";
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -155,7 +155,7 @@ export default async function EcnlClubProfilePage({ params }: Props) {
                 <li><b>{show(c.t25)}</b><span>Top-25 teams now</span></li>
               </ul>
               <p className="ecp-note">
-                Published results from the last three seasons (2023-24 to 2025-26). Top-25 teams = ECNL teams in the top 25 of any age group in the Soccer Near Me national rankings (Nov 25, 2026).
+                Published results from the last three seasons (2023-24 to 2025-26). Top-25 teams = ECNL teams in the top 25 of any age group in the MyGuestPlayers national rankings (Nov 25, 2026).
                 {c.t25 == null && " n/a: the rankings data has no ECNL Northwest girls teams yet."}{" "}
                 <a href={`${pillar}#${ECNL[s].rankingId}`}>How we rank</a>.
               </p>

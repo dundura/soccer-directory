@@ -6,7 +6,7 @@ import { ogMeta } from "@/lib/og";
 export async function generateMetadata({ params }: { params: Promise<{ type: string; slug: string }> }): Promise<Metadata> {
   const { type, slug } = await params;
   return {
-    ...ogMeta("Send a Message | Soccer Near Me", "Send a message through Soccer Near Me. Your note goes straight to the listing owner.", null, `/contact/${type}/${slug}`),
+    ...ogMeta("Send a Message | MyGuestPlayers", "Send a message through MyGuestPlayers. Your note goes straight to the listing owner.", null, `/contact/${type}/${slug}`),
     robots: { index: false, follow: true },
   };
 }

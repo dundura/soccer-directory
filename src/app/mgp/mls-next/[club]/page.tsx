@@ -19,7 +19,7 @@ import "@/components/blog/academy-search.css";
 
 export const dynamicParams = false;
 type Props = { params: Promise<{ club: string }> };
-const SNM = "https://www.soccer-near-me.com";
+const SNM = "https://myguestplayers.com";
 const PILLAR = `/blog/${INDEP_PILLAR_SLUG}`;
 
 export function generateStaticParams() {
@@ -147,7 +147,7 @@ export default async function IndepClubPage({ params }: Props) {
                 <li><b>{c.ct}</b><span>MLS NEXT Cup titles 2024-26</span></li>
               </ul>
               <p className="ecp-note">
-                National ranks: the club&apos;s MLS NEXT teams in the Soccer Near Me national rankings (all boys age groups U13-U19, Nov 25, 2026). MLS NEXT Cup: finals reached in 2024, 2025 and 2026.{" "}
+                National ranks: the club&apos;s MLS NEXT teams in the MyGuestPlayers national rankings (all boys age groups U13-U19, Nov 25, 2026). MLS NEXT Cup: finals reached in 2024, 2025 and 2026.{" "}
                 <a href={`${PILLAR}#${INDEP_RANKING_ID}`}>How we rank</a>.
               </p>
 
@@ -238,7 +238,7 @@ export default async function IndepClubPage({ params }: Props) {
                 <ul className="ecp-links">
                   <li><a href={PILLAR}>All {total} independent academies, ranked</a></li>
                   {c.g && <li><a href={`/blog/${c.g}`}>{c.n} guide</a></li>}
-                  {c.snm && <li><a href={`${SNM}/rankings/teams/${c.snm}`}>Soccer Near Me team ranking</a></li>}
+                  {c.snm && <li><a href={`${SNM}/rankings/teams/${c.snm}`}>MyGuestPlayers team ranking</a></li>}
                   <li><a href="/blog/mls-academies-guide-guest-play-2026-27">The 30 MLS club academies, ranked</a></li>
                   <li><a href="/blog/mls-next-homegrown-vs-academy-guest-play-2026-27">MLS NEXT explained: Homegrown vs Academy</a></li>
                 </ul>

@@ -1,6 +1,6 @@
 "use client";
-// MyGuestPlayers header from the redesign (Neil 2026-12-19): logo, Find opportunities / Find players / Tryouts / Clubs,
-// a Resources menu, Sign in or My account, and Post a listing. Phones get one menu button.
+// MyGuestPlayers header from the redesign (Neil 2026-12-19): logo, the grouped site menu (2026-12-25 merge),
+// Sign in or My account, and Post a listing. Phones and narrow screens get one menu button.
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -9,11 +9,71 @@ import { MgpBoardLink, useIsMgpHost } from "./mgp-host";
 
 export const MGP_BRAND_SRC = "/myguestplayers-assets/v2/brand-520.png";
 
-const RESOURCES: [string, string, string][] = [
-  ["/blog", "Blog", "book-open"],
-  ["/quick-posts/new", "Make a quick post", "zap"],
-  ["#alerts", "Listing alerts", "bell"],
-  ["#contact", "Contact us", "mail"],
+// Soccer Near Me merged into MyGuestPlayers (Neil approved 2026-12-25): one menu for the whole site, grouped
+// Guest Play / Clubs & Teams / Tournaments & Camps / College / Rankings / Training.
+type NavLink = [href: string, label: string];
+export const NAV_GROUPS: { key: string; label: string; wide?: boolean; links: NavLink[] }[] = [
+  { key: "guest", label: "Guest Play", links: [
+    ["/browse?tab=teams", "Find opportunities"],
+    ["/browse?tab=players", "Find guest players"],
+    ["/quick-posts", "Quick posts"],
+    ["/quick-posts/new", "Make a quick post"],
+    ["/scrimmages", "Scrimmages"],
+    ["#alerts", "Listing alerts"],
+    ["/blog", "Guest play blog"],
+  ] },
+  { key: "clubs", label: "Clubs & Teams", links: [
+    ["/clubs", "Club search"],
+    ["/teams", "Teams"],
+    ["/tryouts", "Tryouts"],
+    ["/club-reviews", "Club reviews"],
+    ["/futsal", "Futsal"],
+    ["/npl", "National 1 League (N1)"],
+    ["/get-listed", "List your club or team"],
+  ] },
+  { key: "events", label: "Tournaments & Camps", links: [
+    ["/tournaments", "Tournaments near you"],
+    ["/youth-tournaments", "Top youth tournaments"],
+    ["/camps", "Camps near you"],
+    ["/youth-soccer-camps", "Top youth soccer camps"],
+    ["/special-events", "Special events"],
+    ["/international-trips", "International trips"],
+    ["/fundraiser", "Fundraisers"],
+  ] },
+  { key: "college", label: "College", links: [
+    ["/college-recruiting", "College recruiting"],
+    ["/consultants", "Recruiting consultants"],
+    ["/college-coach-email", "Email a college coach"],
+    ["/hbcu-soccer", "HBCU soccer"],
+    ["/canada-college-soccer", "College soccer in Canada"],
+    ["/college-club-soccer", "College club soccer"],
+  ] },
+  { key: "rankings", label: "Rankings", links: [
+    ["/rankings", "Youth soccer rankings"],
+    ["/rankings/national", "National team rankings"],
+    ["/rankings/events", "Event rankings"],
+    ["/ecnl/girls", "ECNL girls clubs"],
+    ["/ecnl/boys", "ECNL boys clubs"],
+    ["/girls-academy", "Girls Academy clubs"],
+    ["/mls-next", "Independent MLS NEXT"],
+  ] },
+  { key: "training", label: "Training", wide: true, links: [
+    ["/trainers", "Private trainers"],
+    ["/training-apps", "Training apps"],
+    ["/free", "Free resources"],
+    ["/ebooks", "Ebooks"],
+    ["/articles", "Articles"],
+    ["/gear", "Gear picks"],
+    ["/podcasts", "Podcasts"],
+    ["/youtube-channels", "YouTube channels"],
+    ["/instagram-pages", "Instagram pages"],
+    ["/tiktok-pages", "TikTok pages"],
+    ["/facebook-groups", "Facebook groups"],
+    ["/blogs", "Soccer blogs"],
+    ["/books-and-authors", "Books & authors"],
+    ["/photo-video-services", "Photo & video"],
+    ["/services", "Services"],
+  ] },
 ];
 
 export function MgpBrand() {
@@ -30,7 +90,7 @@ export function MgpHeader() {
   const { data: session, status } = useSession();
   const onMgp = useIsMgpHost();
   const [tab, setTab] = useState("");
-  const [menu, setMenu] = useState<"" | "res" | "mob">("");
+  const [menu, setMenu] = useState("");
   const navRef = useRef<HTMLElement>(null);
 
   useEffect(() => { setTab(new URLSearchParams(window.location.search).get("tab") || ""); }, [pathname]);
@@ -44,20 +104,17 @@ export function MgpHeader() {
   }, [menu]);
 
   const path = pathname.replace(/^\/mgp(?=\/|$)/, "") || "/";
-  const onBrowse = path === "/browse";
-  const cur = (on: boolean) => (on ? { "aria-current": "page" as const } : {});
   const signedIn = status === "authenticated";
   const isAdmin = (session?.user as { role?: string } | undefined)?.role === "admin";
-  const pages = (
-    <>
-      <a href="/browse?tab=teams" {...cur(onBrowse && (tab === "teams" || !tab))}>Find opportunities</a>
-      <a href="/browse?tab=players" {...cur(onBrowse && tab === "players")}>Find players</a>
-      <a href="/tryouts" {...cur(path === "/tryouts")}>Tryouts</a>
-      <a href="/clubs" {...cur(path === "/clubs")}>Clubs</a>
-    </>
-  );
-  const resources = RESOURCES.map(([href, label, icon]) => (
-    <a key={href} href={href} onClick={() => setMenu("")} {...cur(path === href)}><MgpIcon name={icon} size={18} />{label}</a>
+  const isCurrent = (href: string) => {
+    const [p, q] = href.split("?");
+    if (p.startsWith("#")) return false;
+    if (q) return path === p && (q === `tab=${tab}` || (!tab && q === "tab=teams"));
+    return path === p || (p !== "/" && path.startsWith(`${p}/`));
+  };
+  const cur = (on: boolean) => (on ? { "aria-current": "page" as const } : {});
+  const links = (g: (typeof NAV_GROUPS)[number]) => g.links.map(([href, label]) => (
+    <a key={href} href={href} onClick={() => setMenu("")} {...cur(isCurrent(href))}>{label}</a>
   ));
   const account = onMgp ? <a href="/dashboard" {...cur(path === "/dashboard")}>{signedIn ? "My account" : "Sign in"}</a> : null;
 
@@ -66,14 +123,16 @@ export function MgpHeader() {
       <div className="mg-wrap mg-navbar">
         <MgpBrand />
         <nav className="mg-navlist" aria-label="Find soccer">
-          {pages}
-          <div className="mg-group">
-            <button type="button" className="mg-trigger" aria-expanded={menu === "res"} aria-controls="mg-resources"
-              onClick={(e) => { e.stopPropagation(); setMenu(menu === "res" ? "" : "res"); }}>
-              Resources <MgpIcon name="chevron-down" size={15} />
-            </button>
-            <div className="mg-dropdown" id="mg-resources" hidden={menu !== "res"}>{resources}</div>
-          </div>
+          {NAV_GROUPS.map((g) => (
+            <div className="mg-group" key={g.key}>
+              <button type="button" className="mg-trigger" aria-expanded={menu === g.key} aria-controls={`mg-menu-${g.key}`}
+                {...(g.links.some(([h]) => isCurrent(h)) ? { "data-current": "" } : {})}
+                onClick={(e) => { e.stopPropagation(); setMenu(menu === g.key ? "" : g.key); }}>
+                {g.label} <MgpIcon name="chevron-down" size={15} />
+              </button>
+              <div className={`mg-dropdown${g.wide ? " mg-dropdown-wide" : ""}`} id={`mg-menu-${g.key}`} hidden={menu !== g.key}>{links(g)}</div>
+            </div>
+          ))}
         </nav>
         <div className="mg-navend">
           <div className="mg-access">
@@ -89,10 +148,17 @@ export function MgpHeader() {
       </div>
       <nav className="mg-drawer" id="mg-mobile" aria-label="Mobile menu" hidden={menu !== "mob"}>
         <div className="mg-wrap">
-          {pages}
-          {resources}
-          {account}
-          {isAdmin && <a href="/guest-play/admin/quick-add">Quick add</a>}
+          {NAV_GROUPS.map((g) => (
+            <details key={g.key} className="mg-dgroup" open={g.links.some(([h]) => isCurrent(h)) || undefined}>
+              <summary>{g.label} <MgpIcon name="chevron-down" size={15} /></summary>
+              <div>{links(g)}</div>
+            </details>
+          ))}
+          <div className="mg-dextra">
+            {account}
+            {isAdmin && <a href="/guest-play/admin/quick-add">Quick add</a>}
+            <a href="#contact" onClick={() => setMenu("")}>Contact us</a>
+          </div>
         </div>
       </nav>
     </header>

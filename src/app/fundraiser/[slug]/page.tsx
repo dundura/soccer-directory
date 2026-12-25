@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const f = await getFundraiserBySlug(slug);
   if (!f) return {};
   return {
-    title: `${f.title} — Fundraiser | Soccer Near Me`,
+    title: `${f.title} — Fundraiser | MyGuestPlayers`,
     description: f.description?.slice(0, 160) || `Support ${f.title} with a donation`,
     openGraph: { images: f.heroImageUrl ? [f.heroImageUrl] : [] },
   };
@@ -73,7 +73,7 @@ export default async function FundraiserPage({ params }: Props) {
   const totalRaised = donations.reduce((sum, d) => sum + d.amount, 0);
   const goalCents = fundraiser.goal || 0;
   const pct = goalCents > 0 ? Math.min(100, Math.round((totalRaised / goalCents) * 100)) : 0;
-  const pageUrl = `https://www.soccer-near-me.com/fundraiser/${slug}`;
+  const pageUrl = `https://myguestplayers.com/fundraiser/${slug}`;
 
   const hasAnnouncements = fundraiser.announcementHeading || fundraiser.announcementText || fundraiser.announcementImage ||
     fundraiser.announcementHeading2 || fundraiser.announcementText2 || fundraiser.announcementImage2 ||

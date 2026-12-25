@@ -83,8 +83,8 @@ export default async function MgpClubsPage({ searchParams }: { searchParams: SP 
         )}
         {!locked && <ClubPager params={params} page={r.page} pages={r.pages} />}
         <p className="cs-note">
-          {r.allCount.toLocaleString()} clubs: ECNL, MLS NEXT, Girls Academy and MLS academy pages on MyGuestPlayers, plus club listings on Soccer Near Me.
-          Missing your club? <a href="https://www.soccer-near-me.com/get-listed" className="font-bold underline">Add it on Soccer Near Me</a>.
+          {r.allCount.toLocaleString()} clubs: ECNL, MLS NEXT, Girls Academy and MLS academy pages on MyGuestPlayers, plus directory club listings.
+          Missing your club? <a href="https://myguestplayers.com/get-listed" className="font-bold underline">Add it here</a>.
         </p>
       </div>
     </MgpPage>

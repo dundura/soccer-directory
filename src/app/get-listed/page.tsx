@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { AnytimeInlineCTA } from "@/components/ui";
 
 export const metadata: Metadata = {
-  title: "How to Create Your Listing | Soccer Near Me",
+  title: "How to Create Your Listing | MyGuestPlayers",
   description:
-    "Create a free listing on Soccer Near Me and get found by families in your area. Learn how to set up your profile and start getting contact requests today.",
+    "Create a free listing on MyGuestPlayers and get found by families in your area. Learn how to set up your profile and start getting contact requests today.",
   openGraph: {
     images: ["https://d2vm0l3c6tu9qp.cloudfront.net/soccer-directory/uploads/1781901254593-pqngza.png"],
   },
@@ -18,7 +18,7 @@ const STEPS = [
   {
     n: 1,
     title: "Create a Free Account",
-    body: "Sign up at soccer-near-me.com/dashboard using your Google account. It takes about 10 seconds.",
+    body: "Sign up at myguestplayers.com/dashboard with your email. It takes about 10 seconds.",
   },
   {
     n: 2,
@@ -174,14 +174,14 @@ export default function GetListedPage() {
             Who Built This
           </h2>
           <p className="text-muted leading-relaxed mb-4">
-            Soccer Near Me was created by the team behind{" "}
+            MyGuestPlayers was created by the team behind{" "}
             <a href="https://www.anytime-soccer.com" target="_blank" rel="noopener" className="text-accent hover:underline font-medium">
               Anytime Soccer Training
             </a>{" "}
             — a platform with over 5,000 follow-along training videos used by more than 100,000 soccer families worldwide.
           </p>
           <p className="text-muted leading-relaxed">
-            We built Soccer Near Me because we saw how hard it was for parents to find the right club, coach, or training opportunity. There was no single place to search and compare. So we built one.
+            We built MyGuestPlayers because we saw how hard it was for parents to find the right club, coach, or training opportunity. There was no single place to search and compare. So we built one.
           </p>
         </div>
       </section>

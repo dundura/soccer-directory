@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!app) return {};
   const { ogMeta } = await import("@/lib/og");
   return ogMeta(
-    `${app.name} | Training Apps | Soccer Near Me`,
+    `${app.name} | Training Apps | MyGuestPlayers`,
     app.description || `${app.category} by ${app.providerName}`,
     app.imageUrl,
     `/training-apps/${slug}`,
@@ -63,7 +63,7 @@ export default async function TrainingAppDetailPage({ params }: Props) {
     ownerId = null;
   }
 
-  const pageUrl = `https://www.soccer-near-me.com/training-apps/${slug}`;
+  const pageUrl = `https://myguestplayers.com/training-apps/${slug}`;
   const image = app.imageUrl || DEFAULT_IMAGE;
   const ytIdApp = app.videoUrl ? (app.videoUrl.match(/(?:youtube\.com\/(?:embed\/|watch\?v=)|youtu\.be\/)([^?&\s]+)/) || [])[1] : null;
   let photos: string[] = [];
@@ -80,7 +80,7 @@ export default async function TrainingAppDetailPage({ params }: Props) {
             "@context": "https://schema.org",
             "@type": "VideoObject",
             "name": `${app.name} | Soccer Training App`,
-            "description": `Watch demo videos for ${app.name}, a soccer training app listed on Soccer Near Me.`,
+            "description": `Watch demo videos for ${app.name}, a soccer training app listed on MyGuestPlayers.`,
             "thumbnailUrl": `https://img.youtube.com/vi/${ytIdApp}/maxresdefault.jpg`,
             "embedUrl": `https://www.youtube.com/embed/${ytIdApp}`,
             "uploadDate": "2024-01-01",

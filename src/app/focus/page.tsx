@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: "Focus Tracker | Soccer Near Me",
+  title: "Focus Tracker | MyGuestPlayers",
   description: "Track your focused work sessions.",
 };
 

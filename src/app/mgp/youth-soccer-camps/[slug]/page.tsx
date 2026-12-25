@@ -219,7 +219,7 @@ export default async function CampPage({ params }: Props) {
                   <li><a href={`${CAMP_PILLAR_PATH}#how-to-choose`}>How to choose a soccer camp</a></li>
                   <li><a href={`${CAMP_PILLAR_PATH}#what-to-bring`}>What to bring to camp</a></li>
                   <li><a href="/blog/youth-soccer-tournaments-2026-27">Youth soccer tournaments 2026-27</a></li>
-                  <li><a href="https://www.soccer-near-me.com/camps">Local camps on Soccer Near Me</a></li>
+                  <li><a href="https://myguestplayers.com/camps">Local camps on MyGuestPlayers</a></li>
                 </ul>
               </section>
 

@@ -14,8 +14,8 @@ export const revalidate = 86400;
 
 export const metadata = pageMeta(
   "/site-map",
-  "Site Map | Soccer Near Me",
-  "Every club, team, camp, tryout, trainer, tournament and resource listed on Soccer Near Me, on one page.",
+  "Site Map | MyGuestPlayers",
+  "Every club, team, camp, tryout, trainer, tournament and resource listed on MyGuestPlayers, on one page.",
 );
 
 const SECTIONS: [label: string, path: string, slugs: () => Promise<string[]>][] = [
@@ -61,7 +61,7 @@ export default async function SiteMapPage() {
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
       <h1 className="text-3xl md:text-4xl font-bold text-primary">Site map</h1>
-      <p className="mt-2 text-muted">Every listing on Soccer Near Me. Also see <a className="text-accent hover:underline" href="/articles">all articles</a> and <a className="text-accent hover:underline" href="/rankings">national rankings</a>.</p>
+      <p className="mt-2 text-muted">Every listing on MyGuestPlayers. Also see <a className="text-accent hover:underline" href="/articles">all articles</a> and <a className="text-accent hover:underline" href="/rankings">national rankings</a>.</p>
       {SECTIONS.map(([title, path], i) => {
         const slugs = lists[i].filter((s) => !(path === "blog" && mgpBlog.has(s))).sort();
         if (!slugs.length) return null;

@@ -1,7 +1,7 @@
 import { pageMeta } from "@/lib/og";
 import type { Metadata } from "next";
 
-export const metadata = pageMeta("/free", "Free Resources | Soccer Near Me", "Free soccer training plans, ebooks, age group calculator, and community groups. Everything you need to develop your player — completely free.");
+export const metadata = pageMeta("/free", "Free Resources | MyGuestPlayers", "Free soccer training plans, ebooks, age group calculator, and community groups. Everything you need to develop your player — completely free.");
 
 const trainingPlans = [
   {

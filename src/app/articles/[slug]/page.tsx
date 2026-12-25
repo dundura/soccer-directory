@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const a = await getAstArticle(slug);
   if (!a) return {};
   const { ogMeta } = await import("@/lib/og");
-  return ogMeta(`${a.title} (Summary) | Soccer Near Me`, summaryDescription(a), a.image ?? undefined, `/articles/${slug}`);
+  return ogMeta(`${a.title} (Summary) | MyGuestPlayers`, summaryDescription(a), a.image ?? undefined, `/articles/${slug}`);
 }
 
 export default async function ArticleSummaryPage({ params }: Props) {

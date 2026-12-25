@@ -73,7 +73,7 @@ export default async function SpecialEventDetailPage({ params }: Props) {
     ownerId = null;
   }
 
-  const pageUrl = `https://www.soccer-near-me.com/special-events/${slug}`;
+  const pageUrl = `https://myguestplayers.com/special-events/${slug}`;
   const imgPos = event.imagePosition ?? 50;
   const heroPos = event.heroImagePosition ?? 50;
   const heroPhoto = event.imageUrl || event.teamPhoto || DEFAULT_HERO_PHOTO;

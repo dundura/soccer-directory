@@ -76,7 +76,7 @@ export default async function GuestPostDetailPage({ params }: Props) {
           titleText={listingHeadlineText(post.eventName, post.title)}
           title={<h1 className="text-3xl sm:text-[42px] font-bold leading-tight text-white">{head.title}</h1>}
           subtitle={head.subtitle}
-          teamProfile={team ? { name: team.name, href: `https://www.soccer-near-me.com/teams/${team.slug}`, logo: team.logo } : undefined}
+          teamProfile={team ? { name: team.name, href: `https://myguestplayers.com/teams/${team.slug}`, logo: team.logo } : undefined}
           location={metaLine([post.location])}
           ageGroup={metaLine([ageGender(post.ageGroup, post.gender)])}
           dates={post.eventDates}

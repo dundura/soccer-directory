@@ -22,10 +22,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const ogImage = appearance.previewImage || getVideoThumbnail(appearance.url ?? undefined) || undefined;
   const images = ogImage ? [{ url: ogImage, width: 1280, height: 720, alt: appearance.title }] : undefined;
-  const pageUrl = `https://www.soccer-near-me.com/books-and-authors/${slug}/media/${appearance.slug || appearance.id}`;
+  const pageUrl = `https://myguestplayers.com/books-and-authors/${slug}/media/${appearance.slug || appearance.id}`;
 
   return {
-    title: `${appearance.title} | ${book.name} | Soccer Near Me`,
+    title: `${appearance.title} | ${book.name} | MyGuestPlayers`,
     description: plainDescription,
     openGraph: {
       title: `${appearance.title} | ${book.name}`,
@@ -62,7 +62,7 @@ export default async function MediaAppearancePage({ params }: Props) {
   if (!appearance) notFound();
   const ownerId = await getListingOwner("soccerbook", slug);
 
-  const pageUrl = `https://www.soccer-near-me.com/books-and-authors/${slug}/media/${appearance.slug || appearance.id}`;
+  const pageUrl = `https://myguestplayers.com/books-and-authors/${slug}/media/${appearance.slug || appearance.id}`;
   const isVideo = appearance.url && (appearance.url.includes("youtube.com") || appearance.url.includes("youtu.be"));
 
   return (

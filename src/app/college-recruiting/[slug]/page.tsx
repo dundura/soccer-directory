@@ -72,7 +72,7 @@ export default async function RecruiterDetailPage({ params }: Props) {
     ownerId = null;
   }
 
-  const pageUrl = `https://www.soccer-near-me.com/college-recruiting/${slug}`;
+  const pageUrl = `https://myguestplayers.com/college-recruiting/${slug}`;
   const imgPos = recruiter.imagePosition ?? 50;
   const heroPos = recruiter.heroImagePosition ?? 50;
   const heroPhoto = recruiter.imageUrl ?? recruiter.teamPhoto ?? DEFAULT_HERO_PHOTO;

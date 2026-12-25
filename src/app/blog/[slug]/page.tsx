@@ -12,7 +12,7 @@ import { SNM_HEADERS, headerBanner, isGenericCover } from "@/data/blog-headers";
 
 export const revalidate = 3600;
 
-const SITE = "https://www.soccer-near-me.com";
+const SITE = "https://myguestplayers.com";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (post.category === MGP_BLOG_CATEGORY) return mgpMetadata({ host: "mgp", path: `/blog/${slug}`, title: post.title, description: post.excerpt || "", image: "home" });
   const { ogMeta } = await import("@/lib/og");
   const meta = ogMeta(
-    `${post.title} | Soccer Near Me Blog`,
+    `${post.title} | MyGuestPlayers Blog`,
     post.excerpt,
     post.coverImage,
     `/blog/${slug}`,
@@ -69,7 +69,7 @@ export default async function BlogDetailPage({ params }: Props) {
   });
   const author = prepared.jsonLdAuthor
     ? { name: prepared.jsonLdAuthor, type: "Person" as const }
-    : { name: "Soccer Near Me", type: "Organization" as const, url: SITE };
+    : { name: "MyGuestPlayers", type: "Organization" as const, url: SITE };
 
   return (
     <BlogArticle
@@ -86,11 +86,11 @@ export default async function BlogDetailPage({ params }: Props) {
       canonical={canonical}
       blogHref="/blog"
       breadcrumbs={[
-        { name: "Soccer Near Me", url: SITE },
+        { name: "MyGuestPlayers", url: SITE },
         { name: "Blog", url: `${SITE}/blog` },
         { name: post.title, url: canonical },
       ]}
-      publisher={{ name: "Soccer Near Me", url: SITE, logo: `${SITE}/snm-icon-512.png` }}
+      publisher={{ name: "MyGuestPlayers", url: SITE, logo: `${SITE}/myguestplayers-assets/icons/android-chrome-512x512.png` }}
       recs={recs}
       action={snmAction(post.title, post.category)}
       gear={isGearPost(slug, post.category)}

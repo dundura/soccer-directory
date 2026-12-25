@@ -8,7 +8,7 @@ import type { Metadata } from "next";
 
 export const revalidate = 3600;
 
-export const metadata = pageMeta("/futsal", "Futsal Teams | Soccer Near Me", "Find futsal teams looking for players. Browse by age group, level, gender, and location.");
+export const metadata = pageMeta("/futsal", "Futsal Teams | MyGuestPlayers", "Find futsal teams looking for players. Browse by age group, level, gender, and location.");
 
 export default async function FutsalPage() {
   const teams = await getFutsalTeams();

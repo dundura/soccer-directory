@@ -8,7 +8,7 @@ import type { HighlightVideo } from "@/lib/types";
 
 export const revalidate = 3600;
 
-export const metadata = pageMeta("/players/highlights", "Player Highlights | Soccer Near Me", "Watch highlight videos from youth soccer players across the country.");
+export const metadata = pageMeta("/players/highlights", "Player Highlights | MyGuestPlayers", "Watch highlight videos from youth soccer players across the country.");
 
 export default async function PlayerHighlightsPage() {
   const players = await getPlayersWithHighlightVideos();

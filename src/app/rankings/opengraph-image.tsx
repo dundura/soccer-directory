@@ -1,6 +1,6 @@
 import { ImageResponse } from 'next/og';
 
-export const alt = 'USA Youth Soccer National Rankings | Soccer Near Me';
+export const alt = 'USA Youth Soccer National Rankings | MyGuestPlayers';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 

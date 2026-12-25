@@ -76,7 +76,7 @@ export default async function TryoutDetailPage({ params }: Props) {
     ownerId = null;
   }
 
-  const pageUrl = `https://www.soccer-near-me.com/tryouts/${slug}`;
+  const pageUrl = `https://myguestplayers.com/tryouts/${slug}`;
   const heroPos = tryout.heroImagePosition ?? 50;
   const tryoutPhotos = tryout.photos || [];
   const videoUrl = tryout.videoUrl || null;

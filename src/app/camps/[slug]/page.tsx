@@ -75,7 +75,7 @@ export default async function CampDetailPage({ params }: Props) {
     ownerId = null;
   }
 
-  const pageUrl = `https://www.soccer-near-me.com/camps/${slug}`;
+  const pageUrl = `https://myguestplayers.com/camps/${slug}`;
 
   const hasAnnouncements = camp.announcementHeading || camp.announcementText || camp.announcementImage ||
     camp.announcementHeading2 || camp.announcementText2 || camp.announcementImage2 ||
@@ -100,7 +100,7 @@ export default async function CampDetailPage({ params }: Props) {
             "@context": "https://schema.org",
             "@type": "VideoObject",
             "name": `${camp.name} | Soccer Camp`,
-            "description": `Watch videos from ${camp.name}, a soccer camp listed on Soccer Near Me.`,
+            "description": `Watch videos from ${camp.name}, a soccer camp listed on MyGuestPlayers.`,
             "thumbnailUrl": `https://img.youtube.com/vi/${ytIdCamp}/maxresdefault.jpg`,
             "embedUrl": `https://www.youtube.com/embed/${ytIdCamp}`,
             "uploadDate": "2024-01-01",

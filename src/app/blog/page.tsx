@@ -7,7 +7,7 @@ import type { Metadata } from "next";
 
 export const revalidate = 3600;
 
-export const metadata = pageMeta("/blog", "Soccer Blog | Tips, Guides & News for Soccer Parents | Soccer Near Me", "Expert guides on youth soccer: club selection, tryout prep, home training, player development pathways, and more.");
+export const metadata = pageMeta("/blog", "Soccer Blog | Tips, Guides & News for Soccer Parents | MyGuestPlayers", "Expert guides on youth soccer: club selection, tryout prep, home training, player development pathways, and more.");
 
 export default async function BlogPage() {
   const blogPosts = (await getBlogPosts()).filter((p) => p.category !== MGP_BLOG_CATEGORY); // Guest Play posts are on MyGuestPlayers

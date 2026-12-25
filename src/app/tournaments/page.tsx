@@ -8,7 +8,7 @@ import type { Metadata } from "next";
 
 export const revalidate = 3600;
 
-export const metadata = pageMeta("/tournaments", "Soccer Tournaments | Soccer Near Me", "Find youth soccer tournaments near you. Browse by level, age group, format, and location.");
+export const metadata = pageMeta("/tournaments", "Soccer Tournaments | MyGuestPlayers", "Find youth soccer tournaments near you. Browse by level, age group, format, and location.");
 
 export default async function TournamentsPage() {
   const tournaments = await getTournaments();

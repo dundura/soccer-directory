@@ -42,7 +42,7 @@ export function clubMatches(clubs: StateClubIn[], a: Answers, o: Origin): { matc
   const matches = [...inside, ...outside].slice(0, 10).map((c) => {
     const p = c.item;
     const why = [p.v.length ? "" : "Level: ask the club", p.a ? `Ages ${p.a}` : "", GOV[p.g] ?? "", p.r ? `${p.r} team${p.r === 1 ? "" : "s"} ranked on Soccer Near Me` : ""].filter(Boolean).join(" · ");
-    return { name: p.n, logo: p.l, place: `${p.c}, ${p.state}`, level: c.d !== null && !o.byState ? `${Math.round(c.d)} mi` : "", chips: p.v.slice(0, 4), cta: p.w ? "Club website" : "See the clubs", why, href: p.w ?? `https://www.soccer-near-me.com/youth-soccer-clubs/${stateName(p.state).toLowerCase().replace(/[^a-z]+/g, "-")}`, miles: roundMiles(c.d) };
+    return { name: p.n, logo: p.l, place: `${p.c}, ${p.state}`, level: c.d !== null && !o.byState ? `${Math.round(c.d)} mi` : "", chips: p.v.slice(0, 4), cta: p.w ? "Club website" : "See the clubs", why, href: p.w ?? `https://myguestplayers.com/youth-soccer-clubs/${stateName(p.state).toLowerCase().replace(/[^a-z]+/g, "-")}`, miles: roundMiles(c.d) };
   });
   return { matches, notes };
 }

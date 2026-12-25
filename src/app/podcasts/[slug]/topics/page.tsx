@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const podcast = await getPodcastBySlug(slug);
   if (!podcast) return {};
   return {
-    title: `All Topics | ${podcast.name} | Soccer Near Me`,
+    title: `All Topics | ${podcast.name} | MyGuestPlayers`,
     description: `Browse all topics and episodes from ${podcast.name}`,
   };
 }
@@ -27,7 +27,7 @@ export default async function AllTopicsPage({ params }: Props) {
     getListingOwnerIdById("podcast", podcast.id),
   ]);
 
-  const pageUrl = `https://www.soccer-near-me.com/podcasts/${slug}/topics`;
+  const pageUrl = `https://myguestplayers.com/podcasts/${slug}/topics`;
 
   return (
     <>

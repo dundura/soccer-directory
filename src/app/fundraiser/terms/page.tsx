@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Fundraiser Terms & Conditions | Soccer Near Me",
-  description: "Terms and conditions for creating and donating to fundraisers on Soccer Near Me.",
+  title: "Fundraiser Terms & Conditions | MyGuestPlayers",
+  description: "Terms and conditions for creating and donating to fundraisers on MyGuestPlayers.",
 };
 
 export default function FundraiserTermsPage() {
@@ -17,7 +17,7 @@ export default function FundraiserTermsPage() {
         <section>
           <h2 className="font-[family-name:var(--font-display)] text-xl font-bold text-primary mt-8 mb-3">1. Overview</h2>
           <p>
-            Soccer Near Me (&ldquo;Platform&rdquo;), operated by Anytime Soccer Training LLC, provides a fundraising feature
+            MyGuestPlayers (&ldquo;Platform&rdquo;), operated by Anytime Soccer Training LLC, provides a fundraising feature
             that allows registered users (&ldquo;Fundraiser Creators&rdquo;) to create fundraising pages and accept donations
             from supporters (&ldquo;Donors&rdquo;). By creating a fundraiser or making a donation, you agree to these terms.
           </p>
@@ -26,7 +26,7 @@ export default function FundraiserTermsPage() {
         <section>
           <h2 className="font-[family-name:var(--font-display)] text-xl font-bold text-primary mt-8 mb-3">2. Platform Role</h2>
           <p>
-            Soccer Near Me acts solely as a technology platform that facilitates fundraising. We are not the organizer,
+            MyGuestPlayers acts solely as a technology platform that facilitates fundraising. We are not the organizer,
             beneficiary, or guarantor of any fundraiser. We do not verify how funds are ultimately used by Fundraiser Creators.
             All donations are made at the Donor&rsquo;s own discretion and risk.
           </p>
@@ -45,7 +45,7 @@ export default function FundraiserTermsPage() {
         <section>
           <h2 className="font-[family-name:var(--font-display)] text-xl font-bold text-primary mt-8 mb-3">4. Tax Information</h2>
           <p>
-            Donations made through Soccer Near Me are <strong>not tax-deductible</strong>. Soccer Near Me and Anytime Soccer
+            Donations made through MyGuestPlayers are <strong>not tax-deductible</strong>. MyGuestPlayers and Anytime Soccer
             Training LLC are not registered 501(c)(3) organizations. Fundraiser Creators are responsible for reporting any
             funds received as income in accordance with applicable tax laws. Donors should not claim donations as charitable
             contributions on their tax returns.
@@ -111,7 +111,7 @@ export default function FundraiserTermsPage() {
         <section>
           <h2 className="font-[family-name:var(--font-display)] text-xl font-bold text-primary mt-8 mb-3">10. Limitation of Liability</h2>
           <p>
-            Soccer Near Me and Anytime Soccer Training LLC shall not be liable for any disputes between Donors and Fundraiser
+            MyGuestPlayers and Anytime Soccer Training LLC shall not be liable for any disputes between Donors and Fundraiser
             Creators, the misuse of funds by Fundraiser Creators, any losses resulting from donations, or the accuracy of
             information provided by Fundraiser Creators. The Platform is provided &ldquo;as is&rdquo; without warranties of any kind.
           </p>

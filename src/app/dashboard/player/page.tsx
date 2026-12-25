@@ -4,7 +4,7 @@ import PlayerDashboardClient from "./player-dashboard-client";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Player Dashboard | Soccer Near Me",
+  title: "Player Dashboard | MyGuestPlayers",
   description: "Manage your player calendar, goals, training log, game stats, and notes.",
 };
 

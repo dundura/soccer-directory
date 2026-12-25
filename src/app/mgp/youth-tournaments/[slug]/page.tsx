@@ -274,8 +274,8 @@ export default async function TournamentPage({ params }: Props) {
                   <li><a href={TOURNAMENT_PILLAR_PATH}>All {TOURNAMENTS.length} youth soccer tournaments</a></li>
                   <li><a href={`${TOURNAMENT_PILLAR_PATH}#${info.id}`}>More {info.label.toLowerCase()}</a></li>
                   <li><a href="/blog/ecnl-mls-next-guest-player-rules">Guest player rules (ECNL, MLS NEXT)</a></li>
-                  <li><a href="https://www.soccer-near-me.com/tournaments">Local tournaments on Soccer Near Me</a></li>
-                  {us && <li><a href="https://www.soccer-near-me.com/rankings">Youth team rankings on Soccer Near Me</a></li>}
+                  <li><a href="https://myguestplayers.com/tournaments">Local tournaments on MyGuestPlayers</a></li>
+                  {us && <li><a href="https://myguestplayers.com/rankings">Youth team rankings on MyGuestPlayers</a></li>}
                 </ul>
               </section>
 

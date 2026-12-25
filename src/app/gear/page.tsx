@@ -6,7 +6,7 @@ import type { Metadata } from "next";
 
 export const revalidate = 3600;
 
-export const metadata = pageMeta("/gear", "Soccer Gear | Soccer Near Me", "Find soccer gear for players of all ages. Browse equipment listings from the community.");
+export const metadata = pageMeta("/gear", "Soccer Gear | MyGuestPlayers", "Find soccer gear for players of all ages. Browse equipment listings from the community.");
 
 export default async function GearPage() {
   const items = await getGearItems();

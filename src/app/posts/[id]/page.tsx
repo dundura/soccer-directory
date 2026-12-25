@@ -66,7 +66,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const plainBody = stripHtml(post.body);
   const title = post.title || (listingName ? `${listingName} — ${plainBody.slice(0, 60) || "Update"}` : plainBody.slice(0, 60) || "Post");
   const description = post.title ? `${post.title} — ${plainBody.slice(0, 120)}` : plainBody.slice(0, 160);
-  const ogImage = post.ogImageUrl || getVideoThumbnail(post.videoUrl) || post.imageUrl || "https://www.soccer-near-me.com/og-image.png";
+  const ogImage = post.ogImageUrl || getVideoThumbnail(post.videoUrl) || post.imageUrl || "https://myguestplayers.com/og-image.png";
   const canonical = post.slug ? `/posts/${post.slug}` : `/posts/${post.id}`;
   const finalImage = ogImage;
 
@@ -92,9 +92,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       openGraph: {
         title,
         description,
-        siteName: "Soccer Near Me",
+        siteName: "MyGuestPlayers",
         images: [{ url: finalImage, width: 1200, height: 630 }],
-        url: `https://www.soccer-near-me.com${canonical}`,
+        url: `https://myguestplayers.com${canonical}`,
         type: "article",
       },
       twitter: {
@@ -129,7 +129,7 @@ export default async function PostPage({ params }: Props) {
   const typePath = TYPE_PATHS[post.listingType] || "clubs";
   const typeLabel = TYPE_LABELS[post.listingType] || "Listings";
   const profileUrl = listingSlug ? `/${typePath}/${listingSlug}` : `/${typePath}`;
-  const postUrl = `https://www.soccer-near-me.com/posts/${post.slug || post.id}`;
+  const postUrl = `https://myguestplayers.com/posts/${post.slug || post.id}`;
   const date = new Date(post.createdAt);
   // Auto-split long paragraphs (max 5 sentences per paragraph)
   function splitLongParagraphs(html: string): string {

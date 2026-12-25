@@ -140,7 +140,7 @@ export default async function GaClubProfilePage({ params }: Props) {
               </ul>
               <p className="ecp-note">
                 National titles and finals: GA National Championship games, 2020-21 to 2025-26. Champions Cup titles: GA Champions Cup and its 2021-22 forerunner, the Champions League. All from published results.
-                Top-25 and ranked teams: this club&apos;s GA teams in the Soccer Near Me national rankings ({GA_RANKINGS_DATE}).{" "}
+                Top-25 and ranked teams: this club&apos;s GA teams in the MyGuestPlayers national rankings ({GA_RANKINGS_DATE}).{" "}
                 <a href={`${pillar}#how-we-rank`}>How we rank</a>.
               </p>
 
@@ -217,7 +217,7 @@ export default async function GaClubProfilePage({ params }: Props) {
                 <ul className="ecp-links">
                   <li><a href={pillar}>All {total} Girls Academy clubs, ranked</a></li>
                   {c.g && <li><a href={`/blog/${c.g}`}>{c.n} Girls Academy guide</a></li>}
-                  {c.snm && <li><a href={c.snm}>{c.snl || "Soccer Near Me"}</a></li>}
+                  {c.snm && <li><a href={c.snm}>{c.snl || "MyGuestPlayers"}</a></li>}
                   {ecnl.map((e) => <li key={e.href}><a href={e.href}>{e.label}</a></li>)}
                   <li><a href={COMPARE}>Girls Academy vs Aspire vs ECNL</a></li>
                 </ul>

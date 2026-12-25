@@ -11,10 +11,10 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   const { q, search } = await searchParams;
   const query = (q || search || "").trim();
   return {
-    title: query ? `Search: ${query} | Soccer Near Me` : "Search | Soccer Near Me",
+    title: query ? `Search: ${query} | MyGuestPlayers` : "Search | MyGuestPlayers",
     description: query
       ? `Listings matching "${query}" across clubs, teams, trainers, camps, tournaments and more.`
-      : "Search every listing on Soccer Near Me — clubs, teams, trainers, camps, tournaments and more.",
+      : "Search every listing on MyGuestPlayers — clubs, teams, trainers, camps, tournaments and more.",
     robots: { index: false, follow: true },
   };
 }

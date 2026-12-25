@@ -52,7 +52,7 @@ export default async function ScrimmageDetailPage({ params }: Props) {
   if (!s) notFound();
   const ownerId = await getListingOwner("scrimmage", slug);
 
-  const pageUrl = `https://www.soccer-near-me.com/scrimmages/${slug}`;
+  const pageUrl = `https://myguestplayers.com/scrimmages/${slug}`;
   const heroPhoto = s.imageUrl || s.teamPhoto || DEFAULT_HERO_PHOTO;
   const logo = s.logo || DEFAULT_LOGO;
   const videoUrl = s.videoUrl === undefined || s.videoUrl === null ? null : s.videoUrl || null;

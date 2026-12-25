@@ -1,11 +1,10 @@
-// myguestplayers.com/blog: guest play articles (Neil 2026-12-17). The launch articles are
+// myguestplayers.com/blog: guest play articles (Neil 2026-12-17) and, since the 2026-12-25 merge, the Soccer Near Me posts. The launch articles are
 // Markdown files (src/content/mgp-blog); "Guest Play" posts in the shared blog table show too.
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { getBlogPosts } from "@/lib/db";
 import { MgpPage } from "@/components/mgp/mgp-ui";
 import { MgpBanner, MgpGuideCard } from "@/components/mgp/mgp-cards";
-import { MGP_BLOG_CATEGORY } from "@/lib/mgp-blog";
 import { getMgpArticles, articleDate } from "@/lib/mgp-blog-posts";
 import { MGP_ORIGIN, mgpOgImage } from "@/lib/mgp-metadata";
 
@@ -47,7 +46,8 @@ export default async function MgpBlogPage({ searchParams }: Props) {
   if (raw !== undefined && page === 1) permanentRedirect("/blog");
   const articles = getMgpArticles();
   const fileSlugs = new Set(articles.map((a) => a.slug));
-  const dbPosts = (await getBlogPosts().catch(() => [])).filter((p) => p.category === MGP_BLOG_CATEGORY && !fileSlugs.has(p.slug));
+  // Guest Play posts plus the Soccer Near Me posts merged in on 2026-12-25 (getBlogPosts leaves out the retired ones).
+  const dbPosts = (await getBlogPosts().catch(() => [])).filter((p) => !fileSlugs.has(p.slug));
   const cards: Card[] = [
     ...articles.map((a) => ({ slug: a.slug, title: a.title, excerpt: a.excerpt, date: articleDate(a.date), readTime: a.readTime, category: a.category, image: a.image, imageAlt: a.imageAlt, w: a.imageWidth, h: a.imageHeight })),
     ...dbPosts.map((p) => ({ slug: p.slug, title: p.title, excerpt: p.excerpt, date: p.date, readTime: p.readTime, image: p.coverImage, imageAlt: "" })),

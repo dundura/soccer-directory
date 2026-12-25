@@ -455,6 +455,6 @@ export function initials(name: string): string {
 export function seeLabel(href: string): string {
   if (/\/youth-tournaments\//.test(href)) return "See the tournament";
   if (/\/(hbcu-soccer|canada-college-soccer)\//.test(href) || /college|ncaa|nirsa/i.test(href)) return "See the program";
-  if (/\/(ecnl|girls-academy|mls-next|npl)\//.test(href) || /soccer-near-me|youth-soccer-clubs/.test(href)) return "See the club";
+  if (/\/(ecnl|girls-academy|mls-next|npl)\//.test(href) || /soccer-near-me|youth-soccer-clubs|\/clubs\//.test(href)) return "See the club";
   return "See the guide";
 }

@@ -62,7 +62,7 @@ export default async function FutsalDetailPage({ params }: Props) {
   if (!team) notFound();
   const ownerId = await getListingOwner("futsal", slug);
 
-  const pageUrl = `https://www.soccer-near-me.com/futsal/${slug}`;
+  const pageUrl = `https://myguestplayers.com/futsal/${slug}`;
   const heroPhoto = team.imageUrl || team.teamPhoto || DEFAULT_HERO_PHOTO;
   const teamPhotos = team.photos && team.photos.length > 0 ? team.photos : DEFAULT_PHOTOS;
   const logo = team.logo || DEFAULT_LOGO;

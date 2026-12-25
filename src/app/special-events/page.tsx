@@ -7,7 +7,7 @@ import type { Metadata } from "next";
 
 export const revalidate = 3600;
 
-export const metadata = pageMeta("/special-events", "Soccer Events Near Me | Soccer Near Me", "Find upcoming soccer events near you. Clinics, festivals, skills challenges, fundraisers, and more for all ages.");
+export const metadata = pageMeta("/special-events", "Soccer Events Near Me | MyGuestPlayers", "Find upcoming soccer events near you. Clinics, festivals, skills challenges, fundraisers, and more for all ages.");
 
 export default async function SpecialEventsPage() {
   const events = await getSpecialEvents();

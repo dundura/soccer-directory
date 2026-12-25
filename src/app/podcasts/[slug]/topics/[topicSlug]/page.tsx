@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const topic = await getPodcastTopicBySlug(podcast.id, topicSlug);
   if (!topic) return {};
   return {
-    title: `${topic.title} | ${podcast.name} | Soccer Near Me`,
+    title: `${topic.title} | ${podcast.name} | MyGuestPlayers`,
     description: topic.description || `${topic.title} - episodes and content from ${podcast.name}`,
     openGraph: {
       title: `${topic.title} | ${podcast.name}`,
@@ -33,7 +33,7 @@ export default async function TopicPage({ params }: Props) {
   if (!topic) notFound();
   const ownerId = await getListingOwner("podcast", slug);
 
-  const pageUrl = `https://www.soccer-near-me.com/podcasts/${slug}/topics/${topicSlug}`;
+  const pageUrl = `https://myguestplayers.com/podcasts/${slug}/topics/${topicSlug}`;
 
   return (
     <>

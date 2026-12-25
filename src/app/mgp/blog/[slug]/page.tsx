@@ -27,6 +27,9 @@ import { INDEP_PILLAR_SLUG, addIndepCrests, indepArt, indepForGuide, indepMode, 
 import { BestFit } from "@/components/best-fit/best-fit";
 import { bestFitForSlug } from "@/lib/best-fit/match";
 import { withBestFitCard } from "@/lib/best-fit/card";
+// Soccer Near Me posts (any category but Guest Play) moved here in the merge (2026-12-25): same slug, the
+// Soccer Near Me magazine template, inside the MyGuestPlayers frame.
+import SnmBlogDetailPage, { generateMetadata as snmBlogMetadata } from "@/app/blog/[slug]/page";
 
 export const revalidate = 600;
 type Props = { params: Promise<{ slug: string }> };
@@ -61,7 +64,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const article = getMgpArticle(slug);
   if (article) return articleMetadata(article);
   const post = await getBlogPostBySlug(slug).catch(() => null);
-  if (!post || post.category !== MGP_BLOG_CATEGORY) return {};
+  if (!post) return {};
+  if (post.category !== MGP_BLOG_CATEGORY) return snmBlogMetadata({ params });
   const meta = mgpMetadata({ host: "mgp", path: `/blog/${slug}`, title: post.title, description: post.excerpt, image: "home" });
   // A stock cover gives way to the header photo (Neil 2026-12-21).
   const banner = headerBanner(MGP_HEADERS, slug, MGP_ORIGIN);
@@ -138,7 +142,10 @@ export default async function MgpBlogPostPage({ params }: Props) {
   }
 
   const post = await getBlogPostBySlug(slug).catch(() => null);
-  if (!post || post.category !== MGP_BLOG_CATEGORY) notFound();
+  if (!post) notFound();
+  if (post.category !== MGP_BLOG_CATEGORY) {
+    return <MgpPage bare><div className="snm-site">{await SnmBlogDetailPage({ params })}</div></MgpPage>;
+  }
   const guideOf = ecnlProfileForGuide(slug);
   const guideArt = guideOf ? ecnlClubArt(guideOf.side, guideOf.club) : null;
   // ECNL club guides use the club's header art even before the DB cover is switched over.

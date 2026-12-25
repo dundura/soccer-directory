@@ -9,7 +9,7 @@ export const MGP_ORIGIN = "https://myguestplayers.com";
 export const MGP_LOGO = `${MGP_ORIGIN}/myguestplayers-assets/icons/android-chrome-512x512.png`;
 /** Every MyGuestPlayers post, guide and profile is credited to the brand, never a person (Neil 2026-12-24). */
 export const MGP_AUTHOR = { name: "MyGuestPlayers", type: "Organization" as const, url: MGP_ORIGIN, logo: MGP_LOGO };
-const SNM_ORIGIN = "https://www.soccer-near-me.com";
+const SNM_ORIGIN = "https://myguestplayers.com";
 export const MGP_TAGLINE = "Guest player spots for youth tournaments, showcases and trips.";
 
 export type MgpHost = "mgp" | "snm";
@@ -44,7 +44,7 @@ export function mgpMetadata(opts: {
   noindex?: boolean;
 }): Metadata {
   const { host, path } = opts;
-  const site = host === "mgp" ? "MyGuestPlayers" : "Soccer Near Me";
+  const site = "MyGuestPlayers"; // one brand since the merge (2026-12-25)
   const title = opts.absoluteTitle ? opts.title : `${opts.title} | ${site}`;
   const url = `${host === "mgp" ? MGP_ORIGIN : SNM_ORIGIN}${path}`;
   const image = mgpOgImage(host, opts.image);

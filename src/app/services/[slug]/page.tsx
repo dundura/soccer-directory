@@ -41,7 +41,7 @@ const plainDescription = service.description
     ? service.description.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim()
     : `${service.category} by ${service.providerName}`;
     return ogMeta(
-    `${service.name} | Products & Services | Soccer Near Me`,
+    `${service.name} | Products & Services | MyGuestPlayers`,
     plainDescription,
     service.previewImage || service.imageUrl,
     `/services/${slug}`,
@@ -66,7 +66,7 @@ export default async function ServiceDetailPage({ params }: Props) {
     ownerId = null;
   }
 
-  const pageUrl = `https://www.soccer-near-me.com/services/${slug}`;
+  const pageUrl = `https://myguestplayers.com/services/${slug}`;
   const image = service.imageUrl || DEFAULT_IMAGE;
   let photos: string[] = [];
   if (service.photos && service.photos.length > 0) {

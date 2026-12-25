@@ -1,7 +1,7 @@
 import { pageMeta } from "@/lib/og";
 import type { Metadata } from "next";
 
-export const metadata = pageMeta("/terms", "Terms of Service | Soccer Near Me", "Terms of service for Soccer Near Me — rules and guidelines for using our platform.");
+export const metadata = pageMeta("/terms", "Terms of Service | MyGuestPlayers", "Terms of service for MyGuestPlayers — rules and guidelines for using our platform.");
 
 export default function TermsPage() {
   return (
@@ -12,12 +12,12 @@ export default function TermsPage() {
 
         <section>
           <h2 className="text-lg font-bold text-primary mt-8 mb-3">1. Acceptance of Terms</h2>
-          <p>By accessing or using Soccer Near Me (&quot;the Platform&quot;), you agree to be bound by these Terms of Service. If you do not agree, please do not use the Platform.</p>
+          <p>By accessing or using MyGuestPlayers (&quot;the Platform&quot;), you agree to be bound by these Terms of Service. If you do not agree, please do not use the Platform.</p>
         </section>
 
         <section>
           <h2 className="text-lg font-bold text-primary mt-8 mb-3">2. Use of the Platform</h2>
-          <p>Soccer Near Me is a directory platform that connects youth soccer players, parents, coaches, and organizations. You agree to use the Platform only for lawful purposes and in accordance with these Terms.</p>
+          <p>MyGuestPlayers is a directory platform that connects youth soccer players, parents, coaches, and organizations. You agree to use the Platform only for lawful purposes and in accordance with these Terms.</p>
           <ul className="list-disc pl-6 space-y-1 mt-2">
             <li>You must be at least 18 years old to create an account.</li>
             <li>You are responsible for maintaining the confidentiality of your account credentials.</li>
@@ -42,13 +42,13 @@ export default function TermsPage() {
           <ul className="list-disc pl-6 space-y-1 mt-2">
             <li>You acknowledge that a 10% platform fee is deducted from each donation.</li>
             <li>Donations are non-refundable unless required by law.</li>
-            <li>Soccer Near Me is not responsible for how fundraiser organizers use the funds received.</li>
+            <li>MyGuestPlayers is not responsible for how fundraiser organizers use the funds received.</li>
           </ul>
         </section>
 
         <section>
           <h2 className="text-lg font-bold text-primary mt-8 mb-3">5. User Content</h2>
-          <p>You retain ownership of content you submit to the Platform (photos, descriptions, etc.). By submitting content, you grant Soccer Near Me a non-exclusive, worldwide license to display and distribute that content in connection with the Platform.</p>
+          <p>You retain ownership of content you submit to the Platform (photos, descriptions, etc.). By submitting content, you grant MyGuestPlayers a non-exclusive, worldwide license to display and distribute that content in connection with the Platform.</p>
         </section>
 
         <section>
@@ -69,7 +69,7 @@ export default function TermsPage() {
 
         <section>
           <h2 className="text-lg font-bold text-primary mt-8 mb-3">8. Limitation of Liability</h2>
-          <p>Soccer Near Me shall not be liable for any indirect, incidental, special, or consequential damages arising from your use of the Platform.</p>
+          <p>MyGuestPlayers shall not be liable for any indirect, incidental, special, or consequential damages arising from your use of the Platform.</p>
         </section>
 
         <section>

@@ -1,6 +1,6 @@
 import { neon } from "@neondatabase/serverless";
 
-const BASE = "https://www.soccer-near-me.com";
+const BASE = "https://myguestplayers.com";
 
 function extractYouTubeId(url: string): string | null {
   const match = url.match(/(?:youtube\.com\/(?:embed\/|watch\?v=)|youtu\.be\/)([^?&\s]+)/);
@@ -39,11 +39,11 @@ export async function GET() {
     }
   };
 
-  add(clubs, "clubs", (n) => [`${n} | Youth Soccer Club`, `Watch videos from ${n}, a youth soccer club listed on Soccer Near Me.`]);
-  add(teams, "teams", (n) => [`${n} | Soccer Team`, `Watch videos from ${n}, a soccer team listed on Soccer Near Me.`]);
-  add(trainers, "trainers", (n) => [`${n} | Soccer Trainer`, `Watch training videos from ${n}, a private soccer trainer on Soccer Near Me.`]);
-  add(camps, "camps", (n) => [`${n} | Soccer Camp`, `Watch videos from ${n}, a soccer camp listed on Soccer Near Me.`]);
-  add(apps, "training-apps", (n) => [`${n} | Soccer Training App`, `Watch demo videos for ${n}, a soccer training app listed on Soccer Near Me.`]);
+  add(clubs, "clubs", (n) => [`${n} | Youth Soccer Club`, `Watch videos from ${n}, a youth soccer club listed on MyGuestPlayers.`]);
+  add(teams, "teams", (n) => [`${n} | Soccer Team`, `Watch videos from ${n}, a soccer team listed on MyGuestPlayers.`]);
+  add(trainers, "trainers", (n) => [`${n} | Soccer Trainer`, `Watch training videos from ${n}, a private soccer trainer on MyGuestPlayers.`]);
+  add(camps, "camps", (n) => [`${n} | Soccer Camp`, `Watch videos from ${n}, a soccer camp listed on MyGuestPlayers.`]);
+  add(apps, "training-apps", (n) => [`${n} | Soccer Training App`, `Watch demo videos for ${n}, a soccer training app listed on MyGuestPlayers.`]);
 
   const urls = entries
     .map(({ pageUrl, videoId, title, description }) => `

@@ -61,7 +61,7 @@ export function ctaHtml(kind: CtaKind): string {
 
 /** Soccer Near Me youth club rankings row (same look as Free Skill Moves), placed mid-article on every
  *  post (Neil 2026-12-23). Soccer Near Me links it relatively, MyGuestPlayers to the full URL. */
-export const RANKINGS_URL = "https://www.soccer-near-me.com/rankings";
+export const RANKINGS_URL = "https://myguestplayers.com/rankings";
 export function rankingsHtml(href: string): string {
   return `<aside class="bl-cta" data-kind="rankings"><a class="bl-cta-link" href="${href}"><img src="/blog-cta/rankings.webp" alt="" width="110" height="62" loading="lazy" decoding="async"><b>How does your club rank?</b><span>See rankings <span aria-hidden="true">→</span></span></a></aside>`;
 }

@@ -6,7 +6,7 @@ import type { Metadata } from "next";
 
 export const revalidate = 3600;
 
-export const metadata = pageMeta("/photo-video-services", "Photo & Video Services | Soccer Near Me", "Find soccer photographers, videographers, highlight reels, and event coverage services.");
+export const metadata = pageMeta("/photo-video-services", "Photo & Video Services | MyGuestPlayers", "Find soccer photographers, videographers, highlight reels, and event coverage services.");
 
 export default async function PhotoVideoServicesPage() {
   const services = await getPhotoVideoServices();

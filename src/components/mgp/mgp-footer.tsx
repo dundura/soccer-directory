@@ -5,35 +5,46 @@ import { AlertSignup } from "./alert-signup";
 import { MgpBrand } from "./mgp-header";
 
 
+// Since the Soccer Near Me merge (2026-12-25) the footer covers the whole site: guest play, the directory
+// ("Find soccer near you") and resources.
 const COLUMNS: { heading: string; links: { label: string; href: string }[] }[] = [
   {
-    heading: "Explore",
+    heading: "Guest play",
     links: [
       { label: "Find opportunities", href: "/browse?tab=teams" },
       { label: "Find guest players", href: "/browse?tab=players" },
       { label: "Search all listings", href: "/browse" },
-      { label: "Tryouts", href: "/tryouts" },
       { label: "Quick Posts", href: "/quick-posts" },
+      { label: "Post a listing", href: "/guest-play/posts/new" },
       { label: "Get listing alerts", href: "#alerts" },
+      { label: "What is a guest player?", href: "/blog/what-is-a-guest-player-youth-soccer" },
     ],
   },
   {
-    heading: "My account",
+    heading: "Find soccer near you",
     links: [
-      { label: "Post a listing", href: "/guest-play/posts/new" },
-      { label: "Post a Quick Post", href: "/quick-posts/new" },
-      { label: "My account", href: "/dashboard" },
+      { label: "Clubs", href: "/clubs" },
+      { label: "Teams", href: "/teams" },
+      { label: "Tryouts", href: "/tryouts" },
+      { label: "Camps", href: "/camps" },
+      { label: "Tournaments", href: "/tournaments" },
+      { label: "Trainers", href: "/trainers" },
+      { label: "Rankings", href: "/rankings" },
+      { label: "College recruiting", href: "/college-recruiting" },
     ],
   },
   {
     heading: "Resources",
     links: [
       { label: "Blog", href: "/blog" },
-      { label: "What is a guest player?", href: "/blog/what-is-a-guest-player-youth-soccer" },
-      { label: "How to find a guest spot", href: "/blog/how-to-find-a-guest-player-spot" },
-      { label: "Guest player paperwork", href: "/blog/guest-player-paperwork-checklist" },
-      { label: "A coach's guide to guest players", href: "/blog/coaches-guide-to-guest-players" },
+      { label: "Articles", href: "/articles" },
+      { label: "Free resources", href: "/free" },
+      { label: "Podcasts", href: "/podcasts" },
       { label: "7 best training apps", href: "/blog/best-soccer-training-apps-2027" },
+      { label: "Get listed", href: "/get-listed" },
+      { label: "Forum", href: "/forum" },
+      { label: "Start a fundraiser", href: "/fundraiser" },
+      { label: "Help center", href: "/faq" },
     ],
   },
 ];
@@ -107,7 +118,7 @@ export function MgpSiteFooter() {
       </div>
       <div className="mg-wrap mg-fbase">
         <span>© {new Date().getFullYear()} MyGuestPlayers</span>
-        <span><a href="/blog">Blog</a> · <a href="/browse?tab=all">All listings</a></span>
+        <span><a href="/dashboard">My account</a> · <a href="/site-map">Site map</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></span>
       </div>
     </footer>
   );

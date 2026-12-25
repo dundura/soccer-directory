@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!episode) return {};
   const plainDesc = episode.description ? episode.description.replace(/<[^>]*>/g, '').slice(0, 200) : `${episode.title || "Episode"} from ${podcast.name}`;
   return {
-    title: `${episode.title || "Episode"} | ${podcast.name} | Soccer Near Me`,
+    title: `${episode.title || "Episode"} | ${podcast.name} | MyGuestPlayers`,
     description: plainDesc,
     openGraph: {
       title: `${episode.title || "Episode"} | ${podcast.name}`,
@@ -50,7 +50,7 @@ export default async function EpisodePage({ params }: Props) {
     redirect(`/podcasts/${slug}/episodes/${episode.slug}`);
   }
 
-  const pageUrl = `https://www.soccer-near-me.com/podcasts/${slug}/episodes/${episode.slug || episode.id}`;
+  const pageUrl = `https://myguestplayers.com/podcasts/${slug}/episodes/${episode.slug || episode.id}`;
 
   return (
     <>

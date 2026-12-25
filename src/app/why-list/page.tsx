@@ -1,7 +1,7 @@
 import { pageMeta } from "@/lib/og";
 import type { Metadata } from "next";
 
-export const metadata = pageMeta("/why-list", "Why List Your Program on Soccer Near Me? | Free Exposure for Soccer Clubs, Camps & Trainers", "List your soccer club, camp, training program, or tournament on Soccer Near Me for free. Get Facebook shoutouts, blog posts, backlinks, newsletter features, and more.");
+export const metadata = pageMeta("/why-list", "Why List Your Program on MyGuestPlayers? | Free Exposure for Soccer Clubs, Camps & Trainers", "List your soccer club, camp, training program, or tournament on MyGuestPlayers for free. Get Facebook shoutouts, blog posts, backlinks, newsletter features, and more.");
 
 export default function WhyListPage() {
   return (
@@ -10,7 +10,7 @@ export default function WhyListPage() {
       <section className="bg-primary text-white py-16 sm:py-24">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h1 className="font-[family-name:var(--font-display)] text-4xl sm:text-5xl font-bold mb-6 leading-tight">
-            Why List Your Program on <span className="text-accent">Soccer Near Me</span>?
+            Why List Your Program on <span className="text-accent">MyGuestPlayers</span>?
           </h1>
           <p className="text-white/80 text-lg sm:text-xl max-w-2xl mx-auto leading-relaxed">
             Stop posting in Facebook groups hoping someone sees it. Get a permanent listing that works for you 24/7 — plus free marketing you can&apos;t get anywhere else.
@@ -34,7 +34,7 @@ export default function WhyListPage() {
             You spend time writing a great post about your camp, tryout, or training program. You share it in a Facebook group. It gets a few likes, maybe a comment or two — and then it&apos;s gone. Buried under dozens of other posts. No one can find it again. That&apos;s the problem with social media: <strong className="text-primary">it&apos;s temporary</strong>.
           </p>
           <p className="text-muted leading-relaxed mt-4">
-            A listing on Soccer Near Me is <strong className="text-primary">permanent</strong>. It shows up in Google searches. It&apos;s always there when parents are looking. And it comes with benefits that no Facebook post can offer.
+            A listing on MyGuestPlayers is <strong className="text-primary">permanent</strong>. It shows up in Google searches. It&apos;s always there when parents are looking. And it comes with benefits that no Facebook post can offer.
           </p>
         </div>
       </section>
@@ -53,7 +53,7 @@ export default function WhyListPage() {
           <BenefitCard
             icon="✍️"
             title="Create Your Own Posts"
-            description="Announce tryouts, share camp details, promote events — post directly on Soccer Near Me whenever you want. Your posts live on your listing page permanently, not lost in a feed."
+            description="Announce tryouts, share camp details, promote events — post directly on MyGuestPlayers whenever you want. Your posts live on your listing page permanently, not lost in a feed."
           />
           <BenefitCard
             icon="📝"
@@ -145,7 +145,7 @@ export default function WhyListPage() {
             Ready to Get More Visibility?
           </h2>
           <p className="text-white/80 text-lg mb-8 max-w-xl mx-auto">
-            Join hundreds of soccer programs already listed on Soccer Near Me. It&apos;s free, it&apos;s fast, and it works.
+            Join hundreds of soccer programs already listed on MyGuestPlayers. It&apos;s free, it&apos;s fast, and it works.
           </p>
           <a
             href="/dashboard"

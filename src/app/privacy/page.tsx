@@ -1,7 +1,7 @@
 import { pageMeta } from "@/lib/og";
 import type { Metadata } from "next";
 
-export const metadata = pageMeta("/privacy", "Privacy Policy | Soccer Near Me", "Privacy policy for Soccer Near Me — how we collect, use, and protect your information.");
+export const metadata = pageMeta("/privacy", "Privacy Policy | MyGuestPlayers", "Privacy policy for MyGuestPlayers — how we collect, use, and protect your information.");
 
 export default function PrivacyPage() {
   return (
@@ -12,7 +12,7 @@ export default function PrivacyPage() {
 
         <section>
           <h2 className="text-lg font-bold text-primary mt-8 mb-3">1. Information We Collect</h2>
-          <p>When you use Soccer Near Me, we may collect the following types of information:</p>
+          <p>When you use MyGuestPlayers, we may collect the following types of information:</p>
           <ul className="list-disc pl-6 space-y-1 mt-2">
             <li><strong>Account Information:</strong> Name, email address, and password when you create an account.</li>
             <li><strong>Listing Information:</strong> Details you provide when creating or managing a listing, including club name, location, contact information, photos, and videos.</li>

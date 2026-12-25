@@ -77,7 +77,7 @@ export default async function ClubDetailPage({ params }: Props) {
     events = [];
   }
 
-  const pageUrl = `https://www.soccer-near-me.com/clubs/${slug}`;
+  const pageUrl = `https://myguestplayers.com/clubs/${slug}`;
   const clubPhotos = club.photos && club.photos.length > 0 ? club.photos : []; // no stock placeholder photos
   const videoUrl = club.videoUrl || null; // the owner's own video (used in structured data)
   // About shows the owner's video, or the Anytime Soccer default when they never added one

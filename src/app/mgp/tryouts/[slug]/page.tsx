@@ -1,6 +1,6 @@
 // myguestplayers.com/tryouts/[slug]: a Soccer Near Me tryout in the MyGuestPlayers look (Neil 2026-12-19).
 // Reads the same approved tryouts row as soccer-near-me.com/tryouts/[slug], so new tryouts appear here
-// automatically. The canonical stays on Soccer Near Me (the original listing) to avoid duplicate pages.
+// automatically. Canonical: this page (myguestplayers.com) since the Soccer Near Me merge (2026-12-25).
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTryoutBySlug, getTryouts } from "@/lib/db";
@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: { absolute: title },
     description,
-    alternates: { canonical: `https://www.soccer-near-me.com/tryouts/${slug}` },
+    alternates: { canonical: `https://myguestplayers.com/tryouts/${slug}` },
     openGraph: { title, description, url: `https://myguestplayers.com/tryouts/${slug}`, siteName: "MyGuestPlayers", ...(image ? { images: [image] } : {}) },
   };
 }

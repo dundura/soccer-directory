@@ -60,7 +60,7 @@ export default async function TournamentDetailPage({ params }: Props) {
   if (!tournament) notFound();
   const ownerId = await getListingOwner("tournament", slug);
 
-  const pageUrl = `https://www.soccer-near-me.com/tournaments/${slug}`;
+  const pageUrl = `https://myguestplayers.com/tournaments/${slug}`;
   const imgPos = tournament.imagePosition ?? 50;
   const heroPos = tournament.heroImagePosition ?? 50;
   const heroPhoto = tournament.imageUrl || tournament.teamPhoto || DEFAULT_HERO_PHOTO;

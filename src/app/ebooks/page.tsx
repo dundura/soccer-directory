@@ -6,7 +6,7 @@ import type { Metadata } from "next";
 
 export const revalidate = 3600;
 
-export const metadata = pageMeta("/ebooks", "Ebooks | Soccer Near Me", "Download free soccer ebooks for players, coaches, and parents. Training guides, tactics, and more.");
+export const metadata = pageMeta("/ebooks", "Ebooks | MyGuestPlayers", "Download free soccer ebooks for players, coaches, and parents. Training guides, tactics, and more.");
 
 export default async function EbooksPage() {
   const ebooks = await getEbooks();

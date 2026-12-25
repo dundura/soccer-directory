@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!item) return {};
   const { ogMeta } = await import("@/lib/og");
   return ogMeta(
-    `${item.name} — ${item.category} | Soccer Near Me`,
+    `${item.name} — ${item.category} | MyGuestPlayers`,
     item.description?.slice(0, 160) || `${item.category} for sale — ${item.price} in ${item.city}, ${item.state}`,
     item.imageUrl,
     `/shop/${slug}`,

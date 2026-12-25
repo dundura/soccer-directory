@@ -70,7 +70,7 @@ export default async function ConsultantDetailPage({ params }: Props) {
     ownerId = null;
   }
 
-  const pageUrl = `https://www.soccer-near-me.com/consultants/${slug}`;
+  const pageUrl = `https://myguestplayers.com/consultants/${slug}`;
   const imgPos = consultant.imagePosition ?? 50;
   const heroPos = consultant.heroImagePosition ?? 50;
   const heroPhoto = consultant.imageUrl || consultant.teamPhoto || DEFAULT_HERO_PHOTO;

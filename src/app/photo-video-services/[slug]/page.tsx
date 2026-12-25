@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!service) return {};
   const { ogMeta } = await import("@/lib/og");
   return ogMeta(
-    `${service.name} | Products & Services | Soccer Near Me`,
+    `${service.name} | Products & Services | MyGuestPlayers`,
     service.description || `${service.category} by ${service.providerName}`,
     service.imageUrl,
     `/photo-video-services/${slug}`,
@@ -62,7 +62,7 @@ export default async function ServiceDetailPage({ params }: Props) {
     ownerId = null;
   }
 
-  const pageUrl = `https://www.soccer-near-me.com/photo-video-services/${slug}`;
+  const pageUrl = `https://myguestplayers.com/photo-video-services/${slug}`;
   const image = service.imageUrl || DEFAULT_IMAGE;
   let photos: string[] = [];
   if (service.photos && service.photos.length > 0) {

@@ -10,14 +10,14 @@ import "./ecnl-map.css";
 // arrow keys move between clubs by rank, Enter opens the card, Escape closes it.
 const W = 975;
 const H = 610;
-const SNM = "https://www.soccer-near-me.com";
+const SNM = "https://myguestplayers.com";
 const CARD_W = 290;
 const NEAR_PX = 18;
 
 function snmLabel(l?: string) {
-  if (!l) return "Soccer Near Me";
-  if (/club page/i.test(l)) return "Club page on Soccer Near Me";
-  return /RL/.test(l) ? "Soccer Near Me ranking (RL team)" : "Soccer Near Me ranking";
+  if (!l) return "Club page";
+  if (/club page/i.test(l)) return "Club page";
+  return /RL/.test(l) ? "MyGuestPlayers ranking (RL team)" : "MyGuestPlayers ranking";
 }
 
 /** Labels default to the ECNL pillars; other pillars pass their own: label/topKey (Girls Academy) or

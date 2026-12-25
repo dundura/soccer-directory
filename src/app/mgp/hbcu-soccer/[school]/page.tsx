@@ -256,7 +256,7 @@ export default async function HbcuProgramPage({ params }: Props) {
                 <ul className="ecp-links">
                   <li><a href={`${pillar}#${HBCU_TABLE_ID}`}>All {HBCU_SCHOOLS.length} HBCU soccer programs</a></li>
                   <li><a href={COLLEGE_PILLAR_URL}>College soccer: levels, recruiting and scholarships</a></li>
-                  <li><a href="https://www.soccer-near-me.com/rankings">Youth club rankings on Soccer Near Me</a></li>
+                  <li><a href="https://myguestplayers.com/rankings">Youth club rankings on MyGuestPlayers</a></li>
                   {teams.filter((x) => x.t.url).map((x) => (
                     <li key={x.key}><a href={x.t.url} rel="nofollow noopener" target="_blank">{x.key === "men" ? "Men's" : "Women's"} team site</a></li>
                   ))}

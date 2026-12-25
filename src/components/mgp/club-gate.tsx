@@ -51,7 +51,7 @@ export function ClubGate({ total }: { total: number }) {
         <button type="submit" className="cs-go" disabled={busy}>{busy ? "Unlocking…" : "See all clubs"}</button>
       </form>
       {err && <p className="cs-gate-err" role="alert">{err}</p>}
-      <p className="cs-gate-fine">We never share your email. <a href="https://www.soccer-near-me.com/privacy">Privacy policy</a></p>
+      <p className="cs-gate-fine">We never share your email. <a href="https://myguestplayers.com/privacy">Privacy policy</a></p>
     </div>
   );
 }

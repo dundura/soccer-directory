@@ -21,7 +21,7 @@ import { WORLD_ACADEMIES, worldCrest } from "@/data/world-academies";
 import { US_STATE_CODES } from "@/lib/guest-community";
 import { getClubs } from "@/lib/db";
 
-const SNM = "https://www.soccer-near-me.com";
+const SNM = "https://myguestplayers.com";
 
 import { CLUB_LEAGUES, LEAGUE_SLUG, type ClubLeague } from "@/lib/club-leagues";
 export { CLUB_LEAGUES, LEAGUE_SLUG, LEAGUE_NAME, type ClubLeague } from "@/lib/club-leagues";
@@ -157,7 +157,7 @@ function stateImportClubs(): Draft[] {
       };
       for (const c of d.clubs) {
         const pages: ClubLink[] = [];
-        if (c.p) pages.push({ label: "Soccer Near Me profile", href: `${SNM}/clubs/${c.p}` });
+        if (c.p) pages.push({ label: "Club profile", href: `${SNM}/clubs/${c.p}` });
         pages.push({ label: `${stateName(d.state)} club list`, href: `${SNM}/youth-soccer-clubs/${d.slug}#club-${c.s}` });
         const lg = leaguesFromText(...c.v.map((v) => (v === "Recreational" ? "rec" : v)));
         out.push({ key: "", name: c.n, city: c.c, state: d.state, country: "United States", leagues: lg, crest: c.l || "", pages, tier: 4 });
@@ -216,7 +216,7 @@ export async function getClubIndex(): Promise<ClubResult[]> {
     const us = !c.country || /united states|usa/i.test(c.country);
     return {
       key: "", name: c.name, city: c.city.replace(/,?\s+[A-Z]{2}$/, ""), state, country: us ? "United States" : c.country,
-      leagues: leaguesFromText(c.level, c.league), crest: c.logo, pages: [{ label: "Soccer Near Me profile", href: `${SNM}/clubs/${c.slug}` }], tier: 2,
+      leagues: leaguesFromText(c.level, c.league), crest: c.logo, pages: [{ label: "Club profile", href: `${SNM}/clubs/${c.slug}` }], tier: 2,
     };
   });
   const rows = merge([...staticClubs(), ...dbDrafts, ...stateImportClubs()]);

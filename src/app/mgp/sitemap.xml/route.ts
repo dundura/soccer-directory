@@ -15,6 +15,13 @@ import { TOURNAMENTS, TOURNAMENT_UPDATED, tournamentPath } from "@/data/tourname
 import { CAMPS, CAMP_UPDATED, campPath } from "@/data/camps";
 import { GA_UPDATED, gaProfilePath, gaProfiles } from "@/data/ga-profiles";
 import { INDEP_CLUBS, indepProfilePath } from "@/data/mlsnext-independent";
+import directorySitemap from "@/app/sitemap";
+
+// Soccer Near Me merged into MyGuestPlayers (2026-12-25): the directory pages (clubs, teams, trainers, camps,
+// rankings, fundraisers, media, futsal, Soccer Near Me blog posts ...) join this sitemap from app/sitemap.ts.
+// Guest play, players, quick posts and tryouts are listed above by MyGuestPlayers' own rules (filled and
+// ended listings left out), so the directory copies of those are skipped.
+const DIRECTORY_SKIP = /^\/(?:guest-play|players|quick-posts|tryouts)(?:\/|$)/;
 
 export const revalidate = 3600; // listings join within the hour
 
@@ -82,6 +89,15 @@ export async function GET() {
     ...INDEP_CLUBS.map((c) => ({ loc: `${MGP_ORIGIN}${indepProfilePath(c.slug)}`, lastmod: "2026-12-24", freq: "monthly", pri: "0.6" })),
     ...[...listingUrls].map(([path, lastmod]) => ({ loc: `${MGP_ORIGIN}${path}`, lastmod, freq: "daily", pri: "0.8" })),
   ];
+  const seen = new Set(urls.map((u) => u.loc.replace(/\/$/, "")));
+  for (const e of await directorySitemap().catch(() => [])) {
+    const path = e.url.replace(/^https?:\/\/[^/]+/, "") || "/";
+    const loc = `${MGP_ORIGIN}${path}`;
+    if (DIRECTORY_SKIP.test(path) || seen.has(loc.replace(/\/$/, ""))) continue;
+    seen.add(loc.replace(/\/$/, ""));
+    const lastmod = e.lastModified ? new Date(e.lastModified).toISOString().slice(0, 10) : undefined;
+    urls.push({ loc, lastmod, freq: e.changeFrequency || "weekly", pri: String(e.priority ?? 0.5) });
+  }
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
     .map((u) => `<url><loc>${u.loc.replace(/&/g, "&amp;")}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ""}<changefreq>${u.freq}</changefreq><priority>${u.pri}</priority></url>`)
     .join("\n")}\n</urlset>\n`;

@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 
-const FALLBACK_IMAGE = "https://www.soccer-near-me.com/og-image.png";
+// Soccer Near Me merged into MyGuestPlayers (2026-12-25): canonicals, og:url and site name are MyGuestPlayers.
+const FALLBACK_IMAGE = "https://myguestplayers.com/myguestplayers-assets/social/og-home.jpg";
 
-const SITE = "https://www.soccer-near-me.com";
+const SITE = "https://myguestplayers.com";
+const SITE_NAME = "MyGuestPlayers";
 
 // Meta descriptions: plain text, at most 160 characters, cut on a word boundary (no ellipsis).
 export function metaDescription(html: string, max = 160): string {
@@ -14,12 +16,12 @@ export function metaDescription(html: string, max = 160): string {
 }
 
 // <title>: at most ~60 characters so search results don't cut it off. Fixes "City , State" spacing,
-// then drops the trailing brand part ("| Soccer Near Me", "| Soccer Near Me Blog") if the title is
+// then drops the trailing brand part ("| MyGuestPlayers", "| MyGuestPlayers Blog") if the title is
 // still too long. Descriptive parts like "| Soccer Camp in Austin, Texas" are kept.
 export function seoTitle(title: string, max = 60): string {
   const t = title.replace(/\s+,/g, ",").replace(/\s{2,}/g, " ").trim();
   if (t.length <= max) return t;
-  return t.replace(/ \| Soccer Near Me[^|]*$/, "");
+  return t.replace(/ \| (?:MyGuestPlayers|Soccer Near Me)[^|]*$/, "");
 }
 
 function isValidOgImage(url?: string | null): string | null {
@@ -38,7 +40,7 @@ export function ogMeta(title: string, description: string, image?: string | null
     openGraph: {
       title,
       description: cleanDesc,
-      siteName: "Soccer Near Me",
+      siteName: SITE_NAME,
       images: [{ url: ogImage, width: 1200, height: 630 }],
       ...(url ? { url: `${SITE}${url}` } : {}),
       type: "website",
@@ -58,7 +60,7 @@ export function pageMeta(path: string, title: string, description: string): Meta
     title: seoTitle(title),
     description: metaDescription(description),
     alternates: { canonical: `${SITE}${path}` },
-    openGraph: { title, description, url: `${SITE}${path}`, siteName: "Soccer Near Me", type: "website", images: [{ url: FALLBACK_IMAGE, width: 1200, height: 630 }] },
+    openGraph: { title, description, url: `${SITE}${path}`, siteName: SITE_NAME, type: "website", images: [{ url: FALLBACK_IMAGE, width: 1200, height: 630 }] },
     twitter: { card: "summary_large_image", title, description, images: [FALLBACK_IMAGE] },
   };
 }

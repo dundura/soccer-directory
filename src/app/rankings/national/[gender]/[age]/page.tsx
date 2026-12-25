@@ -16,7 +16,7 @@ export const dynamicParams = false;
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { gender, age } = await params;
   if (!isGender(gender) || !isAge(age)) return {};
-  const title = `${ageLabel(age)} ${genderLabel(gender)} National Youth Soccer Rankings | Soccer Near Me`;
+  const title = `${ageLabel(age)} ${genderLabel(gender)} National Youth Soccer Rankings | MyGuestPlayers`;
   const description = `${ageLabel(age)} ${genderLabel(gender).toLowerCase()} club soccer rankings across ECNL, MLS NEXT, Girls Academy and National League: records, strength of schedule and ratings. Updated weekly.`;
   return ogMeta(title, description, null, `/rankings/national/${gender}/${age}`);
 }

@@ -333,3 +333,36 @@ a.mg-pg:hover{background:#f2f6fb;border-color:#90a5bb}
 .bl-hub small{display:block;color:#52667b;font-size:15px;margin-top:4px}
 .bl-hub span.bl-hub-go{flex:none;background:#dc373e;color:#fff;border-radius:9px;padding:11px 18px;font-weight:700;font-size:15px;white-space:nowrap}
 @media (max-width:520px){.bl-hub a{flex-direction:column;align-items:flex-start;padding:20px}}
+
+/* Grouped site menu (Soccer Near Me merged into MyGuestPlayers, 2026-12-25): six menus on wide screens,
+   the menu button below 1280px. */
+.mg-navlist{gap:clamp(14px,1.6vw,26px)}
+.mg-trigger[data-current]{color:#c32933}
+.mg-dropdown{width:250px}
+.mg-dropdown a{padding:10px 12px;font-size:15px}
+.mg-dropdown a[aria-current]{color:#c32933}
+.mg-dropdown-wide{width:460px;display:grid;grid-template-columns:1fr 1fr;column-gap:4px}
+.mg-dropdown-wide[hidden]{display:none}
+.mg-navlist>.mg-group:nth-last-child(-n+2) .mg-dropdown{left:auto;right:-20px}
+.mg-nav>.mg-navbar{width:min(1320px,100% - var(--gutter)*2)}
+@media (min-width:1280px) and (max-width:1439px){
+ .mg-navlist,.mg-access{font-size:14px}.mg-navlist{gap:16px}.mg-navbar,.mg-navend{gap:16px}
+ .mg-brand{width:200px}.mg-newpost .mg-long{display:none}.mg-newpost{padding-inline:14px}
+}
+@media (max-width:1279px){
+ .mg-navbar{height:72px}.mg-navlist,.mg-access{display:none}.mg-mob{display:grid;place-items:center;min-width:44px;height:44px}
+ .mg-navend{gap:14px}
+ .mg-drawer{position:absolute;top:100%;left:0;display:block;background:#fff;box-shadow:0 15px 20px #132a431f;width:100%;padding-bottom:12px;max-height:calc(100vh - 72px);overflow-y:auto}
+ .mg-drawer[hidden]{display:none}
+}
+.mg-drawer .mg-wrap{display:block}
+.mg-drawer .mg-wrap>*{display:block;min-height:0;border-top:0}
+.mg-dgroup{border-top:1px solid var(--line)}
+.mg-dgroup summary{display:flex;align-items:center;justify-content:space-between;min-height:52px;font-weight:700;font-size:16px;color:var(--navy);cursor:pointer;list-style:none}
+.mg-dgroup summary::-webkit-details-marker{display:none}
+.mg-dgroup[open] summary .ico{transform:rotate(180deg)}
+.mg-dgroup>div{display:grid;grid-template-columns:repeat(2,1fr);gap:0 20px;padding-bottom:10px}
+.mg-dgroup>div a,.mg-dextra a{display:flex;align-items:center;min-height:44px;font-weight:600;font-size:15px;color:var(--navy)}
+.mg-dgroup>div a[aria-current]{color:#c32933}
+.mg-dextra{display:grid!important;grid-template-columns:repeat(2,1fr);gap:0 20px;border-top:1px solid var(--line)!important;padding-top:4px}
+@media (max-width:520px){.mg-dgroup>div,.mg-dextra{grid-template-columns:1fr}}

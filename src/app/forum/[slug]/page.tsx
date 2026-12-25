@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const topic = await getForumTopicBySlug(slug);
   if (!topic) return {};
   return {
-    title: `${topic.title} | Community Forum | Soccer Near Me`,
+    title: `${topic.title} | Community Forum | MyGuestPlayers`,
     description: topic.body.substring(0, 160),
   };
 }

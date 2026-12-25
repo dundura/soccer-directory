@@ -77,7 +77,7 @@ export default async function TrainerDetailPage({ params }: Props) {
     ownerId = null;
   }
 
-  const pageUrl = `https://www.soccer-near-me.com/trainers/${slug}`;
+  const pageUrl = `https://myguestplayers.com/trainers/${slug}`;
   const heroPos = trainer.heroImagePosition ?? 50;
   const trainerPhotos = trainer.photos || [];
   const videoUrl = trainer.videoUrl || null;
@@ -95,7 +95,7 @@ export default async function TrainerDetailPage({ params }: Props) {
             "@context": "https://schema.org",
             "@type": "VideoObject",
             "name": `${trainer.name} | Soccer Trainer`,
-            "description": `Watch training videos from ${trainer.name}, a private soccer trainer on Soccer Near Me.`,
+            "description": `Watch training videos from ${trainer.name}, a private soccer trainer on MyGuestPlayers.`,
             "thumbnailUrl": `https://img.youtube.com/vi/${ytIdTrainer}/maxresdefault.jpg`,
             "embedUrl": `https://www.youtube.com/embed/${ytIdTrainer}`,
             "uploadDate": "2024-01-01",

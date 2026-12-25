@@ -7,7 +7,7 @@ import type { Metadata } from "next";
 
 export const revalidate = 3600;
 
-export const metadata = pageMeta("/blogs", "Soccer Blogs | Soccer Near Me", "Discover soccer blogs covering youth development, coaching, player development, college recruiting, and more.");
+export const metadata = pageMeta("/blogs", "Soccer Blogs | MyGuestPlayers", "Discover soccer blogs covering youth development, coaching, player development, college recruiting, and more.");
 
 export default async function BlogsPage() {
   const [blogs, blogPosts, memberArticles] = await Promise.all([getBlogs(), getBlogPosts(), getMemberArticles()]);

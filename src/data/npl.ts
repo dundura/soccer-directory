@@ -92,7 +92,7 @@ export function addMissingNplRows(html: string, leagueShort: (slug: string) => s
 }
 export const nplLeaguePath = (slug: string) => `/npl/${slug}`;
 export const nplClubAnchor = (c: NplClub) => `/npl/${c.lg}#c-${c.s}`;
-export const SNM_TEAM = (id: string) => `https://www.soccer-near-me.com/rankings/teams/${id}`;
+export const SNM_TEAM = (id: string) => `https://myguestplayers.com/rankings/teams/${id}`;
 
 /** True for the NPL pillar post. */
 export function isNplPillar(slug: string): boolean {

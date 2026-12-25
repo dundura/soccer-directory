@@ -8,7 +8,7 @@ import type { Metadata } from "next";
 
 export const revalidate = 3600;
 
-export const metadata = pageMeta("/scrimmages", "Find Scrimmages | Soccer Near Me", "Find teams looking for scrimmages in your area. Post your team or find opponents by age group, level, and location.");
+export const metadata = pageMeta("/scrimmages", "Find Scrimmages | MyGuestPlayers", "Find teams looking for scrimmages in your area. Post your team or find opponents by age group, level, and location.");
 
 export default async function ScrimmagesPage() {
   const scrimmages = await getScrimmages();

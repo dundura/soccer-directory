@@ -12,7 +12,7 @@ import {
 } from "@/lib/db";
 import { AGES, GENDERS, loadNational } from "@/lib/usys-rankings";
 
-const BASE = "https://www.soccer-near-me.com";
+const BASE = "https://myguestplayers.com";
 
 async function slugs(fn: () => Promise<string[]>): Promise<string[]> {
   try { return await fn(); } catch { return []; }

@@ -6,7 +6,7 @@ export const revalidate = 86400;
 
 export const metadata = pageMeta(
   "/articles",
-  "Youth Soccer Articles for Parents & Players | Soccer Near Me",
+  "Youth Soccer Articles for Parents & Players | MyGuestPlayers",
   "Short summaries of Anytime Soccer Training's guides on home training, ball mastery, gear and player development, with links to every full article.",
 );
 

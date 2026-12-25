@@ -146,7 +146,7 @@ export default async function NplLeaguePage({ params }: Props) {
               </ul>
               <p className="ecp-note">
                 Club list: {l.ls ? `${l.ls} season, ` : ""}from the source below. 2026 NPL Finals: US Club Soccer&apos;s event list and champions archive
-                {l.f26 == null ? " (titles matched by club name)" : ""}. N1 ranks: the Soccer Near Me national rankings (National Youth Soccer Rankings data, Nov 25, 2026), every league counted.
+                {l.f26 == null ? " (titles matched by club name)" : ""}. N1 ranks: the MyGuestPlayers national rankings (National Youth Soccer Rankings data, Nov 25, 2026), every league counted.
               </p>
 
               <h2 className="ecp-h2">{l.short} at a glance</h2>
@@ -233,7 +233,7 @@ export default async function NplLeaguePage({ params }: Props) {
                   <li><a href="/blog/us-soccer-pyramid-explained-2026-27">US soccer pyramid explained: youth to pro</a></li>
                   <li><a href="/blog/national-1-league-explained-guest-play-2026-27">National 1 League explained</a></li>
                   <li><a href="/blog/youth-soccer-levels-of-competition-guest-play-2026-27">Youth soccer levels explained</a></li>
-                  <li><a href="https://www.soccer-near-me.com/rankings">Soccer Near Me club rankings</a></li>
+                  <li><a href="https://myguestplayers.com/rankings">MyGuestPlayers club rankings</a></li>
                 </ul>
               </section>
 

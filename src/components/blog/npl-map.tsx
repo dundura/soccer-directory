@@ -160,7 +160,7 @@ function Card({ club, nearby, style, below, onPick, onClose }: {
       </p>
       <p className="em-links">
         {lg && <a href={nplClubAnchor(club)}>{lg.n} club list ›</a>}
-        {club.rid && <a href={SNM_TEAM(club.rid)}>Soccer Near Me ranking ›</a>}
+        {club.rid && <a href={SNM_TEAM(club.rid)}>MyGuestPlayers ranking ›</a>}
       </p>
       {nearby.length > 0 && (
         <div className="em-near">

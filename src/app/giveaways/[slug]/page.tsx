@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!item) return {};
   const { ogMeta } = await import("@/lib/og");
   return ogMeta(
-    `${item.name} — Free Giveaway | Soccer Near Me`,
+    `${item.name} — Free Giveaway | MyGuestPlayers`,
     item.description?.slice(0, 160) || `Free soccer giveaway — ${item.city}, ${item.state}`,
     item.imageUrl,
     `/giveaways/${slug}`,
@@ -55,7 +55,7 @@ export default async function GiveawayDetailPage({ params }: Props) {
     ownerId = null;
   }
 
-  const pageUrl = `https://www.soccer-near-me.com/giveaways/${slug}`;
+  const pageUrl = `https://myguestplayers.com/giveaways/${slug}`;
   const image = item.imageUrl || DEFAULT_IMAGE;
   const photos = item.photos && item.photos.length > 0 ? item.photos : [];
 

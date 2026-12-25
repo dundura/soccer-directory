@@ -3,10 +3,10 @@ import { SavedList } from "./saved-list";
 
 // Saved listings live in this browser only (localStorage), so the page is never indexed.
 export const metadata: Metadata = {
-  title: "Saved listings | Soccer Near Me",
+  title: "Saved listings | MyGuestPlayers",
   description: "Listings you saved on this device.",
   robots: { index: false, follow: true },
-  alternates: { canonical: "https://www.soccer-near-me.com/saved" },
+  alternates: { canonical: "https://myguestplayers.com/saved" },
 };
 
 export default function SavedPage() {

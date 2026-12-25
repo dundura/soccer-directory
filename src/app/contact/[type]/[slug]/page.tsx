@@ -102,7 +102,7 @@ export default function ContactPage() {
         <div className="max-w-2xl mx-auto px-4">
           <a href={backPath} className="text-white/50 text-sm hover:text-white transition-colors mb-4 inline-block">&larr; Back to Listing</a>
           <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold mb-2">{isYouth ? "Contact parent/guardian" : "Send a Message"}</h1>
-          <p className="text-white/60">{isYouth ? "Your message goes to the player's parent or guardian, not to the player." : `Contact this ${label.toLowerCase()} through Soccer Near Me`}</p>
+          <p className="text-white/60">{isYouth ? "Your message goes to the player's parent or guardian, not to the player." : `Contact this ${label.toLowerCase()} through MyGuestPlayers`}</p>
         </div>
       </div>
 
@@ -110,7 +110,7 @@ export default function ContactPage() {
         {isYouth && (
           <div className="bg-red-50 border border-red-200 rounded-xl p-4 mb-6 text-center">
             <p className="text-sm font-semibold text-red-700">No unsolicited solicitation. This form is for legitimate player inquiries only.</p>
-            <p className="text-xs text-red-500 mt-1">Violators will be permanently banned from Soccer Near Me.</p>
+            <p className="text-xs text-red-500 mt-1">Violators will be permanently banned from MyGuestPlayers.</p>
           </div>
         )}
         <form onSubmit={handleSubmit} className="bg-white rounded-2xl border border-border p-6 md:p-8 space-y-5">

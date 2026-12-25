@@ -6,7 +6,7 @@ import type { Metadata } from "next";
 
 export const revalidate = 3600;
 
-export const metadata = pageMeta("/giveaways", "Free Giveaways | Soccer Near Me", "Browse free soccer giveaways from the community. Equipment, gear, and more.");
+export const metadata = pageMeta("/giveaways", "Free Giveaways | MyGuestPlayers", "Browse free soccer giveaways from the community. Equipment, gear, and more.");
 
 export default async function GiveawaysPage() {
   const giveaways = await getGiveaways();
