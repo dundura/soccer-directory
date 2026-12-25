@@ -249,54 +249,74 @@ export async function notifyListingFeatured(type: string, listingName: string, s
   }
 }
 
-/** The welcome in the same look as the coach onboarding emails: navy header, orange rule, tips card, orange button. */
-export function listingWelcomeHtml({ first, listingName, label, listingUrl, past = false }: { first: string; listingName: string; label: string; listingUrl: string; past?: boolean }) {
-  const tip = (n: number, title: string, text: string) => `
-    <tr>
-      <td width="40" valign="top" style="padding:0 0 18px;"><div style="width:30px;height:30px;line-height:30px;border-radius:15px;background:#F97316;color:#ffffff;font-weight:800;font-size:15px;text-align:center;">${n}</div></td>
-      <td valign="top" style="padding:3px 0 18px;font-size:15px;line-height:1.55;color:#0F3154;"><strong>${title}</strong><br/>${text}</td>
-    </tr>`;
+const LISTING_LIVE_HERO = "https://d2vm0l3c6tu9qp.cloudfront.net/soccer-directory/uploads/email/listing-live/v1/listing-live.jpg";
+
+const escHtml = (s: string) =>
+  String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+/**
+ * The listing-live welcome (v2, 2026-12-24): photo banner, short note, one tips card, navy pill button.
+ * `heroUrl` lets the sample send swap in an inline cid image; live sends use the CloudFront banner.
+ */
+export function listingWelcomeHtml({ first, listingName, label, listingUrl, past = false, heroUrl = LISTING_LIVE_HERO }: { first: string; listingName: string; label: string; listingUrl: string; past?: boolean; heroUrl?: string }) {
+  void label;
+  const name = escHtml(listingName);
+  const hi = escHtml(first || "there");
+  const url = escHtml(listingUrl);
+  const intro = past
+    ? `Thanks for being on Soccer Near Me with <strong>${name}</strong>. Here are a few ways to help more families find it.`
+    : `Thanks for listing <strong>${name}</strong> on Soccer Near Me. Your page is live and ready to share.`;
+  const preheader = past ? "A few easy ways to help families find your listing." : "Your listing is ready to share. Here's how to help families find it.";
+  const tip = (title: string, text: string) => `
+                  <tr><td style="padding:8px 0 0;font:16px/23px Arial,Helvetica,sans-serif;color:#0F3154;"><strong>${title}</strong> ${text}</td></tr>`;
   return `
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f1f5f9;margin:0;">
+<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;">${preheader}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F5F7FA" style="background:#F5F7FA;margin:0;">
   <tr>
-    <td align="center" style="padding:28px 12px;">
-      <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" align="center" style="max-width:600px;width:100%;font-family:Arial,Helvetica,sans-serif;">
+    <td align="center" style="padding:16px 10px;">
+      <!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="max-width:600px;background:#ffffff;border-radius:14px;text-align:left;table-layout:fixed;font-family:Arial,Helvetica,sans-serif;">
         <tr>
-          <td bgcolor="#1e3a8a" style="background:#1e3a8a;background-color:#1e3a8a;background-image:linear-gradient(135deg,#1e3a8a,#2563eb);border-radius:16px 16px 0 0;padding:30px 36px;text-align:center;">
-            <div style="color:#bfdbfe;font-size:11px;font-weight:bold;letter-spacing:3px;margin-bottom:10px;">SOCCER NEAR ME</div>
-            <div style="color:#ffffff;font-size:26px;font-weight:800;line-height:1.25;">${past ? "Thanks for being on Soccer Near Me" : "You're live on Soccer Near Me"}</div>
+          <td style="padding:0;">
+            <a href="${url}" target="_blank" style="text-decoration:none;"><img src="${heroUrl}" width="600" alt="You're live on Soccer Near Me." style="border:0;width:100%;max-width:600px;height:auto;display:block;border-radius:14px 14px 0 0;color:#0F3154;font:bold 24px Arial,Helvetica,sans-serif;" /></a>
           </td>
         </tr>
         <tr>
-          <td style="background:#ffffff;border-top:5px solid #F97316;padding:30px 36px 8px;font-size:16px;line-height:1.65;color:#334155;">
-            <p style="margin:0 0 14px;">Hi ${first},</p>
-            <p style="margin:0 0 22px;">${past ? `Thanks for being on Soccer Near Me with <strong>${listingName}</strong>. Here are three quick ways to get more families to your listing.` : `Thanks for listing <strong>${listingName}</strong>. It's live on the site now.`}</p>
-            <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto 26px;">
-              <tr>
-                <td align="center" bgcolor="#F97316" style="background-color:#F97316;border-radius:28px;">
-                  <a href="${listingUrl}" target="_blank" style="display:block;padding:15px 38px;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:28px;"><span style="color:#ffffff;">View your ${label.toLowerCase()}</span></a>
-                </td>
-              </tr>
-            </table>
-            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background:#F5F8FB;border-left:4px solid #DC373E;border-radius:4px;">
-              <tr><td style="padding:20px 22px 4px;">
-                <div style="font-size:12px;font-weight:bold;color:#64748b;letter-spacing:2px;margin:0 0 16px;">GET THE MOST OUT OF YOUR LISTING</div>
-                <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
-                  ${tip(1, "Add photos and videos.", "They get far more views.")}
-                  ${tip(2, "Post often.", "Share news and updates on your listing. New posts help you show up on Google.")}
-                  ${tip(3, "Share it in our Facebook groups.", "Post your listing link with a short description.")}
+          <td style="padding:24px 6% 0;font:16px/24px Arial,Helvetica,sans-serif;color:#23364A;overflow-wrap:anywhere;">
+            <p style="margin:0 0 16px;">Hi ${hi},</p>
+            <p style="margin:0;">${intro}</p>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:20px 6% 0;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F5F7FA" style="background:#F5F7FA;border-left:3px solid #DC373E;border-radius:6px;">
+              <tr><td style="padding:15px 17px 16px;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                  <tr><td style="font:bold 17px/23px Arial,Helvetica,sans-serif;color:#0F3154;">Help families find you.</td></tr>${tip("Add photos and videos.", "They make your page stand out.")}${tip("Post updates.", "New posts help people find you on Google.")}${tip("Share your link in our Facebook groups.", "Add a sentence about what you offer.")}
                 </table>
               </td></tr>
             </table>
           </td>
         </tr>
         <tr>
-          <td style="background:#ffffff;border-radius:0 0 16px 16px;padding:18px 36px 32px;font-size:16px;line-height:1.65;color:#334155;">
-            <p style="margin:0 0 18px;">If you have any questions, just reply to this email.</p>
+          <td align="center" style="padding:24px 6%;">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center">
+              <tr>
+                <td align="center" bgcolor="#0F3154" style="background-color:#0F3154;border-radius:30px;mso-padding-alt:15px 32px;">
+                  <a href="${url}" target="_blank" style="display:inline-block;padding:15px 32px;font:bold 16px/20px Arial,Helvetica,sans-serif;color:#ffffff;text-decoration:none;border-radius:30px;"><span style="color:#ffffff;">View my listing</span></a>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:0 6% 24px;font:16px/24px Arial,Helvetica,sans-serif;color:#23364A;">
+            <p style="margin:0 0 16px;">Questions? Just reply to this email.</p>
             <p style="margin:0;">The Soccer Near Me Team</p>
           </td>
         </tr>
       </table>
+      <!--[if mso]></td></tr></table><![endif]-->
     </td>
   </tr>
 </table>`;
