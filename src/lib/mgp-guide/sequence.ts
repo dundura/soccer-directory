@@ -1,4 +1,4 @@
-// MyGuestPlayers free guide "Top 10 Tournaments and College Showcases to Guest Play In" (2027-28):
+// MyGuestPlayers free guides: the shared schedule rules, and the first guide, "Top 10 Tournaments and College Showcases to Guest Play In" (2027-28):
 // the 7-email sequence after the popup sign-up (Neil approved book + emails 2026-12-25).
 // Pure schedule logic (no DB, no network) so it can be unit-checked: scripts/test-mgp-guide-sequence.mts.
 //
@@ -11,6 +11,15 @@ export const GUIDE_SEQUENCE = "guest-play-top10-2027";
 export const GUIDE_PDF_URL = "https://myguestplayers.com/guides/top-10-guest-play-tournaments-showcases.pdf";
 
 export type GuideEmail = { step: number; day: number; subject: string; preheader: string; url: string };
+
+/** One guide's schedule: its sequence id (mgp_guide_leads.sequence), its emails, and an optional rule that skips an
+ *  email (returns the reason) instead of sending it. Every guide shares the rules below (one email per run, 20-hour gap,
+ *  3-day retry of email 1, Evergreen a day after the last email). */
+export type GuideSchedule = {
+  sequence: string;
+  emails: GuideEmail[];
+  skip?: (start: number, now: number, next: GuideEmail) => string | null;
+};
 
 /** sequence.json from the approved pack, word for word. */
 export const GUIDE_EMAILS: GuideEmail[] = [
@@ -64,23 +73,32 @@ export function day9Expired(start: number, now: number): boolean {
   return Math.max(due, now) >= DAY9_DEADLINE_CUTOFF;
 }
 
+/** The guest play guide's schedule (email 4 skipped after the January 31, 2027 deadline). */
+export const GUEST_SCHEDULE: GuideSchedule = {
+  sequence: GUIDE_SEQUENCE,
+  emails: GUIDE_EMAILS,
+  skip: (start, now, next) => (next.step === DAY9_STEP && day9Expired(start, now) ? "day 9 falls after the January 31, 2027 deadline" : null),
+};
+
 /** What to do for this row now: send the next email, skip it (email 4 after the deadline), or nothing. Pure. */
-export function nextGuideAction(row: GuideRow, now = Date.now()): GuideAction {
+export function nextGuideAction(row: GuideRow, now = Date.now(), sched: GuideSchedule = GUEST_SCHEDULE): GuideAction {
   if (row.unsubscribed_at || row.stopped_at || row.done_at) return null;
-  const next = GUIDE_EMAILS.find((e) => e.step > row.step);
+  const next = sched.emails.find((e) => e.step > row.step);
   if (!next) return null;
   const start = ms(row.started_at);
   if (!Number.isFinite(start) || now < dueAt(start, next)) return null;
   if (row.step === 0 && now > start + FIRST_EMAIL_RETRY_DAYS * DAY) return null;
-  if (next.step === DAY9_STEP && day9Expired(start, now)) return { kind: "skip", email: next, reason: "day 9 falls after the January 31, 2027 deadline" };
+  const skip = sched.skip?.(start, now, next);
+  if (skip) return { kind: "skip", email: next, reason: skip };
   if (row.sent_at && now - ms(row.sent_at) < MIN_GAP_HOURS * HOUR) return null;
   return { kind: "send", email: next };
 }
 
-/** After email 7: join Evergreen a day later, once. Pure. */
-export function guideEvergreenDue(row: GuideRow, now = Date.now()): boolean {
+/** After the last email (email 7 here): join Evergreen a day later, once. Pure. */
+export function guideEvergreenDue(row: GuideRow, now = Date.now(), sched: GuideSchedule = GUEST_SCHEDULE): boolean {
   if (row.unsubscribed_at || row.stopped_at || row.evergreen_added_at || !row.sent_at) return false;
-  return row.step >= GUIDE_LAST_STEP && now - ms(row.sent_at) >= EVERGREEN_GAP_HOURS * HOUR;
+  const last = sched.emails[sched.emails.length - 1].step;
+  return row.step >= last && now - ms(row.sent_at) >= EVERGREEN_GAP_HOURS * HOUR;
 }
 
 /** Normalised address for the unique (email, sequence) key. */

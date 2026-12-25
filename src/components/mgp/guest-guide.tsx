@@ -1,39 +1,98 @@
 "use client";
-// "Get the free guide" (Top 10 Tournaments and College Showcases to Guest Play In, Neil approved 2026-12-25) on the
-// MyGuestPlayers guest play pages (src/lib/mgp-guide/routes.ts):
-// - GuestGuidePopup (MgpLayout): pops up once per visitor after ~20 s or 50% scroll. Showing or closing it hides it for
-//   30 days; signing up hides it for good. On these pages it replaces the "Find my best fit" auto-popup.
-// - GuestGuideCard (MgpPage): an inline "Free guide" card at the end of the page, so the guide is reachable without it.
-// Copy: ChatGPT Audit Packs/MGP-guest-play-top10-guide/02-Copy.txt (popup section), word for word.
+// "Get the free guide" popups + inline cards for the MyGuestPlayers free guides (pages: src/lib/mgp-guide/routes.ts).
+// One popup per page: each guide only runs on its own pages, and the page lists don't overlap.
+// - Popup (MgpLayout + SiteChrome): pops up once per visitor after ~20 s or 50% scroll. Showing or closing it hides it
+//   for 30 days; signing up hides it for good. On these pages it replaces the "Find my best fit" auto-popup.
+// - Card (MgpPage + SiteChrome): an inline "Free guide" card at the end of the page, so the guide is reachable without it.
+// Guides:
+//   Guest play guide (Top 10 Tournaments and College Showcases to Guest Play In, Neil approved 2026-12-25), guest play
+//   pages. Copy: ChatGPT Audit Packs/MGP-guest-play-top10-guide/02-Copy.txt (popup section), word for word.
+//   Club guide (Find Your Club: Top-Ranked Youth Soccer Clubs in Every State., Neil approved 2026-12-25), club pages.
+//   Copy: Downloads/Find Your Club (final)/source/03-Popup-and-Email-Sequence.txt (part 1), word for word. Adds an
+//   optional state (email 3 links to it), waits while the visitor is typing in a form, and on /top-soccer-clubs opens on
+//   the scroll rule only.
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import { X } from "lucide-react";
-import { isGuestGuidePath, normalizeGuidePath } from "@/lib/mgp-guide/routes";
+import { clubGuideScrollOnly, isClubGuidePath, isGuestGuidePath, normalizeGuidePath } from "@/lib/mgp-guide/routes";
+import { US_STATES } from "@/lib/best-fit/shared";
 import "./guest-guide.css";
 
-const COPY = {
-  headline: "Free guide: Top 10 tournaments and college showcases to guest play in.",
-  line: "Where to play, the rules to follow, and how to find a spot. Sent to your inbox.",
-  first: "First name",
-  email: "Email",
-  button: "Send me the guide",
-  small: "We'll also send a few tips on guest playing. Unsubscribe anytime.",
-  success: "Check your inbox. Your guide is on its way.",
-  badEmail: "Please enter a valid email.",
+type GuideUi = {
+  guide: "guest-top10" | "find-your-club";
+  copy: { headline: string; line: string; first: string; email: string; button: string; small: string; success: string; badEmail: string; state?: string };
+  cover: string;
+  /** localStorage: ms; shown/closed = now + 30 days, signed up = forever */
+  hideKey: string;
+  /** localStorage: "1" once signed up */
+  doneKey: string;
+  popup: string;
+  isPath: (p: string | null | undefined) => boolean;
+  /** No 20-second timer on this page (scroll rule only). */
+  scrollOnly?: (p: string | null | undefined) => boolean;
+  /** Don't open while the visitor is typing in a form on the page. */
+  waitWhileTyping?: boolean;
 };
-const COVER = "/guides/top-10-guest-play-cover.webp";
 
-const HIDE_UNTIL = "gg-top10-hide-until"; // localStorage: ms; shown/closed = now + 30 days, signed up = forever
-const DONE = "gg-top10-done"; // localStorage: "1" once signed up
+const GUEST_UI: GuideUi = {
+  guide: "guest-top10",
+  copy: {
+    headline: "Free guide: Top 10 tournaments and college showcases to guest play in.",
+    line: "Where to play, the rules to follow, and how to find a spot. Sent to your inbox.",
+    first: "First name",
+    email: "Email",
+    button: "Send me the guide",
+    small: "We'll also send a few tips on guest playing. Unsubscribe anytime.",
+    success: "Check your inbox. Your guide is on its way.",
+    badEmail: "Please enter a valid email.",
+  },
+  cover: "/guides/top-10-guest-play-cover.webp",
+  hideKey: "gg-top10-hide-until",
+  doneKey: "gg-top10-done",
+  popup: "guide-top10-popup",
+  isPath: isGuestGuidePath,
+};
+
+const CLUB_UI: GuideUi = {
+  guide: "find-your-club",
+  copy: {
+    headline: "Free guide: Top-ranked youth soccer clubs in every state.",
+    line: "Built from public information, this list is a starting point to help your search. It is not a measure of player development or coaching.",
+    first: "First name",
+    email: "Email",
+    state: "Your state (optional)",
+    button: "Send me the guide",
+    small: "We'll also send a few short tips on finding a club. Unsubscribe anytime.",
+    success: "Check your inbox. Your guide is on its way.",
+    badEmail: "Please enter a valid email.",
+  },
+  cover: "/guides/find-your-club-cover.webp",
+  hideKey: "topclubs-guide-closed",
+  doneKey: "topclubs-guide-done",
+  popup: "guide-clubs-popup",
+  isPath: isClubGuidePath,
+  scrollOnly: clubGuideScrollOnly,
+  waitWhileTyping: true,
+};
+
+/** "North Carolina" -> "north-carolina" (the state's anchor on /top-soccer-clubs; the server checks it again). */
+const stateSlug = (n: string) => n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const STATE_OPTIONS = US_STATES.map(([, n]) => ({ n, slug: stateSlug(n) }));
+
 const DAYS_30 = 30 * 86400_000;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/;
 
 function safe<T>(fn: () => T, fallback: T): T {
   try { return fn(); } catch { return fallback; }
 }
-const hideFor = (ms: number) => safe(() => localStorage.setItem(HIDE_UNTIL, String(Date.now() + ms)), undefined);
-const signedUp = () => safe(() => localStorage.getItem(DONE) === "1", false);
+const hideFor = (ui: GuideUi, ms: number) => safe(() => localStorage.setItem(ui.hideKey, String(Date.now() + ms)), undefined);
+const signedUp = (ui: GuideUi) => safe(() => localStorage.getItem(ui.doneKey) === "1", false);
+/** A field on the page has focus (not counting our own dialog). */
+const typingInForm = () => {
+  const el = document.activeElement as HTMLElement | null;
+  return !!el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && !el.closest(".gg-dialog");
+};
 
 function track(popup: string, event: "shown" | "closed", path: string) {
   try {
@@ -42,11 +101,13 @@ function track(popup: string, event: "shown" | "closed", path: string) {
 }
 
 /** The form (popup and card). */
-function GuideForm({ via, onDone, autoFocus }: { via: "popup" | "card"; onDone?: () => void; autoFocus?: boolean }) {
+function GuideForm({ ui, via, onDone, autoFocus }: { ui: GuideUi; via: "popup" | "card"; onDone?: () => void; autoFocus?: boolean }) {
+  const COPY = ui.copy;
   const id = useId();
   const pathname = usePathname();
   const [first, setFirst] = useState("");
   const [email, setEmail] = useState("");
+  const [state, setState] = useState("");
   const [hp, setHp] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -64,12 +125,12 @@ function GuideForm({ via, onDone, autoFocus }: { via: "popup" | "card"; onDone?:
     try {
       const res = await fetch("/api/mgp-guide", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ first: first.trim(), email: addr, website: hp, via, path: normalizeGuidePath(pathname) }),
+        body: JSON.stringify({ guide: ui.guide, first: first.trim(), email: addr, ...(COPY.state && state ? { state } : {}), website: hp, via, path: normalizeGuidePath(pathname) }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) { setError(typeof data.error === "string" ? data.error : COPY.badEmail); return; }
-      safe(() => localStorage.setItem(DONE, "1"), undefined);
-      hideFor(100 * 365 * 86400_000);
+      safe(() => localStorage.setItem(ui.doneKey, "1"), undefined);
+      hideFor(ui, 100 * 365 * 86400_000);
       setDone(true);
       onDone?.();
     } catch {
@@ -92,6 +153,15 @@ function GuideForm({ via, onDone, autoFocus }: { via: "popup" | "card"; onDone?:
           onChange={(e) => { setEmail(e.target.value); if (error) setError(""); }}
           aria-invalid={error ? true : undefined} aria-describedby={error ? `${id}-err` : undefined} />
       </div>
+      {COPY.state && (
+        <div className="gg-field">
+          <label htmlFor={`${id}-s`}>{COPY.state}</label>
+          <select id={`${id}-s`} name="state" autoComplete="address-level1" value={state} onChange={(e) => setState(e.target.value)}>
+            <option value="">Choose a state</option>
+            {STATE_OPTIONS.map((o) => <option key={o.slug} value={o.slug}>{o.n}</option>)}
+          </select>
+        </div>
+      )}
       {/* Honeypot: hidden from people, bots fill it. */}
       <input className="gg-hp" type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" value={hp} onChange={(e) => setHp(e.target.value)} />
       {error && <p id={`${id}-err`} className="gg-error" role="alert">{error}</p>}
@@ -101,10 +171,11 @@ function GuideForm({ via, onDone, autoFocus }: { via: "popup" | "card"; onDone?:
   );
 }
 
-/** The once-per-visitor popup. Mounted once in the MyGuestPlayers layout; does nothing off the guest play pages. */
-export function GuestGuidePopup() {
+/** The once-per-visitor popup. Mounted once per layout; does nothing off its guide's pages. */
+function GuidePopup({ ui }: { ui: GuideUi }) {
+  const COPY = ui.copy;
   const pathname = usePathname();
-  const active = isGuestGuidePath(pathname);
+  const active = ui.isPath(pathname);
   const [open, setOpen] = useState(false);
   const dialog = useRef<HTMLDivElement>(null);
   const opener = useRef<HTMLElement | null>(null);
@@ -112,29 +183,33 @@ export function GuestGuidePopup() {
 
   useEffect(() => {
     if (!active || open) return;
-    if (signedUp()) return;
-    const until = Number(safe(() => localStorage.getItem(HIDE_UNTIL), null) ?? 0);
+    if (signedUp(ui)) return;
+    const until = Number(safe(() => localStorage.getItem(ui.hideKey), null) ?? 0);
     if (Date.now() < until) return;
     let done = false;
     const fire = () => {
       if (done) return;
-      if (signedUp()) { done = true; cleanup(); return; }
+      if (signedUp(ui)) { done = true; cleanup(); return; }
       if (document.querySelector("[aria-modal='true']")) return; // another dialog is open: try again later
+      if (ui.waitWhileTyping && typingInForm()) return; // the visitor is filling in a form: try again later
       done = true;
       cleanup();
       opener.current = (document.activeElement as HTMLElement) ?? null;
-      hideFor(DAYS_30);
+      hideFor(ui, DAYS_30);
       setOpen(true);
-      track("guide-top10-popup", "shown", normalizeGuidePath(window.location.pathname));
+      track(ui.popup, "shown", normalizeGuidePath(window.location.pathname));
     };
     const onScroll = () => {
       const max = document.documentElement.scrollHeight - window.innerHeight;
-      if (max > 0 && window.scrollY / max >= 0.5) fire();
+      if (max > 0 && window.scrollY / max >= 0.5) { pastHalf = true; fire(); }
     };
     const start = Date.now();
-    const timer = window.setTimeout(fire, 20_000);
-    // If another dialog was open at 20 s, try again every few seconds.
-    const retry = window.setInterval(() => { if (Date.now() - start > 20_000) fire(); }, 3000);
+    const scrollOnly = !!ui.scrollOnly?.(pathname);
+    const timer = scrollOnly ? undefined : window.setTimeout(fire, 20_000);
+    // If another dialog was open at 20 s (or the visitor was typing, or scrolled past half while either), try again
+    // every few seconds.
+    let pastHalf = false;
+    const retry = window.setInterval(() => { if (scrollOnly ? pastHalf : Date.now() - start > 20_000) fire(); }, 3000);
     window.addEventListener("scroll", onScroll, { passive: true });
     function cleanup() {
       window.clearTimeout(timer);
@@ -142,13 +217,13 @@ export function GuestGuidePopup() {
       window.removeEventListener("scroll", onScroll);
     }
     return cleanup;
-  }, [active, open, pathname]);
+  }, [active, open, pathname, ui]);
 
   const close = useCallback((tracked = true) => {
     setOpen(false);
-    if (tracked) track("guide-top10-popup", "closed", normalizeGuidePath(window.location.pathname));
+    if (tracked) track(ui.popup, "closed", normalizeGuidePath(window.location.pathname));
     opener.current?.focus?.();
-  }, []);
+  }, [ui]);
 
   // Lock the page scroll while open.
   useEffect(() => {
@@ -161,7 +236,7 @@ export function GuestGuidePopup() {
   const onKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
     if (e.key === "Escape") { e.stopPropagation(); close(); return; }
     if (e.key !== "Tab" || !dialog.current) return;
-    const items = Array.from(dialog.current.querySelectorAll<HTMLElement>("button, input:not([tabindex='-1']), a[href]")).filter((el) => !el.hasAttribute("disabled"));
+    const items = Array.from(dialog.current.querySelectorAll<HTMLElement>("button, input:not([tabindex='-1']), select, a[href]")).filter((el) => !el.hasAttribute("disabled"));
     if (!items.length) return;
     const firstEl = items[0], lastEl = items[items.length - 1];
     if (e.shiftKey && document.activeElement === firstEl) { e.preventDefault(); lastEl.focus(); }
@@ -176,11 +251,11 @@ export function GuestGuidePopup() {
           <X size={20} strokeWidth={2.4} aria-hidden="true" />
         </button>
         <div className="gg-body">
-          <img className="gg-cover" src={COVER} width={440} height={569} alt="" />
+          <img className="gg-cover" src={ui.cover} width={440} height={569} alt="" />
           <div className="gg-text">
             <h2 id={titleId} className="gg-title">{COPY.headline}</h2>
             <p className="gg-line">{COPY.line}</p>
-            <GuideForm via="popup" autoFocus />
+            <GuideForm ui={ui} via="popup" autoFocus />
           </div>
         </div>
       </div>
@@ -189,23 +264,31 @@ export function GuestGuidePopup() {
   );
 }
 
-/** Inline "Free guide" card at the end of the guest play pages (MgpPage). */
-export function GuestGuideCard() {
+/** Inline "Free guide" card at the end of the guide's pages (MgpPage, SiteChrome). */
+function GuideCard({ ui }: { ui: GuideUi }) {
+  const COPY = ui.copy;
   const pathname = usePathname();
   const titleId = useId();
-  if (!isGuestGuidePath(pathname)) return null;
+  if (!ui.isPath(pathname)) return null;
   return (
     <section className="gg-card-wrap" aria-labelledby={titleId}>
       <div className="mg-wrap">
         <div className="gg-card mg-panel">
-          <img className="gg-cover gg-cover-card" src={COVER} width={440} height={569} alt="" loading="lazy" />
+          <img className="gg-cover gg-cover-card" src={ui.cover} width={440} height={569} alt="" loading="lazy" />
           <div className="gg-text">
             <h2 id={titleId} className="gg-title">{COPY.headline}</h2>
             <p className="gg-line">{COPY.line}</p>
-            <GuideForm via="card" />
+            <GuideForm ui={ui} via="card" />
           </div>
         </div>
       </div>
     </section>
   );
 }
+
+/** Guest play guide: popup (MgpLayout) and card (MgpPage), guest play pages only. */
+export const GuestGuidePopup = () => <GuidePopup ui={GUEST_UI} />;
+export const GuestGuideCard = () => <GuideCard ui={GUEST_UI} />;
+/** Club guide (Find Your Club): popup + card on the club pages (MgpLayout/MgpPage and SiteChrome). */
+export const ClubGuidePopup = () => <GuidePopup ui={CLUB_UI} />;
+export const ClubGuideCard = () => <GuideCard ui={CLUB_UI} />;

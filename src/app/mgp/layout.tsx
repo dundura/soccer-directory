@@ -4,7 +4,7 @@
 // Pages re-use the /guest-play and /players page components; only metadata differs.
 import type { Metadata } from "next";
 import { MgpHostProvider } from "@/components/mgp/mgp-host";
-import { GuestGuidePopup } from "@/components/mgp/guest-guide";
+import { ClubGuidePopup, GuestGuidePopup } from "@/components/mgp/guest-guide";
 import { MGP_ORIGIN, MGP_TAGLINE, mgpOgImage } from "@/lib/mgp-metadata";
 
 const ICONS = "/myguestplayers-assets/icons";
@@ -30,6 +30,6 @@ export const metadata: Metadata = {
 };
 
 export default function MgpLayout({ children }: { children: React.ReactNode }) {
-  // "Get the free guide" popup: only on the guest play pages (src/lib/mgp-guide/routes.ts).
-  return <MgpHostProvider>{children}<GuestGuidePopup /></MgpHostProvider>;
+  // "Get the free guide" popups: guest play pages and club pages, one per page (src/lib/mgp-guide/routes.ts).
+  return <MgpHostProvider>{children}<GuestGuidePopup /><ClubGuidePopup /></MgpHostProvider>;
 }

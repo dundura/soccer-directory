@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import { burstLimited, ipHash } from "@/lib/best-fit/requests";
 import { POPUP_EVENTS, recordPopupEvent, type PopupEvent } from "@/lib/mgp-guide/store";
+import { GUIDE_POPUP_IDS } from "@/lib/mgp-guide/guides";
 
-// Popup "shown" / "closed" events for the guide popup (sign-ups are recorded by the sign-up route), so sign-ups per
+// Popup "shown" / "closed" events for the guide popups and cards (sign-ups are recorded by the sign-up route), so sign-ups per
 // popup can be compared later: SELECT popup, event, count(*) FROM mgp_popup_events GROUP BY 1, 2.
-const POPUPS = new Set(["guide-top10-popup", "guide-top10-card"]);
+const POPUPS = GUIDE_POPUP_IDS; // guide-top10-popup/-card, guide-clubs-popup/-card
 const PATH_RE = /^\/[\w\-/.]{0,200}$/;
 
 export async function POST(req: Request) {

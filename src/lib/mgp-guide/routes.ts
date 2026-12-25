@@ -1,6 +1,10 @@
-// Which MyGuestPlayers pages show the "Get the free guide" popup + inline card (client-safe).
-// Neil's rule (2026-12-25): guest play pages show the ebook popup and skip the "Find my best fit" auto-popup
-// (best fit stays as its in-page card). Not college pages, club pages, rankings or forms.
+// Which MyGuestPlayers pages show which free-guide popup + inline card (client-safe).
+// Neil's rules (2026-12-25): one ebook popup per page; on these pages the ebook popup shows and the "Find my best fit"
+// auto-popup is skipped (best fit stays as its in-page card); never a college popup on club pages.
+//   Guest play guide (Top 10 tournaments + showcases): guest play pages. Not college, club, rankings or form pages.
+//   Club guide (Find Your Club): club pages - /clubs (the one club search), /clubs/<slug> (club profiles) and
+//   /top-soccer-clubs (the book's own web page: there the popup opens on scroll only, no timer). Not team pages,
+//   rankings or the ranked-club profiles (/ecnl, /girls-academy, /mls-next), which are kept for the other ebooks.
 
 /** The 4 guest play articles on the MyGuestPlayers blog (src/content/mgp-blog). */
 const GUEST_PLAY_POSTS = new Set([
@@ -35,3 +39,20 @@ export function isGuestGuidePath(pathname: string | null | undefined): boolean {
   if (blog) return GUEST_PLAY_POSTS.has(blog[1]);
   return PATTERNS.some((re) => re.test(p));
 }
+
+const CLUB_PATTERNS: RegExp[] = [
+  /^\/clubs$/, // club search (myguestplayers.com/clubs -> app/mgp/clubs)
+  /^\/clubs\/[^/]+$/, // one club profile (app/clubs/[slug])
+  /^\/top-soccer-clubs$/,
+];
+
+export function isClubGuidePath(pathname: string | null | undefined): boolean {
+  const p = normalizeGuidePath(pathname);
+  return CLUB_PATTERNS.some((re) => re.test(p));
+}
+
+/** The club guide's popup waits for the scroll rule only on the page that is the book itself. */
+export const clubGuideScrollOnly = (pathname: string | null | undefined) => normalizeGuidePath(pathname) === "/top-soccer-clubs";
+
+/** Any free-guide popup on this page (best fit skips its auto-popup there). */
+export const isEbookPopupPath = (pathname: string | null | undefined) => isGuestGuidePath(pathname) || isClubGuidePath(pathname);

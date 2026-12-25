@@ -1,17 +1,20 @@
-// MyGuestPlayers guide sign-ups (popup "Get the free guide"): lead storage, the 7 emails, unsubscribe,
+// MyGuestPlayers guide sign-ups (popup "Get the free guide"): lead storage, the emails, unsubscribe,
 // the Evergreen hand-off and popup events (shown / signed up) so sign-ups per popup can be compared.
+// Shared by every guide in ./guides.ts (one sequence each); functions take the guide, the guest guide by default.
 //
 // Tables (created on first use, nullable columns, nothing destructive):
-//   mgp_guide_leads   one row per address per sequence (UNIQUE email + sequence: no duplicate enrollments)
+//   mgp_guide_leads   one row per address per sequence (UNIQUE email + sequence: no duplicate enrollments);
+//                     state = the popup's optional state (find-your-club email 3 links to it)
 //   mgp_popup_events  popup, event ("shown" | "signup" | "closed"), page path, time
-// Email 1 goes from the sign-up route; /api/cron/mgp-guide-sequence sends the rest daily.
+// Email 1 goes from the sign-up route; the daily crons (/api/cron/mgp-guide-sequence, /api/cron/mgp-club-guide-sequence)
+// send the rest.
 import { neon } from "@neondatabase/serverless";
 import { randomUUID } from "crypto";
 import { EVERGREEN_SIGNUP_URL } from "@/lib/best-fit/followups";
 import { signToken } from "@/lib/best-fit/token";
-import { GUIDE_FROM, GUIDE_REPLY_TO, guideEmailHtml } from "./emails";
 import { sendWithDailyBcc } from "@/lib/daily-bcc";
-import { GUIDE_LAST_STEP, GUIDE_SEQUENCE, guideEmailKey, guideFirstName, type GuideRow } from "./sequence";
+import { GUEST_GUIDE, guideBySequence, type GuideDef } from "./guides";
+import { guideEmailKey, guideFirstName, type GuideRow } from "./sequence";
 
 const NEIL = "neil@anytime-soccer.com";
 const MGP_SITE = "https://myguestplayers.com";
@@ -24,7 +27,9 @@ const dryRun = () => process.env.BEST_FIT_DRY_RUN === "1" && process.env.NODE_EN
 
 export type GuideLead = GuideRow & {
   id: string; email: string; first_name: string; sequence: string; source: string | null; page: string | null;
-  started_at: string; step: number; sent_at: string | null; skipped_steps: string | null;
+  started_at: string; step: number; sent_at: string | null; skipped_steps: string | null; state?: string | null;
+  /** "in_other_sequence": email 1 only (see GuideDef.dedupeOtherSequences). */
+  evergreen_status?: string | null;
 };
 
 let ready: Promise<void> | null = null;
@@ -40,6 +45,7 @@ export function ensureGuideTables(): Promise<void> {
       UNIQUE (email, sequence))`;
     await q`CREATE TABLE IF NOT EXISTS mgp_popup_events (
       id BIGSERIAL PRIMARY KEY, popup TEXT NOT NULL, event TEXT NOT NULL, path TEXT, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`;
+    await q`ALTER TABLE mgp_guide_leads ADD COLUMN IF NOT EXISTS state TEXT`;
     await q`CREATE INDEX IF NOT EXISTS mgp_popup_events_popup_idx ON mgp_popup_events (popup, event, created_at)`;
   })().catch((e) => { ready = null; throw e; });
   return ready;
@@ -71,9 +77,10 @@ export const resendSender: GuideSender = async (m) => {
 export const guideUnsubscribeUrl = (id: string) => `${MGP_SITE}/api/mgp-guide/unsubscribe?t=${encodeURIComponent(signToken("g", id))}`;
 
 /** The finished message for one row and step (exported for the samples script). */
-export function buildGuideMail(row: Pick<GuideLead, "id" | "email" | "first_name">, step: number): GuideMail {
-  const { subject, html } = guideEmailHtml(step, { first: row.first_name, unsubscribeUrl: guideUnsubscribeUrl(row.id) });
-  return { from: GUIDE_FROM, to: row.email, replyTo: GUIDE_REPLY_TO, subject, html, key: `mgp-guide:${step}` };
+export function buildGuideMail(row: Pick<GuideLead, "id" | "email" | "first_name"> & { state?: string | null }, step: number, def: GuideDef = GUEST_GUIDE): GuideMail {
+  const { subject, html } = def.render(step, { first: row.first_name, unsubscribeUrl: guideUnsubscribeUrl(row.id), state: row.state ?? null });
+  // Neil's BCC is added at send time by daily-bcc: the first send of each guide step per New York day.
+  return { from: def.from, to: row.email, replyTo: def.replyTo, subject, html, key: `${def.bccKeyPrefix}:${step}` };
 }
 
 /** Claims the step before sending, so two runs can't send it twice. */
@@ -99,14 +106,35 @@ async function optedOutElsewhere(email: string): Promise<boolean> {
   } catch { return false; /* a table missing: nothing to opt out of */ }
 }
 
-export async function sendGuideStep(row: GuideLead, step: number, lastStep: number, sender: GuideSender = resendSender): Promise<"sent" | "skipped"> {
+/** True while the address is part-way through another series: another guide, the SNM/MGP follow-ups or the best-fit
+ *  follow-ups (not unsubscribed, not stopped, not yet handed to Evergreen, started in the last 45 days). */
+export async function inOtherSequence(email: string, sequence: string): Promise<boolean> {
+  try {
+    const r = await sql()`SELECT 1 FROM mgp_guide_leads WHERE email = ${email} AND sequence <> ${sequence}
+        AND unsubscribed_at IS NULL AND stopped_at IS NULL AND evergreen_added_at IS NULL AND started_at > NOW() - INTERVAL '45 days'
+      UNION ALL SELECT 1 FROM snm_mgp_followups WHERE email = ${email}
+        AND unsubscribed_at IS NULL AND stopped_at IS NULL AND evergreen_added_at IS NULL AND started_at > NOW() - INTERVAL '45 days'
+      UNION ALL SELECT 1 FROM best_fit_requests WHERE lower(email) = ${email} AND list_sent_at > NOW() - INTERVAL '45 days'
+        AND unsubscribed_at IS NULL AND evergreen_added_at IS NULL
+      LIMIT 1`;
+    return r.length > 0;
+  } catch { return false; /* a table or column missing: no other series to wait for */ }
+}
+
+const IN_OTHER_SEQUENCE = "in_other_sequence";
+
+export async function sendGuideStep(row: GuideLead, step: number, lastStep: number, sender: GuideSender = resendSender, def: GuideDef = guideBySequence(row.sequence) ?? GUEST_GUIDE): Promise<"sent" | "skipped"> {
   if (await optedOutElsewhere(row.email)) {
     await sql()`UPDATE mgp_guide_leads SET stopped_at = COALESCE(stopped_at, NOW()) WHERE id = ${row.id}`;
     return "skipped";
   }
   if (!(await claim(row.id, row.step, step, step >= lastStep))) return "skipped";
   try {
-    await sender(buildGuideMail(row, step));
+    await sender(buildGuideMail(row, step, def));
+    if (step === 1 && row.evergreen_status === IN_OTHER_SEQUENCE) {
+      // Already in another series: the PDF only. That series brings them to Evergreen.
+      await sql()`UPDATE mgp_guide_leads SET stopped_at = COALESCE(stopped_at, NOW()) WHERE id = ${row.id}`;
+    }
     return "sent";
   } catch (err) {
     await release(row.id, row.step, step, row.sent_at);
@@ -124,19 +152,28 @@ export async function skipGuideStep(row: GuideLead, step: number, reason: string
 }
 
 // ---- enrollment -----------------------------------------------------------------------------------------
-/** Saves the lead once per address (later sign-ups are ignored) and sends email 1 at once.
+/** Saves the lead once per address per guide (later sign-ups are ignored) and sends email 1 at once.
  *  Returns "new" (enrolled; email 1 sent or queued for the cron to retry) or "existing". */
-export async function enrollGuideLead(input: { email: string; first: string; page: string | null; source: string; ipHash: string }, sender: GuideSender = resendSender): Promise<"new" | "existing"> {
+export async function enrollGuideLead(
+  input: { email: string; first: string; page: string | null; source: string; ipHash: string; state?: string | null },
+  sender: GuideSender = resendSender,
+  def: GuideDef = GUEST_GUIDE,
+): Promise<"new" | "existing"> {
   await ensureGuideTables();
   const email = guideEmailKey(input.email);
-  const rows = await sql()`INSERT INTO mgp_guide_leads (id, email, first_name, sequence, source, page, ip_hash)
-    VALUES (${randomUUID()}, ${email}, ${guideFirstName(input.first)}, ${GUIDE_SEQUENCE}, ${input.source}, ${input.page}, ${input.ipHash})
+  const rows = await sql()`INSERT INTO mgp_guide_leads (id, email, first_name, sequence, source, page, ip_hash, state)
+    VALUES (${randomUUID()}, ${email}, ${guideFirstName(input.first)}, ${def.sequence}, ${input.source}, ${input.page}, ${input.ipHash}, ${input.state ?? null})
     ON CONFLICT (email, sequence) DO NOTHING
-    RETURNING id, email, first_name, sequence, source, page, started_at, step, sent_at, skipped_steps, unsubscribed_at, stopped_at, done_at, evergreen_added_at`;
+    RETURNING id, email, first_name, sequence, source, page, state, started_at, step, sent_at, skipped_steps, unsubscribed_at, stopped_at, done_at, evergreen_added_at, evergreen_status`;
   const row = rows[0] as GuideLead | undefined;
   if (!row) return "existing";
+  if (def.dedupeOtherSequences && (await inOtherSequence(email, def.sequence))) {
+    // Marked now; the row stops right after email 1 goes (here, or the cron's retry), in sendGuideStep.
+    await sql()`UPDATE mgp_guide_leads SET evergreen_status = ${IN_OTHER_SEQUENCE} WHERE id = ${row.id}`;
+    row.evergreen_status = IN_OTHER_SEQUENCE;
+  }
   try {
-    await sendGuideStep(row, 1, GUIDE_LAST_STEP, sender);
+    await sendGuideStep(row, 1, def.lastStep, sender, def);
   } catch (err) {
     // The lead is saved; the cron retries email 1 for 3 days.
     console.error("[mgp-guide] email 1 failed:", (err as Error).message);
@@ -145,13 +182,13 @@ export async function enrollGuideLead(input: { email: string; first: string; pag
 }
 
 // ---- cron -----------------------------------------------------------------------------------------------
-/** Everyone still in the sequence, or done and waiting for the Evergreen hand-off. */
-export async function guideCandidates(): Promise<GuideLead[]> {
+/** Everyone still in the guide's sequence, or done and waiting for the Evergreen hand-off. */
+export async function guideCandidates(def: GuideDef = GUEST_GUIDE): Promise<GuideLead[]> {
   await ensureGuideTables();
-  const rows = await sql()`SELECT id, email, first_name, sequence, source, page, started_at, step, sent_at, skipped_steps,
-      unsubscribed_at, stopped_at, done_at, evergreen_added_at
+  const rows = await sql()`SELECT id, email, first_name, sequence, source, page, state, started_at, step, sent_at, skipped_steps,
+      unsubscribed_at, stopped_at, done_at, evergreen_added_at, evergreen_status
     FROM mgp_guide_leads
-    WHERE sequence = ${GUIDE_SEQUENCE} AND unsubscribed_at IS NULL AND stopped_at IS NULL
+    WHERE sequence = ${def.sequence} AND unsubscribed_at IS NULL AND stopped_at IS NULL
       AND (done_at IS NULL OR evergreen_added_at IS NULL)
     ORDER BY started_at`;
   return rows as GuideLead[];
@@ -159,7 +196,7 @@ export async function guideCandidates(): Promise<GuideLead[]> {
 
 /** Joins the AST Evergreen newsletter (AST-back /newsletters/signup, same as the best-fit and SNM/MGP series).
  *  Anyone already added by those series is just marked. */
-export async function addGuideLeadToEvergreen(row: GuideLead, fetchImpl: typeof fetch = fetch): Promise<"added" | "already"> {
+export async function addGuideLeadToEvergreen(row: GuideLead, fetchImpl: typeof fetch = fetch, def: GuideDef = guideBySequence(row.sequence) ?? GUEST_GUIDE): Promise<"added" | "already"> {
   let already = false;
   try {
     const r = await sql()`SELECT 1 FROM best_fit_requests WHERE lower(email) = ${row.email} AND evergreen_added_at IS NOT NULL
@@ -169,7 +206,7 @@ export async function addGuideLeadToEvergreen(row: GuideLead, fetchImpl: typeof 
   if (!already) {
     const res = await fetchImpl(EVERGREEN_SIGNUP_URL, {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: row.email, firstName: row.first_name || undefined, sequence: "evergreen", source: "mgp-guest-play-guide", landingPage: "myguestplayers.com" }),
+      body: JSON.stringify({ email: row.email, firstName: row.first_name || undefined, sequence: "evergreen", source: def.evergreenSource, landingPage: "myguestplayers.com" }),
     });
     if (!res.ok) throw new Error(`evergreen signup ${res.status}`);
   }
@@ -178,7 +215,10 @@ export async function addGuideLeadToEvergreen(row: GuideLead, fetchImpl: typeof 
   return already ? "already" : "added";
 }
 
-export async function unsubscribeGuideLead(id: string) {
+/** Returns the lead's guide (for the confirmation message), or null when the row isn't found. */
+export async function unsubscribeGuideLead(id: string): Promise<GuideDef | null> {
   await ensureGuideTables();
-  await sql()`UPDATE mgp_guide_leads SET unsubscribed_at = COALESCE(unsubscribed_at, NOW()) WHERE id = ${id}`;
+  const rows = await sql()`UPDATE mgp_guide_leads SET unsubscribed_at = COALESCE(unsubscribed_at, NOW()) WHERE id = ${id} RETURNING sequence`;
+  return rows.length ? guideBySequence(rows[0].sequence) : null;
 }
+
