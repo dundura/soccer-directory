@@ -10,6 +10,7 @@
 // Email 1 goes from the sign-up route; the daily crons (/api/cron/mgp-guide-sequence, /api/cron/mgp-club-guide-sequence)
 // send the rest.
 import { wallConfirmUrl } from "./club/wall";
+import { clubGuidePdfUrl } from "./club/state-pdfs";
 import { neon } from "@neondatabase/serverless";
 import { randomUUID } from "crypto";
 import { EVERGREEN_SIGNUP_URL } from "@/lib/best-fit/followups";
@@ -81,11 +82,11 @@ export const guideUnsubscribeUrl = (id: string) => `${MGP_SITE}/api/mgp-guide/un
 
 /** The finished message for one row and step (exported for the samples script). */
 export function buildGuideMail(row: Pick<GuideLead, "id" | "email" | "first_name"> & { state?: string | null; origin?: string; ret?: string }, step: number, def: GuideDef = GUEST_GUIDE): GuideMail {
-  // Find Your Club email 1: its "Confirm and see every club" button is the signed confirm link (Neil 2026-12-25: getting
+  // Find Your Club email 1: its "Download My Free Guide" button is the signed confirm link (Neil 2026-12-25: getting
   // the book confirms the address and unlocks club + team search). Same host they signed up on; the cron's retries use
   // myguestplayers.com.
   const unlockUrl = def.id === "find-your-club" && step === 1
-    ? wallConfirmUrl(row.origin ?? MGP_SITE, row.id, row.ret ?? `/top-soccer-clubs${row.state ? `#${row.state}` : ""}`)
+    ? wallConfirmUrl(row.origin ?? MGP_SITE, row.id, new URL(clubGuidePdfUrl(row.state)).pathname)
     : undefined;
   const { subject, html } = def.render(step, { first: row.first_name, unsubscribeUrl: guideUnsubscribeUrl(row.id), state: row.state ?? null, unlockUrl });
   // Neil's BCC is added at send time by daily-bcc: the first send of each guide step per New York day.

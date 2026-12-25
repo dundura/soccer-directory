@@ -36,22 +36,22 @@ export function clubGuideEmailHtml(step: number, v: { first: string | null | und
     const n = html.split(CLUB_GUIDE_PDF_URL).length - 1;
     if (!n) throw new Error("club guide email 1: PDF link missing");
     html = html.split(CLUB_GUIDE_PDF_URL).join(url)
-      .replace("the clubs with the most top-ranked teams in every state and in the big metro areas", `the clubs with the most top-ranked teams in ${stateName}`)
       .replace(/Top-ranked soccer clubs in every state/g, `Top-ranked soccer clubs in ${stateName}`);
     // The header image is the shared one; its alt names the state.
     html = html.replace('alt="Your guide is ready."', `alt="Your ${escapeHtml(stateName)} guide is ready."`);
-    subject = `Your guide: Top-ranked soccer clubs in ${stateName}`;
+    subject = `Your ${stateName} soccer club guide`;
   }
   if (step === 1) {
-    // Email 1 also opens the full club list (Neil 2026-12-25: "Deliver the PDF and full club list link through email 1";
-    // "they need to confirm address to see the teams and clubs"). The red button is the signed confirm link
-    // (v.unlockUrl, ./wall.ts): the tap confirms the address and unlocks club + team search on that device for a year.
-    // Without one (samples), it links the list itself.
-    const P_S = '<div style="padding-top:22px"><p style="font:17px/26px Arial,sans-serif;color:#0f3154;margin:0 0 15px;">P.S.';
-    if (!html.includes(P_S)) throw new Error("club guide email 1: P.S. missing");
-    const listUrl = v.unlockUrl && /^https:\/\//.test(v.unlockUrl) ? v.unlockUrl : `https://myguestplayers.com/top-soccer-clubs${state ? `#${state}` : ""}`;
-    const label = stateName ? `Confirm and see every ${escapeHtml(stateName)} club` : "Confirm and see every club";
-    html = html.replace(P_S, `<p style="font:17px/26px Arial,sans-serif;color:#0f3154;margin:26px 0 12px;">The full club list with rankings, plus every team, tournament and camp, is on MyGuestPlayers. Tap below to confirm your email and open it.</p><div align="center"><a href="${escapeHtml(listUrl)}" class="action" style="display:inline-block;text-align:center;font:bold 20px/24px Arial;border-radius:36px;color:#fff;background:#dc373e;text-decoration:none;padding:18px 36px">${label}</a></div>${P_S}`);
+    // Email 1 is just the guide (Neil 2026-12-25: "they just need the guide"). The Download button goes through the
+    // signed confirm link (v.unlockUrl, ./wall.ts, built with the PDF as its return path in ../store.ts): the tap
+    // confirms the address, unlocks club + team search on that device for a year, then opens the PDF.
+    if (!stateName) subject = "Your soccer club guide";
+    if (v.unlockUrl && /^https:\/\//.test(v.unlockUrl)) {
+      const btn = `href="${url}"`;
+      if (!html.includes(btn)) throw new Error("club guide email 1: Download button missing");
+      html = html.split(btn).join(`href="${escapeHtml(v.unlockUrl)}"`);
+      url = escapeHtml(v.unlockUrl);
+    }
   }
   if (/\{first(_name)?\}|\{guide_pdf_url\}|\{state_slug\}|\{\{|images\//.test(html)) throw new Error(`club guide email ${step}: leftover tag or relative image`);
   if (!html.includes(url)) throw new Error(`club guide email ${step}: button link missing`);

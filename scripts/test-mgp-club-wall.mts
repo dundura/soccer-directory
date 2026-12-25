@@ -119,26 +119,27 @@ test("state landing pages: only published states, NC first; popup off until all 
     ["NCFC Youth", "Inter Development Fútbol (IDF)", "Charlotte Soccer Academy", "Wake FC", "Charlotte Independence", "NC Fusion"]);
 });
 
-test("guide email 1 links the state PDF and the full club list", async () => {
+test("guide email 1 is just the guide: the state PDF, Neil's copy, no extra button", async () => {
   const { clubGuideEmailHtml } = await import("../src/lib/mgp-guide/club/emails");
   const a = clubGuideEmailHtml(1, { first: "Neil", unsubscribeUrl: "https://myguestplayers.com/u/x", state: "north-carolina" });
-  assert.ok(a.html.includes("guides/find-your-club/north-carolina.pdf"));
-  assert.ok(a.html.includes('href="https://myguestplayers.com/top-soccer-clubs#north-carolina"'));
-  assert.ok(a.html.includes(">Confirm and see every North Carolina club</a>"));
+  assert.equal(a.subject, "Your North Carolina soccer club guide");
+  assert.ok(a.html.includes('href="https://myguestplayers.com/guides/find-your-club/north-carolina.pdf"'));
+  assert.ok(a.html.includes(">Download My Free Guide</a>") && a.html.includes("It's ready for you."));
+  assert.ok(!a.html.includes("Confirm and see") && !a.html.includes("One important thing"));
   const b = clubGuideEmailHtml(1, { first: "", unsubscribeUrl: "https://myguestplayers.com/u/x" });
-  assert.ok(b.html.includes('href="https://myguestplayers.com/top-soccer-clubs"') && b.html.includes(">Confirm and see every club</a>"));
+  assert.equal(b.subject, "Your soccer club guide");
 });
 
 test("the book is the confirmation: email 1's red button is a signed confirm link back to the page they signed up on", async () => {
   const mail = store.buildGuideMail({ id: "lead-9", email: "p@example.com", first_name: "Pat", state: "north-carolina", origin: "https://soccer-directory-git-x.vercel.app", ret: "/teams" }, 1, CLUB_GUIDE);
-  const m = /href="(https:\/\/soccer-directory-git-x\.vercel\.app\/api\/mgp-guide\/confirm\?t=[^"]+)"[^>]*background:#dc373e[^>]*>Confirm and see every North Carolina club</.exec(mail.html);
+  const m = /href="(https:\/\/soccer-directory-git-x\.vercel\.app\/api\/mgp-guide\/confirm\?t=[^"]+)"[^>]*>Download My Free Guide</.exec(mail.html);
   assert.ok(m, "confirm button");
   const t = new URL(m![1].replace(/&amp;/g, "&")).searchParams.get("t")!;
-  assert.deepEqual(wall.readWallConfirmToken(t), { leadId: "lead-9", returnPath: "/teams" });
+  assert.deepEqual(wall.readWallConfirmToken(t), { leadId: "lead-9", returnPath: "/guides/find-your-club/north-carolina.pdf" });
   // cron retry (no origin): myguestplayers.com, back to the state's list
   const r = store.buildGuideMail({ id: "lead-9", email: "p@example.com", first_name: "Pat", state: "north-carolina" }, 1, CLUB_GUIDE);
   const t2 = new URL(/href="(https:\/\/myguestplayers\.com\/api\/mgp-guide\/confirm\?t=[^"]+)"/.exec(r.html)![1]).searchParams.get("t")!;
-  assert.deepEqual(wall.readWallConfirmToken(t2), { leadId: "lead-9", returnPath: "/top-soccer-clubs#north-carolina" });
+  assert.deepEqual(wall.readWallConfirmToken(t2), { leadId: "lead-9", returnPath: "/guides/find-your-club/north-carolina.pdf" });
   // other emails and other guides: no confirm link
   assert.ok(!store.buildGuideMail({ id: "lead-9", email: "p@example.com", first_name: "Pat", state: "north-carolina" }, 2, CLUB_GUIDE).html.includes("/api/mgp-guide/confirm"));
 });
