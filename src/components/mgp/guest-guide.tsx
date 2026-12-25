@@ -22,12 +22,12 @@ import { usePathname } from "next/navigation";
 import { X } from "lucide-react";
 import { clubGuideScrollOnly, isClubGuidePath, isFutsalGuidePath, isGuestGuidePath, normalizeGuidePath } from "@/lib/mgp-guide/routes";
 import { US_STATES } from "@/lib/best-fit/shared";
-import { CLUB_GATE_COOKIE } from "@/lib/club-leagues";
+import { CLUB_CONFIRMED_COOKIE } from "@/lib/club-leagues";
 import "./guest-guide.css";
 
 type GuideUi = {
   guide: "guest-top10" | "find-your-club" | "futsal-clubs";
-  copy: { headline: string; line: string; first: string; email: string; button: string; small: string; success: string; badEmail: string; state?: string };
+  copy: { headline: string; line: string; first: string; email: string; button: string; small: string; success: string; badEmail: string; state?: string; successTitle?: string };
   cover: string;
   /** localStorage: ms; shown/closed = now + 30 days, signed up = forever */
   hideKey: string;
@@ -155,20 +155,21 @@ function coverFor(ui: GuideUi, slug: string): string {
 // ---------------------------------------------------------------- sign-up wall (Neil 2026-12-25)
 // "They see some, and then it's walled": club and team searches and /top-soccer-clubs show the first 3 results; the rest
 // sit behind <SignupWall>, whose button opens the Find Your Club sign-up (first name, email, optional state). Signing up
-// starts the Find Your Club emails, sets localStorage + the mgp_clubs_unlocked cookie (the server pages read the cookie)
-// and shows everything right away. Signed-in visitors pass. Club pages themselves are never walled.
+// starts the Find Your Club emails and sends a "Confirm my email" email ("they need to confirm email before they can see
+// them all"). Its link sets the signed mgp_clubs_confirmed cookie for a year ("then it needs to remember them") and
+// comes back to the page, unlocked (src/lib/mgp-guide/club/wall.ts). Signed-in visitors pass. Club pages are never walled.
 const WALL_OPEN = "mgp-signup-wall:open";
 const WALL_UNLOCKED = "mgp-signup-wall:unlocked";
+/** localStorage copy of the confirmed state (kept in sync with the cookie; on its own it unlocks nothing). */
+const CONFIRMED_KEY = "mgp-clubs-confirmed";
+/** sessionStorage: signed in this visit (the server pages check the session themselves). */
+const SIGNED_IN_KEY = "mgp-clubs-signed-in";
 
-/** Signed up on this device (wall, Find Your Club popup or card, or the older club search email gate). */
+/** Confirmed their email on this device (the cookie the confirm link sets), or signed in this visit. */
 export function isClubUnlocked(): boolean {
-  return safe(() => localStorage.getItem(CLUB_GATE_COOKIE) === "1" || localStorage.getItem(CLUB_UI.doneKey) === "1"
-    || document.cookie.split("; ").includes(`${CLUB_GATE_COOKIE}=1`), false);
-}
-function unlockClubs() {
-  safe(() => localStorage.setItem(CLUB_GATE_COOKIE, "1"), undefined);
-  safe(() => { document.cookie = `${CLUB_GATE_COOKIE}=1; path=/; max-age=31536000; samesite=lax${location.protocol === "https:" ? "; secure" : ""}`; }, undefined);
-  safe(() => window.dispatchEvent(new Event(WALL_UNLOCKED)), undefined);
+  const confirmed = safe(() => document.cookie.split("; ").some((c) => c.startsWith(`${CLUB_CONFIRMED_COOKIE}=`) && c.length > CLUB_CONFIRMED_COOKIE.length + 20), false);
+  safe(() => (confirmed ? localStorage.setItem(CONFIRMED_KEY, "1") : localStorage.removeItem(CONFIRMED_KEY)), undefined);
+  return confirmed || safe(() => sessionStorage.getItem(SIGNED_IN_KEY) === "1", false);
 }
 
 /** unlocked: false until mounted (matches the server HTML), then the device's state; open(): the sign-up. */
@@ -190,13 +191,7 @@ export function SignupWall({ total, noun = "results", state, server = false, cla
   const { open } = useSignupWall();
   useEffect(() => {
     if (!server) return;
-    // Signed up on this device but the cookie is gone (cleared, blocked): put it back and reload once.
-    if (isClubUnlocked() && !document.cookie.split("; ").includes(`${CLUB_GATE_COOKIE}=1`) && !safe(() => sessionStorage.getItem("mgp-wall-reloaded"), null)) {
-      safe(() => sessionStorage.setItem("mgp-wall-reloaded", "1"), undefined);
-      unlockClubs();
-      window.location.reload();
-      return;
-    }
+    // Signed in (the wall button found a session): the server shows everything once the page reloads.
     const on = () => window.setTimeout(() => window.location.reload(), 900);
     window.addEventListener(WALL_UNLOCKED, on);
     return () => window.removeEventListener(WALL_UNLOCKED, on);
@@ -211,7 +206,7 @@ export function SignupWall({ total, noun = "results", state, server = false, cla
 
 const WALL_UI: GuideUi = {
   ...CLUB_UI,
-  copy: { ...CLUB_UI.copy, button: "Sign up free", success: "You're in. Showing all results…" },
+  copy: { ...CLUB_UI.copy, button: "Sign up free", successTitle: "Check your email.", success: "Click the link in it to unlock all clubs. You only do this once on this device." },
 };
 
 /** The sign-up dialog for the wall. Mounted in the MyGuestPlayers layout and SiteChrome (only the first one answers). */
@@ -230,7 +225,11 @@ export function SignupWallHost() {
       opener.current = (document.activeElement as HTMLElement) ?? null;
       // Signed in: no form, just unlock.
       const user = await fetch("/api/auth/session", { credentials: "same-origin" }).then((r) => r.json()).then((j) => !!j?.user).catch(() => false);
-      if (user) { unlockClubs(); return; }
+      if (user) {
+        safe(() => sessionStorage.setItem(SIGNED_IN_KEY, "1"), undefined);
+        window.dispatchEvent(new Event(WALL_UNLOCKED));
+        return;
+      }
       setPreset(STATE_OPTIONS.some((o) => o.slug === slug) ? slug : undefined);
       setOpen(true);
       track(CLUB_UI.popup, "shown", normalizeGuidePath(window.location.pathname));
@@ -274,8 +273,7 @@ export function SignupWallHost() {
           <div className="gg-text">
             <h2 id={titleId} className="gg-title">Sign up free to unlock club search and the rankings.</h2>
             <p className="gg-line">You also get the free {o ? stateLabel(o) : "state"} club guide by email.</p>
-            <GuideForm key={preset ?? ""} ui={WALL_UI} via="popup" autoFocus initialState={preset} onStateChange={setPicked}
-              onDone={() => window.setTimeout(close, 1200)} />
+            <GuideForm key={preset ?? ""} ui={WALL_UI} via="popup" wall autoFocus initialState={preset} onStateChange={setPicked} />
           </div>
         </div>
       </div>
@@ -285,7 +283,7 @@ export function SignupWallHost() {
 }
 
 /** The form (popup and card). */
-function GuideForm({ ui, via, onDone, autoFocus, initialState, onStateChange }: { ui: GuideUi; via: "popup" | "card"; onDone?: () => void; autoFocus?: boolean; initialState?: string; onStateChange?: (slug: string) => void }) {
+function GuideForm({ ui, via, onDone, autoFocus, initialState, onStateChange, wall = false }: { ui: GuideUi; via: "popup" | "card"; onDone?: () => void; autoFocus?: boolean; initialState?: string; onStateChange?: (slug: string) => void; wall?: boolean }) {
   const COPY = ui.copy;
   const id = useId();
   const pathname = usePathname();
@@ -313,14 +311,14 @@ function GuideForm({ ui, via, onDone, autoFocus, initialState, onStateChange }: 
     try {
       const res = await fetch("/api/mgp-guide", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ guide: ui.guide, first: first.trim(), email: addr, ...(COPY.state && state ? { state } : {}), website: hp, via, path: normalizeGuidePath(pathname) }),
+        body: JSON.stringify({ guide: ui.guide, first: first.trim(), email: addr, ...(COPY.state && state ? { state } : {}), website: hp, via, path: normalizeGuidePath(pathname),
+          // The wall: also send the confirm email, whose link comes back to this page.
+          ...(wall ? { wall: true, ret: window.location.pathname + window.location.search + window.location.hash } : {}) }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) { setError(typeof data.error === "string" ? data.error : COPY.badEmail); return; }
       safe(() => localStorage.setItem(ui.doneKey, "1"), undefined);
       hideFor(ui, 100 * 365 * 86400_000);
-      // Any Find Your Club sign-up also unlocks club search and the rankings (the sign-up wall).
-      if (ui.guide === "find-your-club") unlockClubs();
       setDone(true);
       onDone?.();
     } catch {
@@ -330,7 +328,9 @@ function GuideForm({ ui, via, onDone, autoFocus, initialState, onStateChange }: 
     }
   }
 
-  if (done) return <p className="gg-success" role="status">{COPY.success}</p>;
+  if (done) return COPY.successTitle
+    ? <div className="gg-success" role="status"><p className="gg-success-h">{COPY.successTitle}</p><p>{COPY.success}</p></div>
+    : <p className="gg-success" role="status">{COPY.success}</p>;
   return (
     <form className="gg-form" onSubmit={submit} noValidate>
       <div className="gg-field">

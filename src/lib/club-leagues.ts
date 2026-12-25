@@ -10,7 +10,10 @@ export const LEAGUE_NAME: Record<ClubLeague, string> = {
 };
 
 
-/** Cookie set after the club search email gate (full list unlocked). */
+/** Cookie set by the older club search email gate (2026-12-24). It no longer unlocks anything. */
 export const CLUB_GATE_COOKIE = "mgp_clubs_unlocked";
+/** Club search sign-up wall (Neil 2026-12-25): set only after the visitor confirms their email (a signed value the
+ *  server checks; src/lib/mgp-guide/club/wall.ts). Readable by the page so the in-browser searches unlock too. */
+export const CLUB_CONFIRMED_COOKIE = "mgp_clubs_confirmed";
 /** Results everyone sees before the email gate. */
 export const CLUB_FREE_ROWS = 3;

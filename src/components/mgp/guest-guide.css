@@ -56,3 +56,6 @@
    empty there and the submit button showed white on white (found 2026-12-25). Set it here. */
 .gg-dialog .gg-submit,.gg-card .gg-submit{background:#dc373e;color:#fff}
 .gg-dialog .gg-submit:hover,.gg-card .gg-submit:hover{background:#c32933}
+/* Wall sign-up done: "Check your email." */
+div.gg-success p{margin:0;font-weight:400;color:#0f3154}
+div.gg-success .gg-success-h{margin:0 0 4px;font:800 20px/1.25 "MGP Geist","MGP Inter",Inter,Arial,sans-serif;color:#145c33}

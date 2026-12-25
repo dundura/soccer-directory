@@ -2,10 +2,9 @@
 // already have (see src/lib/club-index.ts) and each one opens that page. soccer-near-me.com has no copy:
 // its "Clubs" menu item and search box ("powered by MyGuestPlayers") submit here.
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
 import { SignupWall } from "@/components/mgp/guest-guide";
-import { auth } from "@/lib/auth";
-import { CLUB_FREE_ROWS, CLUB_GATE_COOKIE } from "@/lib/club-leagues";
+import { clubWallUnlocked } from "@/lib/mgp-guide/club/wall";
+import { CLUB_FREE_ROWS } from "@/lib/club-leagues";
 import { MgpPage } from "@/components/mgp/mgp-ui";
 import { ClubCard, ClubLeagueChips, ClubPager, ClubSearchForm } from "@/components/mgp/club-search";
 import { LEAGUE_NAME, LEAGUE_SLUG, CLUB_LEAGUES, searchClubs, stateListPage, stateName } from "@/lib/club-index";
@@ -45,9 +44,9 @@ export default async function MgpClubsPage({ searchParams }: { searchParams: SP 
   const sp = await searchParams;
   const params = { q: one(sp.q), state: one(sp.state).toUpperCase(), city: one(sp.city), league: one(sp.league), page: one(sp.page) };
   // Sign-up wall (Neil 2026-12-25, "they see some, and then it's walled"): the first 3 results are open to everyone (and
-  // in the HTML for Google); the rest unlock after the Find Your Club sign-up (cookie) or for signed-in visitors. Club
+  // in the HTML for Google); the rest unlock once the visitor confirms their email (signed cookie) or is signed in. Club
   // pages themselves are never walled. Only the 3 blurred teaser cards (name, place, leagues; no links) are in the HTML.
-  const unlocked = (await cookies()).get(CLUB_GATE_COOKIE)?.value === "1" || !!(await auth().catch(() => null))?.user;
+  const unlocked = await clubWallUnlocked();
   const r = await searchClubs({ ...params, page: unlocked ? Number(params.page) || 1 : 1 });
   const locked = !unlocked && r.total > CLUB_FREE_ROWS;
   const shown = locked ? r.rows.slice(0, CLUB_FREE_ROWS) : r.rows;

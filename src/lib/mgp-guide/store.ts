@@ -5,6 +5,7 @@
 // Tables (created on first use, nullable columns, nothing destructive):
 //   mgp_guide_leads   one row per address per sequence (UNIQUE email + sequence: no duplicate enrollments);
 //                     state = the popup's optional state (find-your-club email 3 links to it)
+//                     confirmed_at = the club search sign-up wall's "Confirm my email" link was clicked (club/wall.ts)
 //   mgp_popup_events  popup, event ("shown" | "signup" | "closed"), page path, time
 // Email 1 goes from the sign-up route; the daily crons (/api/cron/mgp-guide-sequence, /api/cron/mgp-club-guide-sequence)
 // send the rest.
@@ -46,6 +47,7 @@ export function ensureGuideTables(): Promise<void> {
     await q`CREATE TABLE IF NOT EXISTS mgp_popup_events (
       id BIGSERIAL PRIMARY KEY, popup TEXT NOT NULL, event TEXT NOT NULL, path TEXT, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`;
     await q`ALTER TABLE mgp_guide_leads ADD COLUMN IF NOT EXISTS state TEXT`;
+    await q`ALTER TABLE mgp_guide_leads ADD COLUMN IF NOT EXISTS confirmed_at TIMESTAMPTZ`;
     await q`CREATE INDEX IF NOT EXISTS mgp_popup_events_popup_idx ON mgp_popup_events (popup, event, created_at)`;
   })().catch((e) => { ready = null; throw e; });
   return ready;
@@ -222,3 +224,18 @@ export async function unsubscribeGuideLead(id: string): Promise<GuideDef | null>
   return rows.length ? guideBySequence(rows[0].sequence) : null;
 }
 
+
+// ---- club search sign-up wall (club/wall.ts) ----------------------------------------------------------------
+/** The lead's id for this address in this guide (after enrollGuideLead, new or existing). */
+export async function guideLeadId(email: string, def: GuideDef): Promise<string | null> {
+  await ensureGuideTables();
+  const rows = await sql()`SELECT id FROM mgp_guide_leads WHERE email = ${guideEmailKey(email)} AND sequence = ${def.sequence} LIMIT 1`;
+  return rows.length ? String(rows[0].id) : null;
+}
+
+/** Marks the lead's email confirmed (first click wins). False when the row isn't found. */
+export async function confirmGuideLead(id: string): Promise<boolean> {
+  await ensureGuideTables();
+  const rows = await sql()`UPDATE mgp_guide_leads SET confirmed_at = COALESCE(confirmed_at, NOW()) WHERE id = ${id} RETURNING id`;
+  return rows.length > 0;
+}

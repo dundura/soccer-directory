@@ -5,11 +5,15 @@ import { US_STATES } from "@/lib/best-fit/shared";
 import { saveEmailLead } from "@/lib/db";
 import { GUEST_GUIDE, guideById } from "@/lib/mgp-guide/guides";
 import { cleanStateSlug } from "@/lib/mgp-guide/club/sequence";
-import { enrollGuideLead, recordPopupEvent } from "@/lib/mgp-guide/store";
+import { enrollGuideLead, guideLeadId, recordPopupEvent, resendSender } from "@/lib/mgp-guide/store";
+import { cleanReturnPath, confirmOrigin, wallConfirmEmail, wallConfirmUrl } from "@/lib/mgp-guide/club/wall";
 
 // "Get the free guide" sign-up for every MyGuestPlayers guide (src/lib/mgp-guide/guides.ts; body.guide, the guest play
 // guide when missing): saves the lead once per address per guide, sends email 1 (the PDF link) at once and starts the
 // guide's sequence. A repeat sign-up is not enrolled again. The club guide also takes an optional state (email 3).
+// The club search sign-up wall sends wall: true (club guide only): the same enrollment, plus a "Confirm my email" email
+// whose link unlocks club search on that device (src/lib/mgp-guide/club/wall.ts). A repeat sign-up (a new device) gets a
+// fresh confirm link and nothing else.
 const PATH_RE = /^\/[\w\-/.]{0,200}$/;
 const STATE_NAMES = US_STATES.map(([, n]) => n);
 
@@ -34,6 +38,19 @@ export async function POST(req: Request) {
     if (email !== "neil@anytime-soccer.com" && burstLimited(`g:${ip}`, 5, 10 * 60_000)) return NextResponse.json({ error: "Too many requests. Try again in a few minutes." }, { status: 429 });
     const result = await enrollGuideLead({ email, first, page, source: popup, ipHash: ip, state }, undefined, def);
     await recordPopupEvent(popup, "signup", page).catch(() => {});
+    if (body.wall === true && def.id === "find-your-club") {
+      const id = await guideLeadId(email, def);
+      if (!id) throw new Error("wall: lead missing after enrollment");
+      const url = wallConfirmUrl(confirmOrigin(req.headers.get("host")), id, cleanReturnPath(body.ret));
+      const m = wallConfirmEmail({ first, url });
+      try {
+        await resendSender({ from: def.from, to: email, replyTo: def.replyTo, subject: m.subject, html: m.html, key: "mgp-club-wall:confirm" });
+      } catch (err) {
+        console.error("[mgp-guide] wall confirm email failed:", (err as Error).message);
+        return NextResponse.json({ error: "We couldn't send the email. Please try again." }, { status: 502 });
+      }
+      return NextResponse.json({ ok: true, enrolled: result === "new", confirm: true });
+    }
     return NextResponse.json({ ok: true, enrolled: result === "new" });
   } catch (err) {
     console.error("[mgp-guide] sign-up failed", err);

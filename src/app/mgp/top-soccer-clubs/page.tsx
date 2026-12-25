@@ -9,15 +9,13 @@
 //
 // SIGN-UP WALL (Neil 2026-12-25): each state shows its name, club count, the guide button and its top 3 clubs (crest,
 // name, city). Rankings, notes, leagues, the rest of the list and the metro lists show after the Find Your Club sign-up
-// (mgp_clubs_unlocked cookie) or for signed-in visitors. Locked visitors get none of that in the HTML, so the page reads
+// once the visitor confirms their email (signed mgp_clubs_confirmed cookie) or is signed in. Locked visitors get none of that in the HTML, so the page reads
 // the cookie and renders per request.
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
 import { MgpPage } from "@/components/mgp/mgp-ui";
 import { TopClubsOpener } from "@/components/mgp/top-clubs-opener";
 import { ClubGuideStateButton, SignupWall } from "@/components/mgp/guest-guide";
-import { CLUB_GATE_COOKIE } from "@/lib/club-leagues";
-import { auth } from "@/lib/auth";
+import { clubWallUnlocked } from "@/lib/mgp-guide/club/wall";
 import { clubNote, getTopClubsByState, tableLabel, type StateTop, type TopClub } from "@/lib/top-clubs";
 import { loadIndex } from "@/lib/usys-rankings";
 import { WORLD_ACADEMIES, worldCrest } from "@/data/world-academies";
@@ -211,8 +209,7 @@ function StateSection({ s, unlocked }: { s: StateTop; unlocked: boolean }) {
 }
 
 export default async function TopSoccerClubsPage() {
-  const [states, idx, jar, session] = await Promise.all([getTopClubsByState(), loadIndex(), cookies(), auth().catch(() => null)]);
-  const unlocked = jar.get(CLUB_GATE_COOKIE)?.value === "1" || !!session?.user;
+  const [states, idx, unlocked] = await Promise.all([getTopClubsByState(), loadIndex(), clubWallUnlocked()]);
   const teams = Object.values(idx.tables).reduce((a, b) => a + b, 0);
   const updated = idx.updated ? idx.updated.replace(/ at .*$/, "") : "";
   const world = WORLD_PICKS.map((s) => WORLD_ACADEMIES.find((w) => w.slug === `${s}-academy-guide-2026-27`)).filter(Boolean) as typeof WORLD_ACADEMIES;
