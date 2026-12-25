@@ -9,6 +9,7 @@ import { useSearchParams } from "next/navigation";
 import { Icon } from "./icon";
 import { GridCard, RowCard, Crumbs, ListCTA, type CardListing } from "./cards";
 import { AnytimeInlineCTA } from "@/components/ui";
+import { FilterToolbar, ResultCount } from "./filter-toolbar";
 
 export type DirItem = CardListing & {
   id: string;
@@ -138,10 +139,6 @@ function DirectoryViewInner({
   function clearAll() { setSearch(""); setValues(Object.fromEntries(filters.map((f) => [f.key, ""]))); setPage(1); }
   function goPage(p: number) { setPage(p); document.getElementById("sn-results")?.scrollIntoView({ behavior: "smooth", block: "start" }); }
 
-  const optionsOf = (f: FilterDef) => f.options.map((o) => (typeof o === "string" ? { value: o, label: o } : o));
-  const activeChips = filters.filter((f) => values[f.key]).map((f) => ({
-    key: f.key, label: optionsOf(f).find((o) => o.value === values[f.key])?.label || values[f.key],
-  }));
 
   return (
     <div className="sn-page">
@@ -168,45 +165,17 @@ function DirectoryViewInner({
           </div>
         )}
 
-        <form className="sn-toolbar" role="search" onSubmit={(e) => e.preventDefault()}>
-          <div className="sn-findbox">
-            <div className="sn-searchshell">
-              <label className="sn-entry">
-                <Icon name="search" size={20} />
-                <span className="sn-sr">Search {nounPlural}</span>
-                <input type="search" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder={searchPlaceholder || "Search by name, city or state"} />
-              </label>
-            </div>
-          </div>
-          {filters.length > 0 && (
-            <button type="button" className="sn-btn sn-secondary sn-filtertoggle" aria-expanded={filtersOpen} aria-controls="sn-filters" onClick={() => setFiltersOpen(!filtersOpen)}>
-              <Icon name="sliders" size={18} /> Filters{activeChips.length ? ` (${activeChips.length})` : ""}
-            </button>
-          )}
-          <div id="sn-filters" className={`sn-filters ${filtersOpen ? "sn-open" : ""}`}>
-            {filters.map((f) => (
-              <label key={f.key} className="sn-choose">
-                <span className="sn-sr">{f.label}</span>
-                <select value={values[f.key] || ""} onChange={(e) => change(f.key, e.target.value)}>
-                  <option value="">{f.allLabel}</option>
-                  {optionsOf(f).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-                </select>
-                <Icon name="chevron-down" size={16} />
-              </label>
-            ))}
-            {hasFilters && <button type="button" className="sn-reset" onClick={clearAll}>Clear all</button>}
-          </div>
-        </form>
-
-        {activeChips.length > 0 && (
-          <div className="sn-activefilters">
-            {activeChips.map((c) => (
-              <button key={c.key} type="button" onClick={() => change(c.key, "")} aria-label={`Remove filter ${c.label}`}>
-                {c.label} <Icon name="x" size={15} />
-              </button>
-            ))}
-          </div>
-        )}
+        <FilterToolbar
+          nounPlural={nounPlural}
+          search={search}
+          onSearch={(v) => { setSearch(v); setPage(1); }}
+          placeholder={searchPlaceholder}
+          filters={filters}
+          values={values}
+          onChange={change}
+          filtersOpen={filtersOpen}
+          onToggleFilters={() => setFiltersOpen(!filtersOpen)}
+        />
 
         {aboveResults}
 
@@ -218,10 +187,13 @@ function DirectoryViewInner({
         )}
 
         <div className="sn-summary" id="sn-results">
-          <strong>
-            {filtered.length} {filtered.length === 1 ? noun : nounPlural}
-            {pages > 1 && <span className="text-muted font-normal"> · Page {current} of {pages}</span>}
-          </strong>
+          <ResultCount
+            count={filtered.length}
+            noun={noun}
+            nounPlural={nounPlural}
+            extra={pages > 1 && <span className="text-muted font-normal"> · Page {current} of {pages}</span>}
+            onReset={hasFilters ? clearAll : undefined}
+          />
           <div className="sn-options" role="group" aria-label="Result view">
             <button type="button" className="sn-view" aria-pressed={view === "list"} aria-label="List view" onClick={() => setView("list")}><Icon name="list" size={20} /></button>
             <button type="button" className="sn-view" aria-pressed={view === "grid"} aria-label="Grid view" onClick={() => setView("grid")}><Icon name="grid" size={20} /></button>
@@ -283,7 +255,11 @@ export function searchText(...parts: (string | null | undefined)[]) {
 /** Build a directory item from a listing record (real fields only). */
 export function dirItem(
   r: { id: string; slug: string; name?: string; city?: string; state?: string; description?: string | null; featured?: boolean; logo?: string; teamPhoto?: string; imageUrl?: string; useDirectoryArt?: boolean },
-  o: { path: string; kind: string; icon: string; facts: (string | null | undefined)[]; values: Record<string, string | null | undefined>; extraText?: (string | null | undefined)[]; name?: string },
+  o: {
+    path: string; kind: string; icon: string; facts: (string | null | undefined)[]; values: Record<string, string | null | undefined>; extraText?: (string | null | undefined)[]; name?: string;
+    /** Let the search box match the description too (resource lists: podcasts, groups, books ...). */
+    searchDescription?: boolean;
+  },
 ): DirItem {
   const name = o.name || r.name || "";
   return {
@@ -299,14 +275,19 @@ export function dirItem(
     featured: !!r.featured,
     icon: o.icon,
     artFallback: r.useDirectoryArt === true,
-    text: searchText(name, r.city, r.state, ...(o.extraText || [])),
+    text: searchText(name, r.city, r.state, ...(o.extraText || []), o.searchDescription ? plainText(r.description) : ""),
     values: o.values,
   };
 }
 
-function plainSnippet(html?: string | null) {
+function plainText(html?: string | null) {
   if (!html) return "";
-  const t = html.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+  return html.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+}
+
+function plainSnippet(html?: string | null) {
+  const t = plainText(html);
+  if (!t) return "";
   const w = t.split(" ");
   return w.length > 30 ? w.slice(0, 30).join(" ") + "…" : t;
 }

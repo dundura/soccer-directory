@@ -7,6 +7,8 @@ import { MgpPage } from "@/components/mgp/mgp-ui";
 import { MgpBanner, MgpGuideCard } from "@/components/mgp/mgp-cards";
 import { getMgpArticles, articleDate } from "@/lib/mgp-blog-posts";
 import { MGP_ORIGIN, mgpOgImage } from "@/lib/mgp-metadata";
+import { ResourceSearch, type ResourceItem } from "@/components/resource-search";
+import { resourceText, uniqueValues } from "@/lib/resource-search-utils";
 
 export const revalidate = 600;
 const DESCRIPTION = "Guest playing tips for soccer families and teams: tournaments, showcases, paperwork, finding the right spots and training between events.";
@@ -60,6 +62,14 @@ export default async function MgpBlogPage({ searchParams }: Props) {
   const pages = Math.max(1, Math.ceil(cards.length / PAGE_SIZE));
   if (page > pages) notFound();
   const shown = cards.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  // Search + topic filter over every post (Neil 2026-12-25); the paged list below stays the server-rendered default.
+  const searchItems: ResourceItem[] = cards.map((c) => ({
+    id: c.slug, href: `/blog/${c.slug}`, title: c.title, excerpt: c.excerpt, image: c.image, kind: c.category,
+    meta: [c.date, c.readTime && `${c.readTime} read`].filter(Boolean).join(" · ") || undefined,
+    text: resourceText(c.title, c.excerpt, c.category), values: { topic: c.category ? [c.category] : [] },
+  }));
+  const topics = uniqueValues(cards.map((c) => c.category));
+  const searchFilters = topics.length >= 2 ? [{ key: "topic", label: "Topic", allLabel: "All topics", options: topics }] : [];
   return (
     <MgpPage bare>
       <MgpBanner title={page > 1 ? `Blog: Page ${page}` : "Blog"} text="Guest playing tips for soccer families and teams." />
@@ -67,15 +77,17 @@ export default async function MgpBlogPage({ searchParams }: Props) {
         {cards.length === 0 ? (
           <p className="mg-subline">New articles are on the way.</p>
         ) : (
-          <ul className="mg-cards">
-            {shown.map((c, i) => (
-              <MgpGuideCard key={c.slug} eager={page === 1 && i < 3}
-                g={{ slug: c.slug, title: c.title, excerpt: c.excerpt, category: c.category, image: c.image, imageAlt: c.imageAlt, w: c.w, h: c.h,
-                  footer: [c.date, c.readTime && `${c.readTime} read`].filter(Boolean).join(" · ") || undefined }} />
-            ))}
-          </ul>
+          <ResourceSearch items={searchItems} filters={searchFilters} noun="article" nounPlural="articles" placeholder="Search articles" className="mb-2">
+            <ul className="mg-cards">
+              {shown.map((c, i) => (
+                <MgpGuideCard key={c.slug} eager={page === 1 && i < 3}
+                  g={{ slug: c.slug, title: c.title, excerpt: c.excerpt, category: c.category, image: c.image, imageAlt: c.imageAlt, w: c.w, h: c.h,
+                    footer: [c.date, c.readTime && `${c.readTime} read`].filter(Boolean).join(" · ") || undefined }} />
+              ))}
+            </ul>
+            {pages > 1 && <Pager page={page} pages={pages} />}
+          </ResourceSearch>
         )}
-        {pages > 1 && <Pager page={page} pages={pages} />}
         <p className="mt-8 text-center">
           <a href="/articles" className="font-bold text-[#dc373e]">More soccer articles for parents and players →</a>
         </p>
