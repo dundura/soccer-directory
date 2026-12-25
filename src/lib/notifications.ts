@@ -309,12 +309,6 @@ export function listingWelcomeHtml({ first, listingName, label, listingUrl, past
             </table>
           </td>
         </tr>
-        <tr>
-          <td style="padding:0 6% 24px;font:16px/24px Arial,Helvetica,sans-serif;color:#23364A;">
-            <p style="margin:0 0 16px;">Questions? Just reply to this email.</p>
-            <p style="margin:0;">The Soccer Near Me Team</p>
-          </td>
-        </tr>
       </table>
       <!--[if mso]></td></tr></table><![endif]-->
     </td>
