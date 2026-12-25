@@ -24,6 +24,7 @@ export function MgpHubPage({ href }: { href: string }) {
         <MgpHubLinks
           links={g.links.map((l) => ({ href: l.href, label: l.label, blurb: l.blurb, icon: l.icon }))}
           placeholder={`Search ${g.hub.title.replace(/\.$/, "").toLowerCase()}`}
+          searchInside={href === "/resources"}
         />
       </div>
     </MgpPage>
