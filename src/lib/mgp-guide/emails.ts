@@ -4,6 +4,7 @@
 import { renderTemplate } from "@/lib/e04-emails/render";
 import { GUIDE_EMAILS, guideFirstName, type GuideEmail } from "./sequence";
 import { GUIDE_TEMPLATES } from "./templates";
+import { addMailingAddress } from "@/lib/mailing-address";
 
 /** The MyGuestPlayers sender (same address as the E17/E04 emails). One constant, so it can switch to
  *  a myguestplayers.com address once that domain is verified in Resend. */
@@ -30,5 +31,6 @@ export function guideEmailHtml(step: number, v: { first: string | null | undefin
   // The pack's single-brace tags must never reach a parent.
   if (/\{first(_name)?\}|\{\{|images\//.test(html)) throw new Error(`guide email ${step}: leftover tag or relative image`);
   if (!html.includes(e.url.replace(/&/g, "&amp;")) && !html.includes(e.url)) throw new Error(`guide email ${step}: button link missing`);
-  return { subject: e.subject, html };
+  // CAN-SPAM: the business mailing address under the Unsubscribe link.
+  return { subject: e.subject, html: addMailingAddress(html, "mgp") };
 }

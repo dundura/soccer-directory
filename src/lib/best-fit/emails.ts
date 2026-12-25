@@ -2,6 +2,7 @@
 // of 10, then the follow-ups (E04 design). The confirm, reminder and list emails are E17 (see below).
 
 import { e04Html, type E04Template, type HeroGender } from "@/lib/e04-emails/render";
+import { mailingAddressInline } from "@/lib/mailing-address";
 
 export const BF_SITE = "https://myguestplayers.com";
 const LOGO = `${BF_SITE}/myguestplayers-assets/brand/homepage-ring-logo-header.png`;
@@ -29,7 +30,7 @@ function frame(title: string, preheader: string, body: string, footNote: string,
 ${heroSrc ? `<tr><td><img src="${esc(heroSrc)}" width="600" alt="${esc(title)}" style="display:block;width:100%;height:auto;border:0"></td></tr>` : `<tr><td align="center" style="padding:20px 20px 16px;border-bottom:4px solid #DC373E">${brand === "snm" ? SNM_HEADER : `<a href="${BF_SITE}"><img src="${LOGO}" alt="MyGuestPlayers" width="200" style="display:block;width:200px;height:auto;border:0"></a>`}</td></tr>`}
 <tr><td class="pad" style="padding:26px 28px 22px">${body}</td></tr>
 ${navyFoot ? `<tr><td align="center" style="padding:13px;background:#0f3154;font:14px/1.5 Arial;color:#fff"><a style="color:#fff;text-decoration:none" href="${BF_SITE}"><b>MyGuestPlayers.com</b></a></td></tr>` : ""}</table>
-<div style="padding:14px 10px;color:#53657b;font:12px/1.6 Arial;max-width:560px">${footNote}</div>
+<div style="padding:14px 10px;color:#53657b;font:12px/1.6 Arial;max-width:560px">${footNote}${mailingAddressInline(brand)}</div>
 </td></tr></table></body></html>`;
 }
 

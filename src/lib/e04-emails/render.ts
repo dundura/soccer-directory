@@ -2,6 +2,7 @@
 // One layout for both brands; each email is a Handlebars-style template in ./templates.ts. Values are HTML-escaped.
 // Heroes (1200x600, -boys / -girls) and logos are on S3 (anytime-soccer-media, email/e04/) behind CloudFront.
 import { E04_TEMPLATES, type E04Template } from "./templates";
+import { addMailingAddress } from "@/lib/mailing-address";
 
 export type { E04Template };
 export type E04Brand = "snm" | "mgp";
@@ -68,7 +69,8 @@ export function e04Html(template: E04Template, o: E04Options): string {
     ...o.values,
     first_name: first || "there",
   });
-  return html.replace(/<title>[\s\S]*?<\/title>/, () => `<title>${esc(o.subject)}</title>`);
+  // CAN-SPAM: the business mailing address under the Unsubscribe / email preferences link.
+  return addMailingAddress(html.replace(/<title>[\s\S]*?<\/title>/, () => `<title>${esc(o.subject)}</title>`), o.brand);
 }
 
 /** First word of a name, or "". */

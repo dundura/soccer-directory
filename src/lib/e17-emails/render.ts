@@ -5,6 +5,8 @@
 // its sample values and comparing). Every value is HTML-escaped; a missing required value throws, so a broken email
 // never goes out. Images live on S3 (anytime-soccer-media, email/e17/) behind CloudFront.
 
+import { mailingAddressInline, mailingAddressRow } from "@/lib/mailing-address";
+
 export type E17Brand = "snm" | "mgp";
 
 export const E17_ASSETS = "https://d2vm0l3c6tu9qp.cloudfront.net/email/e17";
@@ -102,9 +104,11 @@ export function e17Html(e: E17Email): string {
   const cta = e.cta
     ? `<tr><td class="cta" align="center" style="padding:6px 32px 22px"><a href="${href(e.cta.href, "button")}" class="go" style="font:bold 18px/22px Inter,Arial,sans-serif;background-color:#0F3154;border-radius:32px;padding:15px 30px;text-decoration:none;display:inline-block;color:white;mso-padding-alt:15px 30px">${text(e.cta.text, "button text")}</a></td></tr>`
     : "";
+  // CAN-SPAM: the business mailing address under the footer link, or on its own line when there is none.
+  const addressBrand = e.brand ?? "snm";
   const foot = e.footer
-    ? `<tr><td align="center" style="padding:3px 0 20px;font:13px/18px Arial"><a style="color:#0F527F;text-decoration:underline" href="${href(e.footer.href, "footer link")}">${text(e.footer.text, "footer text")}</a></td></tr>`
-    : "";
+    ? `<tr><td align="center" style="padding:3px 0 20px;font:13px/18px Arial"><a style="color:#0F527F;text-decoration:underline" href="${href(e.footer.href, "footer link")}">${text(e.footer.text, "footer text")}</a>${mailingAddressInline(addressBrand)}</td></tr>`
+    : mailingAddressRow(addressBrand);
   const html = `${HEAD}${e17Esc(req(e.subject, "subject"))}${STYLE}${text(e.preheader, "preheader")}${PAD}${OPEN}${logo}${hero}${copy}${cta}${foot}${CLOSE}`;
   // The <style> block has "}}" of its own (nested @media), so only the content after it is checked for "}}".
   if (html.includes("{{") || html.slice(html.indexOf("</style>")).includes("}}")) throw new Error("E17 email: leftover template tag");
