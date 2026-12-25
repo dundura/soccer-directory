@@ -268,7 +268,7 @@ export function listingWelcomeHtml({ first, listingName, label, listingUrl, past
     : `Thanks for listing <strong>${name}</strong> on Soccer Near Me. Your page is live and ready to share.`;
   const preheader = past ? "A few easy ways to help families find your listing." : "Your listing is ready to share. Here's how to help families find it.";
   const tip = (title: string, text: string) => `
-                  <tr><td style="padding:8px 0 0;font:16px/23px Arial,Helvetica,sans-serif;color:#0F3154;"><strong>${title}</strong> ${text}</td></tr>`;
+                  <tr><td width="18" valign="top" style="padding:8px 0 0;font:bold 16px/23px Arial,Helvetica,sans-serif;color:#DC373E;">&bull;</td><td valign="top" style="padding:8px 0 0;font:16px/23px Arial,Helvetica,sans-serif;color:#0F3154;text-align:left;"><strong>${title}</strong> ${text}</td></tr>`;
   return `
 <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;">${preheader}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F5F7FA" style="background:#F5F7FA;margin:0;">
@@ -292,7 +292,7 @@ export function listingWelcomeHtml({ first, listingName, label, listingUrl, past
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F5F7FA" style="background:#F5F7FA;border-left:3px solid #DC373E;border-radius:6px;">
               <tr><td style="padding:15px 17px 16px;">
                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-                  <tr><td style="font:bold 17px/23px Arial,Helvetica,sans-serif;color:#0F3154;">Help families find you.</td></tr>${tip("Add photos and videos.", "They make your page stand out.")}${tip("Post updates.", "New posts help people find you on Google.")}${tip("Share your link in our Facebook groups.", "Add a sentence about what you offer.")}
+                  <tr><td colspan="2" style="font:bold 17px/23px Arial,Helvetica,sans-serif;color:#0F3154;">Help families find you.</td></tr>${tip("Add photos and videos.", "They make your page stand out.")}${tip("Post updates.", "New posts help people find you on Google.")}${tip("Share your link in our Facebook groups.", "Add a sentence about what you offer.")}
                 </table>
               </td></tr>
             </table>
