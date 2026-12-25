@@ -11,6 +11,7 @@ import { MigrationPendingError, isMissingSchema } from "@/lib/mgp-engagement";
 import { BF_SITE, confirmEmailHtml, listEmailHtml } from "./emails";
 import { GUIDES, answersQuery, travelOf, uAge, type Answers, type Match } from "./shared";
 import { signToken } from "./token";
+import { suggestEmail } from "./email-typo";
 
 const FROM = "MyGuestPlayers <notifications@soccer-near-me.com>";
 const NEIL = "neil@anytime-soccer.com";
@@ -28,7 +29,7 @@ const mem = ((globalThis as unknown as { __bf?: Map<string, BfRequest> }).__bf ?
 
 export const EMAIL_RE = /^[^\s@<>()[\]\\,;:"]{1,64}@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$/;
 export function validEmail(e: string): boolean {
-  return e.length <= 254 && EMAIL_RE.test(e) && /\.[A-Za-z]{2,}$/.test(e);
+  return e.length <= 254 && EMAIL_RE.test(e) && /\.[A-Za-z]{2,}$/.test(e) && !suggestEmail(e);
 }
 export function ipHash(ip: string): string {
   return createHash("sha256").update(`bf:${process.env.BEST_FIT_SECRET || process.env.AUTH_SECRET || ""}:${ip}`).digest("hex").slice(0, 32);

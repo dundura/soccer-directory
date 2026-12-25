@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ArrowRight, Mail, MailCheck } from "lucide-react";
 import type { Answers } from "@/lib/best-fit/shared";
+import { suggestEmail } from "@/lib/best-fit/email-typo";
 
 export function BestFitEmailForm({ guide, answers, from, noun, blurb, count = 10 }: { guide: string; answers: Answers; from?: string; noun: string; blurb?: string; count?: number }) {
   const [first, setFirst] = useState("");
@@ -12,17 +13,22 @@ export function BestFitEmailForm({ guide, answers, from, noun, blurb, count = 10
   const [err, setErr] = useState("");
   const [rid, setRid] = useState<string | null>(null);
   const [resent, setResent] = useState("");
+  const [fix, setFix] = useState<string | null>(null);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setErr("");
+    setFix(null);
     if (!first.trim()) return setErr("Please enter your first name.");
     if (!/^\S+@\S+\.\S{2,}$/.test(email.trim())) return setErr("Please enter a valid email.");
+    const typo = suggestEmail(email);
+    if (typo) return setFix(typo);
     setBusy(true);
     try {
       const res = await fetch("/api/best-fit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ guide, answers, from, first, email, website: hp }) });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) setErr(data.error || "Something went wrong. Please try again.");
+      if (!res.ok && data.suggest) setFix(data.suggest);
+      else if (!res.ok) setErr(data.error || "Something went wrong. Please try again.");
       else setRid(data.rid || "");
     } catch {
       setErr("Something went wrong. Please try again.");
@@ -58,7 +64,8 @@ export function BestFitEmailForm({ guide, answers, from, noun, blurb, count = 10
       </div>
       <form className="bfz-form" onSubmit={submit} noValidate>
         <label>First name<input name="first" autoComplete="given-name" maxLength={40} value={first} onChange={(e) => setFirst(e.target.value)} /></label>
-        <label>Parent email<input name="email" type="email" autoComplete="email" maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} /></label>
+        <label>Parent email<input name="email" type="email" autoComplete="email" maxLength={254} value={email} onChange={(e) => { setEmail(e.target.value); setFix(null); }} /></label>
+        {fix && <p className="bfz-err" role="alert">Did you mean <button type="button" className="bfr-link" onClick={() => { setEmail(fix); setFix(null); }}>{fix}</button>?</p>}
         <div className="bfz-hp" aria-hidden="true"><label>Website<input tabIndex={-1} autoComplete="off" value={hp} onChange={(e) => setHp(e.target.value)} /></label></div>
         <button type="submit" disabled={busy}>{busy ? "Sending…" : <>Email me the {count} <ArrowRight size={20} strokeWidth={2.2} aria-hidden="true" /></>}</button>
         {err && <p className="bfz-err" role="alert">{err}</p>}
