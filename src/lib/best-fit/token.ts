@@ -1,11 +1,11 @@
 // Signed, expiring links for the best-fit emails (server only). token = base64url(payload).hmac
 // Kinds: "c" confirm (7 days), "r" resend handle for the check-inbox screen (1 day), "u" unsubscribe (no expiry),
 // "v" view the saved list from the list email (no expiry), "s" unsubscribe from the SNM/MGP follow-up series
-// (snm_mgp_followups row id, no expiry).
+// (snm_mgp_followups row id, no expiry), "g" unsubscribe from the MyGuestPlayers guide emails (mgp_guide_leads row id, no expiry).
 import { createHmac, timingSafeEqual } from "crypto";
 
-type Kind = "c" | "r" | "u" | "v" | "s";
-const TTL: Record<Kind, number> = { c: 7 * 86400, r: 86400, u: 0, v: 0, s: 0 };
+type Kind = "c" | "r" | "u" | "v" | "s" | "g";
+const TTL: Record<Kind, number> = { c: 7 * 86400, r: 86400, u: 0, v: 0, s: 0, g: 0 };
 
 function secret(): string {
   const s = process.env.BEST_FIT_SECRET || process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET;

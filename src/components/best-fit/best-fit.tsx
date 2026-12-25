@@ -8,6 +8,7 @@ import { useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKe
 import { createPortal } from "react-dom";
 import { BIRTH_YEARS, CA_PROVINCES, GRAD_YEARS, GUIDES, US_STATES, answersQuery, bfHeadline, bfHeadlineLong, isState, isZip, travelOf, uAge, type Answers, type Gender, type Opt, type Step, type Travel } from "@/lib/best-fit/shared";
 import { ArrowRight, Award, BookOpen, Calendar, CalendarDays, Car, ChevronLeft, ChevronRight, CircleCheck, Compass, Earth, Flower2, Globe, GraduationCap, HeartHandshake, House, Info, Infinity as InfinityIcon, Leaf, Map as MapIcon, MapPin, Medal, Pencil, Plane, Route, School, Shield, ShieldCheck, Shirt, Smile, Snowflake, Star, Sun, Timer, TrendingUp, Trophy, Users, Wallet, X, type LucideIcon } from "lucide-react";
+import { isGuestGuidePath } from "@/lib/mgp-guide/routes";
 import "./best-fit.css";
 
 /** Lucide icons named by Opt.ic in shared.ts (designs 03-14). */
@@ -72,6 +73,8 @@ export function BestFit({ guide, from, defaultG, variant = "strip", label, initi
   // The once-per-visit popup.
   useEffect(() => {
     if (variant !== "strip") return;
+    // Guest play pages show the free-guide popup instead (Neil 2026-12-25); best fit stays as its in-page card.
+    if (isGuestGuidePath(window.location.pathname)) return;
     const seen = safe(() => sessionStorage.getItem(SHOWN) === "1", true);
     const closedAt = Number(safe(() => localStorage.getItem(CLOSED), null) ?? 0);
     if (seen || Date.now() - closedAt < WEEK) return;

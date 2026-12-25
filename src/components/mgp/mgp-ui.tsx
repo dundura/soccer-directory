@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { HelpBubble } from "@/components/mgp/help-bubble";
 import { MgpSiteFooter } from "./mgp-footer";
+import { GuestGuideCard } from "./guest-guide";
 import { AmazonPicksStrip } from "@/components/amazon-picks-strip";
 import { MgpHeader } from "./mgp-header";
 import "./mgp-site.css";
@@ -50,6 +51,8 @@ export function MgpPage({ children, width = "narrow", hero, bare = false }: { ch
           <div className={`mg-wrap mg-page ${width === "narrow" ? "max-w-[1000px]" : ""}`}>{children}</div>
         )}
       </div>
+      {/* "Free guide" card: guest play pages only (src/lib/mgp-guide/routes.ts). */}
+      <GuestGuideCard />
       <AmazonPicksStrip site="mgp" />
       <MgpSiteFooter />
       <HelpBubble />
