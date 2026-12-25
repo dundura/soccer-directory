@@ -1,5 +1,6 @@
 // myguestplayers.com/sitemap.xml (rewritten here by host in next.config.ts). Before this the
 // shared sitemap.ts answered on both hosts and listed only soccer-near-me.com URLs.
+import { NAV_HUB_PATHS } from "@/lib/mgp-nav";
 import { getBlogPosts, getGuestOpportunities, getGuestPosts, getPlayerProfiles, getSlugUpdatedAt } from "@/lib/db";
 import { buildBoardItems } from "@/lib/board-items";
 import { getLiveQuickPosts } from "@/lib/mgp-quick-posts";
@@ -64,6 +65,8 @@ export async function GET() {
     { loc: `${MGP_ORIGIN}/browse`, freq: "daily", pri: "0.9" },
     { loc: `${MGP_ORIGIN}/tryouts`, freq: "daily", pri: "0.7" },
     { loc: `${MGP_ORIGIN}/clubs`, freq: "weekly", pri: "0.8" },
+    // Menu hub pages (Neil 2026-12-25)
+    ...NAV_HUB_PATHS.map((p) => ({ loc: `${MGP_ORIGIN}${p}`, freq: "monthly", pri: "0.7" })),
     { loc: `${MGP_ORIGIN}/coach-note`, freq: "monthly", pri: "0.5" },
     { loc: `${MGP_ORIGIN}/college-coach-email`, freq: "monthly", pri: "0.5" },
     { loc: `${MGP_ORIGIN}/blog`, lastmod: articles[0]?.date, freq: "weekly", pri: "0.7" },

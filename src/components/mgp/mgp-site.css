@@ -344,6 +344,10 @@ a.mg-pg:hover{background:#f2f6fb;border-color:#90a5bb}
 .mg-dropdown-wide{width:460px;display:grid;grid-template-columns:1fr 1fr;column-gap:4px}
 .mg-dropdown-wide[hidden]{display:none}
 .mg-navlist>.mg-group:nth-last-child(-n+2) .mg-dropdown{left:auto;right:-20px}
+/* "Top 3 and more" (Neil 2026-12-25): the group label opens its hub page, the arrow opens the top 3 + More. */
+.mg-group{display:flex;align-items:center;gap:2px}
+.mg-caret{min-width:24px;justify-content:center}
+.mg-dropdown a.mg-more-link,.mg-dgroup>div a.mg-more-link{color:#c32933;font-weight:700;gap:4px}
 .mg-nav>.mg-navbar{width:min(1320px,100% - var(--gutter)*2)}
 @media (min-width:1280px) and (max-width:1439px){
  .mg-navlist,.mg-access{font-size:14px}.mg-navlist{gap:16px}.mg-navbar,.mg-navend{gap:16px}

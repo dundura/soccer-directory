@@ -65,6 +65,12 @@ const nextConfig: NextConfig = {
         { source: "/college-coach-email", has: onMgp, destination: "/mgp/college-coach-email" },
         // Club search (Neil 2026-12-24): one search on MyGuestPlayers; soccer-near-me.com/clubs keeps its own listings page.
         { source: "/clubs", has: onMgp, destination: "/mgp/clubs" },
+        // Menu hub pages, one per menu group (Neil 2026-12-25, top 3 and more; links in src/lib/mgp-nav.ts).
+        { source: "/tournaments-and-camps", has: onMgp, destination: "/mgp/tournaments-and-camps" },
+        { source: "/clubs-and-teams", has: onMgp, destination: "/mgp/clubs-and-teams" },
+        { source: "/college", has: onMgp, destination: "/mgp/college" },
+        { source: "/rankings/all", has: onMgp, destination: "/mgp/rankings-hub" },
+        { source: "/resources", has: onMgp, destination: "/mgp/resources" },
         { source: "/articles", has: onMgp, destination: "/mgp/articles" },
         { source: "/articles/:slug", has: onMgp, destination: "/mgp/articles/:slug" },
         { source: "/sitemap.xml", has: onMgp, destination: "/mgp/sitemap.xml" },

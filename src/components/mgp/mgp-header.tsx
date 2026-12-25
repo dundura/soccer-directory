@@ -6,70 +6,13 @@ import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { MgpIcon } from "./mgp-icon";
 import { MgpBoardLink, useIsMgpHost } from "./mgp-host";
+import { NAV_GROUPS, NAV_TOP, type NavGroup } from "@/lib/mgp-nav";
 
 export const MGP_BRAND_SRC = "/myguestplayers-assets/v2/brand-520.png";
 
 // Soccer Near Me merged into MyGuestPlayers (Neil approved 2026-12-25): one menu for the whole site, grouped
-// Guest Play / Clubs & Teams / Tournaments & Camps / College / Rankings / Training.
-type NavLink = [href: string, label: string];
-export const NAV_GROUPS: { key: string; label: string; wide?: boolean; links: NavLink[] }[] = [
-  { key: "guest", label: "Guest Play", links: [
-    ["/browse?tab=teams", "Find opportunities"],
-    ["/browse?tab=players", "Find guest players"],
-  ] },
-  { key: "clubs", label: "Teams", links: [
-    ["/clubs", "Club search"],
-    ["/teams", "Teams"],
-    ["/tryouts", "Tryouts"],
-    ["/club-reviews", "Club reviews"],
-    ["/futsal", "Futsal"],
-    ["/npl", "National 1 League (N1)"],
-    ["/get-listed", "List your club or team"],
-  ] },
-  { key: "events", label: "Tournaments & Camps", links: [
-    ["/tournaments", "Tournaments near you"],
-    ["/youth-tournaments", "Top youth tournaments"],
-    ["/camps", "Camps near you"],
-    ["/youth-soccer-camps", "Top youth soccer camps"],
-    ["/special-events", "Special events"],
-    ["/international-trips", "International trips"],
-  ] },
-  { key: "college", label: "College", links: [
-    ["/college-recruiting", "College recruiting"],
-    ["/consultants", "Recruiting consultants"],
-    ["/college-coach-email", "Email a college coach"],
-    ["/hbcu-soccer", "HBCU soccer"],
-    ["/canada-college-soccer", "College soccer in Canada"],
-    ["/college-club-soccer", "College club soccer"],
-  ] },
-  { key: "rankings", label: "Rankings", links: [
-    ["/rankings", "Youth soccer rankings"],
-    ["/rankings/national", "National team rankings"],
-    ["/rankings/events", "Event rankings"],
-    ["/ecnl/girls", "ECNL girls clubs"],
-    ["/ecnl/boys", "ECNL boys clubs"],
-    ["/girls-academy", "Girls Academy clubs"],
-    ["/mls-next", "Independent MLS NEXT"],
-  ] },
-  { key: "training", label: "Training", wide: true, links: [
-    ["/trainers", "Private trainers"],
-    ["/training-apps", "Training apps"],
-    ["/free", "Free resources"],
-    ["/ebooks", "Ebooks"],
-    ["/blog", "Blog"],
-    ["/articles", "Articles"],
-    ["/gear", "Gear picks"],
-    ["/podcasts", "Podcasts"],
-    ["/youtube-channels", "YouTube channels"],
-    ["/instagram-pages", "Instagram pages"],
-    ["/tiktok-pages", "TikTok pages"],
-    ["/facebook-groups", "Facebook groups"],
-    ["/blogs", "Soccer blogs"],
-    ["/books-and-authors", "Books & authors"],
-    ["/photo-video-services", "Photo & video"],
-    ["/services", "Services"],
-  ] },
-];
+// Guest Play / Teams / Tournaments & Camps / College / Rankings / Resources. The groups live in
+// src/lib/mgp-nav.ts: each shows its top 3 links, then "More" to its hub page (Neil 2026-12-25).
 
 export function MgpBrand() {
   return (
@@ -108,9 +51,21 @@ export function MgpHeader() {
     return path === p || (p !== "/" && path.startsWith(`${p}/`));
   };
   const cur = (on: boolean) => (on ? { "aria-current": "page" as const } : {});
-  const links = (g: (typeof NAV_GROUPS)[number]) => g.links.map(([href, label]) => (
-    <a key={href} href={href} onClick={() => setMenu("")} {...cur(isCurrent(href))}>{label}</a>
-  ));
+  // A group with a hub shows its top links, then "More" (the hub lists them all).
+  const shown = (g: NavGroup) => (g.hub ? g.links.slice(0, NAV_TOP) : g.links);
+  const groupCurrent = (g: NavGroup) => g.links.some((l) => isCurrent(l.href)) || (!!g.hub && isCurrent(g.hub.href));
+  const links = (g: NavGroup) => (
+    <>
+      {shown(g).map((l) => (
+        <a key={l.href} href={l.href} onClick={() => setMenu("")} {...cur(isCurrent(l.href))}>{l.label}</a>
+      ))}
+      {g.hub && (
+        <a className="mg-more-link" href={g.hub.href} onClick={() => setMenu("")} {...cur(path === g.hub.href)}>
+          More <MgpIcon name="chevron-right" size={15} />
+        </a>
+      )}
+    </>
+  );
   const account = onMgp ? <a href="/dashboard" {...cur(path === "/dashboard")}>{signedIn ? "My account" : "Sign in"}</a> : null;
 
   return (
@@ -120,12 +75,22 @@ export function MgpHeader() {
         <nav className="mg-navlist" aria-label="Find soccer">
           {NAV_GROUPS.map((g) => (
             <div className="mg-group" key={g.key}>
-              <button type="button" className="mg-trigger" aria-expanded={menu === g.key} aria-controls={`mg-menu-${g.key}`}
-                {...(g.links.some(([h]) => isCurrent(h)) ? { "data-current": "" } : {})}
-                onClick={(e) => { e.stopPropagation(); setMenu(menu === g.key ? "" : g.key); }}>
-                {g.label} <MgpIcon name="chevron-down" size={15} />
-              </button>
-              <div className={`mg-dropdown${g.wide ? " mg-dropdown-wide" : ""}`} id={`mg-menu-${g.key}`} hidden={menu !== g.key}>{links(g)}</div>
+              {g.hub ? (
+                <>
+                  <a className="mg-trigger" href={g.hub.href} {...(groupCurrent(g) ? { "data-current": "" } : {})}>{g.label}</a>
+                  <button type="button" className="mg-trigger mg-caret" aria-label={`${g.label} menu`} aria-expanded={menu === g.key} aria-controls={`mg-menu-${g.key}`}
+                    onClick={(e) => { e.stopPropagation(); setMenu(menu === g.key ? "" : g.key); }}>
+                    <MgpIcon name="chevron-down" size={15} />
+                  </button>
+                </>
+              ) : (
+                <button type="button" className="mg-trigger" aria-expanded={menu === g.key} aria-controls={`mg-menu-${g.key}`}
+                  {...(groupCurrent(g) ? { "data-current": "" } : {})}
+                  onClick={(e) => { e.stopPropagation(); setMenu(menu === g.key ? "" : g.key); }}>
+                  {g.label} <MgpIcon name="chevron-down" size={15} />
+                </button>
+              )}
+              <div className="mg-dropdown" id={`mg-menu-${g.key}`} hidden={menu !== g.key}>{links(g)}</div>
             </div>
           ))}
         </nav>
@@ -144,7 +109,7 @@ export function MgpHeader() {
       <nav className="mg-drawer" id="mg-mobile" aria-label="Mobile menu" hidden={menu !== "mob"}>
         <div className="mg-wrap">
           {NAV_GROUPS.map((g) => (
-            <details key={g.key} className="mg-dgroup" open={g.links.some(([h]) => isCurrent(h)) || undefined}>
+            <details key={g.key} className="mg-dgroup" open={groupCurrent(g) || undefined}>
               <summary>{g.label} <MgpIcon name="chevron-down" size={15} /></summary>
               <div>{links(g)}</div>
             </details>
