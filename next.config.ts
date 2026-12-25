@@ -20,6 +20,7 @@ const nextConfig: NextConfig = {
     "/mgp/sitemap.xml": ["./src/content/mgp-blog/**/*"],
     // Club search reads the state club import when it is merged (no-op until then).
     "/mgp/clubs": ["./src/data/state-clubs/**/*"],
+    "/mgp/top-soccer-clubs": ["./src/data/rankings/national/**/*", "./src/data/rankings/teams/**/*", "./src/data/state-clubs/**/*"],
   },
   // myguestplayers.com: its MyGuestPlayers routes are rewritten into app/mgp/*, which has
   // its own metadata (title, canonical, favicon, OG) and no Soccer Near Me header/footer.
@@ -71,6 +72,8 @@ const nextConfig: NextConfig = {
         { source: "/college", has: onMgp, destination: "/mgp/college" },
         { source: "/rankings/all", has: onMgp, destination: "/mgp/rankings-hub" },
         { source: "/resources", has: onMgp, destination: "/mgp/resources" },
+        // Top soccer clubs by state + region, one reference page (Neil 2026-12-25; the ebook emails link here).
+        { source: "/top-soccer-clubs", has: onMgp, destination: "/mgp/top-soccer-clubs" },
         { source: "/articles", has: onMgp, destination: "/mgp/articles" },
         { source: "/articles/:slug", has: onMgp, destination: "/mgp/articles/:slug" },
         { source: "/sitemap.xml", has: onMgp, destination: "/mgp/sitemap.xml" },
