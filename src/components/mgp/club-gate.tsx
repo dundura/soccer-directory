@@ -41,7 +41,7 @@ export function ClubGate({ total }: { total: number }) {
   return (
     <div className="cs-gate" role="region" aria-labelledby="cs-gate-h">
       <h3 id="cs-gate-h">Enter your email to see all {total.toLocaleString()} clubs</h3>
-      <p>Free. You get the full club list with every filter, plus the occasional MyGuestPlayers update. Unsubscribe anytime.</p>
+      <p>Free. You get the full club list with every filter. Unsubscribe anytime.</p>
       <form onSubmit={submit} noValidate>
         <label className="cs-sr" htmlFor="cs-gate-email">Email</label>
         <input id="cs-gate-email" type="email" inputMode="email" autoComplete="email" required placeholder="you@example.com"
