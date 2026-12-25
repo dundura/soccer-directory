@@ -229,7 +229,7 @@ test("all 6 emails render through the real path, with footer, address and copy r
     assert.match(m.html, /1111 Brookhill Way, Cary, NC 27519/);
     assert.ok(!/fun games|\b\d{1,3},\d{3}\b|\bNPL\b|non-pro/i.test(m.html), `copy rule in email ${i + 1}`);
   });
-  assert.match(mails[5].html, /Try it free for 7 days\./);
+  assert.match(mails[5].html, /It's free to use\./);
   const noName = store.buildGuideMail({ id: "n", email: "n@example.com", first_name: "" }, 6, FUTSAL_GUIDE);
   assert.match(noName.html, /Hi there,/);
   const escaped = store.buildGuideMail({ id: "n", email: "n@example.com", first_name: "<b>Al" }, 1, FUTSAL_GUIDE);
