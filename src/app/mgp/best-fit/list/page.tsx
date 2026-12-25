@@ -1,4 +1,4 @@
-import { Info } from "lucide-react";
+import { FileDown, Info } from "lucide-react";
 import type { Metadata } from "next";
 import { MgpPage } from "@/components/mgp/mgp-ui";
 import { GuestCta, MatchList } from "@/components/best-fit/match-list";
@@ -44,6 +44,7 @@ export default async function BestFitListPage({ searchParams }: Props) {
         <p className="bfr-kicker">Find my best fit</p>
         <h1>Your {row.matches.length} best-fit {ui.name}</h1>
         <p className="bfr-answers">{answersLine(row.answers, row.guide)}</p>
+        <p><a className="bfr-btn" href={`/api/best-fit/pdf?t=${encodeURIComponent(t ?? "")}`}><FileDown size={18} strokeWidth={2.2} aria-hidden="true" style={{ marginRight: 8 }} />Download the PDF</a></p>
         {row.notes.map((n) => <p key={n} className="bfr-note"><Info size={20} strokeWidth={1.9} aria-hidden="true" />{n}</p>)}
         <MatchList matches={row.matches} all />
         <p className="bfr-answers"><a href={change}>Change my answers</a></p>

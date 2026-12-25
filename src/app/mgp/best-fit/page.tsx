@@ -1,16 +1,15 @@
-import { Info } from "lucide-react";
 import type { Metadata } from "next";
 import { MgpPage } from "@/components/mgp/mgp-ui";
 import { BestFit } from "@/components/best-fit/best-fit";
 import { BestFitEmailForm } from "@/components/best-fit/email-form";
-import { BackLink, ExtraCard, GuestCta, MatchList } from "@/components/best-fit/match-list";
+import { BackLink, GuestCta } from "@/components/best-fit/match-list";
 import { bestFit, isWired } from "@/lib/best-fit/match";
 import { answersLine } from "@/lib/best-fit/requests";
 import { FROM_RE, GUIDES, parseAnswers } from "@/lib/best-fit/shared";
 import "@/components/best-fit/best-fit.css";
 
-// "Find my best fit" results (Neil 2026-12-24): the wizard lands here. Top 3 on screen, all 10 by
-// email (double opt-in), "Change my answers", and the guest-player CTA. Answers live in the URL
+// "Find my best fit" results (Neil 2026-12-24): the wizard lands here. No matches on screen; the list
+// comes by email (double opt-in) and on the confirm page, "Change my answers", and the guest-player CTA. Answers live in the URL
 // (never the name or email). Not for search engines.
 export const metadata: Metadata = {
   title: { absolute: "Your best fit | MyGuestPlayers" },
@@ -55,22 +54,19 @@ export default async function BestFitPage({ searchParams }: Props) {
     );
   }
 
-  const top = result.matches.slice(0, 3);
+  // No matches on screen before the email is confirmed (Neil 2026-12-24: "they don't see any until they
+  // confirm their email"): the confirm link opens the whole list + the PDF, and emails them too.
+  const n = result.matches.length;
   return (
     <MgpPage bare>
       <div className="bfr-wrap"><div className="bfz bfr">
         <p className="bfr-kicker">Your best fit</p>
-        <h1>Your top 3 {ui.name}</h1>
+        <h1>Your {n} best-fit {ui.name} {n === 1 ? "is" : "are"} ready.</h1>
         <div className="bfr-answers">
           <span>{answersLine(answers, result.guide)}</span>
           <BestFit guide={guideKey} from={from} variant="button" label="Change my answers" initial={answers} />
         </div>
-        {result.notes.map((n) => <p key={n} className="bfr-note"><Info size={20} strokeWidth={1.9} aria-hidden="true" />{n}</p>)}
-        <MatchList matches={top} />
-        {result.extra && (
-          <ExtraCard title={result.extra.title} m={result.extra.match} from={answers.loc} />
-        )}
-        {result.matches.length > 3 && <BestFitEmailForm guide={guideKey} answers={answers} from={from} noun={ui.name} count={result.matches.length} blurb={mailBlurb(result.guide, answers.by)?.replace(/\b10\b/, String(result.matches.length))} />}
+        <BestFitEmailForm guide={guideKey} answers={answers} from={from} noun={ui.name} count={n} blurb={mailBlurb(result.guide, answers.by)?.replace(/\b10\b/, String(n))} />
         <GuestCta guide={result.guide} />
         {from && <BackLink href={from} />}
       </div></div>

@@ -3,12 +3,13 @@ import type { Metadata } from "next";
 import { MgpPage } from "@/components/mgp/mgp-ui";
 import { GuestCta, MatchList } from "@/components/best-fit/match-list";
 import { confirmRequest, markListSent, sendList } from "@/lib/best-fit/requests";
-import { verifyToken } from "@/lib/best-fit/token";
+import { signToken, verifyToken } from "@/lib/best-fit/token";
+import { FileDown } from "lucide-react";
 import { GUIDES } from "@/lib/best-fit/shared";
 import "@/components/best-fit/best-fit.css";
 
 // Confirm link from the best-fit confirm email (double opt-in): marks the request confirmed, sends the
-// list of 10 once, and shows the 10 here too.
+// list once (with the PDF), and shows the whole list here with a PDF download (Neil 2026-12-24).
 export const metadata: Metadata = {
   title: { absolute: "Confirmed | MyGuestPlayers" },
   robots: { index: false, follow: false },
@@ -48,8 +49,9 @@ export default async function BestFitConfirmPage({ searchParams }: Props) {
     <MgpPage bare>
       <div className="bfr-wrap"><div className="bfz bfr">
         <p className="bfr-kicker">Confirmed</p>
-        <h1>Confirmed! Your list is on its way</h1>
+        <h1>Confirmed! Here is your list.</h1>
         <p className="bfr-answers">Here are your {row.matches.length} best-fit {ui.name}{row.first_name ? `, ${row.first_name}` : ""}. We&apos;ve emailed them to you too.</p>
+        <p><a className="bfr-btn" href={`/api/best-fit/pdf?t=${encodeURIComponent(signToken("v", row.id))}`}><FileDown size={18} strokeWidth={2.2} aria-hidden="true" style={{ marginRight: 8 }} />Download the PDF</a></p>
         {row.notes.map((n) => <p key={n} className="bfr-note"><Info size={20} strokeWidth={1.9} aria-hidden="true" />{n}</p>)}
         <MatchList matches={row.matches} all />
         <GuestCta guide={row.guide} />

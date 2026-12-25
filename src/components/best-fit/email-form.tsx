@@ -48,8 +48,8 @@ export function BestFitEmailForm({ guide, answers, from, noun, blurb, count = 10
     return (
       <section className="bfr-mail bfr-inbox" aria-live="polite">
         <div className="bfr-env" aria-hidden="true"><MailCheck size={30} strokeWidth={1.8} /></div>
-        <h2>Check your inbox</h2>
-        <p>Confirm your email to get your list of {count} {noun}. We sent the link to <b>{email.trim()}</b>.</p>
+        <h2>Check your inbox.</h2>
+        <p>Click the link in the email to see your list of {count} {noun} and get the PDF. We sent the link to <b>{email.trim()}</b>.</p>
         {rid && <p className="bfr-resend">Didn&apos;t get it? <button type="button" className="bfr-link" onClick={resend}>Resend the email</button></p>}
         {resent && <p role="status">{resent}</p>}
       </section>
@@ -59,7 +59,7 @@ export function BestFitEmailForm({ guide, answers, from, noun, blurb, count = 10
   return (
     <section className="bfr-mail" aria-labelledby="bfr-mail-h">
       <div className="bfr-mail-intro">
-        <h2 id="bfr-mail-h"><span className="bfr-mail-ic" aria-hidden="true"><Mail size={20} strokeWidth={1.9} /></span>Get all {count} by email</h2>
+        <h2 id="bfr-mail-h"><span className="bfr-mail-ic" aria-hidden="true"><Mail size={20} strokeWidth={1.9} /></span>Get your list by email.</h2>
         <p>{blurb ?? `Your full list of ${count} ${noun}, with why each one fits and a link to every page.`}</p>
       </div>
       <form className="bfz-form" onSubmit={submit} noValidate>
