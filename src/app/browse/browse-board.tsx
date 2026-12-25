@@ -11,6 +11,7 @@ import { GENDERS, matchesPosition } from "@/lib/guest-community";
 import type { BoardItem } from "@/app/guest-play/board";
 import { MgpIcon } from "@/components/mgp/mgp-icon";
 import { MgpBanner, MgpCards, MgpEmpty, MgpListRow } from "@/components/mgp/mgp-cards";
+import { ShareOptions } from "@/components/mgp/share";
 
 export const BROWSE_TABS = [
   { id: "teams", label: "Opportunities" },
@@ -77,6 +78,7 @@ export function BrowseBoard({ items, ages }: { items: BoardItem[]; ages: string[
   const set = (patch: Record<string, string>) => {
     const next = new URLSearchParams(params.toString());
     if (!("page" in patch)) next.delete("page"); // any filter, tab or sort change goes back to page 1
+    next.delete("posted"); // the "Your post is live." note shows only right after posting
     for (const [k, v] of Object.entries(patch)) (v ? next.set(k, v) : next.delete(k));
     router.replace(`${pathname}?${next.toString()}`, { scroll: false });
   };
@@ -87,6 +89,23 @@ export function BrowseBoard({ items, ages }: { items: BoardItem[]; ages: string[
  *  listing is in the page HTML for search engines; BrowseBoard takes over in the browser (Neil, 2026-12-17). */
 export function BrowseBoardStatic({ items, ages }: { items: BoardItem[]; ages: string[] }) {
   return <BrowseBoardView items={items} ages={ages} params={new URLSearchParams()} set={() => {}} limit={0} />;
+}
+
+/** Right after a new Quick Post (?posted=<id>, Neil 2026-12-25): "Your post is live." with share buttons
+ *  and a link to the post. Close (or any filter change) hides it. */
+function PostedNote({ id, items, onClose }: { id: string; items: BoardItem[]; onClose: () => void }) {
+  const path = `/quick-posts/${id}`;
+  const title = items.find((i) => i.id === `quick-${id}`)?.title || "My guest play post";
+  return (
+    <section aria-labelledby="posted-heading" className="mb-6 rounded-xl border-2 border-green-600/30 bg-green-50 p-5 sm:p-6">
+      <div className="flex items-start justify-between gap-3">
+        <h2 id="posted-heading" className="text-xl sm:text-2xl font-bold text-primary">Your post is live.</h2>
+        <button type="button" onClick={onClose} className="text-sm font-bold text-muted hover:text-primary">Close</button>
+      </div>
+      <p className="mt-1 mb-4 text-[16px] text-primary">Share it so the right families and coaches see it. <a href={path} className="font-bold text-accent hover:underline">View your post</a></p>
+      <ShareOptions path={path} title={title} />
+    </section>
+  );
 }
 
 function Select({ label, value, onChange, options, empty }: { label: string; value: string; onChange: (v: string) => void; options: [string, string][]; empty: string }) {
@@ -165,12 +184,15 @@ function BrowseBoardView({ items, ages, params, set, limit }: { items: BoardItem
   const tabItems = items.filter((i) => !i.past && inTab(i, tab));
   const featured = [...tabItems.filter((i) => i.featured), ...tabItems.filter((i) => !i.featured && i.image && !i.logo && !i.avatar)].slice(0, 4);
   const homeCount = homeFirst ? list.filter(isHome).length : 0;
+  const postedParam = params.get("posted") || "";
+  const posted = limit > 0 && /^[0-9a-f-]{36}$/i.test(postedParam) ? postedParam : "";
 
   return (
     <>
       <MgpBanner title={title} text={text}
         action={<a className="mg-btn mg-secondary" href="#alerts"><MgpIcon name="bell" size={18} />Get alerts</a>} />
       <div className="mg-wrap mg-page mg-dir">
+        {posted && <PostedNote id={posted} items={items} onClose={() => set({ posted: "" })} />}
         <nav className="mg-seg" aria-label="Listing type">
           {BROWSE_TABS.map((t) => (
             <a key={t.id} href={`/browse?tab=${t.id}`} aria-current={tab === t.id ? "page" : undefined}

@@ -68,7 +68,7 @@ export function QuickPostForm({ edit, adminQuickAdd = false }: { edit?: QuickPos
     const json = await res.json().catch(() => ({}));
     if (!res.ok) { setBusy(false); return setError(json.error || "Could not save your post."); }
     // A new post goes onto the board, newest first, on its tab (Neil 2026-12-25). Edits go back to the post.
-    window.location.href = edit ? `/quick-posts/${edit.id}` : `/browse?tab=${kind === "player" ? "players" : "teams"}&sort=recent`;
+    window.location.href = edit ? `/quick-posts/${edit.id}` : `/browse?tab=${kind === "player" ? "players" : "teams"}&sort=recent&posted=${encodeURIComponent(json.id)}`;
   }
 
   return (
