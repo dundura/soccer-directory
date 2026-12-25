@@ -28,6 +28,9 @@
 .ech-bar{background:var(--ech-navy);color:#fff}
 .ech-bar .ech-in{padding:20px 32px 30px}
 .ech-bar .ech-line{margin-bottom:16px}
+/* Whole titled art at article width, 16:9 (pack 224 tournament + Girls Academy pages). */
+.ech-whole .ech-artwrap{max-width:1144px;margin:0 auto;padding:28px 32px 0}
+.ech-whole .ech-artwrap img{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:12px}
 
 /* Cover (guide posts): the name sits on the picture's dark left side, scaled to the picture. */
 .bl .ech-cover{position:relative;container-type:inline-size}
@@ -54,6 +57,8 @@
   .ech-hero .ech-line{font-size:16px;margin-bottom:18px}
   .ech-copy{width:62%}
   .ech-bar .ech-in{padding:14px 18px 22px;margin-top:0}
+  .ech-whole .ech-artwrap{padding:14px 18px 0}
+  .ech-whole .ech-artwrap img{border-radius:10px}
 }
 
 /* Profile page body */

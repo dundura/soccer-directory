@@ -41,6 +41,13 @@ export const GA_ART = {
   header: `${ART}/girls-academy-clubs-v2.jpg`, // pack 192: titled art with crests
   social: `${ART}/girls-academy-clubs-v2-social.jpg`,
 };
+const HERO_CDN = "https://d2vm0l3c6tu9qp.cloudfront.net/soccer-directory/uploads/mgp-heroes";
+/** Neil's per-club titled art with crest (pack 224, 2026-12-24): every one of the 117 clubs has a
+ *  1600x900 hero (+ 960 cut) and a 1200x630 share card on CloudFront. */
+export function gaClubArt(slug: string): { hero: string; hero960: string; social: string } {
+  const b = `${HERO_CDN}/girls-academy/${slug}`;
+  return { hero: `${b}-hero.jpg`, hero960: `${b}-hero-960.jpg`, social: `${b}-social.jpg` };
+}
 /** Clubs with no crest file yet (they show initials). Every one of the 117 has a crest as of 2026-12-24. */
 const NO_CREST = new Set<string>([]);
 /** Club crest (Neil's rule: logos everywhere): 200px webp from Neil's crest art, "" when there is none. */

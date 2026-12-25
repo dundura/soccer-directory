@@ -9,10 +9,11 @@ import { BestFit } from "@/components/best-fit/best-fit";
 import { BestFitCard } from "@/components/best-fit/best-fit-card";
 import { TournamentSearch } from "@/components/blog/tournament-search";
 import { TournamentLogo } from "@/components/blog/tournament-logo";
+import { PageHeroArt } from "@/components/blog/page-hero-art";
 import { TOURNAMENT_TABLE_ID } from "@/components/blog/tournament-hero";
 import {
-  MONTH_NAMES, TOURNAMENTS, TOURNAMENT_ART, TOURNAMENT_PILLAR_PATH, TOURNAMENT_UPDATED, hasDates, isPast, isUs, whenText,
-  nearbyTournaments, sameMonthTournaments, tournament, tournamentLogo, tournamentPath, tournamentPicks, tournamentPlace, typeInfo,
+  MONTH_NAMES, TOURNAMENTS, TOURNAMENT_PILLAR_PATH, TOURNAMENT_UPDATED, hasDates, isPast, isUs, whenText,
+  nearbyTournaments, sameMonthTournaments, tournament, tournamentArt, tournamentLogo, tournamentPath, tournamentPicks, tournamentPlace, typeInfo,
   type Tournament,
 } from "@/data/tournaments";
 import { MGP_ORIGIN } from "@/lib/mgp-metadata";
@@ -64,7 +65,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const url = `${MGP_ORIGIN}${tournamentPath(t.s)}`;
   const ttl = `${pageTitle(t)} | MyGuestPlayers`;
   const description = describe(t);
-  const image = { url: `${url}/card`, width: 1200, height: 630, alt: `${t.n} 2026-27` };
+  const image = { url: tournamentArt(t.s).social, width: 1200, height: 630, alt: `${t.n} 2026-27` };
   return {
     title: { absolute: ttl },
     description,
@@ -108,7 +109,7 @@ export default async function TournamentPage({ params }: Props) {
         location: { "@type": "Place", name: place || t.n, address },
         ...(t.o ? { organizer: { "@type": "Organization", name: t.o, ...(t.url ? { url: t.url } : {}) } } : {}),
         ...(t.url ? { url: t.url } : {}),
-        image: [`${url}/card`, ...(tournamentLogo(t.s) ? [`${MGP_ORIGIN}${tournamentLogo(t.s)}`] : [])],
+        image: [tournamentArt(t.s).hero, ...(tournamentLogo(t.s) ? [`${MGP_ORIGIN}${tournamentLogo(t.s)}`] : [])],
         description: describe(t),
       }
     : null;
@@ -142,21 +143,9 @@ export default async function TournamentPage({ params }: Props) {
       <BestFit guide="tournaments" from={`/youth-tournaments/${t.s}`} />
       <div className="bl bl-mgp">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-        <section className="ech-hero" aria-label={t.n}>
-          <div className="ech-top">
-            <div className="ech-bg">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={TOURNAMENT_ART.generic} alt="" width={1600} height={900} fetchPriority="high" decoding="async" />
-            </div>
-            <div className="ech-in">
-              <TournamentLogo src={tournamentLogo(t.s)} name={t.n} size={96} className="tm-herologo" eager />
-              <p className="ech-kicker">{single} · 2026–27</p>
-              <p className={`ech-name${t.n.length > 26 ? " ech-xl" : t.n.length > 17 ? " ech-l" : ""}`}>{t.n}<span>.</span></p>
-              {line && <p className="ech-line">{line}</p>}
-              <TournamentSearch rows={tournamentPicks()} tableId={TOURNAMENT_TABLE_ID} pillarHref={TOURNAMENT_PILLAR_PATH} />
-            </div>
-          </div>
-        </section>
+        <PageHeroArt art={tournamentArt(t.s)} alt={`${t.n} 2026-27`} line={line}>
+          <TournamentSearch rows={tournamentPicks()} tableId={TOURNAMENT_TABLE_ID} pillarHref={TOURNAMENT_PILLAR_PATH} />
+        </PageHeroArt>
 
         <div className="ecp-wrap">
           <nav className="ecp-crumbs" aria-label="Breadcrumb">

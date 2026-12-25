@@ -8,11 +8,11 @@ import { notFound } from "next/navigation";
 import { MgpPage } from "@/components/mgp/mgp-ui";
 import { BestFit } from "@/components/best-fit/best-fit";
 import { BestFitCard } from "@/components/best-fit/best-fit-card";
-import { EcnlClubHero } from "@/components/blog/ecnl-club-hero";
+import { PageHeroArt } from "@/components/blog/page-hero-art";
 import { EcnlSearch } from "@/components/blog/ecnl-search";
 import { ClubCrest } from "@/components/blog/club-crest";
 import {
-  GA_ART, GA_CREST_BASE, GA_LABEL, GA_NO_CREST, GA_PILLAR, gaCrest, GA_RANKING_ID, GA_RANKINGS_DATE, gaConfId, gaEcnlLinks, gaPlace, gaProfile,
+  gaClubArt, GA_CREST_BASE, GA_LABEL, GA_NO_CREST, GA_PILLAR, gaCrest, GA_RANKING_ID, GA_RANKINGS_DATE, gaConfId, gaEcnlLinks, gaPlace, gaProfile,
   gaProfilePath, gaProfiles, gaSearchClubs, gaState, type GaProfile,
 } from "@/data/ga-profiles";
 import { MGP_ORIGIN } from "@/lib/mgp-metadata";
@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = `${c.n} Girls Academy: Rank #${c.r}, Stats & Guest Play 2026-27 | MyGuestPlayers`;
   const place = gaPlace(c);
   const description = `${c.n} GA${place ? ` (${place})` : ""}: #${c.r} of ${total} Girls Academy clubs, ${c.c} conference. ${plural(c.nt, "national title")}, ${plural(c.t25, "top-25 team")}. Guest play tips.`;
-  const image = { url: `${url}/card`, width: 1200, height: 630, alt: `${c.n} Girls Academy 2026-27` };
+  const image = { url: gaClubArt(c.slug).social, width: 1200, height: 630, alt: `${c.n} Girls Academy 2026-27` };
   return {
     title: { absolute: title },
     description,
@@ -90,6 +90,7 @@ export default async function GaClubProfilePage({ params }: Props) {
         name: `${c.n} Girls Academy: rank, stats and guest play 2026-27`,
         description: describe(c, total),
         about: { "@id": `${url}#club` },
+        primaryImageOfPage: { "@type": "ImageObject", url: gaClubArt(c.slug).hero, width: 1600, height: 900 },
         isPartOf: { "@type": "WebSite", name: "MyGuestPlayers", url: MGP_ORIGIN },
       },
       {
@@ -108,9 +109,9 @@ export default async function GaClubProfilePage({ params }: Props) {
       <BestFit guide="ga" defaultG="girls" from={`/girls-academy/${c.slug}`} />
       <div className="bl bl-mgp">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-        <EcnlClubHero variant="wide" side="girls" kicker={GA_LABEL} overlay name={c.n} line={line} art={GA_ART.generic} alt={`${c.n} Girls Academy 2026-27`} badge={<ClubCrest src={gaCrest(c.slug)} name={c.n} size={96} />}>
+        <PageHeroArt art={gaClubArt(c.slug)} alt={`${c.n} Girls Academy 2026-27`} line={line}>
           <EcnlSearch clubs={gaSearchClubs()} rankingId={GA_RANKING_ID} label={GA_LABEL} side="girls" pillarHref={pillar} hrefBase="/girls-academy" crestBase={GA_CREST_BASE} noCrest={GA_NO_CREST} />
-        </EcnlClubHero>
+        </PageHeroArt>
 
         <div className="ecp-wrap">
           <nav className="ecp-crumbs" aria-label="Breadcrumb">

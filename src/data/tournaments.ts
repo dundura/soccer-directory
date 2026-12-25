@@ -34,6 +34,14 @@ export const TOURNAMENT_ART = {
   genericSocial: `${CDN_DIR}/tournament-generic-social.jpg`,
 };
 
+const HERO_CDN = "https://d2vm0l3c6tu9qp.cloudfront.net/soccer-directory/uploads/mgp-heroes";
+/** Neil's per-event titled art (pack 224, 2026-12-24): every one of the 249 events has a 1600x900 hero
+ *  (+ 960 cut) and a 1200x630 share card on CloudFront. */
+export function tournamentArt(slug: string): { hero: string; hero960: string; social: string } {
+  const b = `${HERO_CDN}/youth-tournaments/${slug}`;
+  return { hero: `${b}-hero.jpg`, hero960: `${b}-hero-960.jpg`, social: `${b}-social.jpg` };
+}
+
 /** Event logos (200px webp in public/blog-tournaments/logos/<slug>.webp). Neil's rule: logos everywhere,
  *  initials when an event has none. */
 const LOGOS = new Set(logoSlugs as string[]);
