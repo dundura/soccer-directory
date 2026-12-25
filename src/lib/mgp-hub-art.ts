@@ -16,7 +16,7 @@ export const HUB_HERO: Record<string, string> = {
 /** Card photo per link. */
 export const LINK_ART: Record<string, string> = {
   // Tournaments & Camps
-  "/tournaments": "/blog-tournaments/tournaments-hero-960.jpg",
+  "/tournaments": H("soccer-sprint-to-loose-ball-022"),
   "/youth-tournaments": H("soccer-teammates-celebrating-together-083"),
   "/camps": "/blog-camps/camp-generic.jpg",
   "/youth-soccer-camps": H("soccer-team-warm-up-jog-071"),

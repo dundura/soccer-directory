@@ -40,7 +40,7 @@
 /* More: photo cards */
 .mh-band{border-top:1px solid var(--line);padding:40px 0 8px}
 .mh-bandtitle{font-size:clamp(30px,3vw,42px);margin-bottom:22px}
-.mh-cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.mh-cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .mh-card{position:relative;display:flex;flex-direction:column;height:100%;border-radius:15px;overflow:hidden;background:#fff;box-shadow:0 3px 18px #0f31541a;outline:1px solid #e2e9f1;transition:box-shadow .15s}
 .mh-card:hover{box-shadow:0 8px 26px #0f315426}
 .mh-card .mh-photo{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover}
@@ -60,15 +60,16 @@
   .mh-banner{width:64%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 46%);mask-image:linear-gradient(90deg,transparent,#000 46%)}
   .mh-herotext{padding-block:30px}
   .mh-hero h1{font-size:clamp(36px,9.6vw,54px);max-width:8em}
-  .mh-hero p{font-size:16px;margin-top:12px;max-width:20ch}
+  .mh-hero p{font-size:16px;margin-top:12px;max-width:24ch}
   .mh-toolbar{padding-block:16px}
   .mh-tiles{grid-template-columns:1fr;gap:14px;padding-bottom:30px}
   /* Phone tiles: text on the left, photo fading in on the right (like the reference). */
-  .mh-tile{height:178px;padding:20px 18px}
-  .mh-tile .mh-photo{top:0;left:44%;width:56%;height:100%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 30%);mask-image:linear-gradient(90deg,transparent,#000 30%)}
-  .mh-tiletitle{font-size:clamp(25px,7.2vw,32px);max-width:62%}
-  .mh-tileline{font-size:14px;max-width:48%;margin-top:10px;border-left-width:3px;padding-left:8px}
-  .mh-go{left:18px;right:auto;bottom:14px;width:34px;height:34px}
+  .mh-tile{height:auto;min-height:168px;padding:18px 0 18px 18px}
+  .mh-tile .mh-photo{top:0;left:56%;width:44%;height:100%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 28%);mask-image:linear-gradient(90deg,transparent,#000 28%)}
+  .mh-tiletitle,.mh-tileline{max-width:58%}
+  .mh-tiletitle{font-size:clamp(20px,5.8vw,27px);overflow-wrap:anywhere}
+  .mh-tileline{font-size:14px;margin-top:10px;border-left-width:3px;padding-left:8px}
+  .mh-go{right:14px;bottom:14px;width:36px;height:36px}
   .mh-go svg{width:18px;height:18px}
   .mh-band{padding-top:28px}
 }
