@@ -26,6 +26,7 @@ export function CampFilters({ camps, extra = [] }: { camps: Camp[]; extra?: DirI
       filters={filters}
       noun="camp"
       nounPlural="camps"
+      wall
     />
   );
 }

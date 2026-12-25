@@ -2,8 +2,8 @@
 // Carolina design (ChatGPT handoff, week 1). Headline, the three bullets, first name + email; the state is fixed by
 // the URL. No club list, rankings, popup or outbound navigation. Only states in PUBLISHED_GUIDE_STATES
 // (src/lib/mgp-guide/club/landing.ts) are live; the rest 404. The form uses the same sign-up as the club search wall:
-// the find-your-club-2027 emails for this state (email 1 = the state PDF + the club list link) plus "Confirm my email",
-// whose link opens /top-soccer-clubs at this state, unlocked.
+// the find-your-club-2027 emails for this state (email 1 = the state PDF + a red "Confirm and see every <State>
+// club" button, the signed confirm link), which opens /top-soccer-clubs at this state, unlocked.
 // Indexed: each page is the one place for its state's guide (Facebook posts link here).
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";

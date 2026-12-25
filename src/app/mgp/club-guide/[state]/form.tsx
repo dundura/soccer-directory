@@ -42,7 +42,7 @@ export function ClubGuideLandingForm({ slug, name }: { slug: string; name: strin
       <div className="cgl-thanks" ref={thanksRef} role="status" tabIndex={-1}>
         <h2>Check your inbox.</h2>
         <p>Your {name} PDF and the link to the full club list are on the way.</p>
-        <p>Tap <b>Confirm my email</b> in our second email to open the full club list.</p>
+        <p>Tap <b>Confirm and see every {name} club</b> in the email to open the full list.</p>
       </div>
     );
   }

@@ -2,6 +2,7 @@ import { pageMeta } from "@/lib/og";
 import { getInternationalTrips } from "@/lib/db";
 import { PageHeader, ListingCard, AnytimeInlineCTA } from "@/components/ui";
 import type { Metadata } from "next";
+import { WallList } from "@/components/mgp/wall-list";
 
 export const revalidate = 3600;
 
@@ -45,8 +46,7 @@ export default async function InternationalTripsPage() {
             <p className="text-muted text-sm mt-2">Check back soon or list your own trip!</p>
           </div>
         ) : (
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {sorted.map((trip) => (
+          <WallList className="grid md:grid-cols-2 lg:grid-cols-3 gap-6" noun={sorted.length === 1 ? "trip" : "trips"} items={sorted.map((trip) => (
               <ListingCard
                 key={trip.id}
                 href={`/international-trips/${trip.slug}`}
@@ -68,8 +68,7 @@ export default async function InternationalTripsPage() {
                 imagePosition={trip.imagePosition}
                 cta="View Details"
               />
-            ))}
-          </div>
+            ))} />
         )}
         <div className="mt-12"><AnytimeInlineCTA /></div>
       </div>

@@ -36,12 +36,15 @@ export async function POST(req: Request) {
     const popup = body.via === "card" ? def.popups.card : def.popups.popup;
     await saveEmailLead(email, def.leadSource, page ?? "", ip).catch((err) => console.error("[mgp-guide] email_leads save failed", err));
     if (email !== "neil@anytime-soccer.com" && burstLimited(`g:${ip}`, 5, 10 * 60_000)) return NextResponse.json({ error: "Too many requests. Try again in a few minutes." }, { status: 429 });
-    const result = await enrollGuideLead({ email, first, page, source: popup, ipHash: ip, state }, undefined, def);
+    const origin = def.id === "find-your-club" ? confirmOrigin(req.headers.get("host")) : undefined;
+    const result = await enrollGuideLead({ email, first, page, source: popup, ipHash: ip, state, origin, ret: body.wall === true ? cleanReturnPath(body.ret) : undefined }, undefined, def);
     await recordPopupEvent(popup, "signup", page).catch(() => {});
-    if (body.wall === true && def.id === "find-your-club") {
+    // New sign-ups: email 1 (the book) carries the confirm button. Already signed up (new device, or the link expired):
+    // only a fresh confirm email; the sequence never starts twice.
+    if (body.wall === true && def.id === "find-your-club" && result === "existing") {
       const id = await guideLeadId(email, def);
       if (!id) throw new Error("wall: lead missing after enrollment");
-      const url = wallConfirmUrl(confirmOrigin(req.headers.get("host")), id, cleanReturnPath(body.ret));
+      const url = wallConfirmUrl(origin!, id, cleanReturnPath(body.ret));
       const m = wallConfirmEmail({ first, url });
       try {
         await resendSender({ from: def.from, to: email, replyTo: def.replyTo, subject: m.subject, html: m.html, key: "mgp-club-wall:confirm" });
@@ -49,7 +52,7 @@ export async function POST(req: Request) {
         console.error("[mgp-guide] wall confirm email failed:", (err as Error).message);
         return NextResponse.json({ error: "We couldn't send the email. Please try again." }, { status: 502 });
       }
-      return NextResponse.json({ ok: true, enrolled: result === "new", confirm: true });
+      return NextResponse.json({ ok: true, enrolled: false, confirm: true });
     }
     return NextResponse.json({ ok: true, enrolled: result === "new" });
   } catch (err) {

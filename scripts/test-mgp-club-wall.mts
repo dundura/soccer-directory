@@ -1,5 +1,5 @@
 // Unit checks for the club search sign-up wall's email confirmation (src/lib/mgp-guide/club/wall.ts, the store helpers):
-// signed confirm links (7 days, return path, our hosts only), the unlock cookie only from a real confirmation, the
+// signed confirm links (90 days, return path, our hosts only), the unlock cookie only from a real confirmation, the
 // confirm email (headline first, no logo, button, mailing address), and confirmed_at in the store (database in memory).
 // Also: the state landing page config (./landing.ts) and email 1's club list link.
 //   npx tsx --test scripts/test-mgp-club-wall.mts
@@ -35,11 +35,13 @@ test("confirm link: on the host they signed up on (ours only), signed, carries t
   assert.equal(wall.readWallConfirmToken(token.signToken("g", "lead-1|/clubs")), null); // another kind of token
 });
 
-test("confirm link expires after 7 days", () => {
+test("confirm link expires after 90 days", () => {
   const t = new URL(wall.wallConfirmUrl("https://myguestplayers.com", "lead-1", "/clubs")).searchParams.get("t");
   const now = Date.now;
   try {
-    Date.now = () => now() + 8 * 86400_000;
+    Date.now = () => now() + 89 * 86400_000;
+    assert.notEqual(wall.readWallConfirmToken(t), "expired");
+    Date.now = () => now() + 91 * 86400_000;
     assert.equal(wall.readWallConfirmToken(t), "expired");
   } finally { Date.now = now; }
 });
@@ -119,7 +121,32 @@ test("guide email 1 links the state PDF and the full club list", async () => {
   const a = clubGuideEmailHtml(1, { first: "Neil", unsubscribeUrl: "https://myguestplayers.com/u/x", state: "north-carolina" });
   assert.ok(a.html.includes("guides/find-your-club/north-carolina.pdf"));
   assert.ok(a.html.includes('href="https://myguestplayers.com/top-soccer-clubs#north-carolina"'));
-  assert.ok(a.html.includes(">See the full North Carolina club list</a>"));
+  assert.ok(a.html.includes(">Confirm and see every North Carolina club</a>"));
   const b = clubGuideEmailHtml(1, { first: "", unsubscribeUrl: "https://myguestplayers.com/u/x" });
-  assert.ok(b.html.includes('href="https://myguestplayers.com/top-soccer-clubs"') && b.html.includes(">See the full club list</a>"));
+  assert.ok(b.html.includes('href="https://myguestplayers.com/top-soccer-clubs"') && b.html.includes(">Confirm and see every club</a>"));
+});
+
+test("the book is the confirmation: email 1's red button is a signed confirm link back to the page they signed up on", async () => {
+  const mail = store.buildGuideMail({ id: "lead-9", email: "p@example.com", first_name: "Pat", state: "north-carolina", origin: "https://soccer-directory-git-x.vercel.app", ret: "/teams" }, 1, CLUB_GUIDE);
+  const m = /href="(https:\/\/soccer-directory-git-x\.vercel\.app\/api\/mgp-guide\/confirm\?t=[^"]+)"[^>]*background:#dc373e[^>]*>Confirm and see every North Carolina club</.exec(mail.html);
+  assert.ok(m, "confirm button");
+  const t = new URL(m![1].replace(/&amp;/g, "&")).searchParams.get("t")!;
+  assert.deepEqual(wall.readWallConfirmToken(t), { leadId: "lead-9", returnPath: "/teams" });
+  // cron retry (no origin): myguestplayers.com, back to the state's list
+  const r = store.buildGuideMail({ id: "lead-9", email: "p@example.com", first_name: "Pat", state: "north-carolina" }, 1, CLUB_GUIDE);
+  const t2 = new URL(/href="(https:\/\/myguestplayers\.com\/api\/mgp-guide\/confirm\?t=[^"]+)"/.exec(r.html)![1]).searchParams.get("t")!;
+  assert.deepEqual(wall.readWallConfirmToken(t2), { leadId: "lead-9", returnPath: "/top-soccer-clubs#north-carolina" });
+  // other emails and other guides: no confirm link
+  assert.ok(!store.buildGuideMail({ id: "lead-9", email: "p@example.com", first_name: "Pat", state: "north-carolina" }, 2, CLUB_GUIDE).html.includes("/api/mgp-guide/confirm"));
+});
+
+test("every MGP guide email CTA button is red (#DC373E), none navy", async () => {
+  const fs = await import("node:fs");
+  for (const f of ["src/lib/mgp-guide/templates.ts", "src/lib/mgp-guide/club/templates.ts", "src/lib/mgp-guide/futsal/templates.ts", "src/lib/mgp-guide/club/wall.ts"]) {
+    const t = fs.readFileSync(f, "utf8");
+    assert.ok(!t.includes("background:#0f3154"), `${f}: navy button`);
+    assert.ok(t.includes("border-radius:36px;color:#fff;background:#dc373e"), `${f}: red button`);
+  }
+  const m = wall.wallConfirmEmail({ first: "Neil", url: "https://myguestplayers.com/api/mgp-guide/confirm?t=x" });
+  assert.match(m.html, /background:#dc373e[^>]*>Confirm my email</);
 });

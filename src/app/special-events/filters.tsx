@@ -36,6 +36,7 @@ export function SpecialEventFilters({ events, extra = [] }: { events: SpecialEve
       filters={filters}
       noun="event"
       nounPlural="events"
+      wall
       tabs={{ param: "tab", list: [
         { key: "current", label: "Current", match: (i: DirItem) => i.values.past !== "past" },
         { key: "past", label: "Past", match: (i: DirItem) => i.values.past === "past" },

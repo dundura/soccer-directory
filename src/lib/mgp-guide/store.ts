@@ -9,6 +9,7 @@
 //   mgp_popup_events  popup, event ("shown" | "signup" | "closed"), page path, time
 // Email 1 goes from the sign-up route; the daily crons (/api/cron/mgp-guide-sequence, /api/cron/mgp-club-guide-sequence)
 // send the rest.
+import { wallConfirmUrl } from "./club/wall";
 import { neon } from "@neondatabase/serverless";
 import { randomUUID } from "crypto";
 import { EVERGREEN_SIGNUP_URL } from "@/lib/best-fit/followups";
@@ -79,8 +80,14 @@ export const resendSender: GuideSender = async (m) => {
 export const guideUnsubscribeUrl = (id: string) => `${MGP_SITE}/api/mgp-guide/unsubscribe?t=${encodeURIComponent(signToken("g", id))}`;
 
 /** The finished message for one row and step (exported for the samples script). */
-export function buildGuideMail(row: Pick<GuideLead, "id" | "email" | "first_name"> & { state?: string | null }, step: number, def: GuideDef = GUEST_GUIDE): GuideMail {
-  const { subject, html } = def.render(step, { first: row.first_name, unsubscribeUrl: guideUnsubscribeUrl(row.id), state: row.state ?? null });
+export function buildGuideMail(row: Pick<GuideLead, "id" | "email" | "first_name"> & { state?: string | null; origin?: string; ret?: string }, step: number, def: GuideDef = GUEST_GUIDE): GuideMail {
+  // Find Your Club email 1: its "Confirm and see every club" button is the signed confirm link (Neil 2026-12-25: getting
+  // the book confirms the address and unlocks club + team search). Same host they signed up on; the cron's retries use
+  // myguestplayers.com.
+  const unlockUrl = def.id === "find-your-club" && step === 1
+    ? wallConfirmUrl(row.origin ?? MGP_SITE, row.id, row.ret ?? `/top-soccer-clubs${row.state ? `#${row.state}` : ""}`)
+    : undefined;
+  const { subject, html } = def.render(step, { first: row.first_name, unsubscribeUrl: guideUnsubscribeUrl(row.id), state: row.state ?? null, unlockUrl });
   // Neil's BCC is added at send time by daily-bcc: the first send of each guide step per New York day.
   return { from: def.from, to: row.email, replyTo: def.replyTo, subject, html, key: `${def.bccKeyPrefix}:${step}` };
 }
@@ -157,7 +164,7 @@ export async function skipGuideStep(row: GuideLead, step: number, reason: string
 /** Saves the lead once per address per guide (later sign-ups are ignored) and sends email 1 at once.
  *  Returns "new" (enrolled; email 1 sent or queued for the cron to retry) or "existing". */
 export async function enrollGuideLead(
-  input: { email: string; first: string; page: string | null; source: string; ipHash: string; state?: string | null },
+  input: { email: string; first: string; page: string | null; source: string; ipHash: string; state?: string | null; origin?: string; ret?: string },
   sender: GuideSender = resendSender,
   def: GuideDef = GUEST_GUIDE,
 ): Promise<"new" | "existing"> {
@@ -175,7 +182,7 @@ export async function enrollGuideLead(
     row.evergreen_status = IN_OTHER_SEQUENCE;
   }
   try {
-    await sendGuideStep(row, 1, def.lastStep, sender, def);
+    await sendGuideStep(input.origin ? Object.assign(row, { origin: input.origin, ret: input.ret }) : row, 1, def.lastStep, sender, def);
   } catch (err) {
     // The lead is saved; the cron retries email 1 for 3 days.
     console.error("[mgp-guide] email 1 failed:", (err as Error).message);

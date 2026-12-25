@@ -15,7 +15,7 @@ const escapeHtml = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;")
 
 export const CLUB_GUIDE_FROM_NAME = "Neil Crawford";
 
-export function clubGuideEmailHtml(step: number, v: { first: string | null | undefined; unsubscribeUrl: string; state?: string | null }) {
+export function clubGuideEmailHtml(step: number, v: { first: string | null | undefined; unsubscribeUrl: string; state?: string | null; unlockUrl?: string }) {
   const e = CLUB_GUIDE_EMAILS.find((x) => x.step === step);
   const src = CLUB_GUIDE_TEMPLATES[step - 1];
   if (!e || !src) throw new Error(`club guide email: no step ${step}`);
@@ -43,13 +43,15 @@ export function clubGuideEmailHtml(step: number, v: { first: string | null | und
     subject = `Your guide: Top-ranked soccer clubs in ${stateName}`;
   }
   if (step === 1) {
-    // Email 1 also links the full club list (Neil 2026-12-25 rollout: "Deliver the PDF and full club list link through
-    // email 1"). The list unlocks once they tap Confirm my email (club search wall, ./wall.ts).
+    // Email 1 also opens the full club list (Neil 2026-12-25: "Deliver the PDF and full club list link through email 1";
+    // "they need to confirm address to see the teams and clubs"). The red button is the signed confirm link
+    // (v.unlockUrl, ./wall.ts): the tap confirms the address and unlocks club + team search on that device for a year.
+    // Without one (samples), it links the list itself.
     const P_S = '<div style="padding-top:22px"><p style="font:17px/26px Arial,sans-serif;color:#0f3154;margin:0 0 15px;">P.S.';
     if (!html.includes(P_S)) throw new Error("club guide email 1: P.S. missing");
-    const listUrl = `https://myguestplayers.com/top-soccer-clubs${state ? `#${state}` : ""}`;
-    const label = stateName ? `See the full ${escapeHtml(stateName)} club list` : "See the full club list";
-    html = html.replace(P_S, `<p style="font:17px/26px Arial,sans-serif;color:#0f3154;margin:22px 0 0;text-align:center"><a href="${listUrl}" style="color:#dc373e;font-weight:bold;text-decoration:underline">${label}</a></p>${P_S}`);
+    const listUrl = v.unlockUrl && /^https:\/\//.test(v.unlockUrl) ? v.unlockUrl : `https://myguestplayers.com/top-soccer-clubs${state ? `#${state}` : ""}`;
+    const label = stateName ? `Confirm and see every ${escapeHtml(stateName)} club` : "Confirm and see every club";
+    html = html.replace(P_S, `<p style="font:17px/26px Arial,sans-serif;color:#0f3154;margin:26px 0 12px;">The full club list with rankings, plus every team, tournament and camp, is on MyGuestPlayers. Tap below to confirm your email and open it.</p><div align="center"><a href="${escapeHtml(listUrl)}" class="action" style="display:inline-block;text-align:center;font:bold 20px/24px Arial;border-radius:36px;color:#fff;background:#dc373e;text-decoration:none;padding:18px 36px">${label}</a></div>${P_S}`);
   }
   if (/\{first(_name)?\}|\{guide_pdf_url\}|\{state_slug\}|\{\{|images\//.test(html)) throw new Error(`club guide email ${step}: leftover tag or relative image`);
   if (!html.includes(url)) throw new Error(`club guide email ${step}: button link missing`);

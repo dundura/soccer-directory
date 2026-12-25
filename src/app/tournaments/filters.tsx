@@ -27,6 +27,7 @@ export function TournamentFilters({ tournaments, extra = [] }: { tournaments: To
       filters={filters}
       noun="tournament"
       nounPlural="tournaments"
+      wall
     />
   );
 }

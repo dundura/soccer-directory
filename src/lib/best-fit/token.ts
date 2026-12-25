@@ -8,7 +8,7 @@
 import { createHmac, timingSafeEqual } from "crypto";
 
 type Kind = "c" | "r" | "u" | "v" | "s" | "g" | "x" | "w" | "k";
-const TTL: Record<Kind, number> = { c: 7 * 86400, r: 86400, u: 0, v: 0, s: 0, g: 0, x: 0, w: 7 * 86400, k: 0 };
+const TTL: Record<Kind, number> = { c: 7 * 86400, r: 86400, u: 0, v: 0, s: 0, g: 0, x: 0, w: 90 * 86400, k: 0 };
 
 function secret(): string {
   const s = process.env.BEST_FIT_SECRET || process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET;

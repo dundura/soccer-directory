@@ -156,8 +156,8 @@ function coverFor(ui: GuideUi, slug: string): string {
 // ---------------------------------------------------------------- sign-up wall (Neil 2026-12-25)
 // "They see some, and then it's walled": club and team searches and /top-soccer-clubs show the first 3 results; the rest
 // sit behind <SignupWall>, whose button opens the Find Your Club sign-up (first name, email, optional state). Signing up
-// starts the Find Your Club emails and sends a "Confirm my email" email ("they need to confirm email before they can see
-// them all"). Its link sets the signed mgp_clubs_confirmed cookie for a year ("then it needs to remember them") and
+// starts the Find Your Club emails; email 1 (the book) has a red "Confirm and see every club" button, the signed confirm
+// link ("they need to confirm address to see the teams and clubs"); a repeat sign-up gets a fresh confirm email. The link sets the signed mgp_clubs_confirmed cookie for a year ("then it needs to remember them") and
 // comes back to the page, unlocked (src/lib/mgp-guide/club/wall.ts). Signed-in visitors pass. Club pages are never walled.
 const WALL_OPEN = "mgp-signup-wall:open";
 const WALL_UNLOCKED = "mgp-signup-wall:unlocked";
@@ -207,7 +207,7 @@ export function SignupWall({ total, noun = "results", state, server = false, cla
 
 const WALL_UI: GuideUi = {
   ...CLUB_UI,
-  copy: { ...CLUB_UI.copy, button: "Sign up free", successTitle: "Check your email.", success: "Click the link in it to unlock all clubs. You only do this once on this device." },
+  copy: { ...CLUB_UI.copy, button: "Sign up free", successTitle: "Check your email.", success: "Tap the red Confirm button in our email to see everything. You only do this once on this device." },
 };
 
 /** The sign-up dialog for the wall. Mounted in the MyGuestPlayers layout and SiteChrome (only the first one answers). */
@@ -272,7 +272,7 @@ export function SignupWallHost() {
         <div className="gg-body">
           <img className="gg-cover" src={coverFor(WALL_UI, picked)} width={440} height={569} alt="" />
           <div className="gg-text">
-            <h2 id={titleId} className="gg-title">Sign up free to unlock club search and the rankings.</h2>
+            <h2 id={titleId} className="gg-title">Sign up free to see every club, team, tournament and camp.</h2>
             <p className="gg-line">You also get the free {o ? stateLabel(o) : "state"} club guide by email.</p>
             <GuideForm key={preset ?? ""} ui={WALL_UI} via="popup" wall autoFocus initialState={preset} onStateChange={setPicked} />
           </div>
