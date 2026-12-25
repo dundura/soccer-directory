@@ -7,7 +7,7 @@ import { guideFirstName } from "../sequence";
 import { FUTSAL_GUIDE_EMAILS } from "./sequence";
 import { FUTSAL_GUIDE_TEMPLATES } from "./templates";
 
-/** All six are signed by Neil (sequence.json "sender"); same address as the other guides. */
+/** The sender name is Neil's (sequence.json "sender"); same address as the other guides. No sign-off in the body. */
 export const FUTSAL_GUIDE_FROM_NAME = "Neil Crawford";
 
 export function futsalGuideEmailHtml(step: number, v: { first: string | null | undefined; unsubscribeUrl: string }) {

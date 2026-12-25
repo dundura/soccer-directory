@@ -1,8 +1,9 @@
 // E17 email look for Soccer Near Me + MyGuestPlayers (Neil's approved final pass, 2026-12-25,
-// Downloads/E17 All Emails (final)). One shell for every E17 email: 1200px hero (no top logo since 2026-12-25), short copy with
-// optional stat tiles and text links, one navy pill button, optional footer link (unsubscribe).
-// The markup below is the pack's own markup, byte for byte (checked 2026-12-25 by rebuilding every pack email from
-// its sample values and comparing). Every value is HTML-escaped; a missing required value throws, so a broken email
+// Downloads/E17 All Emails (final)). One shell for every E17 email: 1200px hero (no top logo since 2026-12-25), a big
+// benefit headline under the hero, short copy with optional stat tiles and text links, one navy pill button, optional
+// footer link (unsubscribe). The markup below is the pack's own markup (checked 2026-12-25 by rebuilding every pack
+// email from its sample values), plus Neil's 2026-12-25 changes: the headline, and a bigger button (bold 20px,
+// 18px x 36px padding, Mobile Wash size; full width on phones). Every value is HTML-escaped; a missing required value throws, so a broken email
 // never goes out. Images live on S3 (anytime-soccer-media, email/e17/) behind CloudFront.
 
 import { mailingAddressInline, mailingAddressRow } from "@/lib/mailing-address";
@@ -27,6 +28,8 @@ export type E17Email = {
   /** Hero file on S3, e.g. "228.jpg". */
   hero: string;
   heroAlt: string;
+  /** The big headline under the hero (Neil 2026-12-25): a second benefit to the reader, not the hero's own words; ends with a period. */
+  headline: string;
   /** 222 for most emails, 300 for the follow-up series. */
   heroHeight?: number;
   /** The email's subject: also the page <title>. */
@@ -70,7 +73,7 @@ function stats(list: E17Stat[]) {
 }
 
 const HEAD = `<!doctype html><html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="x-apple-disable-message-reformatting"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript><![endif]--><title>`;
-const STYLE = `</title><style>body{margin:0;padding:0;background:#F2F6FA;-webkit-text-size-adjust:100%}img{-ms-interpolation-mode:bicubic}a{color:#0F3154}table{border-collapse:separate;border-spacing:0}@media(max-width:500px){.shell{padding:10px!important}.copy{padding:22px 20px 12px!important}}@media(max-width:500px){.copy{padding:19px 19px 0!important}.stat{display:block!important;width:100%!important}.gap{display:block!important;height:9px!important}.num{font-size:30px!important;line-height:36px!important}.go{display:block!important}.cta{padding:18px 19px!important}} </style></head>
+const STYLE = `</title><style>body{margin:0;padding:0;background:#F2F6FA;-webkit-text-size-adjust:100%}img{-ms-interpolation-mode:bicubic}a{color:#0F3154}table{border-collapse:separate;border-spacing:0}@media(max-width:500px){.shell{padding:10px!important}.copy{padding:22px 20px 12px!important}}@media(max-width:500px){.copy{padding:14px 19px 0!important}.stat{display:block!important;width:100%!important}.gap{display:block!important;height:9px!important}.num{font-size:30px!important;line-height:36px!important}.go{display:block!important;padding:18px 10px!important}.cta{padding:18px 19px!important}.heading{font-size:28px!important;line-height:33px!important}.hl{padding:22px 19px 0!important}} </style></head>
 <body style="margin:0;padding:0;background-color:#F2F6FA">
 
 <div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all">`;
@@ -98,16 +101,17 @@ export function e17Html(e: E17Email): string {
   const body = e.blocks.map((b) => ("p" in b ? `${P}${segs(b.p)}</p>\n` : stats(b.stats))).join("");
   const links = (e.links ?? []).filter((l): l is E17Link => !!l)
     .map((l) => `<div style="font:bold 16px/23px Arial;padding:0 0 14px;overflow-wrap:anywhere"><a style="color:#0F527F;text-decoration:underline" href="${href(l.href, "link")}">${text(l.text, "link text")}</a></div>`).join("");
-  const copy = `<tr><td class="copy" style="padding:25px 32px 6px;text-align:left;overflow-wrap:anywhere">${body}${links}</td></tr>`;
+  const headline = `<tr><td class="hl" style="padding:27px 32px 0;text-align:left"><h1 class="heading" style="margin:0;font:900 32px/38px Inter,Arial,sans-serif;color:#0F3154;letter-spacing:-1.05px">${text(e.headline, "headline")}</h1></td></tr>`;
+  const copy = `<tr><td class="copy" style="padding:16px 32px 6px;text-align:left;overflow-wrap:anywhere">${body}${links}</td></tr>`;
   const cta = e.cta
-    ? `<tr><td class="cta" align="center" style="padding:6px 32px 22px"><a href="${href(e.cta.href, "button")}" class="go" style="font:bold 18px/22px Inter,Arial,sans-serif;background-color:#0F3154;border-radius:32px;padding:15px 30px;text-decoration:none;display:inline-block;color:white;mso-padding-alt:15px 30px">${text(e.cta.text, "button text")}</a></td></tr>`
+    ? `<tr><td class="cta" align="center" style="padding:6px 32px 22px"><a href="${href(e.cta.href, "button")}" class="go" style="font:bold 20px/24px Inter,Arial,sans-serif;background-color:#0F3154;border-radius:32px;padding:18px 36px;text-decoration:none;display:inline-block;text-align:center;color:white;mso-padding-alt:18px 36px">${text(e.cta.text, "button text")}</a></td></tr>`
     : "";
   // CAN-SPAM: the business mailing address under the footer link, or on its own line when there is none.
   const addressBrand = e.brand ?? "snm";
   const foot = e.footer
     ? `<tr><td align="center" style="padding:3px 0 20px;font:13px/18px Arial"><a style="color:#0F527F;text-decoration:underline" href="${href(e.footer.href, "footer link")}">${text(e.footer.text, "footer text")}</a>${mailingAddressInline(addressBrand)}</td></tr>`
     : mailingAddressRow(addressBrand);
-  const html = `${HEAD}${e17Esc(req(e.subject, "subject"))}${STYLE}${text(e.preheader, "preheader")}${PAD}${OPEN}${hero}${copy}${cta}${foot}${CLOSE}`;
+  const html = `${HEAD}${e17Esc(req(e.subject, "subject"))}${STYLE}${text(e.preheader, "preheader")}${PAD}${OPEN}${hero}${headline}${copy}${cta}${foot}${CLOSE}`;
   // The <style> block has "}}" of its own (nested @media), so only the content after it is checked for "}}".
   if (html.includes("{{") || html.slice(html.indexOf("</style>")).includes("}}")) throw new Error("E17 email: leftover template tag");
   return html;

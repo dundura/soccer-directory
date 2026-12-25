@@ -29,8 +29,9 @@ ${navyFoot ? `<tr><td align="center" style="padding:13px;background:#0f3154;font
 </td></tr></table></body></html>`;
 }
 
+// Full width, bold 20px, 18px x 36px padding (Mobile Wash size, Neil 2026-12-25).
 const button = (href: string, text: string, bg = "#DC373E") =>
-  `<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:6px 0 4px"><tr><td align="center" bgcolor="${bg}" style="border-radius:10px"><a href="${href}" style="display:block;color:#fff;text-decoration:none;font:bold 18px/1.2 Arial;padding:16px 10px">${text}</a></td></tr></table>`;
+  `<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:6px 0 4px"><tr><td align="center" bgcolor="${bg}" style="border-radius:10px"><a href="${href}" style="display:block;color:#fff;text-decoration:none;font:bold 20px/1.2 Arial;padding:18px 36px">${text}</a></td></tr></table>`;
 
 // Confirm, reminder and list emails: E17 design (Neil's approved final pass, 2026-12-25), in
 // src/lib/e17-emails/emails.ts (bfConfirmHtml, bfReminderHtml, bfListHtml); requests.ts sends them.

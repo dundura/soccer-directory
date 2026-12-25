@@ -9,7 +9,7 @@ import { CLUB_GUIDE_EMAILS, CLUB_GUIDE_PDF_URL } from "./sequence";
 import { clubGuidePdfUrl, stateGuideName } from "./state-pdfs";
 import { CLUB_GUIDE_TEMPLATES } from "./templates";
 
-/** All six are signed by Neil, so the sender name is his (sequence.json "sender"); same address as the guest guide. */
+/** The sender name is Neil's (sequence.json "sender"); same address as the guest guide. No sign-off in the body. */
 export const CLUB_GUIDE_FROM_NAME = "Neil Crawford";
 
 export function clubGuideEmailHtml(step: number, v: { first: string | null | undefined; unsubscribeUrl: string; state?: string | null }) {

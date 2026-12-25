@@ -223,7 +223,8 @@ test("all 6 emails render through the real path, with footer, address and copy r
     for (const src of imgs) assert.match(src, /^https:\/\/d2vm0l3c6tu9qp\.cloudfront\.net\/email\/mgp-futsal-guide\/0[1-6]-day-\d\d\.jpg$/);
     assert.ok(m.html.includes(`alt="${headlines[i]}"`), `headline ${i + 1}`);
     assert.ok(headlines[i].endsWith("."), "headings end with a period");
-    assert.match(m.html, /<b>Neil Crawford<\/b>/);
+    assert.ok(!/Neil Crawford/.test(m.html), "no sign-off (Neil 2026-12-25: the emails already come from him)");
+    assert.match(m.html, /<h1 class="heading"[^>]*>[^<]+\.<\/h1>/); // benefit headline under the header image
     assert.match(m.html, /Unsubscribe<\/a>/);
     assert.match(m.html, /1111 Brookhill Way, Cary, NC 27519/);
     assert.ok(!/fun games|\b\d{1,3},\d{3}\b|\bNPL\b|non-pro/i.test(m.html), `copy rule in email ${i + 1}`);

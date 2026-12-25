@@ -27,7 +27,7 @@ const singular = (noun: string) => noun.replace(/ies$/, "y").replace(/s$/, "");
 export function bfConfirmHtml(o: { first: string; noun: string; count: number; confirmUrl: string }) {
   const p1 = `${namePrefix(o.first) ? namePrefix(o.first) + "your" : "Your"} ${singular(o.noun)} matches are ready. Confirm your email and we’ll send the list.`;
   return e17Html({
-    brand: "mgp", hero: "185.jpg", heroAlt: "Confirm your email.", subject: "Confirm your email to get your list", preheader: p1,
+    brand: "mgp", hero: "185.jpg", heroAlt: "Confirm your email.", headline: "Your player’s best matches are one click away.", subject: "Confirm your email to get your list", preheader: p1,
     blocks: [{ p: p1 }, { stats: [
       ...(o.count > 0 ? [{ num: `${o.count} ${o.count === 1 ? singular(o.noun) : o.noun}`, label: "Best matches", color: "#DFF7F7" }] : []),
       { num: "7 days", label: "Link stays active", color: "#E8F4FF" },
@@ -39,7 +39,7 @@ export function bfConfirmHtml(o: { first: string; noun: string; count: number; c
 export function bfReminderHtml(o: { first: string; noun: string; count: number; confirmUrl: string }) {
   const p1 = `${namePrefix(o.first) ? namePrefix(o.first) + "here’s" : "Here’s"} your only reminder. Confirm your email and we’ll send the ${o.noun} that fit your player.`;
   return e17Html({
-    brand: "mgp", hero: "186.jpg", heroAlt: "Your list is waiting.", subject: "Your list is waiting", preheader: p1,
+    brand: "mgp", hero: "186.jpg", heroAlt: "Your list is waiting.", headline: "One click gets you the list that fits your player.", subject: "Your list is waiting", preheader: p1,
     blocks: [{ p: p1 },
       ...(o.count > 0 ? [{ stats: [{ num: `${o.count} ${o.count === 1 ? singular(o.noun) : o.noun}`, label: "On your list", color: "#E8F4FF" }] }] : []),
       { p: "If you didn’t request a list, ignore this message." }],
@@ -58,7 +58,7 @@ export function bfListHtml(o: {
     : o.allLevels ? " We included all levels." : o.pdfAttached ? " We attached your list as a PDF." : "";
   const p1 = `${namePrefix(o.first) ? namePrefix(o.first) + "here" : "Here"} ${o.count === 1 ? "is the" : "are the"} ${noun} that ${o.count === 1 ? "fits" : "fit"} your search${where}.${tail}`;
   return e17Html({
-    brand: "mgp", hero: "187.jpg", heroAlt: `Your ${singular(o.noun)} matches.`, subject: o.subject, preheader: p1,
+    brand: "mgp", hero: "187.jpg", heroAlt: `Your ${singular(o.noun)} matches.`, headline: "Start your search with the best fits for your player.", subject: o.subject, preheader: p1,
     blocks: [{ p: p1 }, { stats: [
       { num: `${o.count} ${noun}`, label: "Best matches", color: "#E3F8EE" },
       ...(o.age ? [{ ...o.age, color: "#FFF2D9" }] : []),
@@ -77,7 +77,7 @@ export function listingLiveHtml(o: { first: string; listingName: string; type: s
   const see = o.type === "club" ? "the club in action" : o.type === "team" || o.type === "futsal" ? "the team in action" : "what you offer";
   const p1: E17Seg[] = [`${namePrefix(o.first) ? namePrefix(o.first) + "your" : "Your"} `, { b: o.listingName }, ` page is ready to share. Add photos and videos so families can see ${see}.`];
   return e17Html({
-    brand: "snm", hero: "213.jpg", heroAlt: "Listing live.", subject: o.subject, preheader: plain(p1),
+    brand: "snm", hero: "213.jpg", heroAlt: "Listing live.", headline: "Help families find you and see what you offer.", subject: o.subject, preheader: plain(p1),
     blocks: [{ p: p1 }, { p: "Post updates to help families find you on Google. Share your link in our Facebook groups with a line about what you offer." }],
     cta: { text: "View my listing", href: o.listingUrl },
   });
@@ -86,7 +86,7 @@ export function listingLiveHtml(o: { first: string; listingName: string; type: s
 export function resetPasswordHtml(o: { first: string; resetUrl: string }) {
   const p2 = "We received a request to reset your Soccer Near Me password. Choose a new password below.";
   return e17Html({
-    brand: "snm", hero: "215.jpg", heroAlt: "Reset your password.", subject: "Reset your password - Soccer Near Me", preheader: p2,
+    brand: "snm", hero: "215.jpg", heroAlt: "Reset your password.", headline: "Get back into your account.", subject: "Reset your password - Soccer Near Me", preheader: p2,
     blocks: [{ p: `Hi ${e17First(o.first) || "there"},` }, { p: p2 }, { stats: [{ num: "1 hour", label: "Link stays active", color: "#DFF7F7" }] },
       { p: "If you didn’t make this request, ignore the email." }],
     cta: { text: "Reset Password", href: o.resetUrl },
@@ -103,7 +103,7 @@ export const FB_GROUP_LINKS = [
 export function shareListingHtml(o: { first: string; listingName: string; listingType: string }) {
   const p1: E17Seg[] = [`${namePrefix(o.first) ? namePrefix(o.first) + "help" : "Help"} families find `, { b: o.listingName }, `. Join a Facebook group below, then share your listing with a short note about your ${o.listingType}.`];
   return e17Html({
-    brand: "snm", hero: "216.jpg", heroAlt: "Share your club.", subject: "Share Your Listing With Thousands of Soccer Families", preheader: plain(p1),
+    brand: "snm", hero: "216.jpg", heroAlt: "Share your club.", headline: "Reach thousands of soccer families.", subject: "Share Your Listing With Thousands of Soccer Families", preheader: plain(p1),
     blocks: [{ p: p1 }, { stats: [{ num: "1 post", label: "Approved each day", color: "#E8F4FF" }] },
       { p: `Check your photos before you share. Choose a clear shot that shows ${PLAY_TYPES.has(o.listingType) ? "what practice looks like" : "what you offer"}.` }],
     links: FB_GROUP_LINKS,
@@ -114,7 +114,7 @@ export function shareListingHtml(o: { first: string; listingName: string; listin
 export function reviewInviteHtml(o: { first: string; listingName: string; listingType: string; reviewUrl: string; subject: string }) {
   const p1: E17Seg[] = [`${namePrefix(o.first) ? namePrefix(o.first) + "the" : "The"} owner of the `, { b: o.listingName }, ` listing invited you to leave a review. Your experience can help other families ${o.listingType === "club" ? "choose a club" : "decide"}.`];
   return e17Html({
-    brand: "snm", hero: "217.jpg", heroAlt: "Your review.", subject: o.subject, preheader: plain(p1),
+    brand: "snm", hero: "217.jpg", heroAlt: "Your review.", headline: "Your experience can help other families.", subject: o.subject, preheader: plain(p1),
     blocks: [{ p: p1 }, { p: "If you weren’t expecting this, you can ignore it." }],
     cta: { text: "Write Your Review", href: o.reviewUrl },
   });
@@ -125,7 +125,7 @@ export function newReviewHtml(o: { reviewerName: string; reviewerRole: string; l
   const p1: E17Seg[] = [`${o.reviewerName.trim()}${role ? `, ${an(role)} ${role},` : ""} reviewed `, { b: o.listingName }, "."];
   const text = o.reviewText.trim();
   return e17Html({
-    brand: "snm", hero: "218.jpg", heroAlt: "New review.", subject: o.subject, preheader: plain(p1),
+    brand: "snm", hero: "218.jpg", heroAlt: "New review.", headline: "You choose which reviews families see.", subject: o.subject, preheader: plain(p1),
     blocks: [{ p: p1 }, { stats: [{ num: `${o.rating} of 5`, label: "Star rating", color: "#FFF2D9" }] },
       ...(text ? [{ p: { b: quoted(text) } }] : []),
       { p: text ? "Review the comment before you decide whether to publish it." : "Review it before you decide whether to publish it." }],
@@ -137,7 +137,7 @@ export function reviewCommentHtml(o: { first: string; commenter: string; clubNam
   const lead = `${namePrefix(o.first)}${o.commenter.trim()} replied to your review of `;
   const p1: E17Seg[] = [namePrefix(o.first) ? lead : cap(lead), { b: o.clubName }, "."];
   return e17Html({
-    brand: "snm", hero: "219.jpg", heroAlt: "New reply.", subject: o.subject, preheader: plain(p1),
+    brand: "snm", hero: "219.jpg", heroAlt: "New reply.", headline: "Keep the conversation going.", subject: o.subject, preheader: plain(p1),
     blocks: [{ p: p1 }, { p: { b: quoted(o.body) } }],
   });
 }
@@ -148,7 +148,7 @@ export function quickPostReplyHtml(o: { name: string; postTitle: string; message
   const p1: E17Seg[] = [`${o.name.trim()} replied to your Quick Post, `, { b: o.postTitle }, "."];
   const p2 = quoted(o.message);
   return e17Html({
-    brand: "mgp", hero: "226.jpg", heroAlt: "Post reply.", subject: o.subject, preheader: e17Preheader(`${plain(p1)} ${p2}`, 132),
+    brand: "mgp", hero: "226.jpg", heroAlt: "Post reply.", headline: "Answer them right from your inbox.", subject: o.subject, preheader: e17Preheader(`${plain(p1)} ${p2}`, 132),
     blocks: [{ p: p1 }, { p: p2 }, { p: `Reply to this email to answer ${e17First(o.name)} directly. Open your post to edit it, mark it filled or delete it.` }],
     cta: { text: "View your post", href: o.postUrl },
   });
@@ -167,7 +167,7 @@ export function guestRequestHtml(o: {
   const msg = String(o.message ?? "").trim();
   const video = userUrl(o.videoLink);
   return e17Html({
-    brand: "mgp", hero: "227.jpg", heroAlt: "Guest request.", subject: o.subject, preheader: plain(p1),
+    brand: "mgp", hero: "227.jpg", heroAlt: "Guest request.", headline: "A player wants to fill your open spot.", subject: o.subject, preheader: plain(p1),
     blocks: [{ p: p1 }, ...(phone ? [{ stats: [{ num: phone, label: "Parent phone", color: "#DFF7F7" }] }] : []), ...(msg ? [{ p: quoted(msg) }] : [])],
     links: [mailto(o.email), video && { text: "Watch highlights", href: video }],
     cta: { text: "View Listing", href: o.listingUrl },
@@ -191,7 +191,7 @@ export function listingInquiryHtml(o: {
   const hero = parent ? (o.type === "player" && o.brand === "snm" ? ["230.jpg", "Player inquiry."] : ["229.jpg", "Guest inquiry."])
     : o.type === "guest" ? ["229.jpg", "Guest inquiry."] : ["228.jpg", "Club inquiry."];
   return e17Html({
-    brand: o.brand, hero: hero[0], heroAlt: hero[1], subject: o.subject, preheader: plain(p1),
+    brand: o.brand, hero: hero[0], heroAlt: hero[1], headline: parent ? "Someone wants to connect about your player." : "Someone is interested in what you offer.", subject: o.subject, preheader: plain(p1),
     blocks: [{ p: p1 }, ...(event ? [{ p: [{ b: "Event" }, ` · ${event}`] }] : []), { p: quoted(o.message) }],
     links: [mailto(o.senderEmail), video && { text: "Watch the video", href: video }],
     cta: { text: "View Listing", href: o.listingUrl },
@@ -202,7 +202,7 @@ export function playerProfileInquiryHtml(o: { playerName: string; senderName: st
   const team = String(o.team ?? "").trim();
   const p1: E17Seg[] = [`${o.senderName.trim()}${team ? ` from ${team}` : ""} contacted you through `, { b: `${o.playerName}’s` }, " player profile."];
   return e17Html({
-    brand: "snm", hero: "230.jpg", heroAlt: "Player inquiry.", subject: o.subject, preheader: plain(p1),
+    brand: "snm", hero: "230.jpg", heroAlt: "Player inquiry.", headline: "Your player’s profile is getting noticed.", subject: o.subject, preheader: plain(p1),
     blocks: [{ p: p1 }, { p: quoted(o.message) }],
     links: [mailto(o.senderEmail)],
     cta: { text: "View Profile", href: o.profileUrl },
@@ -210,13 +210,13 @@ export function playerProfileInquiryHtml(o: { playerName: string; senderName: st
 }
 
 export type SocialKind = "blog" | "podcast" | "youtube" | "facebook" | "instagram" | "tiktok";
-const SOCIAL: Record<SocialKind, { lead: string; after: string; topic?: string; hero: string; alt: string; cta: string }> = {
-  blog: { lead: " wrote about the ", after: " blog.", topic: "Topic", hero: "231.jpg", alt: "Blog inquiry.", cta: "View Blog" },
-  podcast: { lead: " would like to be a guest on the ", after: " podcast.", topic: "Topic", hero: "232.jpg", alt: "Guest request.", cta: "View Podcast" },
-  youtube: { lead: " wants to work with your ", after: " YouTube channel.", topic: "Idea", hero: "233.jpg", alt: "Channel collab.", cta: "View Channel" },
-  facebook: { lead: " sent a note to the admin of the ", after: " Facebook group.", hero: "234.jpg", alt: "Group inquiry.", cta: "View Group" },
-  instagram: { lead: " contacted the owner of the ", after: " Instagram page.", hero: "235.jpg", alt: "Page inquiry.", cta: "View Page" },
-  tiktok: { lead: " contacted the owner of the ", after: " TikTok page.", hero: "236.jpg", alt: "Page inquiry.", cta: "View Page" },
+const SOCIAL: Record<SocialKind, { lead: string; after: string; topic?: string; hero: string; alt: string; headline: string; cta: string }> = {
+  blog: { lead: " wrote about the ", after: " blog.", topic: "Topic", hero: "231.jpg", alt: "Blog inquiry.", headline: "Someone wants to connect with your blog.", cta: "View Blog" },
+  podcast: { lead: " would like to be a guest on the ", after: " podcast.", topic: "Topic", hero: "232.jpg", alt: "Guest request.", headline: "A new guest wants to be on your show.", cta: "View Podcast" },
+  youtube: { lead: " wants to work with your ", after: " YouTube channel.", topic: "Idea", hero: "233.jpg", alt: "Channel collab.", headline: "A new idea to grow your channel.", cta: "View Channel" },
+  facebook: { lead: " sent a note to the admin of the ", after: " Facebook group.", hero: "234.jpg", alt: "Group inquiry.", headline: "Someone wants to connect with your group.", cta: "View Group" },
+  instagram: { lead: " contacted the owner of the ", after: " Instagram page.", hero: "235.jpg", alt: "Page inquiry.", headline: "Someone wants to connect with your page.", cta: "View Page" },
+  tiktok: { lead: " contacted the owner of the ", after: " TikTok page.", hero: "236.jpg", alt: "Page inquiry.", headline: "Someone wants to connect with your page.", cta: "View Page" },
 };
 
 /** The blog / podcast / YouTube / Facebook group / Instagram / TikTok listing contact forms. */
@@ -225,7 +225,7 @@ export function socialContactHtml(kind: SocialKind, o: { listingName: string; se
   const p1: E17Seg[] = [`${o.senderName.trim()}${k.lead}`, { b: o.listingName }, k.after];
   const topic = k.topic ? String(o.topic ?? "").trim() : "";
   return e17Html({
-    brand: "snm", hero: k.hero, heroAlt: k.alt, subject: o.subject, preheader: e17Preheader(`${plain(p1)}${topic ? ` ${k.topic} · ${topic}` : ""}`),
+    brand: "snm", hero: k.hero, heroAlt: k.alt, headline: k.headline, subject: o.subject, preheader: e17Preheader(`${plain(p1)}${topic ? ` ${k.topic} · ${topic}` : ""}`),
     blocks: [{ p: p1 }, ...(topic ? [{ p: [{ b: k.topic! }, ` · ${topic}`] as E17Seg[] }] : []), { p: quoted(o.message) }],
     links: [mailto(o.senderEmail)],
     cta: { text: k.cta, href: o.listingUrl },
@@ -246,7 +246,7 @@ export function tripInquiryHtml(o: {
     ...(phone ? [{ num: phone, label: "Parent phone", color: "#FFEBEF" }] : []),
   ];
   return e17Html({
-    brand: "snm", hero: "237.jpg", heroAlt: "Trip inquiry.", subject: o.subject, preheader: plain(p1),
+    brand: "snm", hero: "237.jpg", heroAlt: "Trip inquiry.", headline: "A family is interested in your trip.", subject: o.subject, preheader: plain(p1),
     blocks: [{ p: p1 }, ...(tiles.length ? [{ stats: tiles }] : []), ...(msg ? [{ p: quoted(msg) }] : [])],
     links: [mailto(o.email)],
     cta: { text: "View Listing", href: o.listingUrl },
@@ -258,7 +258,7 @@ export function tripInquiryHtml(o: {
 export function fundraiserInviteHtml(o: { title: string; acceptUrl: string; subject: string }) {
   const p1: E17Seg[] = ["You’re invited to join the ", { b: o.title }, " on Soccer Near Me."];
   return e17Html({
-    brand: "snm", hero: "238.jpg", heroAlt: "Join the roster.", subject: o.subject, preheader: plain(p1),
+    brand: "snm", hero: "238.jpg", heroAlt: "Join the roster.", headline: "Let supporters donate on your behalf.", subject: o.subject, preheader: plain(p1),
     blocks: [{ p: p1 }, { p: "Your name will appear on the fundraiser page so supporters can donate on your behalf. If you didn’t expect this invite, ignore it." }],
     cta: { text: "Join the Roster", href: o.acceptUrl },
   });
@@ -267,7 +267,7 @@ export function fundraiserInviteHtml(o: { title: string; acceptUrl: string; subj
 export function fundraiserAddedHtml(o: { title: string; fundraiserUrl: string; subject: string }) {
   const p1: E17Seg[] = ["Your request to join the ", { b: o.title }, " was approved."];
   return e17Html({
-    brand: "snm", hero: "239.jpg", heroAlt: "You’re in.", subject: o.subject, preheader: plain(p1),
+    brand: "snm", hero: "239.jpg", heroAlt: "You’re in.", headline: "Supporters can now donate on your behalf.", subject: o.subject, preheader: plain(p1),
     blocks: [{ p: p1 }, { p: "You’re on the fundraiser page. Supporters can now donate on your behalf." }],
     cta: { text: "View Fundraiser", href: o.fundraiserUrl },
   });
@@ -282,7 +282,7 @@ export function fundraiserRosterRequestHtml(o: { playerName: string; title: stri
   if (pos) blocks.push({ p: [{ b: "Position" }, ` · ${pos}`] });
   blocks.push({ p: `Review ${e17First(o.playerName)}’s request to join the roster.` });
   return e17Html({
-    brand: "snm", hero: "240.jpg", heroAlt: "Roster request.", subject: o.subject, preheader: plain(p1),
+    brand: "snm", hero: "240.jpg", heroAlt: "Roster request.", headline: "Grow your fundraiser roster.", subject: o.subject, preheader: plain(p1),
     blocks, cta: { text: "Review Request", href: o.editUrl },
   });
 }
@@ -293,7 +293,7 @@ export function donorThankYouHtml(o: { donorName: string; title: string; amount:
   const name = String(o.donorName ?? "").trim();
   const p1: E17Seg[] = [name ? `${name}, we received your gift to the ` : "We received your gift to the ", { b: o.title }, `${behalf ? ` on behalf of ${behalf}` : ""}.`];
   return e17Html({
-    brand: "snm", hero: "241.jpg", heroAlt: "Thank you.", subject: o.subject, preheader: plain(p1),
+    brand: "snm", hero: "241.jpg", heroAlt: "Thank you.", headline: "Your donation is confirmed.", subject: o.subject, preheader: plain(p1),
     blocks: [{ p: p1 }, { stats: [{ num: o.amount, label: "Donation confirmed", color: "#E3F8EE" }] },
       ...(msg ? [{ p: `Your message was ${quoted(msg)}` }] : []),
       { p: "Keep this confirmation. Your donation may not be tax-deductible where you live." }],
@@ -307,7 +307,7 @@ export function coachNewDonationHtml(o: { donorName: string; donorEmail: string;
   const msg = String(o.message ?? "").trim();
   const p1: E17Seg[] = [`${String(o.donorName ?? "").trim() || "Someone"} donated to the `, { b: o.title }, `${behalf ? ` on behalf of ${behalf}` : ""}.`];
   return e17Html({
-    brand: "snm", hero: "242.jpg", heroAlt: "New donation.", subject: o.subject, preheader: e17Preheader(`${plain(p1)}${msg ? ` ${quoted(msg)}` : ""}`),
+    brand: "snm", hero: "242.jpg", heroAlt: "New donation.", headline: "Your fundraiser just grew.", subject: o.subject, preheader: e17Preheader(`${plain(p1)}${msg ? ` ${quoted(msg)}` : ""}`),
     blocks: [{ p: p1 }, ...(msg ? [{ p: quoted(msg) }] : []),
       { stats: [{ num: o.amount, label: "Donation", color: "#FFF2D9" }, { num: "10%", label: "Platform fee", color: "#F1EBFF" }] },
       { p: "Your connected Stripe account will receive the balance after the platform fee and Stripe processing fees." }],
@@ -335,7 +335,7 @@ function coldEmail(n: number, o: { club: string; contactName?: string | null; su
     case 1: {
       const p = `I started a Facebook group for soccer parents, then built Soccer Near Me to help them compare clubs. Would ${club} like a free listing?`;
       return {
-        brand: "snm", hero: "243.jpg", heroAlt: "Feature your club.", subject: o.subject, preheader: e17Preheader(p),
+        brand: "snm", hero: "243.jpg", heroAlt: "Feature your club.", headline: "Help more soccer families find your club.", subject: o.subject, preheader: e17Preheader(p),
         blocks: [{ p: hi(o.contactName) }, { p }, { stats: [{ num: "100,000", label: "Group members", color: "#F1EBFF" }] },
           { p: "Reply and I’ll draft the page for you. Once it’s live, I’ll share it with the group so families can contact you directly." }, sign],
         links: [{ text: "Facebook group", href: "https://www.facebook.com/groups/guestplayers" }],
@@ -345,7 +345,7 @@ function coldEmail(n: number, o: { club: string; contactName?: string | null; su
     case 2: {
       const p = `Clubs in the directory also get a blog feature. I’ll write the first draft for ${club}. You tell me what to change.`;
       return {
-        brand: "snm", hero: "244.jpg", heroAlt: "Your club’s story.", subject: o.subject, preheader: e17Preheader(p),
+        brand: "snm", hero: "244.jpg", heroAlt: "Your club’s story.", headline: "Get a club feature without writing it yourself.", subject: o.subject, preheader: e17Preheader(p),
         blocks: [{ p: hi(o.contactName) }, { p }, { p: "Nothing goes live until you approve it. Then I’ll share it with the group. Reply if you’d like to get started." }, sign],
         cta: { text: "Read the sample feature", href: `${SNM}/blog/kc-legends-soccer-revolutionizing-player-development` },
       };
@@ -353,7 +353,7 @@ function coldEmail(n: number, o: { club: string; contactName?: string | null; su
     case 3: {
       const p = "The listing is there whenever you want it. In the meantime, here’s a plan you can send to your families.";
       return {
-        brand: null, hero: "245.jpg", heroAlt: "For your families.", subject: o.subject, preheader: p,
+        brand: null, hero: "245.jpg", heroAlt: "For your families.", headline: "Give your players a free plan to train at home.", subject: o.subject, preheader: p,
         blocks: [{ p: hi(o.contactName) }, { p }, { stats: [{ num: "7 days", label: "Free training plan", color: "#DFF7F7" }] },
           { p: "Players can press play and follow along at home. It’s free to keep." }, sign],
         cta: { text: "Get the free plan", href: PLAN_URL },
@@ -362,7 +362,7 @@ function coldEmail(n: number, o: { club: string; contactName?: string | null; su
     case 4: {
       const p = "Here’s a ball mastery session from last week’s plan. Players can follow along at home. Share the plan with your families if it helps.";
       return {
-        brand: null, hero: "246.jpg", heroAlt: "Try a session.", subject: o.subject, preheader: p,
+        brand: null, hero: "246.jpg", heroAlt: "Try a session.", headline: "Give your players a session they can do at home.", subject: o.subject, preheader: p,
         blocks: [{ p: hi(o.contactName) }, { p }, { stats: [{ num: "7 days", label: "Free sample plan", color: "#E8F4FF" }, { num: "1 season", label: "Free team offer", color: "#E3F8EE" }] },
           { p: "Want to try the full program and see who trains between practices? Reply and I’ll set up your team." }, sign],
         links: [{ text: "Beginner Ball Mastery", href: "https://youtu.be/4ZBEfaLB7rM" }],
@@ -372,7 +372,7 @@ function coldEmail(n: number, o: { club: string; contactName?: string | null; su
     case 5: {
       const p = `It sounds like the timing may be off. If you’d still like a free Soccer Near Me listing for ${club}, reply and I’ll draft it.`;
       return {
-        brand: "snm", hero: "247.jpg", heroAlt: "An open offer.", subject: o.subject, preheader: e17Preheader(p),
+        brand: "snm", hero: "247.jpg", heroAlt: "An open offer.", headline: "Your free listing is here when you’re ready.", subject: o.subject, preheader: e17Preheader(p),
         blocks: [{ p: hi(o.contactName) }, { p }, { p: "Your team can also try Anytime Soccer Training free this season. Let me know if you’re interested." }, sign],
       };
     }

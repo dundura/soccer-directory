@@ -20,7 +20,7 @@ const pill = (href: string, text: string) => `<table role="presentation" cellpad
 
 const callout = (title: string, text: string, href: string, label: string) => `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background:#FFF7ED;border-left:5px solid #F97316;border-radius:8px;margin:0 0 16px;"><tr><td style="padding:16px 20px;font-size:16px;line-height:1.55;color:#0F3154;"><strong>${title}</strong>${text ? `<br/>${text}` : ""}${pill(href, label)}</td></tr></table>`;
 
-// Welcome email, E04 design (Neil approved 2026-12-25): the shared SNM/MGP email look, "Welcome, {first}." with one
+// Welcome email, E04 design (Neil approved 2026-12-25): the shared SNM/MGP email look, a benefit headline and "Hi {first}," with one
 // "Post your player" / "Post your team event" button (is_team). Sign-up doesn't ask player or team, so it is the player
 // version unless isTeam is passed. There is no account-wide email settings page yet; "Manage email preferences" opens
 // the account page.
@@ -32,7 +32,7 @@ export const MGP_WELCOME_LINKS = {
 };
 export const MGP_WELCOME_SUBJECT = "Welcome to MyGuestPlayers";
 
-/** `first` may be empty: the heading is then just "Welcome." */
+/** `first` may be empty: the greeting is then "Hi there,". */
 export function mgpWelcomeHtml(first: string, opts: { isTeam?: boolean; g?: HeroGender } = {}) {
   return e04Html("mgp-welcome", {
     brand: "mgp", g: opts.g ?? "boys", subject: MGP_WELCOME_SUBJECT,
@@ -67,7 +67,7 @@ export function mgpShareListingHtml(first: string, listingUrl: string) {
 
 export async function sendMgpSignupEmails(user: { name: string; email: string }) {
   if (!resend) return;
-  const first = firstNameOf(user.name); // empty: the welcome says just "Welcome."
+  const first = firstNameOf(user.name); // empty: "Hi there,"
   await Promise.allSettled([
     welcomeOn()
       ? Promise.resolve().then(() => sendWithDailyBcc(resend, "mgp-welcome", { from: FROM, to: [user.email], replyTo: NOTIFY_EMAIL, subject: MGP_WELCOME_SUBJECT, html: mgpWelcomeHtml(first) }))
