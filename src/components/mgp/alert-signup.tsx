@@ -74,6 +74,30 @@ export function AlertSignup({ defaultKind = "both", compact = false }: { default
   const [done, setDone] = useState(false);
   const [error, setError] = useState("");
   const [open, setOpen] = useState(!compact);
+  const [scrollTick, setScrollTick] = useState(0);
+
+  // Links ending in #alerts (e.g. emails) open the form and scroll to it.
+  // The box renders after the page loads, so the browser's own jump misses it.
+  useEffect(() => {
+    const check = () => {
+      if (window.location.hash !== "#alerts") return;
+      setBannerOpen(true);
+      setOpen(true);
+      setScrollTick((t) => t + 1);
+    };
+    check();
+    window.addEventListener("hashchange", check);
+    return () => window.removeEventListener("hashchange", check);
+  }, []);
+
+  useEffect(() => {
+    if (!scrollTick) return;
+    const go = () => document.getElementById("alerts")?.scrollIntoView({ block: "start" });
+    const raf = requestAnimationFrame(go);
+    const t1 = setTimeout(go, 300);
+    const t2 = setTimeout(go, 1000);
+    return () => { cancelAnimationFrame(raf); clearTimeout(t1); clearTimeout(t2); };
+  }, [scrollTick]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
