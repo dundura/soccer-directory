@@ -1,6 +1,6 @@
 // myguestplayers.com/club-guide/<state> (Neil 2026-12-25): one permanent sign-up page per state, from the approved North
 // Carolina design (ChatGPT handoff, week 1). Headline, the three bullets, first name + email; the state is fixed by
-// the URL. No club list, rankings, popup or outbound navigation. Only states in PUBLISHED_GUIDE_STATES
+// the URL. No club list, rankings, popup or nav menu; the About card at the bottom has the only outbound link. Only states in PUBLISHED_GUIDE_STATES
 // (src/lib/mgp-guide/club/landing.ts) are live; the rest 404. The form uses the same sign-up as the club search wall:
 // the find-your-club-2027 emails for this state (email 1 = the state PDF + a red "Confirm and see every <State>
 // club" button, the signed confirm link), which opens /top-soccer-clubs at this state, unlocked.
@@ -36,8 +36,8 @@ export default async function ClubGuideLanding({ params }: { params: P }) {
     <div className="cgl">
       <main>
         <header className="cgl-hero">
-          {/* The logo is not a link: no outbound navigation on the landing pages. */}
-          <div className="cgl-brand"><img src="/myguestplayers-assets/v2/brand-520.png" width={520} height={104} alt="MyGuestPlayers" /></div>
+          {/* The white + red wordmark sits on the navy hero; not a link (the About card has the only outbound link). */}
+          <div className="cgl-brand"><img src="/guides/club-guide/mgp-wordmark-white.png" width={717} height={144} alt="MyGuestPlayers" /></div>
           <div className="cgl-photos">
             <img className="cgl-match" src={st.hero} width={1536} height={1024} alt="" fetchPriority="high" />
             <img className="cgl-cover" src={st.cover} width={st.coverW} height={st.coverH} alt={`${st.name} youth soccer guide`} />
@@ -55,9 +55,16 @@ export default async function ClubGuideLanding({ params }: { params: P }) {
               <li>3 questions to ask before you pick a club</li>
             </ul>
           </div>
-          <ClubGuideLandingForm slug={st.slug} name={st.name} />
+          <div className="cgl-signup"><ClubGuideLandingForm slug={st.slug} name={st.name} /></div>
         </section>
       </main>
+      <footer className="cgl-about">
+        <div>
+          <h3>About MyGuestPlayers</h3>
+          <p>We help soccer families find clubs, tournaments and guest playing opportunities for their kids.</p>
+        </div>
+        <a href="https://myguestplayers.com/">Visit MyGuestPlayers <span aria-hidden="true">→</span></a>
+      </footer>
     </div>
   );
 }

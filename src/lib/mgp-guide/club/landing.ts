@@ -25,6 +25,7 @@ export const GUIDE_LANDINGS: Record<string, GuideLanding> = {
     areas: "the Triangle and Charlotte",
     ogImage: "/guides/club-guide/north-carolina-facebook.jpg",
     cover: "/guides/club-guide/north-carolina-cover.webp",
+    hero: "/guides/club-guide/north-carolina-hero.webp", // numbered match kits (ChatGPT update, 2026-12-25)
   },
 };
 
