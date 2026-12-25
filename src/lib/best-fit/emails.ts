@@ -92,6 +92,9 @@ export type FollowupGroup = "clubs" | "tournaments" | "college";
 export type FollowupCopy = { subject: string; heading: string; paras: string[]; button?: { text: string; href: string }; fromName?: string };
 export type Followup = FollowupCopy & { step: number; day: number };
 
+/** Stands in for the person's own saved-list link; followups.ts swaps it before sending. */
+export const LIST_URL = "__LIST_URL__";
+
 /** Guide key -> copy group (Neil 2026-12-25). Anything not listed is "clubs". */
 export const GUIDE_GROUP: Record<string, FollowupGroup> = {
   tournaments: "tournaments",
@@ -102,7 +105,7 @@ export const groupOf = (guide: string): FollowupGroup => GUIDE_GROUP[guide] ?? "
 /** Day after the list each step goes out. */
 export const FOLLOWUP_DAYS: Record<number, number> = { 1: 2, 2: 5, 3: 9, 4: 14, 5: 21 };
 
-/** Emails 1-4 per group. Tournaments copy is not approved yet: left empty on purpose. */
+/** Emails 1-4 per group. All three groups approved 2026-12-25. */
 export const FOLLOWUP_COPY: Record<FollowupGroup, Partial<Record<1 | 2 | 3 | 4, FollowupCopy>>> = {
   clubs: {
     1: {
@@ -126,7 +129,29 @@ export const FOLLOWUP_COPY: Record<FollowupGroup, Partial<Record<1 | 2 | 3 | 4, 
       button: { text: "Post my player", href: BF_LINKS.player },
     },
   },
-  tournaments: {},
+  // Tournament lists (Neil approved 2026-12-25). "See my list" is filled in per person (LIST_URL).
+  tournaments: {
+    1: {
+      subject: "Good tournaments fill up fast", heading: "Apply early.",
+      paras: ["The best tournaments fill up months ahead. Pick two or three from your list and apply this week."],
+      button: { text: "See my list", href: LIST_URL },
+    },
+    2: {
+      subject: "Short a player for the tournament?", heading: "Fill your roster.",
+      paras: ["Injuries and family trips happen. If your team is short a player, post a guest spot on MyGuestPlayers. Players near the tournament can reach out to you."],
+      button: { text: "Post a guest spot", href: BF_LINKS.team },
+    },
+    3: {
+      subject: "Be ready for game day", heading: "Get sharp before the tournament.",
+      paras: ["Tournaments mean lots of games in a short time. A good first touch helps players stay sharp when their legs get tired.", "Start with our free 7-Day Training Plan. All you need is a ball and a wall."],
+      button: { text: "Get the free 7-Day Plan", href: BF_LINKS.sevenDay },
+    },
+    4: {
+      subject: "Want more games this season?", heading: "Play as a guest.",
+      paras: ["Teams look for guest players for tournaments all year. Post your player's age, position and area, and teams can reach out to you."],
+      button: { text: "Post my player", href: BF_LINKS.player },
+    },
+  },
   // College, HBCU and college club lists (Neil approved 2026-12-25).
   college: {
     1: {

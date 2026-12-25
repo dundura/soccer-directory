@@ -6,14 +6,14 @@
 // The step reached is stored on every row of the address (followup_step, followup_sent_at), so
 // asking for a second list never restarts the series. Anyone who unsubscribed (any request) is skipped.
 import { neon } from "@neondatabase/serverless";
-import { followupEmailHtml, followupFor, followupHeroUrl, groupOf, type Followup, type FollowupGroup } from "./emails";
-import { send, unsubscribeUrl } from "./requests";
+import { LIST_URL, followupEmailHtml, followupFor, followupHeroUrl, groupOf, type Followup, type FollowupGroup } from "./emails";
+import { listUrl, send, unsubscribeUrl } from "./requests";
 
 /** Email 5 (from Neil, approved 2026-12-25). Set false to stop it; Evergreen then follows email 4. */
 export const FOLLOWUP_5_ENABLED = true;
 
 /** Groups get follow-ups (and then Evergreen) only once their copy is approved. */
-export const FOLLOWUP_GROUP_ENABLED: Record<FollowupGroup, boolean> = { clubs: true, tournaments: false, college: true };
+export const FOLLOWUP_GROUP_ENABLED: Record<FollowupGroup, boolean> = { clubs: true, tournaments: true, college: true };
 
 /** Evergreen signup on AST-back (POST /newsletters/signup, mounted at /newsletters in server.js). */
 export const EVERGREEN_SIGNUP_URL = "https://api.anytime-soccer.com/newsletters/signup";
@@ -120,6 +120,7 @@ export async function sendFollowup(row: FollowupRow, f: Followup): Promise<"sent
   if (!(await claimStep(row.email, row.step, f.step))) return "skipped";
   try {
     const heroSrc = await heroFor(f.step);
+    if (f.button?.href === LIST_URL) f = { ...f, button: { ...f.button, href: listUrl(row.id) } };
     await send(row.email, f.subject, followupEmailHtml(f, { first: row.first_name, unsubscribeUrl: unsubscribeUrl(row.id), heroSrc }), undefined, f.fromName);
     return "sent";
   } catch (err) {
