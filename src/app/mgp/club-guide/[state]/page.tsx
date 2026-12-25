@@ -44,6 +44,11 @@ export default async function ClubGuideLanding({ params }: { params: P }) {
           </div>
           <div className="cgl-headline">
             <h1>See the top-ranked<br /> youth soccer clubs in<br /> <em>{st.name}.</em></h1>
+            {st.crests.length > 0 && (
+              <div className="cgl-crests" role="group" aria-label="Featured clubs">
+                {st.crests.map((c) => <img key={c.src} className={c.tight ? "cgl-crest-tight" : undefined} src={c.src} width={78} height={78} alt={c.alt} />)}
+              </div>
+            )}
           </div>
         </header>
         <section className="cgl-body">

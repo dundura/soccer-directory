@@ -111,9 +111,12 @@ test("state landing pages: only published states, NC first; popup off until all 
   for (const s of L.PUBLISHED_GUIDE_STATES) {
     const st = L.landingState(s)!;
     assert.ok(st, s);
-    for (const f of [st.cover, st.hero, st.ogImage]) assert.ok(fs.existsSync(`public${f}`), `${s}: ${f}`);
+    for (const f of [st.cover, st.hero, st.ogImage, ...st.crests.map((c) => c.src)]) assert.ok(fs.existsSync(`public${f}`), `${s}: ${f}`);
     assert.ok(fs.existsSync(`public/guides/find-your-club/${s}.pdf`), `${s}: PDF`);
+    for (const c of st.crests) assert.ok(c.alt.trim(), `${s}: crest alt`);
   }
+  assert.deepEqual(L.landingState("north-carolina")!.crests.map((c) => c.alt),
+    ["NCFC Youth", "Inter Development Fútbol (IDF)", "Charlotte Soccer Academy", "Wake FC", "Charlotte Independence", "NC Fusion"]);
 });
 
 test("guide email 1 links the state PDF and the full club list", async () => {

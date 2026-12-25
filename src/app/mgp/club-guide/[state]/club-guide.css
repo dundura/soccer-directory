@@ -17,6 +17,10 @@
 .cgl-headline{margin:min(4vw,68px) 0 0 var(--edge);width:52%}
 .cgl h1,.cgl h2{font:400 min(5.48vw,93px)/1.04 "CGL Anton",Impact,sans-serif;letter-spacing:-.013em;text-transform:uppercase;transform:skew(-4deg);transform-origin:bottom left;margin:0;color:inherit}
 .cgl em{font-style:normal;color:var(--blue)}
+/* Club crest row under the headline: round white badges. */
+.cgl-crests{display:flex;flex-wrap:wrap;gap:clamp(8px,1vw,16px);margin-top:clamp(18px,2vw,36px)}
+.cgl-crests img{width:clamp(46px,4.6vw,78px);height:auto;aspect-ratio:1;object-fit:contain;padding:5px;border-radius:50%;background:#fff;box-shadow:0 5px 12px #03172f4a}
+.cgl-crests img.cgl-crest-tight{padding:1px}
 /* Raised white panels. */
 .cgl-body,.cgl-about{background:#fff;border:1px solid #dee7ef;border-radius:20px;box-shadow:0 10px 32px #0f315412;position:relative;margin:26px var(--edge);padding:clamp(22px,2.6vw,44px)}
 .cgl-body{display:grid;grid-template-columns:1fr 1.04fr;gap:5%;margin-top:-28px;align-items:center}
@@ -61,6 +65,7 @@
 .cgl-cover{width:min(21%,117px);bottom:13%;right:5%;z-index:2;box-shadow:-2px 1px #b8cbdb,-4px 2px #fff,-6px 3px #0f3154,-7px 10px 13px #071c2d88}
 .cgl-headline{margin:0 5%;width:90%;position:relative;z-index:1}
 .cgl h1{font-size:9.65vw}
+.cgl-crests{margin-top:15px;gap:2.5vw;flex-wrap:nowrap}.cgl-crests img{width:min(12.4vw,62px);padding:4px}
 .cgl-body,.cgl-about{padding:19px 16px;margin:15px 4vw;border-radius:15px}
 .cgl-body{display:block;margin-top:-18px}
 .cgl-signup{padding:14px 0 0;border:0;border-top:1px solid #dbe5ed}

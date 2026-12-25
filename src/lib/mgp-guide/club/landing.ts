@@ -5,7 +5,8 @@
 //
 // TO PUBLISH NEXT WEEK'S STATE: add its slug (as in the PDF file names, e.g. "south-carolina") to
 // PUBLISHED_GUIDE_STATES. That's all. Optional, in GUIDE_LANDINGS: `areas` (the "Clubs by area, including ..." bullet),
-// `ogImage` (the Facebook image, 1200x630, from ChatGPT; put it in public/guides/club-guide/), `cover`, `hero`.
+// `ogImage` (the Facebook image, 1200x630, from ChatGPT; put it in public/guides/club-guide/), `cover`, `hero`,
+// `crests` (the club crest row under the headline; files in public/guides/club-guide/crests/).
 // Without them the page uses the state's PDF cover for the cover and share image, the shared game photo, and an
 // "areas" bullet without names.
 //
@@ -18,7 +19,9 @@ export const PUBLISHED_GUIDE_STATES: readonly string[] = [
   "north-carolina", // week 1, 2026-12-25
 ];
 
-export type GuideLanding = { areas?: string; ogImage?: string; cover?: string; hero?: string };
+/** A club crest in the hero row (display order only, unnumbered). `tight`: the crest fills its round badge (less padding). */
+export type GuideCrest = { src: string; alt: string; tight?: boolean };
+export type GuideLanding = { areas?: string; ogImage?: string; cover?: string; hero?: string; crests?: GuideCrest[] };
 
 export const GUIDE_LANDINGS: Record<string, GuideLanding> = {
   "north-carolina": {
@@ -26,6 +29,15 @@ export const GUIDE_LANDINGS: Record<string, GuideLanding> = {
     ogImage: "/guides/club-guide/north-carolina-facebook.jpg",
     cover: "/guides/club-guide/north-carolina-cover.webp",
     hero: "/guides/club-guide/north-carolina-hero.webp", // numbered match kits (ChatGPT update, 2026-12-25)
+    // Crest row under the headline (ChatGPT pack, 2026-12-25). Display order only; the member directory still has IDF first.
+    crests: [
+      { src: "/guides/club-guide/crests/nc-ncfc-youth.webp", alt: "NCFC Youth", tight: true },
+      { src: "/guides/club-guide/crests/nc-idf.webp", alt: "Inter Development Fútbol (IDF)" },
+      { src: "/guides/club-guide/crests/nc-charlotte-soccer-academy.webp", alt: "Charlotte Soccer Academy", tight: true },
+      { src: "/guides/club-guide/crests/nc-wake-fc.webp", alt: "Wake FC" },
+      { src: "/guides/club-guide/crests/nc-charlotte-independence.svg", alt: "Charlotte Independence" },
+      { src: "/guides/club-guide/crests/nc-nc-fusion.webp", alt: "NC Fusion" },
+    ],
   },
 };
 
@@ -35,7 +47,7 @@ const NAME = new Map<string, string>(STATE_GUIDE_NAMES.map((n) => [clubStateSlug
 /** True once all 50 states + DC are published: then the sitewide popup (with its state field) turns on. */
 export const ALL_GUIDE_STATES_PUBLISHED = ALL_SLUGS.every((s) => PUBLISHED_GUIDE_STATES.includes(s));
 
-export type LandingState = { slug: string; name: string; areas: string | null; cover: string; coverW: number; coverH: number; hero: string; ogImage: string; ogW: number; ogH: number };
+export type LandingState = { slug: string; name: string; areas: string | null; cover: string; coverW: number; coverH: number; hero: string; crests: GuideCrest[]; ogImage: string; ogW: number; ogH: number };
 
 /** The published state's page data, or null (unknown or not yet published -> 404). */
 export function landingState(slug: string | null | undefined): LandingState | null {
@@ -48,6 +60,7 @@ export function landingState(slug: string | null | undefined): LandingState | nu
   return {
     slug: s, name, areas: o.areas ?? null, cover, coverW, coverH,
     hero: o.hero ?? "/guides/club-guide/hero-game.webp",
+    crests: o.crests ?? [],
     ogImage: o.ogImage ?? cover,
     ...(o.ogImage ? { ogW: 1200, ogH: 630 } : { ogW: coverW, ogH: coverH }),
   };
