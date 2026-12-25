@@ -1,6 +1,7 @@
-// Quick Posts are now just listings, so Browse shows them (Neil 2026-12-17).
-import { redirect } from "next/navigation";
+// Quick Posts are on the board now (Neil 2026-12-25): the list page 301s to Find opportunities
+// (next.config.ts redirects); this is the fallback if that rule is ever skipped.
+import { permanentRedirect } from "next/navigation";
 
 export default function QuickPostsPage() {
-  redirect("/browse?tab=all");
+  permanentRedirect("/browse?tab=teams");
 }

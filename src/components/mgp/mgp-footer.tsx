@@ -14,7 +14,6 @@ const COLUMNS: { heading: string; links: { label: string; href: string }[] }[] =
       { label: "Find opportunities", href: "/browse?tab=teams" },
       { label: "Find guest players", href: "/browse?tab=players" },
       { label: "Search all listings", href: "/browse" },
-      { label: "Quick Posts", href: "/quick-posts" },
       { label: "Post a listing", href: "/guest-play/posts/new" },
       { label: "Get listing alerts", href: "#alerts" },
       { label: "What is a guest player?", href: "/blog/what-is-a-guest-player-youth-soccer" },

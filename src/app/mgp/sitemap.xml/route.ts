@@ -43,7 +43,7 @@ export async function GET() {
     getSlugUpdatedAt("player_profiles"),
   ]);
   const [boardItems, tryoutItems] = await Promise.all([
-    buildBoardItems(opps, posts, players).catch(() => []),
+    buildBoardItems(opps, posts, players, { quickPosts: quick }).catch(() => []),
     buildBoardItems(opps, posts, [], { tryouts: true }).catch(() => []),
   ]);
   const postDates = new Map(posts.map((p) => [p.slug, p.updatedAt || p.createdAt]));

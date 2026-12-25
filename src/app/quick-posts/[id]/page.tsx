@@ -20,7 +20,7 @@ export default async function QuickPostPage({ params }: Props) {
   if (!post) notFound();
   return (
     <MgpPage>
-      <a href="/quick-posts" className="text-[15px] font-bold text-accent hover:underline">‹ All Quick Posts</a>
+      <a href={post.kind === "player" ? "/browse?tab=players" : "/browse?tab=teams"} className="text-[15px] font-bold text-accent hover:underline">‹ All listings</a>
       <h1 className="sr-only">{post.title}</h1>
       <div className="mt-4">
         <Suspense fallback={null}><ListingLivePanel path={`/quick-posts/${post.id}`} title={post.title} /></Suspense>

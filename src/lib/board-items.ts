@@ -8,6 +8,8 @@ import { metaLine } from "@/components/mgp/mgp-ui";
 import { PLAYER_SEEKING_TEAM, TEAM_SEEKING_PLAYERS, type GuestOpportunity, type GuestPost, type PlayerProfile } from "@/lib/types";
 import type { BoardItem } from "@/app/guest-play/board";
 import { playerAvatarSrc } from "@/lib/mgp-avatars";
+import { getLiveQuickPosts } from "@/lib/mgp-quick-posts";
+import type { QuickPost } from "@/lib/quick-posts-shared";
 
 function shortDate(iso: string): string {
   const d = new Date(iso);
@@ -22,10 +24,46 @@ const short = (t?: string | null) => { const x = plainText(t || ""); return x ? 
 
 const iso = (d: Date | null) => (d ? d.toISOString().slice(0, 10) : "");
 
-/** tryouts: only tryout events/posts (the /tryouts page); otherwise tryouts are left out. */
-export async function buildBoardItems(all: GuestOpportunity[], allPosts: GuestPost[], players: PlayerProfile[] = [], opts: { tryouts?: boolean } = {}): Promise<BoardItem[]> {
+/** A Quick Post as a board card (Neil 2026-12-25: quick posts go onto the board, not their own area).
+ *  Team looking for players -> Opportunities; player/parent looking for a team -> Players. */
+export function quickPostBoardItem(q: QuickPost): BoardItem {
+  const kind: "team" | "player" = q.kind === "player" ? "player" : "team"; // anything unclear shows on Opportunities
+  const location = [q.city, q.states.join(", ")].filter(Boolean).join(", ");
+  const ages = q.ages.join(", ");
+  const gender = kind === "player" ? (q.gender === "Boys" ? "Male" : q.gender === "Girls" ? "Female" : q.gender) : q.gender;
+  const meta = metaLine([kind === "team" ? q.teamName : undefined, ageGender(ages, gender), location]);
+  const created = iso2(q.createdAt);
+  return {
+    id: `quick-${q.id}`,
+    kind,
+    href: `/quick-posts/${q.id}`, // the Quick Post page keeps its reply form
+    title: q.title,
+    meta: meta || shortDate(q.createdAt),
+    ageGroup: q.ages[0] || "",
+    ageGroups: q.ages,
+    gender: q.gender || "",
+    location,
+    region: q.states[0] || "",
+    position: "",
+    showcase: kind === "team" && /showcase/i.test(q.message),
+    image: kind === "player" ? playerAvatarSrc({ gender: q.gender }) : undefined,
+    avatar: kind === "player" && !!playerAvatarSrc({ gender: q.gender }),
+    blurb: short(q.message),
+    sortKey: "0" + created,
+    createdAt: created,
+    endDate: iso(parseEndDate(q.eventDates)),
+  };
+}
+
+const iso2 = (v: string) => { const d = new Date(v); return isNaN(d.getTime()) ? "" : d.toISOString(); };
+
+/** tryouts: only tryout events/posts (the /tryouts page); otherwise tryouts are left out.
+ *  quickPosts: live Quick Posts to mix in (guest play only); fetched here when not given. */
+export async function buildBoardItems(all: GuestOpportunity[], allPosts: GuestPost[], players: PlayerProfile[] = [], opts: { tryouts?: boolean; quickPosts?: QuickPost[] } = {}): Promise<BoardItem[]> {
   const wantTryouts = !!opts.tryouts;
   if (wantTryouts) players = [];
+  // Live Quick Posts (not deleted, filled or expired) are guest-play board posts too (Neil 2026-12-25).
+  const quickPosts = wantTryouts ? [] : opts.quickPosts ?? (await getLiveQuickPosts().catch(() => []));
   // One card per OPEN event; ended and filled events (and Filled listings) leave the board.
   const eventsByListing = await getEventsByListing(all);
   const posts = allPosts.filter((p) => !p.filledAt && !hasEnded({ endsAt: p.endsAt, dates: p.eventDates }) && !!p.tryout === wantTryouts); // tryout posts show on /tryouts only, not guest play (Neil 2026-12-23)
@@ -118,6 +156,7 @@ export async function buildBoardItems(all: GuestOpportunity[], allPosts: GuestPo
       createdAt: created,
     });
   }
+  for (const q of quickPosts) items.push(quickPostBoardItem(q));
   items.sort((a, b) => (a.sortKey < b.sortKey ? 1 : -1));
   return items;
 }

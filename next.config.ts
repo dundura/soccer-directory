@@ -101,6 +101,9 @@ const nextConfig: NextConfig = {
       // myguestplayers.com/guest-play was the same board as / (duplicate page): one URL now, 301 with the
       // query kept (?alerts=, ?follow=). /guest-play/[slug] and /guest-play/posts/* are untouched (Neil, 2026-12-17).
       { source: "/guest-play", has: [{ type: "host", value: MGP_HOST }], destination: "/", statusCode: 301 },
+      // Quick Posts are on the board now (Neil 2026-12-25): the old list page goes to Find opportunities.
+      // Single Quick Post pages (/quick-posts/:id) and the form (/quick-posts/new) are unchanged.
+      { source: "/quick-posts", destination: "/browse?tab=teams", statusCode: 301 },
       // /browse only exists on myguestplayers.com.
       { source: "/browse", missing: [{ type: "host", value: MGP_HOST }], destination: "https://myguestplayers.com/browse", permanent: true },
       // Old Soccer Near Me posts replaced by MyGuestPlayers guides (Neil 2026-12-23). Rows stay in blog_posts,

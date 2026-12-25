@@ -67,12 +67,13 @@ export function QuickPostForm({ edit, adminQuickAdd = false }: { edit?: QuickPos
     });
     const json = await res.json().catch(() => ({}));
     if (!res.ok) { setBusy(false); return setError(json.error || "Could not save your post."); }
-    window.location.href = `/quick-posts/${edit ? edit.id : json.id}${edit ? "" : "?published=1"}`;
+    // A new post goes onto the board, newest first, on its tab (Neil 2026-12-25). Edits go back to the post.
+    window.location.href = edit ? `/quick-posts/${edit.id}` : `/browse?tab=${kind === "player" ? "players" : "teams"}&sort=recent`;
   }
 
   return (
     <MgpPage>
-      <a href="/quick-posts" className="text-[15px] font-bold text-accent hover:underline">‹ All Quick Posts</a>
+      <a href="/browse" className="text-[15px] font-bold text-accent hover:underline">‹ All listings</a>
       <h1 className="mt-2 text-4xl sm:text-[44px] font-bold text-primary">{edit ? "Edit your Quick Post" : adminQuickAdd ? "Add a Quick Post for someone" : "Write a Quick Post"}</h1>
       {adminQuickAdd && <p className="mt-2 text-[16px] text-primary">Type it in from their post, with their permission. It shows as &quot;Added by MyGuestPlayers&quot; with a link to the original. Nothing is imported from Facebook.</p>}
       <form onSubmit={submit} className="mt-6 space-y-5">

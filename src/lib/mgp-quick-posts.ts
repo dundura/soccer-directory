@@ -253,7 +253,7 @@ export async function getQuickPostOwnerEmail(post: QuickPost): Promise<string | 
 }
 
 
-/** Pages that show Quick Posts (both hosts). */
+/** Pages that show Quick Posts (both hosts): the board and the home page. */
 export function revalidateQuickPosts() {
-  for (const p of ["/quick-posts", "/mgp/quick-posts", "/guest-play", "/mgp/guest-play", "/mgp"]) revalidatePath(p);
+  for (const p of ["/browse", "/mgp/browse", "/guest-play", "/mgp/guest-play", "/mgp"]) revalidatePath(p);
 }
