@@ -69,12 +69,12 @@ export const FOLLOWUP_COPY: Record<FollowupGroup, Partial<Record<1 | 2 | 3 | 4, 
     1: {
       subject: "Get seen by the clubs on your list", heading: "Guest play gets your player seen.",
       paras: ["Clubs pick players they have seen play. A guest spot at a tournament puts your player in front of new coaches.", "Teams post guest spots on MyGuestPlayers every week. Find one near you."],
-      button: { text: "Find guest spots", href: BF_LINKS.browse },
+      button: { text: "See open guest spots near me", href: BF_LINKS.browse },
     },
     2: {
       subject: "What to say to a coach", heading: "A short note opens the door.",
       paras: ["Coaches get a lot of emails. Keep yours short. Say who your player is, their position and their birth year, and ask when they can come watch.", "We wrote a simple note you can copy."],
-      button: { text: "Get the coach note", href: BF_LINKS.coachNote },
+      button: { text: "Copy the coach note", href: BF_LINKS.coachNote },
     },
     3: {
       subject: "Be ready when the coach is watching", heading: "Get better between tryouts.",
@@ -82,22 +82,22 @@ export const FOLLOWUP_COPY: Record<FollowupGroup, Partial<Record<1 | 2 | 3 | 4, 
       button: { text: "Get the free 7-Day Plan", href: BF_LINKS.sevenDay },
     },
     4: {
-      subject: "Let teams find your player", heading: "Post your player.",
+      subject: "Let teams find your player", heading: "Let teams come to you.",
       paras: ["Teams that need a guest player look on MyGuestPlayers first. Post your player's age, position and area, and teams can reach out to you."],
-      button: { text: "Post my player", href: BF_LINKS.player },
+      button: { text: "Let teams find my player", href: BF_LINKS.player },
     },
   },
-  // Tournament lists (Neil approved 2026-12-25). "See my list" is filled in per person (LIST_URL).
+  // Tournament lists (Neil approved 2026-12-25). "See my tournament list" is filled in per person (LIST_URL).
   tournaments: {
     1: {
-      subject: "Good tournaments fill up fast", heading: "Apply early.",
+      subject: "Good tournaments fill up fast", heading: "Get a spot before tournaments fill up.",
       paras: ["The best tournaments fill up months ahead. Pick two or three from your list and apply this week."],
-      button: { text: "See my list", href: LIST_URL },
+      button: { text: "See my tournament list", href: LIST_URL },
     },
     2: {
-      subject: "Short a player for the tournament?", heading: "Fill your roster.",
+      subject: "Short a player for the tournament?", heading: "Keep your team at full strength.",
       paras: ["Injuries and family trips happen. If your team is short a player, post a guest spot on MyGuestPlayers. Players near the tournament can reach out to you."],
-      button: { text: "Post a guest spot", href: BF_LINKS.team },
+      button: { text: "Post a spot to find a player", href: BF_LINKS.team },
     },
     3: {
       subject: "Be ready for game day", heading: "Get sharp before the tournament.",
@@ -105,22 +105,22 @@ export const FOLLOWUP_COPY: Record<FollowupGroup, Partial<Record<1 | 2 | 3 | 4, 
       button: { text: "Get the free 7-Day Plan", href: BF_LINKS.sevenDay },
     },
     4: {
-      subject: "Want more games this season?", heading: "Play as a guest.",
+      subject: "Want more games this season?", heading: "Get your player more games this season.",
       paras: ["Teams look for guest players for tournaments all year. Post your player's age, position and area, and teams can reach out to you."],
-      button: { text: "Post my player", href: BF_LINKS.player },
+      button: { text: "Let teams find my player", href: BF_LINKS.player },
     },
   },
   // College, HBCU and college club lists (Neil approved 2026-12-25).
   college: {
     1: {
-      subject: "Get seen by college coaches", heading: "Play where coaches are watching.",
+      subject: "Get seen by college coaches", heading: "Get your player in front of college coaches.",
       paras: ["College coaches find players at showcase tournaments. A guest spot on a showcase team puts your player in front of them.", "Teams post guest spots on MyGuestPlayers every week. Find one near you."],
-      button: { text: "Find guest spots", href: BF_LINKS.browse },
+      button: { text: "See open guest spots near me", href: BF_LINKS.browse },
     },
     2: {
       subject: "What to say to a college coach", heading: "A short email opens the door.",
       paras: ["College coaches get hundreds of emails. Keep yours short. Share your player's grad year, position, GPA and a short highlight video, and tell them where they can watch your player next.", "We wrote a simple email you can copy."],
-      button: { text: "Get the coach email", href: BF_LINKS.collegeCoachEmail },
+      button: { text: "Copy the college coach email", href: BF_LINKS.collegeCoachEmail },
     },
     3: {
       subject: "Be ready when the coach is watching", heading: "Get better before showcase season.",
@@ -128,16 +128,16 @@ export const FOLLOWUP_COPY: Record<FollowupGroup, Partial<Record<1 | 2 | 3 | 4, 
       button: { text: "Get the free 7-Day Plan", href: BF_LINKS.sevenDay },
     },
     4: {
-      subject: "Let teams find your player", heading: "Post your player.",
+      subject: "Let teams find your player", heading: "Let teams come to you.",
       paras: ["Showcase teams that need a guest player look on MyGuestPlayers first. Post your player's grad year, position and area, and teams can reach out to you."],
-      button: { text: "Post my player", href: BF_LINKS.player },
+      button: { text: "Let teams find my player", href: BF_LINKS.player },
     },
   },
 };
 
 /** Email 5, shared by every group. Approved by Neil 2026-12-25. From Neil Crawford. No button. */
 export const FOLLOWUP_5: FollowupCopy = {
-  subject: "A note from Neil", heading: "We're going through this too.", fromName: "Neil Crawford",
+  subject: "A note from Neil", heading: "Get the tips that helped our family.", fromName: "Neil Crawford",
   paras: ["I'm Neil, founder of Anytime Soccer Training. My son is going through a similar process right now.", "Over the next few weeks, I'll send you the tips that helped our family with training and research."],
 };
 
@@ -152,7 +152,7 @@ export const followupHeroUrl = (step: number) => `${BF_SITE}/images/email/best-f
 
 /** The follow-up email. With f.template (every live follow-up) it is the E04 design: brand picks the logo and site
  *  name, g the -boys/-girls hero, "Manage email preferences" is the recipient's unsubscribe link, listUrl fills the
- *  tournament "See my list" button and listingEditUrl the club "Update my listing" button. subject overrides f.subject
+ *  tournament "See my tournament list" button and listingEditUrl the club "Add photos to my listing" button. subject overrides f.subject
  *  (page title). Without a template: the older frame (heroSrc: an optional 600px header image; no logo bar, Neil 2026-12-25). */
 export function followupEmailHtml(f: Followup, opts: {
   first: string; unsubscribeUrl: string; heroSrc?: string; brand?: "mgp" | "snm"; g?: HeroGender; listUrl?: string; listingEditUrl?: string; subject?: string;

@@ -1,7 +1,7 @@
 // E04 email look for Soccer Near Me + MyGuestPlayers (Neil approved 2026-12-25, Downloads/E04 SNM MyGuestPlayers Emails (handoff)).
 // One layout for both brands; each email is a Handlebars-style template in ./templates.ts. Values are HTML-escaped.
 // No brand logo at the top (Neil 2026-12-25): each email starts with its hero, then a big benefit headline.
-// Buttons are 300px x 60px, bold 20px (Mobile Wash size, Neil 2026-12-25) and go full width on phones (.action). Heroes (1200x600, -boys / -girls) are on S3 (anytime-soccer-media, email/e04/) behind CloudFront.
+// Buttons are 360px x 60px, bold 20px (Mobile Wash size, Neil 2026-12-25) and go full width on phones (.action). Heroes (1200x600, -boys / -girls) are on S3 (anytime-soccer-media, email/e04/) behind CloudFront.
 import { E04_TEMPLATES, type E04Template } from "./templates";
 import { addMailingAddress } from "@/lib/mailing-address";
 

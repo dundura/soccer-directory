@@ -79,7 +79,7 @@ export function listingLiveHtml(o: { first: string; listingName: string; type: s
   return e17Html({
     brand: "snm", hero: "213.jpg", heroAlt: "Listing live.", headline: "Help families find you and see what you offer.", subject: o.subject, preheader: plain(p1),
     blocks: [{ p: p1 }, { p: "Post updates to help families find you on Google. Share your link in our Facebook groups with a line about what you offer." }],
-    cta: { text: "View my listing", href: o.listingUrl },
+    cta: { text: "See my live listing", href: o.listingUrl },
   });
 }
 
@@ -107,7 +107,7 @@ export function shareListingHtml(o: { first: string; listingName: string; listin
     blocks: [{ p: p1 }, { stats: [{ num: "1 post", label: "Approved each day", color: "#E8F4FF" }] },
       { p: `Check your photos before you share. Choose a clear shot that shows ${PLAY_TYPES.has(o.listingType) ? "what practice looks like" : "what you offer"}.` }],
     links: FB_GROUP_LINKS,
-    cta: { text: "Visit Soccer Near Me", href: SNM },
+    cta: { text: "Find families on Soccer Near Me", href: SNM },
   });
 }
 
@@ -356,7 +356,7 @@ function coldEmail(n: number, o: { club: string; contactName?: string | null; su
         brand: null, hero: "245.jpg", heroAlt: "For your families.", headline: "Give your players a free plan to train at home.", subject: o.subject, preheader: p,
         blocks: [{ p: hi(o.contactName) }, { p }, { stats: [{ num: "7 days", label: "Free training plan", color: "#DFF7F7" }] },
           { p: "Players can press play and follow along at home. It’s free to keep." }, sign],
-        cta: { text: "Get the free plan", href: PLAN_URL },
+        cta: { text: "Get the free 7-day plan", href: PLAN_URL },
       };
     }
     case 4: {
@@ -366,7 +366,7 @@ function coldEmail(n: number, o: { club: string; contactName?: string | null; su
         blocks: [{ p: hi(o.contactName) }, { p }, { stats: [{ num: "7 days", label: "Free sample plan", color: "#E8F4FF" }, { num: "1 season", label: "Free team offer", color: "#E3F8EE" }] },
           { p: "Want to try the full program and see who trains between practices? Reply and I’ll set up your team." }, sign],
         links: [{ text: "Beginner Ball Mastery", href: "https://youtu.be/4ZBEfaLB7rM" }],
-        cta: { text: "Share the free plan", href: PLAN_URL },
+        cta: { text: "Share the free 7-day plan", href: PLAN_URL },
       };
     }
     case 5: {

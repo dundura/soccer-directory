@@ -44,12 +44,12 @@ export const listingEditUrl = (type: string | null, id: string | null) =>
 /** Club/coach emails, Neil's approved copy word for word (2026-12-25). EDIT_URL is swapped per listing. */
 export const EDIT_URL = "__EDIT_URL__";
 export const CLUB_FOLLOWUPS: Followup[] = [
-  { step: 1, day: 3, subject: "Make your listing stand out", heading: "Add photos and details.",
-    paras: ["Listings with a logo, photos and tryout dates get more parents reaching out."], button: { text: "Update my listing", href: EDIT_URL }, template: "club-followup-1" },
+  { step: 1, day: 3, subject: "Make your listing stand out", heading: "Get more parents reaching out.",
+    paras: ["Listings with a logo, photos and tryout dates get more parents reaching out."], button: { text: "Add photos to my listing", href: EDIT_URL }, template: "club-followup-1" },
   { step: 2, day: 7, subject: "Post your tryouts for free", heading: "Let parents find your tryouts.",
-    paras: ["Post your tryout dates on MyGuestPlayers and Soccer Near Me in one step."], button: { text: "Post a tryout", href: POST_TRYOUT_URL }, template: "club-followup-2" },
-  { step: 3, day: 14, subject: "Need a guest player?", heading: "Fill your roster fast.",
-    paras: ["Short a player for a game or tournament? Post a guest spot and players near you can reach out."], button: { text: "Post a guest spot", href: BF_LINKS.team }, template: "club-followup-3" },
+    paras: ["Post your tryout dates on MyGuestPlayers and Soccer Near Me in one step."], button: { text: "Post my tryout for free", href: POST_TRYOUT_URL }, template: "club-followup-2" },
+  { step: 3, day: 14, subject: "Need a guest player?", heading: "Get the player you need for game day.",
+    paras: ["Short a player for a game or tournament? Post a guest spot and players near you can reach out."], button: { text: "Post a spot to find a player", href: BF_LINKS.team }, template: "club-followup-3" },
 ];
 
 /** Parent email 1's approved subject ("Get seen by the clubs on your list") is for best-fit list parents; these parents

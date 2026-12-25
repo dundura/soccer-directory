@@ -21,7 +21,7 @@ const pill = (href: string, text: string) => `<table role="presentation" cellpad
 const callout = (title: string, text: string, href: string, label: string) => `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background:#FFF7ED;border-left:5px solid #F97316;border-radius:8px;margin:0 0 16px;"><tr><td style="padding:16px 20px;font-size:16px;line-height:1.55;color:#0F3154;"><strong>${title}</strong>${text ? `<br/>${text}` : ""}${pill(href, label)}</td></tr></table>`;
 
 // Welcome email, E04 design (Neil approved 2026-12-25): the shared SNM/MGP email look, a benefit headline and "Hi {first}," with one
-// "Post your player" / "Post your team event" button (is_team). Sign-up doesn't ask player or team, so it is the player
+// "Let teams find my player" / "Post my event to find players" button (is_team). Sign-up doesn't ask player or team, so it is the player
 // version unless isTeam is passed. There is no account-wide email settings page yet; "Manage email preferences" opens
 // the account page.
 export const MGP_WELCOME_LINKS = {
