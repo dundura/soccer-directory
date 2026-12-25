@@ -5,7 +5,7 @@ import { US_STATES } from "@/lib/best-fit/shared";
 import { saveEmailLead } from "@/lib/db";
 import { GUEST_GUIDE, guideById } from "@/lib/mgp-guide/guides";
 import { cleanStateSlug } from "@/lib/mgp-guide/club/sequence";
-import { enrollGuideLead, guideLeadId, recordPopupEvent, resendSender } from "@/lib/mgp-guide/store";
+import { buildGuideMail, enrollGuideLead, guideLeadId, recordPopupEvent, resendSender } from "@/lib/mgp-guide/store";
 import { cleanReturnPath, confirmOrigin, wallConfirmEmail, wallConfirmUrl } from "@/lib/mgp-guide/club/wall";
 
 // "Get the free guide" sign-up for every MyGuestPlayers guide (src/lib/mgp-guide/guides.ts; body.guide, the guest play
@@ -44,10 +44,17 @@ export async function POST(req: Request) {
     if (body.wall === true && def.id === "find-your-club" && result === "existing") {
       const id = await guideLeadId(email, def);
       if (!id) throw new Error("wall: lead missing after enrollment");
-      const url = wallConfirmUrl(origin!, id, cleanReturnPath(body.ret));
-      const m = wallConfirmEmail({ first, url });
+      // From a state guide page (/club-guide/<state>) they asked for the guide: send email 1 again (the guide, whose
+      // Download button also confirms), not the bare confirm email (Neil 2026-12-25: "this is the wrong email").
+      const fromGuidePage = !!page && page.startsWith("/club-guide/");
       try {
-        await resendSender({ from: def.from, to: email, replyTo: def.replyTo, subject: m.subject, html: m.html, key: "mgp-club-wall:confirm" });
+        if (fromGuidePage) {
+          await resendSender(buildGuideMail({ id, email, first_name: first, state, origin }, 1, def));
+        } else {
+          const url = wallConfirmUrl(origin!, id, cleanReturnPath(body.ret));
+          const m = wallConfirmEmail({ first, url });
+          await resendSender({ from: def.from, to: email, replyTo: def.replyTo, subject: m.subject, html: m.html, key: "mgp-club-wall:confirm" });
+        }
       } catch (err) {
         console.error("[mgp-guide] wall confirm email failed:", (err as Error).message);
         return NextResponse.json({ error: "We couldn't send the email. Please try again." }, { status: 502 });
