@@ -16,7 +16,6 @@ export const NAV_GROUPS: { key: string; label: string; wide?: boolean; links: Na
   { key: "guest", label: "Guest Play", links: [
     ["/browse?tab=teams", "Find opportunities"],
     ["/browse?tab=players", "Find guest players"],
-    ["#alerts", "Listing alerts"],
     ["/blog", "Guest play blog"],
   ] },
   { key: "clubs", label: "Clubs & Teams", links: [
