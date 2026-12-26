@@ -294,6 +294,10 @@ export interface GuestOpportunity extends ProfileFields {
   filledAt?: string;
   contactEmail: string;
   description?: string;
+  /** Public website link, shown in the side card (Neil 2026-12-26; column added by add_listing_side_image.sql). */
+  websiteUrl?: string;
+  /** The owner's image above the details side card (Neil 2026-12-26); undefined = branded default. */
+  sideImage?: string;
   featured: boolean;
   createdAt: string;
   updatedAt: string;
@@ -504,6 +508,8 @@ export interface GuestPost {
   websiteUrl?: string;
   /** Player posts with no photo: the picked "male" | "female" avatar artwork (Neil 2026-12-23). */
   avatarId?: string;
+  /** The owner's image above the details side card (Neil 2026-12-26); undefined = branded default. */
+  sideImage?: string;
 }
 
 /** The two listing kinds of the community board, stored in guest_posts.category. */

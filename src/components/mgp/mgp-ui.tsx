@@ -36,7 +36,8 @@ export function MgpLogo({ className = "", variant = "ring" }: { className?: stri
  *  profile pages get a navy banner on top and one white card below. */
 /** side: listing pages (Neil 2026-12-26): the key details and Contact sit right under the hero on the right,
  *  the content on the left; on phones the side comes first. top: a slim line above both (back link, owner links). */
-export function MgpPage({ children, width = "narrow", hero, bare = false, side, top }: { children: ReactNode; width?: "narrow" | "wide"; hero?: ReactNode; bare?: boolean; side?: ReactNode; top?: ReactNode }) {
+/** sideImage: the owner's image (or the branded tile) above the side card (Neil 2026-12-26). */
+export function MgpPage({ children, width = "narrow", hero, bare = false, side, top, sideImage }: { children: ReactNode; width?: "narrow" | "wide"; hero?: ReactNode; bare?: boolean; side?: ReactNode; top?: ReactNode; sideImage?: ReactNode }) {
   return (
     <div className="mgpx">
       <a className="mg-skip" href="#mg-main">Skip to content</a>
@@ -49,7 +50,10 @@ export function MgpPage({ children, width = "narrow", hero, bare = false, side, 
               {top && <div className="mg-dtop">{top}</div>}
               {side ? (
                 <div className="mg-split">
-                  <aside className="mg-side mg-panel" aria-label="Details">{side}</aside>
+                  <div className="mg-sidecol">
+                    {sideImage}
+                    <aside className="mg-side mg-panel" aria-label="Details">{side}</aside>
+                  </div>
                   <div className="mgp-body-card mg-panel mg-dcard">{children}</div>
                 </div>
               ) : (
@@ -84,7 +88,8 @@ export function MgpHero({ children }: { children: ReactNode }) {
 /** The one hero for guest play list and listing pages (Neil 2026-12-26): short navy band, title on the left,
  *  a photo on the right that fades in from solid navy (no hard edge). Title only. */
 /** pic: the listing's square profile picture (club logo or player photo), left of the name (Neil 2026-12-26). */
-export function MgpTitleHero({ title, image = "/myguestplayers-assets/v2/hero.webp", pic }: { title: ReactNode; image?: string; pic?: string }) {
+/** sub: the location, on a smaller second line under the name (Neil 2026-12-26). */
+export function MgpTitleHero({ title, image = "/myguestplayers-assets/v2/hero.webp", pic, sub }: { title: ReactNode; image?: string; pic?: string; sub?: ReactNode }) {
   return (
     <section className="mg-thero">
       <div className="mg-thero-img" aria-hidden="true">
@@ -94,7 +99,7 @@ export function MgpTitleHero({ title, image = "/myguestplayers-assets/v2/hero.we
       <div className="mg-wrap mg-thero-inner">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {pic ? <img className="mg-thero-pic" src={pic} alt="" decoding="async" /> : null}
-        <h1>{title}</h1>
+        <h1>{title}{sub ? <span className="mg-thero-loc">{sub}</span> : null}</h1>
       </div>
     </section>
   );

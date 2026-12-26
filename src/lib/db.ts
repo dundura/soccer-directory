@@ -508,6 +508,9 @@ function mapGuest(r: Record<string, unknown>): GuestOpportunity {
     filledAt: r.filled_at ? String(r.filled_at) : undefined,
     contactEmail: r.contact_email as string,
     description: r.description as string | undefined,
+    // Undefined until migrations/add_listing_side_image.sql adds the columns.
+    websiteUrl: safeHttpUrl(r.website_url) || undefined,
+    sideImage: safeHttpUrl(r.side_image) || undefined,
     featured: r.featured as boolean,
     createdAt: r.created_at as string, updatedAt: r.updated_at as string,
     ...mapProfileFields(r),
@@ -1191,7 +1194,7 @@ const TYPE_TO_TABLE: Record<string, string> = {
 
 const FIELD_TO_COLUMN: Record<string, string> = {
   name: "name", description: "description", tagline: "tagline",
-  aboutAuthor: "about_author", authorImage: "author_image", link2Label: "link2_label", link2Url: "link2_url", link3Label: "link3_label", link3Url: "link3_url", appStoreUrl: "app_store_url", googlePlayUrl: "google_play_url", price: "price", website: "website",
+  aboutAuthor: "about_author", authorImage: "author_image", link2Label: "link2_label", link2Url: "link2_url", link3Label: "link3_label", link3Url: "link3_url", appStoreUrl: "app_store_url", googlePlayUrl: "google_play_url", price: "price", website: "website", websiteUrl: "website_url",
   email: "email", phone: "phone", providerName: "provider_name",
   hostName: "host_name", creatorName: "creator_name", ownerName: "owner_name",
   organizerName: "organizer_name", organizer: "organizer",
@@ -3824,6 +3827,7 @@ function mapGuestPost(r: Record<string, unknown>): GuestPost {
     teamId: str(r.team_id),
     websiteUrl: safeHttpUrl(r.website_url) || undefined,
     avatarId: r.avatar_id === "male" || r.avatar_id === "female" ? r.avatar_id : undefined,
+    sideImage: safeHttpUrl(r.side_image) || undefined,
   };
 }
 

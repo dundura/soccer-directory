@@ -8,7 +8,8 @@ import { defaultListingImage } from "@/lib/mgp-default-images";
 import { playerAvatarSrc } from "@/lib/mgp-avatars";
 import { MgpFrame } from "@/components/mgp/mgp-cards";
 import { MgpBoardLink } from "@/components/mgp/mgp-host";
-import { postFrame, withPeriod } from "@/lib/listing-frame";
+import { postFrame, splitTitleLocation, withPeriod } from "@/lib/listing-frame";
+import { ClampText, ListingSideImage } from "@/components/mgp/listing-side";
 import { hasEnded } from "@/lib/listing-dates";
 import { getRequestCount } from "@/lib/mgp-engagement";
 import { DeleteAccountButton, EditPostLink, MarkFilledButton } from "@/components/mgp/mark-filled";
@@ -60,6 +61,11 @@ export default async function GuestPostDetailPage({ params }: Props) {
   const markFilled = isListing ? <MarkFilledButton ownerId={post.userId} kind="post" id={post.id} slug={slug} filled={!!post.filledAt} labels={isPlayerPost ? ["Hide listing", "Show listing"] : undefined}
     confirmText={isPlayerPost ? "Teams won't see it or be able to message you. You'll still get email alerts, and you can show it again any time." : undefined} /> : null;
 
+  // Hero: a location at the end of the title goes on a smaller line (Neil 2026-12-26).
+  const heroTitle = splitTitleLocation(post.title, [post.location]);
+  // Image above the side card: the owner's own, else the branded tile (Neil 2026-12-26).
+  const sideImage = isListing ? <ListingSideImage src={post.sideImage} alt={post.title} ownerId={post.userId} kind="post" id={post.id} slug={slug} /> : undefined;
+
   if (isTeamPost) {
     const requestCount = await getRequestCount("post", slug);
     // The team's Soccer Near Me page (one team, two sites; Neil 2026-12-17).
@@ -74,7 +80,10 @@ export default async function GuestPostDetailPage({ params }: Props) {
           addedByAdmin={post.addedByAdmin}
           ownerControls={markFilled}
           titleText={post.title}
-          title={post.title}
+          title={heroTitle.name}
+          titleName={heroTitle.name}
+          titleSub={heroTitle.loc}
+          sideImage={sideImage}
           frame={postFrame({ kind: "team", ...post })}
           teamProfile={team ? { name: team.name, href: `https://myguestplayers.com/teams/${team.slug}`, logo: team.logo } : undefined}
           description={post.body}
@@ -105,7 +114,7 @@ export default async function GuestPostDetailPage({ params }: Props) {
   // Hero: title only, photo on the right (Neil 2026-12-26). Players: the 4 lines + Contact on the right.
   const avatar = isPlayerPost && !post.photos?.[0] ? playerAvatarSrc(post) : undefined;
   const heroImg = post.photos?.[0] || defaultListingImage(`/guest-play/posts/${slug}`, "inner");
-  const hero = <MgpTitleHero title={withPeriod(post.title)} image={heroImg} pic={post.photos?.[0] || avatar || heroImg} />;
+  const hero = <MgpTitleHero title={withPeriod(heroTitle.name)} sub={heroTitle.loc} image={heroImg} pic={post.photos?.[0] || avatar || heroImg} />;
   const top = (
     <>
       <MgpBoardLink href={isPlayerPost ? "/guest-play?view=players#listings" : "/guest-play"}>‹ {isPlayerPost ? "All player posts" : "All guest play listings"}</MgpBoardLink>
@@ -135,13 +144,14 @@ export default async function GuestPostDetailPage({ params }: Props) {
   ) : undefined;
 
   return (
-    <MgpPage hero={hero} top={top} side={side}>
+    <MgpPage hero={hero} top={top} side={side} sideImage={side ? sideImage : undefined}>
       {isPlayerPost ? (
         <div className="space-y-5">
           {post.body && (
             <div>
               <h2 className="text-2xl font-bold text-primary">About.</h2>
-              <p className="mt-2 text-lg leading-relaxed text-primary whitespace-pre-line">{post.body}</p>
+              {/* Standard height with More / Less (Neil 2026-12-26). */}
+              <div className="mt-2 text-lg leading-relaxed text-primary whitespace-pre-line"><ClampText>{post.body}</ClampText></div>
             </div>
           )}
           <PostPhotos photos={post.photos} alt={post.title} />

@@ -12,6 +12,7 @@ import { AlertSignup } from "./alert-signup";
 import { TripPill, ShowcasePill, LinkedText, WebsiteLink } from "./mgp-ui";
 import { MgpBoardLink } from "./mgp-host";
 import { AmazonPicksStrip } from "@/components/amazon-picks-strip";
+import { ClampText } from "./listing-side";
 
 export type ListingStatus = "filled" | "ended" | undefined;
 
@@ -165,9 +166,17 @@ export function TeamListingView(props: {
   showcase?: boolean;
   /** The team's Soccer Near Me page (Neil 2026-12-17). */
   teamProfile?: { name: string; href: string; logo?: string };
+  /** Image above the side card (ListingSideImage; Neil 2026-12-26). */
+  sideImage?: ReactNode;
+  /** Hero: the location split off the title, shown smaller under the name (Neil 2026-12-26). */
+  titleSub?: string;
+  /** Hero name text without the location (for the period after it). Defaults to titleText. */
+  titleName?: string;
+  /** Extra side card lines under the links (owner website edit, public social links). */
+  sideExtra?: ReactNode;
 }) {
   const open = !props.status;
-  const hero = <MgpTitleHero title={<>{props.title}{/[.!?)]$/.test(props.titleText.trim()) ? "" : "."}</>} image={props.image || defaultListingImage(props.sharePath, "inner")} pic={props.image || defaultListingImage(props.sharePath, "inner")} />;
+  const hero = <MgpTitleHero title={<>{props.title}{/[.!?)]$/.test((props.titleName ?? props.titleText).trim()) ? "" : "."}</>} sub={props.titleSub} image={props.image || defaultListingImage(props.sharePath, "inner")} pic={props.image || defaultListingImage(props.sharePath, "inner")} />;
   const top = (
     <>
       <MgpBoardLink href="/guest-play?view=teams#listings">‹ All guest opportunities</MgpBoardLink>
@@ -196,6 +205,7 @@ export function TeamListingView(props: {
           {(props.followerCount || 0) > 0 && <span className="font-normal text-muted">{props.followerCount === 1 ? "1 family follows this club" : `${props.followerCount} families follow this club`}</span>}
         </div>
       )}
+      {props.sideExtra}
       {/* Sponsor line on every listing (Neil 2026-12-20). */}
       <a href="https://www.anytime-soccer.com/?utm_source=myguestplayers&utm_medium=listing&utm_campaign=sponsor" target="_blank" rel="noopener sponsored" className="mg-sponsor">
         Sponsored by <b>Anytime Soccer Training</b>
@@ -204,7 +214,7 @@ export function TeamListingView(props: {
   );
 
   return (
-    <MgpPage hero={hero} top={top} side={side}>
+    <MgpPage hero={hero} top={top} side={side} sideImage={props.sideImage}>
       <Suspense fallback={null}><ListingLivePanel path={props.sharePath} title={props.titleText} /></Suspense>
       {props.eventsList}
       {(props.description || props.image || props.photos?.length || props.videoUrl) && (
@@ -212,7 +222,8 @@ export function TeamListingView(props: {
           {props.description && (
             <div>
               <h2 className="text-2xl font-bold text-primary">About.</h2>
-              <div className="mt-2 text-lg leading-relaxed text-primary whitespace-pre-line">{typeof props.description === "string" ? <LinkedText text={props.description} /> : props.description}</div>
+              {/* Standard height with More / Less (Neil 2026-12-26). */}
+              <div className="mt-2 text-lg leading-relaxed text-primary whitespace-pre-line"><ClampText>{typeof props.description === "string" ? <LinkedText text={props.description} /> : props.description}</ClampText></div>
             </div>
           )}
           {/* The hero photo fades into navy, so the owner's own photo also shows in full here. */}

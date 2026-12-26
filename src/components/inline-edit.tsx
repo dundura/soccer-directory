@@ -16,6 +16,7 @@ export function InlineEditField({
   overlayEdit,
   tag: Tag = "p",
   maxChars,
+  display,
 }: {
   ownerId: string | null;
   listingType: string;
@@ -29,6 +30,8 @@ export function InlineEditField({
   tag?: "p" | "h1" | "h2" | "h3" | "span" | "div";
   /** Character limit with a live counter (visible text when the value is HTML). */
   maxChars?: number;
+  /** Text to show instead of the saved value until it is edited (e.g. the hero name without its location). */
+  display?: string;
 }) {
   const { data: session } = useSession();
   const [editing, setEditing] = useState(false);
@@ -113,7 +116,7 @@ export function InlineEditField({
         hasHtml ? (
           <Tag className={className} dangerouslySetInnerHTML={{ __html: current }} />
         ) : (
-          <Tag className={className}>{current}</Tag>
+          <Tag className={className}>{display !== undefined && current === value ? display : current}</Tag>
         )
       ) : (
         <Tag className={className}><span className="text-muted italic">Not set</span></Tag>

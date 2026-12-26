@@ -77,3 +77,21 @@ export function withPeriod(t: string): string {
   const s = (t || "").trim();
   return !s || /[.!?)]$/.test(s) ? s : `${s}.`;
 }
+
+/** Hero title (Neil 2026-12-26): when the title ends with the listing's own location ("Lions FC, Springfield"),
+ *  split it off so the hero shows it smaller on a second line. Only the listing's city / state / location
+ *  fields are matched, never guessed from the text. No match: the whole title and no location. */
+export function splitTitleLocation(title: string, places: (string | null | undefined)[]): { name: string; loc?: string } {
+  const t = (title || "").trim();
+  const vals = places.map((p) => displayValue(p)).filter((p): p is string => !!p && p.length >= 2);
+  const cands = new Set<string>();
+  if (vals.length >= 2) cands.add(`${vals[0]}, ${vals[1]}`);
+  if (vals.length) cands.add(vals.join(" "));
+  vals.forEach((v) => cands.add(v));
+  const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  for (const c of [...cands].sort((a, b) => b.length - a.length)) {
+    const m = new RegExp(`^(.*\\S)\\s*(?:,|\\s-|\\s–|\\s—|\\s\\||·|\\sin)\\s*\\(?(${esc(c)})\\)?[.!]?$`, "i").exec(t);
+    if (m && m[1].replace(/[\s,\-–—|·]+$/, "").length >= 2) return { name: m[1].replace(/[\s,\-–—|·]+$/, ""), loc: m[2] };
+  }
+  return { name: t };
+}

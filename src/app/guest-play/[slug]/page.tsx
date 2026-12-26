@@ -2,7 +2,6 @@ import { getGuestBySlug, getGuestSlugs, getListingOwner } from "@/lib/db";
 import { InternalLinkBlock } from "@/components/internal-link-block";
 import { ManageListingButton } from "@/components/manage-listing-button";
 import { InlineEditField } from "@/components/inline-edit";
-import { SocialLinks } from "@/components/profile-ui";
 import { metaLine } from "@/components/mgp/mgp-ui";
 import { TeamListingView } from "@/components/mgp/team-listing-view";
 import { ListingPostsSidebar } from "@/components/listing-posts";
@@ -15,7 +14,9 @@ import { GuestEventsList } from "@/components/mgp/guest-events-list";
 import { eventAgeGender, eventLocation, formatEventDates, getListingEvents, getRequestCountsByEvent, openEvents } from "@/lib/guest-events";
 import { getFollowerCount } from "@/lib/mgp-follows";
 import { LISTING_DESCRIPTION_MAX, LISTING_TITLE_MAX, displayValue, joinParts, listingHeadlineText, plainText } from "@/lib/listing-text";
-import { teamFrame } from "@/lib/listing-frame";
+import { splitTitleLocation, teamFrame } from "@/lib/listing-frame";
+import { ListingSideImage, OwnerWebsiteEdit } from "@/components/mgp/listing-side";
+import { safeHttpUrl } from "@/lib/safe-url";
 import { listingImage } from "@/lib/safe-url";
 import type { Metadata } from "next";
 import { SponsorsSection } from "@/components/sponsors-section";
@@ -80,11 +81,28 @@ export default async function GuestDetailPage({ params }: Props) {
   const frameEvents = open.length
     ? [...open].sort((a, b) => (a.startDate || a.endDate || "9999").localeCompare(b.startDate || b.endDate || "9999"))
     : allEvents.slice(0, 1);
+  // Hero: a location at the end of the name goes on a smaller line (Neil 2026-12-26).
+  const heroTitle = splitTitleLocation(opp.teamName, [opp.city, opp.state]);
+  // Public contact links for the side card: website + Facebook / Instagram (email and phone stay private).
+  const fb = safeHttpUrl(opp.socialMedia?.facebook), ig = safeHttpUrl(opp.socialMedia?.instagram);
   const frame = teamFrame({ events: frameEvents, level: opp.level, city: opp.city, state: opp.state, country: opp.country, description: opp.description });
   return (
     <TeamListingView
         titleText={opp.teamName}
-        title={<InlineEditField ownerId={ownerId} listingType="guest" listingId={opp.id} field="teamName" value={opp.teamName} maxChars={LISTING_TITLE_MAX} tag="span" className={titleCls} />}
+        title={<InlineEditField ownerId={ownerId} listingType="guest" listingId={opp.id} field="teamName" value={opp.teamName} display={heroTitle.loc ? heroTitle.name : undefined} maxChars={LISTING_TITLE_MAX} tag="span" className={titleCls} />}
+        titleName={heroTitle.name}
+        titleSub={heroTitle.loc}
+        websiteUrl={opp.websiteUrl}
+        sideImage={<ListingSideImage src={opp.sideImage} alt={opp.teamName} ownerId={ownerId} kind="opportunity" id={opp.id} slug={slug} />}
+        sideExtra={<>
+          {(fb || ig) && (
+            <div className="mg-sidelinks">
+              {fb && <a href={fb} target="_blank" rel="noopener noreferrer nofollow">Facebook ↗</a>}
+              {ig && <a href={ig} target="_blank" rel="noopener noreferrer nofollow">Instagram ↗</a>}
+            </div>
+          )}
+          <OwnerWebsiteEdit ownerId={ownerId} listingId={opp.id} value={opp.websiteUrl} />
+        </>}
         frame={frame}
         followerCount={followerCount}
         eventsList={
@@ -115,9 +133,7 @@ export default async function GuestDetailPage({ params }: Props) {
       <div className="mt-10 space-y-8">
         <ListingEventsSection listingType="guest" listingId={opp.id} listingSlug={slug} ownerId={ownerId} />
         <ListingPostsSidebar listingType="guest" listingId={opp.id} slug={slug} ownerId={ownerId} />
-        {opp.socialMedia && (opp.socialMedia.facebook || opp.socialMedia.instagram) && (
-          <SocialLinks facebook={opp.socialMedia.facebook} instagram={opp.socialMedia.instagram} />
-        )}
+        {/* Facebook / Instagram links are in the side card now (Neil 2026-12-26). */}
         {opp.sponsors && opp.sponsors.length > 0 && <SponsorsSection sponsors={opp.sponsors} />}
         <InternalLinkBlock type="guest-play" />
       </div>

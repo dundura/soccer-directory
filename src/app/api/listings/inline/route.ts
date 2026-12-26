@@ -12,9 +12,20 @@ export async function PATCH(req: Request) {
   }
 
   try {
-    const { type, id, field, value } = await req.json();
+    const body = await req.json();
+    const { type, id, field } = body;
+    let { value } = body;
     if (!type || !id || !field || value === undefined) {
       return NextResponse.json({ error: "Missing type, id, field, or value" }, { status: 400 });
+    }
+
+    // Guest opportunity website (Neil 2026-12-26): only that listing type has website_url; must be a web address.
+    if (field === "websiteUrl") {
+      if (type !== "guest") return NextResponse.json({ error: "Not available for this listing." }, { status: 400 });
+      let site = String(value ?? "").trim().slice(0, 300);
+      if (site && !/^https?:\/\//i.test(site)) site = `https://${site}`;
+      if (site && !/^https?:\/\/[^\s.]+\.[^\s]+$/i.test(site)) return NextResponse.json({ error: "Website must be a web address, like www.yourteam.com." }, { status: 400 });
+      value = site;
     }
 
     if (type === "guest" && (field === "teamName" || field === "description")) {

@@ -163,13 +163,29 @@
 .mg-thero-inner{min-height:128px;display:flex;align-items:center;gap:18px;padding-block:22px}
 .mg-thero-pic{width:84px;height:84px;flex:none;border-radius:12px;object-fit:cover;background:#fff;border:3px solid #fff;box-shadow:0 4px 16px #0006}
 .mgpx .mg-thero h1{color:#fff;margin:0;font-size:clamp(26px,2.9vw,38px);line-height:1.12;max-width:min(60%,700px);text-shadow:0 1px 14px #0f315499;overflow-wrap:anywhere}
+/* Magazine headline (Neil 2026-12-26): bold italic display, like the AST email headlines. */
+.mgpx .mg-thero h1{font-family:"Arial Black","Arial Bold",Gadget,"MGP Geist",sans-serif;font-style:italic;font-weight:900;font-stretch:condensed;letter-spacing:-.02em}
+.mgpx .mg-thero h1 .mg-thero-loc{display:block;margin-top:4px;font-family:"MGP Inter",Inter,sans-serif;font-style:normal;font-weight:600;font-size:.5em;letter-spacing:0;color:#ffffffd9}
 .mg-dtop{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;min-height:28px}
 .mg-dtop>a:first-child{font-size:15px;font-weight:700;color:var(--navy)}
 .mg-dtop>a:first-child:hover{color:#c32933}
 .mg-owner{background:var(--navy);border-radius:10px;padding:8px 12px}
 .mg-owner:empty,.mg-owner:not(:has(*)){display:none}
 .mg-split{display:grid;grid-template-columns:340px minmax(0,1fr);gap:20px;align-items:start}
-.mg-side{grid-column:1;grid-row:1;padding:20px;display:grid;gap:14px}
+.mg-sidecol{grid-column:1;grid-row:1;display:grid;gap:14px;min-width:0}
+.mg-side{padding:20px;display:grid;gap:14px}
+.mg-sideimg{margin:0;overflow:hidden;padding:0}
+.mg-sideimg>img,.mg-sideimg-def{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.mg-sideimg-def{display:flex;align-items:center;justify-content:center;background:#fff;padding:0 28px;border-bottom:4px solid #c32933}
+.mg-sideimg-def img{width:100%;height:auto}
+.mg-sideimg-own{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:10px 14px;background:var(--navy);font-size:14px;font-weight:700}
+.mg-sideimg-own>div{flex:1 1 100%;background:#fff;border-radius:8px}
+.mg-sideimg-own button{color:#fff}.mg-sideimg-own button:hover{text-decoration:underline}
+.mg-sideimg-err{flex-basis:100%;color:#fff;font-weight:400;font-size:12.5px}
+.mg-sideedit{justify-self:start;font-size:13px;font-weight:700;color:#c32933}.mg-sideedit:hover{text-decoration:underline}
+.mg-clamp{max-height:calc(1.625em * 6);overflow:hidden;position:relative}
+.mg-clamp:focus-within,.mg-clamp-open{max-height:none}
+.mg-clamp-btn{margin-top:6px;font-size:15px;font-weight:700;color:#c32933}.mg-clamp-btn:hover{text-decoration:underline}
 .mg-split>.mg-dcard{grid-column:2;grid-row:1;min-width:0}
 .mg-side .mg-btn{width:100%}
 .mg-sideav{width:64px;height:64px;border-radius:50%;object-fit:contain;background:#edf7ff}
@@ -179,7 +195,7 @@
 .mg-sponsor b{color:var(--navy)}
 @media (max-width:900px){
  .mg-split{grid-template-columns:minmax(0,1fr);gap:14px}
- .mg-side,.mg-split>.mg-dcard{grid-column:auto;grid-row:auto}
+ .mg-sidecol,.mg-split>.mg-dcard{grid-column:auto;grid-row:auto}
 }
 @media (max-width:700px){
  .mg-thero-inner{min-height:96px;padding-block:16px;gap:12px}
@@ -206,6 +222,8 @@
 .mg-row>a:has(.mg-frame){align-items:flex-start}
 .mgpx .mg-row .mg-frame{margin-top:4px}
 @media (max-width:700px){.mg-row>a:has(.mg-frame)>svg{display:none}}
+/* Phones (Neil 2026-12-26): list cards have no More line; the listing page's card never shows it. */
+@media (max-width:700px){.mg-frame:not(.mg-frame-full) .mg-f-more{display:none}}
 
 .mg-alertlink{display:inline-flex;align-items:center;gap:5px;font-size:14px;font-weight:700;color:var(--navy);white-space:nowrap}
 .mg-alertlink:hover{color:#c32933}
