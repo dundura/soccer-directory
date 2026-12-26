@@ -73,6 +73,23 @@ export async function POST(req: Request) {
       });
     }
 
+    // Listings we added from the Facebook group have no account behind them: Neil passes the request to the coach,
+    // so the parent gets this standard note from Megan (Neil 2026-12-26).
+    if (resend && isPost && listing && "addedByAdmin" in listing && listing.addedByAdmin) {
+      const first = String(parentName).trim().split(/\s+/)[0] || "there";
+      const team = String(teamName || "").trim() || "the team";
+      const when = String(tournament || "").trim();
+      const esc = (v: string) => v.replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]!));
+      await resend.emails.send({
+        from: "Megan Chambers <megan@soccer-near-me.com>",
+        to: [String(email)],
+        bcc: [NOTIFY_EMAIL],
+        replyTo: "megan@anytime-soccer.com",
+        subject: "We passed your guest player request to the coach",
+        html: `<div style="font:16px/24px Arial,sans-serif;color:#0F3154"><p>Hi ${esc(first)},</p><p>Thanks for requesting a spot for your player on MyGuestPlayers.</p><p>We've passed your phone number and email to the coach of ${esc(team)}${when ? ` (${esc(when)})` : ""}, so you may hear from them soon.</p><p>In the meantime, you can find more guest spots for your player at <a href="https://www.myguestplayers.com/">https://www.myguestplayers.com/</a></p><p>Good luck,<br>Megan Chambers<br>MyGuestPlayers</p></div>`,
+      }).catch((err) => console.error("[guest-request] parent note failed", err));
+    }
+
     // Count it for "N players have requested to play" (no personal data stored).
     await recordGuestPlayRequest(isPost ? "post" : "opportunity", slug, event?.id);
     revalidatePath(isPost ? `/guest-play/posts/${slug}` : `/guest-play/${slug}`);

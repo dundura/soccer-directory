@@ -3883,7 +3883,7 @@ export async function getUserPlayerProfiles(userId: string): Promise<{ id: strin
 
 /** Contact for a community post: the post author (the parent/guardian or coach who posted).
  *  available=false when the attached player profile has contact switched off. */
-export async function getGuestPostContact(slug: string): Promise<{ name: string; email: string | null; userId: string; available: boolean } | null> {
+export async function getGuestPostContact(slug: string): Promise<{ name: string; email: string | null; userId: string; available: boolean; addedByAdmin: boolean } | null> {
   const rows = await sql`SELECT t.*, u.email AS owner_email FROM guest_posts t JOIN users u ON u.id = t.user_id WHERE t.slug = ${slug} LIMIT 1`;
   const r = rows[0];
   if (!r) return null;
@@ -3895,7 +3895,7 @@ export async function getGuestPostContact(slug: string): Promise<{ name: string;
   // Hidden player posts take no messages (Neil 2026-12-17: they're not looking right now).
   if (r.filled_at && r.category === "Looking for Team") available = false;
   // Player posts: the parent/guardian email given on the post, else the poster's account email.
-  return { name: r.title as string, email: (r.contact_email as string) || (r.owner_email as string) || null, userId: r.user_id as string, available };
+  return { name: r.title as string, email: (r.contact_email as string) || (r.owner_email as string) || null, userId: r.user_id as string, available, addedByAdmin: r.added_by_admin === true };
 }
 
 function mapGuestPostComment(r: Record<string, unknown>): GuestPostComment {
