@@ -4,13 +4,15 @@
 // Gated (Neil 2026-12-25, src/lib/mgp-guide/prorel/access.ts):
 //   unlock cookie on this device         -> the book
 //   ?k= from a guide email, no cookie    -> "Enter your email to open." (must match the address the link was sent to)
-//   nothing                              -> "Get the free ebook." with a link to the sign-up form
+//   nothing                              -> "Get the free ebook." with the sign-up form right here (Neil 2026-12-26:
+//                                           a shared link shows the form, not a button to another page)
 // The book's HTML is only loaded in the first case, so it is never in the locked page. noindex, not in the sitemap.
 import type { Metadata } from "next";
 import { MgpPage } from "@/components/mgp/mgp-ui";
 import { MGP_ORIGIN } from "@/lib/mgp-metadata";
 import { loadProRelBook } from "@/lib/prorel-book";
-import { PROREL_SIGNUP_PATH, isProRelFile, prorelUnlocked, readProrelAccessToken } from "@/lib/mgp-guide/prorel/access";
+import { ProRelSignupForm } from "@/components/mgp/guest-guide";
+import { isProRelFile, prorelUnlocked, readProrelAccessToken } from "@/lib/mgp-guide/prorel/access";
 import { ProRelToolbar } from "./toolbar";
 import "../prorel.css";
 
@@ -56,7 +58,7 @@ export default async function ProRelReadPage({ searchParams }: Props) {
         ) : (
           <div className="prg-card">
             <h1>Get the free ebook.</h1>
-            <a className="prg-btn" href={`${PROREL_SIGNUP_PATH}#get-the-ebook`}>Get the free ebook</a>
+            <ProRelSignupForm />
           </div>
         )}
       </main>
