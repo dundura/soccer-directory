@@ -24,8 +24,8 @@ export const metadata: Metadata = {
   title: { absolute: TITLE },
   description: DESC,
   alternates: { canonical: URL_ },
-  openGraph: { title: "Moving up, moving down.", description: DESC, url: URL_, siteName: "MyGuestPlayers", type: "website", images: [{ url: `${MGP_ORIGIN}${HERO}`, width: 1200, height: 630, alt: "Moving up, moving down." }] },
-  twitter: { card: "summary_large_image", title: "Moving up, moving down.", description: DESC, images: [`${MGP_ORIGIN}${HERO}`] },
+  openGraph: { title: "Moving up, moving down.", description: DESC, url: URL_, siteName: "MyGuestPlayers", type: "website", images: [{ url: `${MGP_ORIGIN}${PROREL_DIR}/share-square.jpg`, width: 1080, height: 1080, alt: "Moving up, moving down." }] },
+  twitter: { card: "summary_large_image", title: "Moving up, moving down.", description: DESC, images: [`${MGP_ORIGIN}${PROREL_DIR}/share-square.jpg`] },
 };
 
 export default function ProRelPage() {
