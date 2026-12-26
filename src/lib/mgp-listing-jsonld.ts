@@ -53,6 +53,14 @@ function place(city?: string, state?: string, country?: string): object | undefi
 
 const MGP_ORG = { "@type": "Organization", name: "MyGuestPlayers", url: MGP_ORIGIN };
 
+/** Search Console (2026-12-26) asked for offers.validFrom: requests open 30 days before the event (or today, if sooner). */
+function offerValidFrom(startDate: string): string {
+  const start = new Date(startDate);
+  if (Number.isNaN(start.getTime())) return new Date().toISOString().slice(0, 10);
+  const from = new Date(start.getTime() - 30 * 86400000);
+  return from.toISOString().slice(0, 10);
+}
+
 function sportsEvent(o: { name: string; startDate: string; endDate?: string; url: string; description?: string; location?: object; team?: string; image?: string }): object {
   return {
     "@context": "https://schema.org",
@@ -72,7 +80,7 @@ function sportsEvent(o: { name: string; startDate: string; endDate?: string; url
     image: [o.image || mgpOgImage("mgp", "home").url],
     organizer: o.team ? { "@type": "SportsTeam", name: o.team } : MGP_ORG,
     performer: o.team ? { "@type": "SportsTeam", name: o.team } : MGP_ORG,
-    offers: { "@type": "Offer", price: 0, priceCurrency: "USD", availability: "https://schema.org/InStock", url: o.url },
+    offers: { "@type": "Offer", price: 0, priceCurrency: "USD", availability: "https://schema.org/InStock", url: o.url, validFrom: offerValidFrom(o.startDate) },
     ...(o.team ? { competitor: { "@type": "SportsTeam", name: o.team } } : {}),
   };
 }
