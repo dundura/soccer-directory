@@ -99,10 +99,10 @@ export default async function GuestPostDetailPage({ params }: Props) {
           titleText={post.title}
           title={heroTitle.name}
           titleName={heroTitle.name}
-          titleSub={heroTitle.loc}
+          titleSub={heroTitle.loc || post.location}
           sideImage={sideImage}
           facts={facts}
-          aboutTitle={`About ${heroTitle.name}`}
+          aboutTitle={team?.name ? `About ${team.name}` : "About the team"}
           eventsList={eventsBlock}
           teamProfile={team ? { name: team.name, href: `https://myguestplayers.com/teams/${team.slug}`, logo: team.logo } : undefined}
           description={post.body}
@@ -133,7 +133,7 @@ export default async function GuestPostDetailPage({ params }: Props) {
   // Hero: title only, photo on the right (Neil 2026-12-26). Players: the 4 lines + Contact on the right.
   const avatar = isPlayerPost && !post.photos?.[0] ? playerAvatarSrc(post) : undefined;
   const heroImg = post.photos?.[0] || defaultListingImage(`/guest-play/posts/${slug}`, "inner");
-  const hero = <MgpTitleHero title={withPeriod(heroTitle.name)} sub={heroTitle.loc} image={heroImg} pic={post.photos?.[0] || avatar || heroImg} />;
+  const hero = <MgpTitleHero title={withPeriod(heroTitle.name)} sub={heroTitle.loc || (isListing ? post.location : undefined)} image={heroImg} pic={post.photos?.[0] || avatar || heroImg} />;
   const top = (
     <>
       <MgpBoardLink href={isPlayerPost ? "/guest-play?view=players#listings" : "/guest-play"}>‹ {isPlayerPost ? "All player posts" : "All guest play listings"}</MgpBoardLink>

@@ -164,7 +164,7 @@
 .mg-thero-inner{min-height:124px;display:flex;align-items:center;gap:22px;padding-block:18px}
 .mg-thero-pic{width:88px;height:88px;flex:none;border-radius:8px;object-fit:cover;background:#fff;border:2px solid #fff}
 .mg-thero-txt{min-width:0;max-width:min(62%,760px)}
-.mgpx .mg-thero h1{color:#fff;margin:0;font-family:var(--mg-display),"Bebas Neue","Arial Narrow",Impact,sans-serif;font-weight:400;font-style:normal;font-size:clamp(30px,3.6vw,45px);line-height:1.08;letter-spacing:.3px;text-transform:uppercase;transform:skew(-7deg);transform-origin:left bottom;overflow-wrap:anywhere}
+.mgpx .mg-thero h1{color:#fff;margin:0;font-family:var(--mg-display),"Bebas Neue","Arial Narrow",Impact,sans-serif;font-weight:400;font-style:normal;font-size:clamp(30px,3.6vw,45px);line-height:1.08;letter-spacing:.3px;text-transform:uppercase;transform:skew(-7deg);transform-origin:left bottom;overflow-wrap:anywhere;text-shadow:0 1px 12px #0f315499}
 .mg-dot{color:var(--red)}
 .mgpx .mg-thero .mg-thero-loc{margin:3px 0 0 1px;font-size:17px;line-height:1.35;font-weight:400;color:#fff}
 .mg-dtop{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;min-height:28px}
