@@ -370,6 +370,7 @@ export function BlogArticle(p: BlogArticleProps) {
               </nav>
             )}
             <div className="bl-story" data-picks={showsPicks ? "1" : undefined} dangerouslySetInnerHTML={{ __html: story }} />
+            {p.site === "mgp" && <BooksCard disclosed={needsTopDisclosure || prep.hasDisclosure || showsPicks} />}
           </div>
         </article>
 
@@ -399,5 +400,58 @@ export function BlogArticle(p: BlogArticleProps) {
         )}
       </div>
     </div>
+  );
+}
+
+// "Best soccer books for kids." card at the end of every MyGuestPlayers article (Neil 2026-12-26).
+// Two books, no ratings or reviews. The Academy is an Amazon affiliate link (disclosure under the
+// card unless the page already shows one).
+const BOOKS = [
+  {
+    title: "England or Bust! Book 1: Benched",
+    author: "Neil Crawford",
+    line: "A soccer story for young players, from the England or Bust! series.",
+    href: "/books-and-authors/england-or-bust-book-series-the-driveway-dream",
+    image: "https://d2vm0l3c6tu9qp.cloudfront.net/soccer-directory/1795038211925-zav1jd.jpg",
+    action: "See the book",
+    amazon: false,
+  },
+  {
+    title: "The Academy",
+    author: "T.Z. Layton",
+    line: "Book 1 of 7. #1 Best Seller in Children\u2019s Soccer Books.",
+    href: "https://link.amazon/B02gev5lL",
+    image: null,
+    action: "View on Amazon",
+    amazon: true,
+  },
+] as const;
+
+function BooksCard({ disclosed }: { disclosed: boolean }) {
+  return (
+    <aside className="bl-books" aria-labelledby="bl-books-title">
+      <h2 id="bl-books-title">Best soccer books for kids.</h2>
+      <ul>
+        {BOOKS.map((b) => (
+          <li key={b.title}>
+            <div className="bl-bk-cover">
+              {b.image ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={b.image} alt={`${b.title} cover`} width={1600} height={900} loading="lazy" decoding="async" />
+              ) : (
+                <span className="bl-bk-tile" aria-hidden="true"><b>{b.title}</b><small>{b.author}</small></span>
+              )}
+            </div>
+            <div className="bl-bk-text">
+              <b className="bl-bk-title">{b.title}</b>
+              <span className="bl-bk-author">by {b.author}</span>
+              <p>{b.line}</p>
+              <a className="bl-bk-btn" href={b.href} {...(b.amazon ? { target: "_blank", rel: "sponsored noopener" } : {})}>{b.action}</a>
+            </div>
+          </li>
+        ))}
+      </ul>
+      {!disclosed && <p className="bl-earn">{DISCLOSURE}</p>}
+    </aside>
   );
 }

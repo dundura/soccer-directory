@@ -241,3 +241,23 @@
 .bl .bl-story table[data-wide] :is(th:not(:has(.bl-sort)),td){padding:8px 7px}
 .bl .bl-story table[data-wide] th{font-size:12.5px;line-height:1.25;white-space:normal}
 .bl .bl-story table[data-wide][data-cards] .bl-sort{padding:8px 7px;white-space:normal}
+
+/* Best soccer books for kids. (end of every MyGuestPlayers article, Neil 2026-12-26) */
+.bl-books{margin:36px 0 8px;padding-top:14px;border-top:4px solid var(--red);font-family:var(--sans)}
+@media (min-width:960px){.bl-body>.bl-books{grid-column:2;min-width:0}.bl-body.bl-notoc>.bl-books{grid-column:1}}
+.bl .bl-books h2{font:700 27px/1.1 var(--disp);text-transform:uppercase;color:var(--navy);margin:0 0 14px;letter-spacing:-.01em}
+.bl-books ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.bl-books li{margin:0;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.bl-bk-cover{aspect-ratio:16/9;background:var(--navy)}
+.bl-bk-cover img{display:block;width:100%;height:100%;object-fit:cover;margin:0;border-radius:0}
+.bl-bk-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:100%;color:#fff;text-align:center;padding:12px}
+.bl-bk-tile b{font:700 30px/1 var(--disp);text-transform:uppercase;letter-spacing:.02em;color:#fff}
+.bl-bk-tile small{font:600 13px/1.3 var(--sans);color:#cfd9e4;letter-spacing:.08em;text-transform:uppercase}
+.bl-bk-text{display:flex;flex-direction:column;flex:1;padding:12px 14px 14px}
+.bl-bk-title{font:700 18px/1.25 var(--disp);text-transform:uppercase;color:var(--navy)}
+.bl-bk-author{font:600 14px/1.4 var(--sans);color:var(--muted)}
+.bl .bl-bk-text p{margin:6px 0 12px;font-size:15px;line-height:1.5;color:var(--ink)}
+.bl .bl-books a.bl-bk-btn{margin-top:auto;align-self:flex-start;display:inline-block;background:var(--red);color:#fff;font:700 14px/1 var(--sans);padding:11px 18px;border-radius:999px;text-decoration:none}
+.bl .bl-books a.bl-bk-btn:hover{background:var(--red-text)}
+.bl-books .bl-earn{margin:10px 0 0}
+@media (max-width:600px){.bl-books ul{grid-template-columns:1fr}}
