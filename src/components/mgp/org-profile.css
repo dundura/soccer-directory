@@ -1,0 +1,61 @@
+/* Shared profile template (src/components/mgp/org-profile.tsx), Neil 2026-12-26: clubs, teams, camps, tryouts,
+   trainers and futsal use the guest play listing frame (mg-thero, mg-split, mg-lcard, mg-facts, mg-about,
+   mg-events from mgp-site.css). Scoped to .op; only what the listing CSS doesn't already cover. */
+.op{background:var(--bg,#f6f9fc)}
+.op .op-sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+
+/* Hero: the owner's inline-edit H1 sits in the hero; red period after the name. */
+.op-dot h1::after{content:".";color:var(--red,#dc373e)}
+.op-hero .mg-thero-img img{width:100%;height:100%;object-fit:cover;display:block}
+.op-hero .mg-thero-pic.op-logo{object-fit:contain;padding:6px}
+.op-hero .group\/inline>button{position:absolute;top:0;right:0;margin:0;background:#fff;padding:2px 6px;border-radius:6px;opacity:1}
+.op-hero input,.op-hero textarea{color:var(--navy,#0f3154);background:#fff}
+
+/* Slim line above the columns: breadcrumb on the left, Save / Share on the right. */
+.op-top{flex-wrap:wrap}
+.op-top>nav,.op-top>div:first-child{font-size:14px}
+.op-tools{display:flex;align-items:center;gap:10px;margin-left:auto}
+
+/* Side card */
+.op-facts>li>span a{color:var(--navy,#0f3154)}
+.op-facts>li>span a:hover{color:#c32933;text-decoration:underline}
+.op .mg-side>.mg-btn{width:100%;min-height:41px}
+.op .mg-side .sp-sideposts{margin:0}
+.op .mg-side .sp-sideposts:empty{display:none}
+
+/* Right column: every section is a white padded card, like the listing pages. */
+.op-main>.sp-panel .sp-contact{margin:0 0 20px;background:#fff;border:1px solid #e5e7eb;box-shadow:0 1px 2px #0f31540d}
+.op-owner>*:not(:empty),.op-main>.op-card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:20px 24px;box-shadow:0 1px 2px #0f31540d;margin:0 0 20px}
+.op-owner>.sp-block{border-top:1px solid #e5e7eb}
+.op-owner h2{font-family:var(--mg-display),"Bebas Neue","Arial Narrow",Impact,sans-serif;font-weight:400;font-size:28px;line-height:1.15;letter-spacing:.2px;text-transform:uppercase;transform:skew(-6deg);transform-origin:left bottom;margin:0 0 10px;color:var(--navy,#0f3154)}
+.op-owner .sp-blockhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.op-tagline{font-size:17px;font-weight:700;color:var(--navy,#0f3154);margin:0 0 8px}
+.op-abouttext .sn-profiletext{font-size:16px;line-height:26px;color:#304860}
+.op-video{display:block;margin-top:16px;max-width:680px}
+.op-owneradd{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 20px}
+.op-owneradd a{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:8px 14px;border-radius:9px;border:1px solid #c5d3e2;background:#fff;font-size:14px;font-weight:700;color:var(--navy,#0f3154)}
+.op-owneradd a:hover{border-color:#c32933;color:#c32933}
+
+/* Event rows: the listing's date box rows; Contact opens the event's own form under the row. */
+.op .mg-events li{flex-wrap:wrap}
+.op .mg-ev-body a{color:inherit}.op .mg-ev-body a:hover{color:#c32933;text-decoration:underline}
+.op-evdesc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.op-evlink{font-weight:700}
+.op-evcontact{font-size:14px;font-weight:700;color:var(--navy,#0f3154);padding:4px 2px}
+.op-evcontact:hover{color:#c32933}
+.op-evpanel:has(.sp-panel[hidden]){display:none}
+.op-evpanel .sp-contact{margin:12px 0 0;grid-template-columns:1fr}
+.op .mg-events .sp-more{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font-size:14px;font-weight:700;color:#bf2933}
+
+/* Pages built on ProfileShell (camps, tryouts, trainers): their sections become white cards. */
+.op-main>.op-shell>*:not(:empty){background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:20px 24px;box-shadow:0 1px 2px #0f31540d;margin:0 0 20px}
+.op-main>.op-shell .sn-sectionhead h2,.op-main>.op-shell>section>h2{font-family:var(--mg-display),"Bebas Neue","Arial Narrow",Impact,sans-serif;font-weight:400;font-size:28px;line-height:1.15;letter-spacing:.2px;text-transform:uppercase;transform:skew(-6deg);transform-origin:left bottom;color:var(--navy,#0f3154)}
+.op .mg-side .op-shellside>*{margin:0}
+.op .mg-side .op-shellside{display:grid;gap:9px}
+.op .mg-side .op-shellside .sn-btn{width:100%}
+
+@media (max-width:640px){
+ .op-owner>*:not(:empty),.op-main>.op-card,.op-main>.op-shell>*:not(:empty){padding:16px}
+ .op-owner h2,.op-main>.op-shell .sn-sectionhead h2{font-size:24px}
+ .op-tools{margin-left:0}
+}

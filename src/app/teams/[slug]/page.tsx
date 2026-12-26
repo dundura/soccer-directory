@@ -1,6 +1,6 @@
 import { getTeamBySlug, getTeamSlugs, getClubById, getListingOwner, getOpenGuestPostsForTeam } from "@/lib/db";
 import { ProfileMedia } from "@/components/snm/club-profile";
-import { TeamProfile, type TeamDetail } from "@/components/mgp/team-profile";
+import { OrgProfile, type OrgFact } from "@/components/mgp/org-profile";
 import { EditSectionLink } from "@/components/manage-listing-button";
 import { InlineEditField } from "@/components/inline-edit";
 import { VideoEmbed } from "@/components/profile-ui";
@@ -95,76 +95,61 @@ export default async function TeamDetailPage({ params }: Props) {
   const instagram = webUrl(team.socialMedia?.instagram);
   const facebook = webUrl(team.socialMedia?.facebook);
 
-  const details: [string, string, React.ReactNode][] = [
-    ["shield", "Club", clubName ? (club ? <a href={`/clubs/${club.slug}`}>{clubName}</a> : clubName) : null],
-    ["user-round", "Coach", team.coach || null],
-    ["trophy", season && /^\d{4}/.test(season) ? "Season" : "League", season || null],
-    ["user-round-plus", "Recruiting", team.lookingForPlayers ? (team.positionsNeeded ? `Yes: ${team.positionsNeeded}` : "Yes") : null],
-    ["calendar-days", "Practices", practiceDays.length ? practiceDays.join(", ") : null],
-    ["map-pin", "Practice location", team.address ? (mapUrl ? <a href={mapUrl} target="_blank" rel="noopener noreferrer">{team.address}</a> : team.address) : null],
-    ["phone", "Phone", team.phone ? <a href={`tel:${team.phone.replace(/[^\d+]/g, "")}`}>{team.phone}</a> : null],
-    ["calendar-check", "Annual tournaments", team.annualTournaments && team.annualTournaments.length ? team.annualTournaments.join(", ") : null],
-    ["award", "Scholarships", team.scholarshipsAvailable === "Yes" ? "Available" : null],
-    ["users", "Guest players", team.guestPlayersWelcomed === "Yes" ? "Welcome" : null],
-    ["share", "Follow", (instagram || facebook) ? (
+  const website = webUrl(club?.website);
+  const site = website ? website.replace(/^https?:\/\/(www\.)?/i, "").replace(/\/$/, "") : "";
+  const place = [team.city?.trim(), team.state?.trim()].filter(Boolean).join(", ");
+  // Side card icon rows (same rows as the guest play listings; Neil 2026-12-26).
+  const facts: OrgFact[] = [
+    { icon: "shield", label: "Club", value: clubName ? (club ? <a href={`/clubs/${club.slug}`}>{clubName}</a> : clubName) : null },
+    { icon: "user-round", label: "Coach", value: team.coach || null },
+    { icon: "trophy", label: season && /^\d{4}/.test(season) ? "Season" : "League", value: season || null },
+    { icon: "shirt", label: "Team", value: [team.ageGroup, team.gender, n1(team.level)].map((v) => (v || "").trim()).filter(Boolean).join(" · ") || null },
+    { icon: "user-round-plus", label: "Recruiting", value: team.lookingForPlayers ? (team.positionsNeeded ? `Yes: ${team.positionsNeeded}` : "Yes") : null },
+    { icon: "map-pin", label: "Practice location", value: team.address ? (mapUrl ? <a href={mapUrl} target="_blank" rel="noopener noreferrer">{team.address}</a> : team.address) : place || null },
+    { icon: "calendar-days", label: "Practices", value: practiceDays.length ? practiceDays.join(", ") : null },
+    { icon: "phone", label: "Phone", value: team.phone ? <a href={`tel:${team.phone.replace(/[^\d+]/g, "")}`}>{team.phone}</a> : null },
+    { icon: "calendar-check", label: "Annual tournaments", value: team.annualTournaments && team.annualTournaments.length ? team.annualTournaments.join(", ") : null },
+    { icon: "award", label: "Scholarships", value: team.scholarshipsAvailable === "Yes" ? "Available" : null },
+    { icon: "users", label: "Guest players", value: team.guestPlayersWelcomed === "Yes" ? "Welcome" : null },
+    { icon: "globe", label: "Website", value: website ? <a href={website} target="_blank" rel="noopener noreferrer nofollow">{site}</a> : null },
+    { icon: "share", label: "Follow", value: (instagram || facebook) ? (
       <span className="sp-follow">
         {instagram && <a href={instagram} target="_blank" rel="noopener noreferrer">Instagram</a>}
+        {instagram && facebook && " · "}
         {facebook && <a href={facebook} target="_blank" rel="noopener noreferrer">Facebook</a>}
       </span>
-    ) : null],
+    ) : null },
   ];
-  const shownDetails: TeamDetail[] = details.filter(([, , v]) => v).map(([icon, label, value]) => ({ icon, label, value }));
 
   return (
-    <TeamProfile
+    <OrgProfile
+      listingType="team"
       listingId={team.id}
       slug={slug}
       nameText={team.name}
       title={<InlineEditField ownerId={ownerId} listingType="team" listingId={team.id} field="name" value={team.name} tag="h1" />}
+      location={place}
       logo={team.logo}
       photo={team.imageUrl || team.teamPhoto}
       photoPosition={team.heroImagePosition ?? undefined}
       useDirectoryArt={team.useDirectoryArt}
       tagline={team.tagline ? <InlineEditField ownerId={ownerId} listingType="team" listingId={team.id} field="tagline" value={team.tagline} tag="p" /> : undefined}
-      chips={[
-        { icon: "map-pin", label: "Location", value: [team.city?.trim(), team.state?.trim()].filter(Boolean).join(", ") },
-        { icon: "users", label: "Age group", value: team.ageGroup },
-        { icon: "user-round", label: "Gender", value: team.gender },
-        { icon: "chart-no-axes-column", label: "Level", value: n1(team.level) },
-      ]}
+      facts={facts}
       events={events}
       side={<div className="sp-posts sp-sideposts"><ListingPostsSidebar listingType="team" listingId={String(team.id)} slug={slug} ownerId={ownerId} /></div>}
+      aboutTitle="About the team"
       aboutVideo={aboutVideoUrl ? <VideoEmbed url={aboutVideoUrl} /> : undefined}
       about={team.description ? (
-        <div className="sp-abouttext">
-          <InlineEditField ownerId={ownerId} listingType="team" listingId={team.id} field="description" value={team.description} tag="div" className="sn-profiletext whitespace-pre-line [&>p]:mb-3 [&>p:last-child]:mb-0" multiline />
-        </div>
+        <InlineEditField ownerId={ownerId} listingType="team" listingId={team.id} field="description" value={team.description} tag="div" className="sn-profiletext whitespace-pre-line [&>p]:mb-3 [&>p:last-child]:mb-0" multiline />
       ) : undefined}
-      details={shownDetails}
-      website={webUrl(club?.website)}
+      website={website}
       ownerId={ownerId}
       crumbs={[["Teams", "/teams"], [team.state, `/teams?state=${encodeURIComponent(team.state)}`], [team.name]]}
       save={{ href: `/teams/${slug}`, name: team.name, kind: "Team", place: `${team.city?.trim()}, ${team.state}`, image: team.logo || team.teamPhoto || team.imageUrl }}
       shareUrl={pageUrl}
-      guestSpots={guestSpots.length > 0 ? (
-        /* Guest spots from MyGuestPlayers (one team, two sites; Neil 2026-12-17) */
-        <>
-          <h2 id="tp-spots-h">Looking for guest players.</h2>
-          <ul className="tp-spotlist">
-            {guestSpots.map((g) => (
-              <li key={g.id}>
-                <a href={`https://myguestplayers.com/guest-play/posts/${g.slug}`}>
-                  <span className="min-w-0">
-                    <b>{g.eventName || g.title}</b>
-                    <small>{[g.eventDates, g.ageGroup, g.position].filter(Boolean).join(" · ")}</small>
-                  </span>
-                  <span className="sn-btn">Request to play ›</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </>
-      ) : undefined}
+      /* Guest spots: the team's MyGuestPlayers listings (guest_posts.team_id), also on the guest play board. */
+      guestSpots={guestSpots.map((g) => ({ id: g.id, slug: g.slug, title: g.title, eventName: g.eventName || undefined, eventDates: g.eventDates || undefined, ageGroup: g.ageGroup || undefined, position: g.position || undefined }))}
+      guestPostHref={`/guest-play/posts/new?kind=team&teamId=${encodeURIComponent(team.id)}&teamName=${encodeURIComponent(team.name)}`}
     >
       {(team.announcementHeading || team.announcementText || team.announcementImage || team.announcementHeading2 || team.announcementText2 || team.announcementImage2 || team.announcementHeading3 || team.announcementText3 || team.announcementImage3) && (
         <div className="sp-block tp-ann">
@@ -210,6 +195,6 @@ export default async function TeamDetailPage({ params }: Props) {
 
 
       {team.sponsors && team.sponsors.length > 0 && <div className="sp-block"><SponsorsSection sponsors={team.sponsors} /></div>}
-    </TeamProfile>
+    </OrgProfile>
   );
 }

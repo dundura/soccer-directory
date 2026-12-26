@@ -45,6 +45,14 @@ export function NewListingForm({ adminQuickAdd = false, editSlug = "" }: { admin
     eventName: "", eventDates: "", level: "", birthMonth: "", parentEmail: "", parentName: "", playerName: "", videoUrl: "", originalPostUrl: "", playerProfileId: "",
     teamName: "", teamId: "", websiteUrl: "",
   });
+  // ?teamId=&teamName= (the team page's owner "Add guest player spot" button): the listing starts linked
+  // to that team, so it shows on the team's page and on the guest play board (Neil 2026-12-26).
+  useEffect(() => {
+    if (editSlug) return;
+    const p = new URLSearchParams(window.location.search);
+    const teamId = (p.get("teamId") || "").slice(0, 60), teamName = (p.get("teamName") || "").slice(0, 120);
+    if (teamId && teamName) setForm((f) => ({ ...f, teamId, teamName }));
+  }, [editSlug]);
   const [photos, setPhotos] = useState<string[]>([]);
   // Player posts: male/female avatar when there's no photo (Neil 2026-12-23). Starts unchecked; never guessed from gender.
   const [avatarId, setAvatarId] = useState("");

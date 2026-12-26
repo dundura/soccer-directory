@@ -1,6 +1,7 @@
-import { getClubBySlug, getClubSlugs, getTeamsByClubId, getListingOwner } from "@/lib/db";
+import { getClubBySlug, getClubSlugs, getTeamsByClubId, getListingOwner, getOpenGuestPostsForClub } from "@/lib/db";
 import { externalUrl } from "@/components/snm/profile";
-import { ClubTeamProfile, ProfileMedia } from "@/components/snm/club-profile";
+import { ProfileMedia } from "@/components/snm/club-profile";
+import { OrgProfile, type OrgFact } from "@/components/mgp/org-profile";
 import { ContactButton } from "@/components/snm/profile-client";
 import { EditSectionLink } from "@/components/manage-listing-button";
 import { InlineEditField } from "@/components/inline-edit";
@@ -71,6 +72,7 @@ export default async function ClubDetailPage({ params }: Props) {
     clubTeams = [];
     ownerId = null;
   }
+  const guestSpots = await getOpenGuestPostsForClub(club.id).catch(() => []);
   let events: ProfileEvent[] = [];
   try {
     events = await getProfileEvents({ listingType: "club", listingId: club.id, name: club.name, state: club.state, ownerId });
@@ -91,22 +93,28 @@ export default async function ClubDetailPage({ params }: Props) {
 
   const ytIdClub = videoUrl ? (videoUrl.match(/(?:youtube\.com\/(?:embed\/|watch\?v=)|youtu\.be\/)([^?&\s]+)/) || [])[1] : null;
 
-  const details: [string, React.ReactNode][] = [
-    ["League", club.league ? (webUrl(club.leagueUrl) ? <a href={webUrl(club.leagueUrl)!} target="_blank" rel="noopener noreferrer">{club.league}</a> : club.league) : null],
-    ["Teams", club.teamCount ? String(club.teamCount) : null],
-    ["Practices", practiceDays.length ? practiceDays.join(", ") : null],
-    ["Practice location", club.address || null],
-    ["Phone", club.phone ? <a href={`tel:${club.phone.replace(/[^\d+]/g, "")}`}>{club.phone}</a> : null],
-    ["Scholarships", club.scholarshipsAvailable === "Yes" ? "Available" : null],
-    ["Guest players", club.guestPlayersWelcomed === "Yes" ? "Welcome" : null],
-    ["Follow", (club.socialMedia?.instagram || club.socialMedia?.facebook) ? (
+  const site = website ? website.replace(/^https?:\/\/(www\.)?/i, "").replace(/\/$/, "") : "";
+  const place = [club.city, club.state].filter(Boolean).join(", ");
+  const mapUrl = club.address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(club.address)}` : null;
+  // Side card icon rows (same rows as the guest play listings; Neil 2026-12-26).
+  const facts: OrgFact[] = [
+    { icon: "trophy", label: "League", value: club.league ? (webUrl(club.leagueUrl) ? <a href={webUrl(club.leagueUrl)!} target="_blank" rel="noopener noreferrer">{club.league}</a> : club.league) : null },
+    { icon: "shirt", label: "Players", value: [club.ageGroups, club.gender, club.level].map((v) => (v || "").trim()).filter(Boolean).join(" · ") || null },
+    { icon: "users", label: "Teams", value: club.teamCount ? `${club.teamCount} teams` : null },
+    { icon: "map-pin", label: "Practice location", value: club.address ? (mapUrl ? <a href={mapUrl} target="_blank" rel="noopener noreferrer">{club.address}</a> : club.address) : place || null },
+    { icon: "calendar-days", label: "Practices", value: practiceDays.length ? practiceDays.join(", ") : null },
+    { icon: "phone", label: "Phone", value: club.phone ? <a href={`tel:${club.phone.replace(/[^\d+]/g, "")}`}>{club.phone}</a> : null },
+    { icon: "award", label: "Scholarships", value: club.scholarshipsAvailable === "Yes" ? "Available" : null },
+    { icon: "user-round-plus", label: "Guest players", value: club.guestPlayersWelcomed === "Yes" ? "Welcome" : null },
+    { icon: "globe", label: "Website", value: website ? <a href={website} target="_blank" rel="noopener noreferrer nofollow">{site}</a> : null },
+    { icon: "share", label: "Follow", value: (webUrl(club.socialMedia?.instagram) || webUrl(club.socialMedia?.facebook)) ? (
       <span className="sp-follow">
         {webUrl(club.socialMedia?.instagram) && <a href={webUrl(club.socialMedia?.instagram)!} target="_blank" rel="noopener noreferrer">Instagram</a>}
+        {webUrl(club.socialMedia?.instagram) && webUrl(club.socialMedia?.facebook) && " · "}
         {webUrl(club.socialMedia?.facebook) && <a href={webUrl(club.socialMedia?.facebook)!} target="_blank" rel="noopener noreferrer">Facebook</a>}
       </span>
-    ) : null],
+    ) : null },
   ];
-  const shownDetails = details.filter(([, v]) => v);
 
   return (
     <>
@@ -124,52 +132,34 @@ export default async function ClubDetailPage({ params }: Props) {
           }) }}
         />
       )}
-      <ClubTeamProfile
+      <OrgProfile
         listingType="club"
         listingId={club.id}
         slug={slug}
         nameText={club.name}
         title={<InlineEditField ownerId={ownerId} listingType="club" listingId={club.id} field="name" value={club.name} tag="h1" />}
+        location={place}
         logo={club.logo}
         photo={club.imageUrl || club.teamPhoto}
         photoPosition={club.heroImagePosition ?? undefined}
         useDirectoryArt={club.useDirectoryArt}
         tagline={club.tagline ? <InlineEditField ownerId={ownerId} listingType="club" listingId={club.id} field="tagline" value={club.tagline} tag="p" /> : undefined}
-        facts={[
-          { icon: "map-pin", label: "Location", value: [club.city, club.state].filter(Boolean).join(", ") },
-          { icon: "users", label: "Ages", value: club.ageGroups },
-          { icon: "user-round", label: "Gender", value: club.gender },
-          { icon: "chart-no-axes-column", label: "Level", value: club.level },
-        ]}
+        facts={facts}
         events={events}
         aboutTitle="About the club"
-        aboutSide={<div className="sp-posts sp-sideposts"><ListingPostsSidebar listingType="club" listingId={String(club.id)} slug={slug} ownerId={ownerId} /></div>}
+        side={<div className="sp-posts sp-sideposts"><ListingPostsSidebar listingType="club" listingId={String(club.id)} slug={slug} ownerId={ownerId} /></div>}
         aboutVideo={aboutVideoUrl ? <VideoEmbed url={aboutVideoUrl} /> : undefined}
         about={club.description ? (
-          <div className="sp-abouttext">
-            <InlineEditField ownerId={ownerId} listingType="club" listingId={club.id} field="description" value={club.description} tag="div" className="sn-profiletext whitespace-pre-line [&>p]:mb-3 [&>p:last-child]:mb-0" multiline />
-          </div>
-        ) : undefined}
-        aboutExtra={shownDetails.length > 0 ? (
-          <>
-            <dl className="sp-detaillist">
-              {shownDetails.slice(0, 5).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
-            </dl>
-            {shownDetails.length > 5 && (
-              <details className="sp-glancemore">
-                <summary>More</summary>
-                <dl className="sp-detaillist">
-                  {shownDetails.slice(5).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
-                </dl>
-              </details>
-            )}
-          </>
+          <InlineEditField ownerId={ownerId} listingType="club" listingId={club.id} field="description" value={club.description} tag="div" className="sn-profiletext whitespace-pre-line [&>p]:mb-3 [&>p:last-child]:mb-0" multiline />
         ) : undefined}
         website={website}
         ownerId={ownerId}
         crumbs={[["Clubs", "/clubs"], [club.state, `/clubs?state=${encodeURIComponent(club.state)}`], [club.name]]}
         save={{ href: `/clubs/${slug}`, name: club.name, kind: "Club", place: `${club.city}, ${club.state}`, image: club.logo || club.teamPhoto || club.imageUrl }}
         shareUrl={pageUrl}
+        /* Guest spots: open guest play listings of the club's teams (also on the guest play board). */
+        guestSpots={guestSpots.map((g) => ({ id: g.id, slug: g.slug, title: g.title, eventName: g.eventName || undefined, eventDates: g.eventDates || undefined, ageGroup: g.ageGroup || undefined, position: g.position || undefined }))}
+        guestPostHref="/guest-play/posts/new?kind=team"
       >
         {(club.announcementHeading || club.announcementText || club.announcementImage || club.announcementHeading2 || club.announcementText2 || club.announcementImage2 || club.announcementHeading3 || club.announcementText3 || club.announcementImage3) && (
           <div className="sp-block space-y-4">
@@ -250,7 +240,7 @@ export default async function ClubDetailPage({ params }: Props) {
         {/* Reviews hidden for now (Neil 2026-12-19); ReviewSection is kept for later. */}
 
         {club.sponsors && club.sponsors.length > 0 && <div className="sp-block"><SponsorsSection sponsors={club.sponsors} /></div>}
-      </ClubTeamProfile>
+      </OrgProfile>
     </>
   );
 }

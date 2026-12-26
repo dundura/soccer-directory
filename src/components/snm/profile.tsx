@@ -1,4 +1,6 @@
-// Redesigned listing profile: breadcrumb bar with Save/Share and owner tools, identity block
+// Camps, tryouts and trainers: since 2026-12-26 this draws the shared profile template (OrgFrame in
+// src/components/mgp/org-profile.tsx), the same as clubs, teams and the guest play listings.
+// Earlier design: breadcrumb bar with Save/Share and owner tools, breadcrumb bar with Save/Share and owner tools, identity block
 // (cover art + crest, name, place, key facts, primary action next to the name), then the main
 // column and a sticky action sidebar. Every section passed in is the page's existing component,
 // so ownership checks, inline editing, reviews, events and posts keep working unchanged.
@@ -6,7 +8,8 @@ import type { ReactNode } from "react";
 import { Crumbs, realImage } from "./cards";
 import { SaveButton } from "./saved";
 import { ShareLink } from "./share-link";
-import { ClickableImage } from "@/components/clickable-image";
+import { defaultListingImage } from "@/lib/mgp-default-images";
+import { OrgFrame, OrgFacts, OrgSideImage, OrgSideFooter } from "@/components/mgp/org-profile";
 
 export type Fact = { label: string; value?: string | number | null; href?: string; external?: boolean };
 
@@ -34,62 +37,62 @@ export function ProfileShell({
   const shownFacts = (facts || []).filter((f) => f.value !== undefined && f.value !== null && String(f.value).trim() !== "");
   const cover = realImage(art);
   const crest = realImage(logo);
+  const path = save.href || "/";
+  const hint = `${save.name} ${save.place || ""}`;
+  void artContain;
+  // Same template as clubs, teams and the guest play listings (Neil 2026-12-26: "everything is the same").
   return (
-    <div className="sn-page sn-flatcards">
-      <div className="sn-wrap sn-detailbar">
-        <Crumbs items={crumbs} />
-        <div className="sn-profiletools">
-          <SaveButton item={save} withText />
-          <ShareLink url={shareUrl} title={save.name} />
-          {tools}
-        </div>
-      </div>
-      <div className="sn-wrap">
-        <div className="sn-identity">
-          <div className={`sn-profileart ${!cover && crest ? "sn-contain" : ""}`}>
-            {cover ? (
-              <ClickableImage src={cover} alt={save.name} className={`w-full h-full ${artContain ? "object-contain" : "object-cover"}`} style={{ objectPosition: `center ${artPosition ?? 50}%` }} />
-            ) : crest ? (
-              <ClickableImage src={crest} alt={save.name} className="w-full h-full object-contain p-[12%] bg-white" />
-            ) : (
-              <div className="w-full h-full grid place-items-center bg-gradient-to-br from-[#eff5fb] to-[#e5edf6]">
-                <img src="/logo.png" alt="" className="w-24 h-24 opacity-40 rounded-full" />
-              </div>
-            )}
-            {cover && crest && <img className="sn-crest" src={crest} alt={`${save.name} logo`} />}
-          </div>
-          <div className="sn-intro">
-            {eyebrow && <div className="sn-eyebrow">{eyebrow}</div>}
-            {title}
-            {tagline && <div className="sn-tagline">{tagline}</div>}
-            {where && <p className="sn-where">{where}</p>}
-            {badges && badges.length > 0 && (
-              <div className="sn-badges">{badges.map((b) => <span key={b.label} className={`sn-badge ${b.tone === "green" ? "sn-green" : ""}`}>{b.label}</span>)}</div>
-            )}
-            {shownFacts.length > 0 && (
-              <dl className="sn-keyfacts">
-                {shownFacts.map((f) => (
-                  <div key={f.label}>
-                    <dt>{f.label}</dt>
-                    <dd>
-                      {f.href ? (
-                        <a href={f.href} {...(f.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{f.value}{f.external ? " ↗" : ""}</a>
-                      ) : f.value}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-            {actions && <div className="sn-mainaction">{actions}</div>}
-          </div>
-        </div>
-        <div className="sn-profilebelow">
-          <div className="sn-profilemain">{children}</div>
-          {side && <aside className="sn-profileside">{side}</aside>}
-        </div>
-      </div>
-    </div>
+    <OrgFrame
+      title={title}
+      titleText={save.name}
+      sub={where}
+      pic={crest || cover}
+      picIsLogo={!!crest}
+      heroImage={cover || defaultListingImage(path, "inner", hint)}
+      heroPosition={artPosition ?? 50}
+      crumbs={<Crumbs items={crumbs} />}
+      tools={<><SaveButton item={save} withText /><ShareLink url={shareUrl} title={save.name} />{tools}</>}
+      sideImage={<OrgSideImage src={cover} fallback={defaultListingImage(path, "thumb", hint)} alt={save.name} position={artPosition ?? 50} />}
+      side={(
+        <>
+          {(eyebrow || (badges && badges.length > 0)) && (
+            <div className="sn-badges">
+              {eyebrow && <span className="sn-badge">{eyebrow}</span>}
+              {(badges || []).map((b) => <span key={b.label} className={`sn-badge ${b.tone === "green" ? "sn-green" : ""}`}>{b.label}</span>)}
+            </div>
+          )}
+          <OrgFacts facts={shownFacts.map((f) => ({
+            icon: factIcon(f.label),
+            label: f.label,
+            value: f.href ? <a href={f.href} {...(f.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{f.value}{f.external ? " ↗" : ""}</a> : f.value,
+          }))} />
+          {actions && <div className="op-shellside">{actions}</div>}
+          <OrgSideFooter />
+          {side && <div className="op-shellside">{side}</div>}
+        </>
+      )}
+    >
+      {tagline && <div className="op-card"><div className="op-tagline">{tagline}</div></div>}
+      <div className="op-shell">{children}</div>
+    </OrgFrame>
   );
+}
+
+/** Thin icon for a fact row, from its label. */
+function factIcon(label: string): string {
+  const l = label.toLowerCase();
+  if (/date|when|day|season|deadline/.test(l)) return "calendar-days";
+  if (/time|hour/.test(l)) return "clock";
+  if (/age|player|team|level/.test(l)) return "users";
+  if (/gender/.test(l)) return "user-round";
+  if (/cost|price|fee|rate/.test(l)) return "tags";
+  if (/location|where|city|address|area|venue/.test(l)) return "map-pin";
+  if (/web|site|link/.test(l)) return "globe";
+  if (/phone/.test(l)) return "phone";
+  if (/coach|trainer|organizer|director|host/.test(l)) return "user-round";
+  if (/league|club/.test(l)) return "shield";
+  if (/experience|cert|license/.test(l)) return "award";
+  return "compass";
 }
 
 export function SectionHead({ title, edit }: { title: string; edit?: ReactNode }) {

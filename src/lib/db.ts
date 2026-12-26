@@ -180,6 +180,14 @@ export async function getOpenGuestPostsForTeam(teamId: string): Promise<GuestPos
   return rows.map(mapGuestPost);
 }
 
+/** Open MyGuestPlayers listings of a club's teams (the club page's "Guest player spots"; read only). */
+export async function getOpenGuestPostsForClub(clubId: string): Promise<GuestPost[]> {
+  const rows = await sql`SELECT t.*, u.name as user_name, 0 as comment_count FROM guest_posts t JOIN users u ON u.id = t.user_id
+    JOIN teams tm ON tm.id = t.team_id
+    WHERE tm.club_id = ${clubId} AND tm.status = 'approved' AND t.hidden_at IS NULL AND t.filled_at IS NULL AND (t.ends_at IS NULL OR t.ends_at >= CURRENT_DATE) ORDER BY t.created_at DESC LIMIT 10`;
+  return rows.map(mapGuestPost);
+}
+
 export async function getTeamSlugs(): Promise<string[]> {
   const rows = await sql`SELECT slug FROM teams WHERE status = 'approved'`;
   return rows.map((r) => r.slug as string);

@@ -15,6 +15,8 @@ import { Anton } from "next/font/google";
 
 // Display font of the approved listing design (Player-Listing-Square, Neil 2026-12-26): hero name and section headings.
 const anton = Anton({ weight: "400", subsets: ["latin"], display: "swap", variable: "--mg-display" });
+/** The display font's CSS variable class, for directory pages framed by SiteChrome (OrgProfile). */
+export const MGP_DISPLAY_FONT = anton.variable;
 
 export const MGP_POST_HREF = "/guest-play/posts/new";
 
