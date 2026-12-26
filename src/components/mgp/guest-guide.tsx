@@ -16,7 +16,7 @@
 //   Futsal guide (Top Youth Futsal Clubs in the U.S., Neil approved 2026-12-25), futsal pages (/futsal, /futsal/<slug>).
 //   Copy: Downloads/Futsal-Campaign (final)/03-Popup-and-Email-Sequence.txt (part 1), word for word. Waits while the
 //   visitor is typing in a form or using the page's filters.
-import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import { X } from "lucide-react";
@@ -27,7 +27,7 @@ import { CLUB_CONFIRMED_COOKIE } from "@/lib/club-leagues";
 import "./guest-guide.css";
 
 type GuideUi = {
-  guide: "guest-top10" | "find-your-club" | "futsal-clubs";
+  guide: "guest-top10" | "find-your-club" | "futsal-clubs" | "pro-rel";
   copy: { headline: string; line: string; first: string; email: string; button: string; small: string; success: string; badEmail: string; state?: string; successTitle?: string };
   cover: string;
   /** localStorage: ms; shown/closed = now + 30 days, signed up = forever */
@@ -101,6 +101,28 @@ const FUTSAL_UI: GuideUi = {
   popup: "guide-futsal-popup",
   isPath: isFutsalGuidePath,
   waitWhileTyping: true,
+};
+
+/** Pro/rel ebook (preview 2026-12-25): no auto popup anywhere yet; only the sign-up dialog on its own page
+ *  (myguestplayers.com/promotion-and-relegation, ProRelSignupButton). */
+const PROREL_UI: GuideUi = {
+  guide: "pro-rel",
+  copy: {
+    headline: "Get the free ebook.",
+    line: "Where should we send your copy?",
+    first: "First name",
+    email: "Email address",
+    button: "Send me the ebook",
+    small: "We'll also send a few short tips for soccer parents. Unsubscribe anytime.",
+    successTitle: "Check your inbox.",
+    success: "Your ebook is on its way. Check your spam folder if it doesn't arrive.",
+    badEmail: "Please enter a valid email.",
+  },
+  cover: "/guides/prorel/cover.jpg",
+  hideKey: "prorel-guide-closed",
+  doneKey: "prorel-guide-done",
+  popup: "guide-prorel-popup",
+  isPath: () => false,
 };
 
 /** "North Carolina" -> "north-carolina" (the state's anchor on /top-soccer-clubs; the server checks it again). */
@@ -521,5 +543,62 @@ export function WallRow({ total, onOpen }: { total: number; onOpen: () => void }
       <span>Sign up free to see all {total.toLocaleString()} results.</span>
       <button type="button" onClick={onOpen}>Sign up free</button>
     </li>
+  );
+}
+
+/** Pro/rel ebook page: the red "Get the free ebook" button opens the sign-up dialog (same form and /api/mgp-guide
+ *  sign-up as the other guides; email 1 sends the PDF, the summary, the FAQ and the read-online link). */
+export function ProRelSignupButton({ className = "", children }: { className?: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const dialog = useRef<HTMLDivElement>(null);
+  const opener = useRef<HTMLElement | null>(null);
+  const titleId = useId();
+  const show = () => {
+    opener.current = (document.activeElement as HTMLElement) ?? null;
+    setOpen(true);
+    track(PROREL_UI.popup, "shown", normalizeGuidePath(window.location.pathname));
+  };
+  const close = useCallback(() => {
+    setOpen(false);
+    track(PROREL_UI.popup, "closed", normalizeGuidePath(window.location.pathname));
+    opener.current?.focus?.();
+  }, []);
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = prev; };
+  }, [open]);
+  const onKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (e.key === "Escape") { e.stopPropagation(); close(); return; }
+    if (e.key !== "Tab" || !dialog.current) return;
+    const items = Array.from(dialog.current.querySelectorAll<HTMLElement>("button, input:not([tabindex='-1']), a[href]")).filter((el) => !el.hasAttribute("disabled"));
+    if (!items.length) return;
+    const firstEl = items[0], lastEl = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === firstEl) { e.preventDefault(); lastEl.focus(); }
+    else if (!e.shiftKey && document.activeElement === lastEl) { e.preventDefault(); firstEl.focus(); }
+  };
+  return (
+    <>
+      <button type="button" className={className} onClick={show}>{children}</button>
+      {open && createPortal(
+        <div className="gg-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
+          <div ref={dialog} className="gg-dialog" role="dialog" aria-modal="true" aria-labelledby={titleId} onKeyDown={onKeyDown}>
+            <button type="button" className="gg-close" onClick={close} aria-label="Close">
+              <X size={20} strokeWidth={2.4} aria-hidden="true" />
+            </button>
+            <div className="gg-body">
+              <img className="gg-cover" src={PROREL_UI.cover} width={900} height={1200} alt="" />
+              <div className="gg-text">
+                <h2 id={titleId} className="gg-title">{PROREL_UI.copy.headline}</h2>
+                <p className="gg-line">{PROREL_UI.copy.line}</p>
+                <GuideForm ui={PROREL_UI} via="popup" autoFocus />
+              </div>
+            </div>
+          </div>
+        </div>,
+        document.body,
+      )}
+    </>
   );
 }

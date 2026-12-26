@@ -3,7 +3,7 @@ import { burstLimited, ipHash, validEmail } from "@/lib/best-fit/requests";
 import { suggestEmail } from "@/lib/best-fit/email-typo";
 import { US_STATES } from "@/lib/best-fit/shared";
 import { saveEmailLead } from "@/lib/db";
-import { GUEST_GUIDE, guideById } from "@/lib/mgp-guide/guides";
+import { GUEST_GUIDE, PROREL_GUIDE, guideById } from "@/lib/mgp-guide/guides";
 import { cleanStateSlug } from "@/lib/mgp-guide/club/sequence";
 import { buildGuideMail, enrollGuideLead, guideLeadId, recordPopupEvent, resendSender } from "@/lib/mgp-guide/store";
 import { cleanReturnPath, confirmOrigin, wallConfirmEmail, wallConfirmUrl } from "@/lib/mgp-guide/club/wall";
@@ -22,11 +22,12 @@ export async function POST(req: Request) {
     const body = await req.json().catch(() => null);
     if (!body || typeof body !== "object") return NextResponse.json({ error: "Bad request" }, { status: 400 });
     if (body.website) return NextResponse.json({ ok: true }); // honeypot
-    const def = body.guide == null ? GUEST_GUIDE : guideById(body.guide);
+    // The pro/rel ebook pack's own form posts { firstName, email, source: "prorel-v7" }: same sign-up as guide "pro-rel".
+    const def = body.guide == null ? (body.source === "prorel-v7" ? PROREL_GUIDE : GUEST_GUIDE) : guideById(body.guide);
     if (!def) return NextResponse.json({ error: "Bad request" }, { status: 400 });
     const ip = ipHash((req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "local");
     const email = String(body.email ?? "").trim().toLowerCase();
-    const first = String(body.first ?? "").trim().replace(/[<>\r\n{}]/g, "").slice(0, 40);
+    const first = String(body.first ?? body.firstName ?? "").trim().replace(/[<>\r\n{}]/g, "").slice(0, 40);
     if (!validEmail(email)) {
       const fix = suggestEmail(email);
       return NextResponse.json({ error: fix ? `Did you mean ${fix}?` : "Please enter a valid email.", suggest: fix ?? undefined }, { status: 400 });

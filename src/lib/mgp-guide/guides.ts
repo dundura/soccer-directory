@@ -3,14 +3,18 @@
 //   guest-top10     "Top 10 Tournaments and College Showcases to Guest Play In" (guest play pages, live 2026-12-25)
 //   find-your-club  "Find Your Club: Top-Ranked Youth Soccer Clubs in Every State." (club pages)
 //   futsal-clubs    "Top Youth Futsal Clubs in the U.S." (futsal pages)
+//   pro-rel         "The case for and against promotion and relegation in US soccer." (myguestplayers.com/promotion-and-relegation;
+//                   preview 2026-12-25, 5 draft emails)
 import { GUIDE_FROM, GUIDE_FROM_ADDRESS, GUIDE_REPLY_TO, guideEmailHtml } from "./emails";
 import { GUEST_SCHEDULE, type GuideSchedule } from "./sequence";
 import { CLUB_GUIDE_FROM_NAME, clubGuideEmailHtml } from "./club/emails";
 import { CLUB_SCHEDULE } from "./club/sequence";
 import { FUTSAL_GUIDE_FROM_NAME, futsalGuideEmailHtml } from "./futsal/emails";
 import { FUTSAL_SCHEDULE } from "./futsal/sequence";
+import { PROREL_GUIDE_FROM_NAME, prorelGuideEmailHtml } from "./prorel/emails";
+import { PROREL_SCHEDULE } from "./prorel/sequence";
 
-export type GuideId = "guest-top10" | "find-your-club" | "futsal-clubs";
+export type GuideId = "guest-top10" | "find-your-club" | "futsal-clubs" | "pro-rel";
 
 export type GuideDef = GuideSchedule & {
   id: GuideId;
@@ -77,7 +81,22 @@ export const FUTSAL_GUIDE: GuideDef = {
   render: (step, v) => futsalGuideEmailHtml(step, v),
 };
 
-export const GUIDES: readonly GuideDef[] = [GUEST_GUIDE, CLUB_GUIDE, FUTSAL_GUIDE];
+export const PROREL_GUIDE: GuideDef = {
+  ...PROREL_SCHEDULE,
+  id: "pro-rel",
+  lastStep: PROREL_SCHEDULE.emails[PROREL_SCHEDULE.emails.length - 1].step,
+  from: `${PROREL_GUIDE_FROM_NAME} <${GUIDE_FROM_ADDRESS}>`,
+  replyTo: GUIDE_REPLY_TO,
+  bccKeyPrefix: "mgp-prorel-guide", // keys mgp-prorel-guide:<step>
+  leadSource: "mgp-guide-prorel",
+  popups: { popup: "guide-prorel-popup", card: "guide-prorel-card" },
+  evergreenSource: "mgp-prorel-guide",
+  dedupeOtherSequences: true,
+  unsubscribedMessage: "You're unsubscribed. We won't send you these promotion and relegation guide emails again.",
+  render: (step, v) => prorelGuideEmailHtml(step, v),
+};
+
+export const GUIDES: readonly GuideDef[] = [GUEST_GUIDE, CLUB_GUIDE, FUTSAL_GUIDE, PROREL_GUIDE];
 export const guideById = (id: unknown): GuideDef | null => GUIDES.find((g) => g.id === id) ?? null;
 export const guideBySequence = (seq: unknown): GuideDef | null => GUIDES.find((g) => g.sequence === seq) ?? null;
 /** Every popup id the event route accepts. */

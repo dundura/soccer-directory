@@ -16,6 +16,7 @@ const nextConfig: NextConfig = {
     "/rankings/teams/[id]": ["./src/data/rankings/**/*"],
     "/api/rankings/national": ["./src/data/rankings/national/**/*"],
     "/mgp/blog": ["./src/content/mgp-blog/**/*"],
+    "/mgp/promotion-and-relegation/read": ["./src/content/prorel/**/*"],
     "/mgp/blog/[slug]": ["./src/content/mgp-blog/**/*"],
     "/mgp/sitemap.xml": ["./src/content/mgp-blog/**/*"],
     // Club search reads the state club import when it is merged (no-op until then).
@@ -74,6 +75,8 @@ const nextConfig: NextConfig = {
         { source: "/resources", has: onMgp, destination: "/mgp/resources" },
         // Top soccer clubs by state + region, one reference page (Neil 2026-12-25; the ebook emails link here).
         { source: "/top-soccer-clubs", has: onMgp, destination: "/mgp/top-soccer-clubs" },
+        { source: "/promotion-and-relegation", has: onMgp, destination: "/mgp/promotion-and-relegation" },
+        { source: "/promotion-and-relegation/read", has: onMgp, destination: "/mgp/promotion-and-relegation/read" },
         // State club guide landing pages, one per published state (Neil 2026-12-25; src/lib/mgp-guide/club/landing.ts).
         { source: "/club-guide/:state", has: onMgp, destination: "/mgp/club-guide/:state" },
         { source: "/articles", has: onMgp, destination: "/mgp/articles" },
