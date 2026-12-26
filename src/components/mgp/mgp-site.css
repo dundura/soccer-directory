@@ -492,3 +492,6 @@ a.mg-pg:hover{background:#f2f6fb;border-color:#90a5bb}
 
 /* Long listing titles: two lines, then "..." (Neil 2026-12-26). */
 .mgpx .mg-thero h1{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* Alerts heading in the magazine font (Neil 2026-12-26). */
+.mg-alert-h{font-family:var(--mg-display),"Bebas Neue","Arial Narrow",Impact,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.2px;transform:skew(-6deg)}
