@@ -42,3 +42,12 @@ html:has(.prb){scroll-padding-top:64px}
 .prt-toc a[href^="#level"]{color:#a92d32;font-size:14px}
 @media(max-width:600px){.prt-links a:not(.prt-dl){display:none}}
 .prb{padding:4px 12px 40px}
+
+/* Read online: locked (no unlock cookie) - "Get the free ebook." or "Enter your email to open." */
+.prg{display:grid;place-items:center;min-height:60vh;padding:48px 16px;background:#f6f9fc;color:#0f3154;font:16px "MGP Inter",Inter,Arial,sans-serif}
+.prg-card{width:min(440px,100%);background:#fff;border:1px solid #dce4eb;border-radius:14px;padding:32px 28px;text-align:center;display:grid;gap:12px}
+.prg-card h1{margin:0 0 6px;font:normal 34px/1.15 ProRelAnton,Impact,sans-serif;text-transform:uppercase;transform:skew(-5deg);color:#0f3154}
+.prg-card label{text-align:left;font-size:14px;font-weight:bold}
+.prg-card input[type=email]{width:100%;padding:13px;border-radius:7px;border:1px solid #acbbcc;font:400 16px "MGP Inter",Inter,Arial,sans-serif;color:#0f3154}
+.prg-card button,.prg-btn{display:block;width:100%;padding:14px;border-radius:7px;background:#dc373e;color:#fff;font:bold 16px Arial,sans-serif;border:0;cursor:pointer;text-decoration:none}
+.prg-card button:hover,.prg-btn:hover{background:#b82730}

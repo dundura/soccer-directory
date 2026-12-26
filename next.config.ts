@@ -17,6 +17,8 @@ const nextConfig: NextConfig = {
     "/api/rankings/national": ["./src/data/rankings/national/**/*"],
     "/mgp/blog": ["./src/content/mgp-blog/**/*"],
     "/mgp/promotion-and-relegation/read": ["./src/content/prorel/**/*"],
+    // The pro/rel ebook PDFs, gated (not in public/): src/lib/mgp-guide/prorel/access.ts.
+    "/api/mgp-guide/file/[f]": ["./private/prorel/**/*"],
     "/mgp/blog/[slug]": ["./src/content/mgp-blog/**/*"],
     "/mgp/sitemap.xml": ["./src/content/mgp-blog/**/*"],
     // Club search reads the state club import when it is merged (no-op until then).
@@ -91,6 +93,9 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      // The pro/rel ebook PDFs left public/ (Neil 2026-12-25: opening the book needs a sign-up + the right email).
+      // Old direct links go to the sign-up page; subscribers' emails carry gated links (/api/mgp-guide/file/...).
+      { source: "/guides/prorel/:file(prorel-guide\\.pdf|prorel-summary\\.pdf|prorel-faq\\.pdf)", destination: "/promotion-and-relegation", permanent: false },
       { source: "/shop/:slug", destination: "/gear/:slug", permanent: true },
       { source: "/services/soccer-dad", destination: "/books-and-authors/soccer-dad", permanent: true },
       // Retired index pages (2026-12-16). Individual posts/profiles and the post form stay.

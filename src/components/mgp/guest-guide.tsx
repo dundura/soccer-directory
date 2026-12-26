@@ -115,7 +115,7 @@ const PROREL_UI: GuideUi = {
     button: "Send me the ebook",
     small: "We'll also send a few short tips for soccer parents. Unsubscribe anytime.",
     successTitle: "Check your inbox.",
-    success: "Your ebook is on its way.",
+    success: "", // Neil 2026-12-25: "Check your inbox." only, no links (the book opens from the email).
     badEmail: "Please enter a valid email.",
   },
   cover: "/guides/prorel/cover.jpg",
@@ -352,7 +352,7 @@ function GuideForm({ ui, via, onDone, autoFocus, initialState, onStateChange, wa
   }
 
   if (done) return COPY.successTitle
-    ? <div className="gg-success" role="status"><p className="gg-success-h">{COPY.successTitle}</p><p>{COPY.success}</p></div>
+    ? <div className="gg-success" role="status"><p className="gg-success-h">{COPY.successTitle}</p>{COPY.success ? <p>{COPY.success}</p> : null}</div>
     : <p className="gg-success" role="status">{COPY.success}</p>;
   return (
     <form className="gg-form" onSubmit={submit} noValidate>
@@ -548,7 +548,7 @@ export function WallRow({ total, onOpen }: { total: number; onOpen: () => void }
 
 /** Pro/rel ebook page (myguestplayers.com/promotion-and-relegation): the inline sign-up form from the design
  *  (Moving-Up-Moving-Down-Signup.html). Same form and /api/mgp-guide sign-up as the other guides; on success it shows
- *  "Check your inbox." Email 1 sends the PDF, the summary, the FAQ and the read-online link. */
+ *  "Check your inbox." only. Email 1 carries the signed PDF and read-online links (mgp-guide/prorel/access.ts). */
 export function ProRelSignupForm() {
-  return <div className="prl-form"><GuideForm ui={PROREL_UI} via="card" /></div>;
+  return <div className="prl-form" id="get-the-ebook"><GuideForm ui={PROREL_UI} via="card" /></div>;
 }

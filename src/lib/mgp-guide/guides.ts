@@ -33,7 +33,7 @@ export type GuideDef = GuideSchedule & {
    *  for) and no more from this guide, so nobody gets two series at once (03 brief). The guest guide predates the rule. */
   dedupeOtherSequences: boolean;
   unsubscribedMessage: string;
-  render: (step: number, v: { first: string | null | undefined; unsubscribeUrl: string; state?: string | null; unlockUrl?: string }) => { subject: string; html: string };
+  render: (step: number, v: { first: string | null | undefined; unsubscribeUrl: string; state?: string | null; unlockUrl?: string; accessToken?: string }) => { subject: string; html: string };
 };
 
 export const GUEST_GUIDE: GuideDef = {

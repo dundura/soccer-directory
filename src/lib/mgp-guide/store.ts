@@ -17,6 +17,7 @@ import { EVERGREEN_SIGNUP_URL } from "@/lib/best-fit/followups";
 import { signToken } from "@/lib/best-fit/token";
 import { sendWithDailyBcc } from "@/lib/daily-bcc";
 import { GUEST_GUIDE, guideBySequence, type GuideDef } from "./guides";
+import { prorelAccessToken } from "./prorel/access";
 import { guideEmailKey, guideFirstName, type GuideRow } from "./sequence";
 
 const NEIL = "neil@anytime-soccer.com";
@@ -88,7 +89,9 @@ export function buildGuideMail(row: Pick<GuideLead, "id" | "email" | "first_name
   const unlockUrl = def.id === "find-your-club" && step === 1
     ? wallConfirmUrl(row.origin ?? MGP_SITE, row.id, new URL(clubGuidePdfUrl(row.state)).pathname)
     : undefined;
-  const { subject, html } = def.render(step, { first: row.first_name, unsubscribeUrl: guideUnsubscribeUrl(row.id), state: row.state ?? null, unlockUrl });
+  // Pro/rel ebook: every book link carries this subscriber's signed access token (prorel/access.ts), made at send time.
+  const accessToken = def.id === "pro-rel" ? prorelAccessToken(row.id, row.email) : undefined;
+  const { subject, html } = def.render(step, { first: row.first_name, unsubscribeUrl: guideUnsubscribeUrl(row.id), state: row.state ?? null, unlockUrl, accessToken });
   // Neil's BCC is added at send time by daily-bcc: the first send of each guide step per New York day.
   return { from: def.from, to: row.email, replyTo: def.replyTo, subject, html, key: `${def.bccKeyPrefix}:${step}` };
 }

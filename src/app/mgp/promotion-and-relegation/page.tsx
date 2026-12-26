@@ -4,7 +4,8 @@
 // design's one banner image (headline, book and fans photo are in the image; the <h1> is the image with the headline as
 // its alt text), then "Inside the free ebook." with three points next to the inline sign-up form (first name, email,
 // "Send me the ebook"; then "Check your inbox."). The form is the shared guide sign-up (ProRelSignupForm ->
-// /api/mgp-guide, guide "pro-rel"): email 1 sends the PDF, the summary, the FAQ and the read-online link, then
+// /api/mgp-guide, guide "pro-rel"): email 1 sends signed links to the PDF and the read-online page (the book only opens
+// for the address it was sent to: src/lib/mgp-guide/prorel/access.ts), then
 // emails 2-5 follow.
 // Image: public/guides/prorel/signup-hero.webp (taken out of the design file, 1200x630).
 import type { Metadata } from "next";
