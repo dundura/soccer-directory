@@ -56,14 +56,15 @@ export function bfListHtml(o: {
   const where = o.loc && !/^anywhere$/i.test(o.loc) ? ` in ${o.loc}` : "";
   const tail = o.allLevels && o.pdfAttached ? " We included all levels and attached your list as a PDF."
     : o.allLevels ? " We included all levels." : o.pdfAttached ? " We attached your list as a PDF." : "";
-  const p1 = `${namePrefix(o.first) ? namePrefix(o.first) + "here" : "Here"} ${o.count === 1 ? "is the" : "are the"} ${noun} that ${o.count === 1 ? "fits" : "fit"} your search${where}.${tail}`;
+  // Neil 2026-12-26: the name is its own line ("Matthew,"), then "Here are the ...".
+  const hi = namePrefix(o.first).trim();
+  const p1 = `Here ${o.count === 1 ? "is the" : "are the"} ${noun} that ${o.count === 1 ? "fits" : "fit"} your search${where}.${tail}`;
   return e17Html({
     brand: "mgp", hero: "187.jpg", heroAlt: `Your ${singular(o.noun)} matches.`, headline: "Start your search with the best fits for your player.", subject: o.subject, preheader: p1,
-    blocks: [{ p: p1 }, { stats: [
+    blocks: [...(hi ? [{ p: hi }] : []), { p: p1 }, { stats: [
       { num: `${o.count} ${noun}`, label: "Best matches", color: "#E3F8EE" },
       ...(o.age ? [{ ...o.age, color: "#FFF2D9" }] : []),
-    ] }, { p: "Want different matches? Update your answers." }],
-    links: [{ text: "Change your answers", href: o.changeUrl }],
+    ] }],   // Neil 2026-12-26: no "Want different matches?" line or "Change your answers" link
     cta: { text: "See my matches", href: o.listUrl },
     footer: { text: "Unsubscribe", href: o.unsubscribeUrl },
   });
