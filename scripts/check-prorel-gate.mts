@@ -27,8 +27,8 @@ for (let step = 1; step <= 5; step++) {
     assert.ok(!html.includes("One-page summary") && !html.includes(">FAQ<"), "email 1: summary/FAQ links removed");
   }
   if (step === 2) {
-    assert.equal(subject, "Before you pick a club, ask these 20 questions.");
-    assert.ok(html.includes("https://www.anytime-soccer.com/20-questions-every-parent-should-ask") && html.includes("Get the 20 questions"));
+    assert.equal(subject, "Why I wrote this guide.");
+    assert.ok(html.includes("https://www.anytime-soccer.com/20-questions-every-parent-should-ask") && html.includes("See the 20 questions"));
     assert.ok(!html.includes("ball mastery"));
   }
 }

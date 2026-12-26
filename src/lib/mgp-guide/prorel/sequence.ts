@@ -19,7 +19,7 @@ export const TWENTY_QUESTIONS_URL = "https://www.anytime-soccer.com/20-questions
 
 export const PROREL_GUIDE_EMAILS: GuideEmail[] = [
   { step: 1, day: 0, subject: "Your pro/rel guide is here.", preheader: "Thanks for grabbing Moving Up, Moving Down.", url: PROREL_GUIDE_PDF_URL },
-  { step: 2, day: 2, subject: "Before you pick a club, ask these 20 questions.", preheader: "The questions I wish I had asked before we picked a club.", url: TWENTY_QUESTIONS_URL },
+  { step: 2, day: 2, subject: "Why I wrote this guide.", preheader: "Pro/rel tells you where a club can go.", url: TWENTY_QUESTIONS_URL },
   { step: 3, day: 5, subject: "Find the right level for your player.", preheader: "A few quick questions, a short list of options.", url: "https://myguestplayers.com/best-fit" },
   { step: 4, day: 9, subject: "The work at home makes the difference.", preheader: "Ten to fifteen minutes a day adds up.", url: "https://app.anytime-soccer.com" },
   { step: 5, day: 14, subject: "Helpful resources I wish I had when I started.", preheader: "The last email in this series.", url: "https://myguestplayers.com/resources" },
