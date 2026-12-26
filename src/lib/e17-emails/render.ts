@@ -19,7 +19,10 @@ export type E17Seg = string | { b: string };
 export type E17Stat = { num: string; label: string; color: string };
 export type E17Block =
   | { p: E17Seg | E17Seg[] }
-  | { stats: E17Stat[] };
+  | { stats: E17Stat[] }
+  /** Label/value rows, e.g. a guest request's details (Neil 2026-12-26: "more of a table"). */
+  | { table: E17Row[] };
+export type E17Row = { label: string; value: string; href?: string };
 export type E17Link = { text: string; href: string };
 
 export type E17Email = {
@@ -72,6 +75,15 @@ function stats(list: E17Stat[]) {
   return `<div style="padding:2px 0 9px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>${list.map(tile).join(gap)}</tr></table></div><div style="height:6px;font-size:1px">&nbsp;</div>`;
 }
 
+function table(rows: E17Row[]) {
+  const row = (r: E17Row, i: number) => {
+    const v = r.href ? `<a style="color:#0F527F;text-decoration:underline" href="${href(r.href, "row link")}">${text(r.value, "row value")}</a>` : text(r.value, "row value");
+    const line = i ? "border-top:1px solid #E2E8F0;" : "";
+    return `<tr><td width="34%" valign="top" style="${line}padding:11px 12px;font:bold 13px/19px Inter,Arial,sans-serif;color:#5B6B7F;text-transform:uppercase;letter-spacing:.6px">${text(r.label, "row label")}</td><td valign="top" style="${line}padding:11px 12px;font:bold 16px/22px Inter,Arial,sans-serif;color:#0F3154;overflow-wrap:anywhere">${v}</td></tr>`;
+  };
+  return `<div style="padding:2px 0 16px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F7FAFD" style="border:1px solid #E2E8F0;border-radius:12px;background-color:#F7FAFD">${rows.map(row).join("")}</table></div>`;
+}
+
 const HEAD = `<!doctype html><html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="x-apple-disable-message-reformatting"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript><![endif]--><title>`;
 const STYLE = `</title><style>body{margin:0;padding:0;background:#F2F6FA;-webkit-text-size-adjust:100%}img{-ms-interpolation-mode:bicubic}a{color:#0F3154}table{border-collapse:separate;border-spacing:0}@media(max-width:500px){.shell{padding:10px!important}.copy{padding:22px 20px 12px!important}}@media(max-width:500px){.copy{padding:14px 19px 0!important}.stat{display:block!important;width:100%!important}.gap{display:block!important;height:9px!important}.num{font-size:30px!important;line-height:36px!important}.go{display:block!important;padding:18px 10px!important}.cta{padding:18px 19px!important}.heading{font-size:28px!important;line-height:33px!important}.hl{padding:22px 19px 0!important}} </style></head>
 <body style="margin:0;padding:0;background-color:#F2F6FA">
@@ -98,7 +110,7 @@ export function e17Preheader(s: string, max = 140) {
 export function e17Html(e: E17Email): string {
   // No brand logo at the top (Neil 2026-12-25: "no one cares about that"): the email starts with its hero.
   const hero = `<tr><td bgcolor="#0F3154"><img src="${href(e17Asset(req(e.hero, "hero")), "hero")}" width="600" height="${e.heroHeight ?? 222}" alt="${text(e.heroAlt, "hero alt")}" style="display:block;width:100%;height:auto;color:white;border:0;font:bold 26px Arial"></td></tr>`;
-  const body = e.blocks.map((b) => ("p" in b ? `${P}${segs(b.p)}</p>\n` : stats(b.stats))).join("");
+  const body = e.blocks.map((b) => ("p" in b ? `${P}${segs(b.p)}</p>\n` : "table" in b ? table(b.table) : stats(b.stats))).join("");
   const links = (e.links ?? []).filter((l): l is E17Link => !!l)
     .map((l) => `<div style="font:bold 16px/23px Arial;padding:0 0 14px;overflow-wrap:anywhere"><a style="color:#0F527F;text-decoration:underline" href="${href(l.href, "link")}">${text(l.text, "link text")}</a></div>`).join("");
   const headline = `<tr><td class="hl" style="padding:27px 32px 0;text-align:left"><h1 class="heading" style="margin:0;font:900 32px/38px Inter,Arial,sans-serif;color:#0F3154;letter-spacing:-1.05px">${text(e.headline, "headline")}</h1></td></tr>`;

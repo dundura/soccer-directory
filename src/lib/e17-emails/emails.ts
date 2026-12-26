@@ -2,7 +2,7 @@
 // 15 (best-fit confirm / reminder / list), 17-18 (the ones E04 did not cover), 19 (inquiries), 20 (fundraisers)
 // and 21 (club cold outreach). Copy is the pack's, word for word, with the sample values swapped for live ones.
 // Each function returns the finished HTML; the senders keep their own subjects, recipients, BCC and attachments.
-import { cap, e17First, e17Html, e17Preheader, namePrefix, quoted, type E17Block, type E17Brand, type E17Email, type E17Seg } from "./render";
+import { cap, e17First, e17Html, e17Preheader, namePrefix, quoted, type E17Block, type E17Brand, type E17Row, type E17Email, type E17Seg } from "./render";
 
 const SNM = "https://www.soccer-near-me.com";
 const PLAN_URL = "https://www.anytime-soccer.com/free-soccer-drills-for-kids";
@@ -155,6 +155,21 @@ export function quickPostReplyHtml(o: { name: string; postTitle: string; message
   });
 }
 
+/** A guest request's details as a table (Neil 2026-12-26: "the information needs to be more of a table"). */
+function guestRows(o: { playerName: string; parentName: string; email: string }, pos: string, team: string, event: string, phone: string, video: string | null | undefined): E17Row[] {
+  const email = String(o.email ?? "").trim();
+  return [
+    { label: "Player", value: o.playerName.trim() },
+    ...(pos ? [{ label: "Position", value: cap(pos) }] : []),
+    ...(team ? [{ label: "Team", value: team }] : []),
+    ...(event ? [{ label: "Event", value: event.replace(/^the\s+/i, "") }] : []),
+    { label: "Parent", value: o.parentName.trim() },
+    ...(phone ? [{ label: "Phone", value: phone }] : []),
+    ...(email ? [{ label: "Email", value: email, href: `mailto:${email}` }] : []),
+    ...(video ? [{ label: "Highlights", value: "Watch video", href: video }] : []),
+  ];
+}
+
 export function guestRequestHtml(o: {
   parentName: string; playerName: string; position: string; teamName: string; tournament: string; email: string;
   phone?: string; videoLink?: string; message?: string; listingUrl: string; subject: string;
@@ -169,8 +184,7 @@ export function guestRequestHtml(o: {
   const video = userUrl(o.videoLink);
   return e17Html({
     brand: "mgp", hero: "227.jpg", heroAlt: "Guest request.", headline: "A player wants to fill your open spot.", subject: o.subject, preheader: plain(p1),
-    blocks: [{ p: p1 }, ...(phone ? [{ stats: [{ num: phone, label: "Parent phone", color: "#DFF7F7" }] }] : []), ...(msg ? [{ p: quoted(msg) }] : [])],
-    links: [mailto(o.email), video && { text: "Watch highlights", href: video }],
+    blocks: [{ p: `${o.parentName.trim()} requested a spot for their player.` }, { table: guestRows(o, pos, team, event, phone, video) }, ...(msg ? [{ p: quoted(msg) }] : [])],
     cta: { text: "View Listing", href: o.listingUrl },
   });
 }
