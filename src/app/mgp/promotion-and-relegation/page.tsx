@@ -1,66 +1,47 @@
-// myguestplayers.com/promotion-and-relegation (PREVIEW 2026-12-25, waiting for Neil's OK): the sign-up page for the free
-// ebook "The case for and against promotion and relegation in US soccer." Campaign headline "Moving up, moving down."
-// Design: the ChatGPT pack (ProRel v7), on the site's own header and footer. Hero = headline, button and book only
-// (Neil: no hero sub text). The button opens the shared guide sign-up (ProRelSignupButton -> /api/mgp-guide, guide
-// "pro-rel"): email 1 sends the PDF, the one-page summary, the FAQ and the read-online link, then emails 2-5 follow.
-// Book files: public/guides/prorel/ (stable names; a new version of the book replaces the files).
+// myguestplayers.com/promotion-and-relegation (PREVIEW, waiting for Neil's OK): the sign-up page for the free ebook on
+// promotion and relegation in US soccer. Page title and main headline: "Moving up, moving down." (Neil 2026-12-25).
+// Design: ChatGPT's Moving-Up-Moving-Down-Signup.html (Downloads), on the site's own header and footer: the hero is the
+// design's one banner image (headline, book and fans photo are in the image; the <h1> is the image with the headline as
+// its alt text), then "Inside the free ebook." with three points next to the inline sign-up form (first name, email,
+// "Send me the ebook"; then "Check your inbox."). The form is the shared guide sign-up (ProRelSignupForm ->
+// /api/mgp-guide, guide "pro-rel"): email 1 sends the PDF, the summary, the FAQ and the read-online link, then
+// emails 2-5 follow.
+// Image: public/guides/prorel/signup-hero.webp (taken out of the design file, 1200x630).
 import type { Metadata } from "next";
 import { MgpPage } from "@/components/mgp/mgp-ui";
-import { ProRelSignupButton } from "@/components/mgp/guest-guide";
+import { ProRelSignupForm } from "@/components/mgp/guest-guide";
 import { MGP_ORIGIN } from "@/lib/mgp-metadata";
-import { PROREL_COVER, PROREL_DIR } from "@/lib/prorel-book";
-import { ProRelPreview } from "./preview";
+import { PROREL_DIR } from "@/lib/prorel-book-paths";
 import "./prorel.css";
 
 const URL_ = `${MGP_ORIGIN}/promotion-and-relegation`;
-const TITLE = "Promotion and Relegation in US Soccer | Free Parent Guide";
-const DESC = "Read Neil Crawford's free guide to promotion and relegation, MLS, the USL and the paths young players can take from rec to pro.";
+const TITLE = "Moving up, moving down. | MyGuestPlayers";
+const DESC = "Neil Crawford's free ebook for soccer parents: promotion and relegation in US soccer, how MLS and the USL organize their leagues, and what it could mean for youth players and families.";
+const HERO = `${PROREL_DIR}/signup-hero.webp`;
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
   description: DESC,
   alternates: { canonical: URL_ },
-  openGraph: { title: TITLE, description: DESC, url: URL_, siteName: "MyGuestPlayers", type: "website", images: [{ url: `${MGP_ORIGIN}${PROREL_COVER}`, width: 900, height: 1200, alt: "The case for and against promotion and relegation in US soccer. By Neil Crawford." }] },
+  openGraph: { title: "Moving up, moving down.", description: DESC, url: URL_, siteName: "MyGuestPlayers", type: "website", images: [{ url: `${MGP_ORIGIN}${HERO}`, width: 1200, height: 630, alt: "Moving up, moving down." }] },
+  twitter: { card: "summary_large_image", title: "Moving up, moving down.", description: DESC, images: [`${MGP_ORIGIN}${HERO}`] },
 };
 
 export default function ProRelPage() {
   return (
     <MgpPage bare>
-      <div className="prl">
-        <section className="prl-hero">
-          <div className="prl-wrap">
-            <div className="prl-copy">
-              <h1>Moving up,<br /><em>moving down.</em></h1>
-              <ProRelSignupButton className="prl-cta">Get the free ebook <span aria-hidden="true">→</span></ProRelSignupButton>
-            </div>
-            <div className="prl-book">
-              <img src={PROREL_COVER} width={900} height={1200} alt="The case for and against promotion and relegation in US soccer. By Neil Crawford." fetchPriority="high" />
-            </div>
+      <main className="prl">
+        <h1><img src={HERO} width={1200} height={630} alt="Moving up, moving down." fetchPriority="high" /></h1>
+        <div className="prl-inside">
+          <div>
+            <h2>Inside the <span>free ebook.</span></h2>
+            <p>How MLS and the USL organize their leagues</p>
+            <p>What clubs could gain and what they risk</p>
+            <p>What it could mean for youth players and families</p>
           </div>
-        </section>
-        <section className="prl-inside">
-          <div className="prl-wrap">
-            <div className="prl-text">
-              <h2>From rec to <em>pro.</em></h2>
-              <p className="prl-lead">What if winning your league meant moving up a division? See what the USL has planned, why MLS works differently and what it could mean for your child.</p>
-              <ul>
-                <li>A one-page summary of both sides of the debate.</li>
-                <li>11 Quick facts pages with costs and weekly schedules.</li>
-                <li>Questions to ask before your child changes teams.</li>
-              </ul>
-              <p className="prl-meta">97 pages · PDF · Free for soccer families</p>
-              <div className="prl-actions">
-                <ProRelSignupButton className="prl-cta">Get the free ebook <span aria-hidden="true">→</span></ProRelSignupButton>
-                <ProRelPreview />
-              </div>
-            </div>
-            <div className="prl-stack" aria-hidden="true">
-              <img src={`${PROREL_DIR}/summary.png`} width={750} height={1000} alt="" loading="lazy" />
-              <img src={`${PROREL_DIR}/rec.png`} width={750} height={1000} alt="" loading="lazy" />
-            </div>
-          </div>
-        </section>
-      </div>
+          <ProRelSignupForm />
+        </div>
+      </main>
     </MgpPage>
   );
 }
