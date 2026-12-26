@@ -83,14 +83,19 @@ export function MgpHero({ children }: { children: ReactNode }) {
 
 /** The one hero for guest play list and listing pages (Neil 2026-12-26): short navy band, title on the left,
  *  a photo on the right that fades in from solid navy (no hard edge). Title only. */
-export function MgpTitleHero({ title, image = "/myguestplayers-assets/v2/hero.webp" }: { title: ReactNode; image?: string }) {
+/** pic: the listing's square profile picture (club logo or player photo), left of the name (Neil 2026-12-26). */
+export function MgpTitleHero({ title, image = "/myguestplayers-assets/v2/hero.webp", pic }: { title: ReactNode; image?: string; pic?: string }) {
   return (
     <section className="mg-thero">
       <div className="mg-thero-img" aria-hidden="true">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={image} alt="" fetchPriority="high" decoding="async" />
       </div>
-      <div className="mg-wrap mg-thero-inner"><h1>{title}</h1></div>
+      <div className="mg-wrap mg-thero-inner">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {pic ? <img className="mg-thero-pic" src={pic} alt="" decoding="async" /> : null}
+        <h1>{title}</h1>
+      </div>
     </section>
   );
 }

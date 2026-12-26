@@ -167,7 +167,7 @@ export function TeamListingView(props: {
   teamProfile?: { name: string; href: string; logo?: string };
 }) {
   const open = !props.status;
-  const hero = <MgpTitleHero title={<>{props.title}{/[.!?)]$/.test(props.titleText.trim()) ? "" : "."}</>} image={props.image || defaultListingImage(props.sharePath, "inner")} />;
+  const hero = <MgpTitleHero title={<>{props.title}{/[.!?)]$/.test(props.titleText.trim()) ? "" : "."}</>} image={props.image || defaultListingImage(props.sharePath, "inner")} pic={props.image || defaultListingImage(props.sharePath, "inner")} />;
   const top = (
     <>
       <MgpBoardLink href="/guest-play?view=teams#listings">‹ All guest opportunities</MgpBoardLink>

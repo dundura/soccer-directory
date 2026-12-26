@@ -103,8 +103,9 @@ export default async function GuestPostDetailPage({ params }: Props) {
   const contactNote = isListing && status ? (isPlayerPost ? "Not looking right now" : status === "filled" ? "Filled" : "This listing has ended")
     : contactBlocked ? "Not accepting messages right now" : "";
   // Hero: title only, photo on the right (Neil 2026-12-26). Players: the 4 lines + Contact on the right.
-  const hero = <MgpTitleHero title={withPeriod(post.title)} image={post.photos?.[0] || defaultListingImage(`/guest-play/posts/${slug}`, "inner")} />;
   const avatar = isPlayerPost && !post.photos?.[0] ? playerAvatarSrc(post) : undefined;
+  const heroImg = post.photos?.[0] || defaultListingImage(`/guest-play/posts/${slug}`, "inner");
+  const hero = <MgpTitleHero title={withPeriod(post.title)} image={heroImg} pic={post.photos?.[0] || avatar || heroImg} />;
   const top = (
     <>
       <MgpBoardLink href={isPlayerPost ? "/guest-play?view=players#listings" : "/guest-play"}>‹ {isPlayerPost ? "All player posts" : "All guest play listings"}</MgpBoardLink>
