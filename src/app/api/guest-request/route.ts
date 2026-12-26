@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { holdTo } from "@/lib/held-senders";
 import { Resend } from "resend";
 import { getListingContact, getGuestPostContact, getGuestBySlug } from "@/lib/db";
 import { verifyCaptcha } from "@/lib/captcha";
@@ -57,7 +58,7 @@ export async function POST(req: Request) {
       : `https://myguestplayers.com/guest-play/${slug}${event ? `#event-${event.id}` : ""}`;
 
     if (resend) {
-      const to = listing?.email || NOTIFY_EMAIL;
+      const to = holdTo(email, listing?.email || NOTIFY_EMAIL);
 
       await sendWithDailyBcc(resend, "mgp-guest-player-request", {
         from: "MyGuestPlayers <notifications@soccer-near-me.com>", // guest play is MyGuestPlayers (Neil 2026-12-17)

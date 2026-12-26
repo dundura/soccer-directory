@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { holdTo } from "@/lib/held-senders";
 import { auth } from "@/lib/auth";
 import { MigrationPendingError } from "@/lib/mgp-engagement";
 import { MGP_ORIGIN } from "@/lib/mgp-metadata";
@@ -33,7 +34,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     const allowed = await contactAllowed(post.id, session.user.id);
     if (!allowed.ok) return bad(allowed.reason, 429);
 
-    const to = await getQuickPostOwnerEmail(post);
+    const owner = await getQuickPostOwnerEmail(post);
+    const to = owner ? holdTo(email, owner) : owner;
     if (!to) return bad("This poster can't be reached right now.", 404);
     const link = `${MGP_ORIGIN}/quick-posts/${post.id}`;
     const subject = `MyGuestPlayers: ${name} replied to your Quick Post`;

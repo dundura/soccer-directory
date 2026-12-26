@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { holdTo } from "@/lib/held-senders";
 import { Resend } from "resend";
 import { getListingContact } from "@/lib/db";
 import { verifyCaptcha } from "@/lib/captcha";
@@ -29,7 +30,7 @@ export async function POST(req: Request, { params }: Props) {
     }
 
     if (resend) {
-      const to = listing.email || NOTIFY_EMAIL;
+      const to = holdTo(email, listing.email || NOTIFY_EMAIL);
 
       await sendWithDailyBcc(resend, "snm-contact:blog", {
         from: "Soccer Near Me <notifications@soccer-near-me.com>",
