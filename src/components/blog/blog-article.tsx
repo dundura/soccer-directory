@@ -421,7 +421,7 @@ const BOOKS = [
     author: "T.Z. Layton",
     line: "Book 1 of 7. #1 Best Seller in Children\u2019s Soccer Books.",
     href: "https://link.amazon/B02gev5lL",
-    image: null,
+    image: "/books/the-academy-flyer.jpg",
     action: "View on Amazon",
     amazon: true,
   },
