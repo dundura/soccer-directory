@@ -58,7 +58,7 @@ function AgesPicker({ ages, setAges }: { ages: string[]; setAges: (a: string[]) 
 }
 
 /** "Get alerts for new listings near you". Sign-in is optional. One compact card. */
-export function AlertSignup({ defaultKind = "both", compact = false }: { defaultKind?: "team" | "player" | "both"; compact?: boolean }) {
+export function AlertSignup({ defaultKind = "both", compact = false, side = false }: { defaultKind?: "team" | "player" | "both"; compact?: boolean; side?: boolean }) {
   const { data: session } = useSession();
   const params = useSearchParams();
   const status = params.get("alerts");
@@ -113,6 +113,15 @@ export function AlertSignup({ defaultKind = "both", compact = false }: { default
   }
 
   // Banner first; the form opens on "Set up alerts" (Neil 2026-12-17).
+  if (!bannerOpen && !status && side) {
+    // Side card version on listing pages: white card, red heading, red button (Neil 2026-12-26).
+    return (
+      <section id="alerts" className="scroll-mt-24 mt-4 rounded-xl border-2 border-accent bg-white px-4 py-4 text-center">
+        <h2 className="text-[17px] font-bold leading-snug text-accent">Get alerts for new listings near you.</h2>
+        <button type="button" onClick={() => setBannerOpen(true)} className="mt-3 w-full rounded-lg bg-accent px-6 py-2.5 text-[16px] font-bold text-white hover:bg-accent-hover">Set up alerts</button>
+      </section>
+    );
+  }
   if (!bannerOpen && !status) {
     return (
       <section id="alerts" className="scroll-mt-24 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-xl bg-primary px-5 py-4 sm:px-6 sm:py-5">
@@ -123,7 +132,7 @@ export function AlertSignup({ defaultKind = "both", compact = false }: { default
   }
 
   return (
-    <section id="alerts" aria-labelledby="alerts-heading" className="scroll-mt-24 rounded-xl border border-gray-200 bg-[#F5F6F8] px-4 py-3.5 sm:px-5 sm:py-4">
+    <section id="alerts" aria-labelledby="alerts-heading" className={`scroll-mt-24 rounded-xl px-4 py-3.5 ${side ? "mt-4 border-2 border-accent bg-white" : "border border-gray-200 bg-[#F5F6F8] sm:px-5 sm:py-4"}`}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h2 id="alerts-heading" className="text-lg sm:text-xl font-bold text-primary">Get alerts for new listings near you.</h2>
       </div>
@@ -134,7 +143,7 @@ export function AlertSignup({ defaultKind = "both", compact = false }: { default
         <button type="button" onClick={() => setOpen(true)} className="mt-2 rounded-lg bg-primary px-4 py-2 text-[14px] font-bold text-white hover:bg-primary/90">Set up alerts</button>
       ) : (
         <form onSubmit={submit} className="mt-2.5">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.4fr_1.2fr_1fr] gap-x-3 gap-y-2">
+          <div className={side ? "grid grid-cols-1 gap-y-2" : "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.4fr_1.2fr_1fr] gap-x-3 gap-y-2"}>
             <div>
               <label htmlFor="alert-email" className={label}>Email</label>
               <input id="alert-email" type="email" required={!session?.user?.email} value={email} onChange={(e) => setEmail(e.target.value)}

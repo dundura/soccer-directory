@@ -14,7 +14,6 @@ import { hasEnded } from "@/lib/listing-dates";
 import { getRequestCount } from "@/lib/mgp-engagement";
 import { DeleteAccountButton, EditPostLink, MarkFilledButton } from "@/components/mgp/mark-filled";
 import { ListingLivePanel, ShareButton } from "@/components/mgp/share";
-import { AlertSignup } from "@/components/mgp/alert-signup";
 import { Suspense } from "react";
 import { GuestPostComments } from "./guest-post-comments";
 import { RequestSpotForm } from "../../[slug]/request-spot-form";
@@ -140,7 +139,7 @@ export default async function GuestPostDetailPage({ params }: Props) {
       {!isPlayerPost && (
         <div className="mg-owner flex items-start gap-4">
           <ShareButton path={`/guest-play/posts/${slug}`} title={post.title} />
-          {isListing && <EditPostLink ownerId={post.userId} slug={slug} />}
+          {isListing && <EditPostLink ownerId={post.userId} slug={slug} dark />}
           {markFilled}
         </div>
       )}
@@ -209,11 +208,7 @@ export default async function GuestPostDetailPage({ params }: Props) {
       {isListing && status && !isPlayerPost && <ClosedNotice status={status} />}
       {/* Players: Hide listing sits at the bottom of the page (Neil 2026-12-17). */}
       {isPlayerPost && <div className="mt-4 flex flex-wrap items-center gap-6 border-t border-gray-200 pt-5 [&_button]:!text-accent [&_div]:!text-left"><EditPostLink ownerId={post.userId} slug={slug} dark /><span className="flex items-center gap-6">{markFilled}<DeleteAccountButton ownerId={post.userId} /></span></div>}
-      {isListing && (
-        <div className="mt-8">
-          <Suspense fallback={null}><AlertSignup defaultKind="player" compact /></Suspense>
-        </div>
-      )}
+      {/* No alerts sign-up box on listing pages (Neil 2026-12-26); it stays in the footer. */}
       <AmazonPicksStrip site="mgp" placement="inline" />
       {commentsBlock}
     </MgpPage>

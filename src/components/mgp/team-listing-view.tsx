@@ -6,8 +6,8 @@ import { MgpPage, MgpTitleHero, MgpVideo, OriginalPostLink, PostPhotos } from ".
 import { ListingAbout } from "./listing-detail";
 import { displayValue } from "@/lib/listing-text";
 import { Suspense } from "react";
-import { ListingLivePanel } from "./share";
 import { AlertSignup } from "./alert-signup";
+import { ListingLivePanel } from "./share";
 import { TripPill, ShowcasePill, LinkedText, WebsiteLink } from "./mgp-ui";
 import { MgpBoardLink } from "./mgp-host";
 import { AmazonPicksStrip } from "@/components/amazon-picks-strip";
@@ -209,6 +209,8 @@ export function TeamListingView(props: {
       <a href="https://www.anytime-soccer.com/?utm_source=myguestplayers&utm_medium=listing&utm_campaign=sponsor" target="_blank" rel="noopener sponsored" className="mg-sponsor">
         Sponsored by <b>Anytime Soccer Training</b>
       </a>
+      {/* Alerts sign-up sits under the sponsor line in the side card (Neil 2026-12-26). */}
+      <Suspense fallback={null}><AlertSignup defaultKind="both" compact side /></Suspense>
     </>
   );
 
@@ -237,9 +239,7 @@ export function TeamListingView(props: {
       ) : (
         <ClosedNotice status={props.status!} />
       )}
-      <div className="mt-8">
-        <Suspense fallback={null}><AlertSignup defaultKind="team" compact /></Suspense>
-      </div>
+      {/* No alerts sign-up box on listing pages (Neil 2026-12-26); it stays in the footer. */}
       <AmazonPicksStrip site="mgp" placement="inline" />
       {props.children}
     </MgpPage>
