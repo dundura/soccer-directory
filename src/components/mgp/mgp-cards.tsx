@@ -8,6 +8,9 @@ import { mgpDefaultPhoto } from "@/lib/mgp-default-photo";
 import { FRAME_ASK, type ListingFrame } from "@/lib/listing-frame";
 
 const FRAME_ROWS: [keyof ListingFrame, string][] = [["what", "What"], ["when", "When"], ["where", "Where"], ["more", "More"]];
+// No visible labels, lines left-aligned (Neil 2026-12-26: "you don't have to show those words"). An empty field
+// says what to ask about, since there is no label next to it.
+const FRAME_ASK_TEXT: Record<keyof ListingFrame, string> = { what: "Ask for details", when: "Ask for dates", where: "Ask for location", more: "Ask for details" };
 
 /** What / When / Where / More, always in this order with the same labels (Neil 2026-12-26). Cards: one line
  *  each, cut with an ellipsis. full: the listing page (lines wrap; More stays short, the full text is below). */
@@ -16,8 +19,8 @@ export function MgpFrame({ frame, full = false }: { frame: ListingFrame; full?: 
     <dl className={`mg-frame ${full ? "mg-frame-full" : ""}`}>
       {FRAME_ROWS.map(([k, label]) => (
         <div key={k} className={`mg-f-${k}`}>
-          <dt>{label}</dt>
-          <dd className={frame[k] === FRAME_ASK ? "mg-ask" : undefined}>{frame[k]}</dd>
+          <dt className="sr-only">{label}</dt>
+          <dd className={frame[k] === FRAME_ASK ? "mg-ask" : undefined}>{frame[k] === FRAME_ASK ? FRAME_ASK_TEXT[k] : frame[k]}</dd>
         </div>
       ))}
     </dl>

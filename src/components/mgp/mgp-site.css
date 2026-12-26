@@ -190,13 +190,13 @@
 
 /* What / When / Where / More (Neil 2026-12-26): same lines, same order, labels in one column */
 .mg-frame{margin:6px 0 0;display:grid;gap:1px;font-size:14px;line-height:1.45}
-.mg-frame>div{display:grid;grid-template-columns:46px minmax(0,1fr);gap:8px;align-items:baseline}
+.mg-frame>div{display:block;text-align:left;min-width:0}
 .mg-frame dt{font-size:12.5px;font-weight:600;color:var(--muted)}
 .mg-frame dd{margin:0;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mg-frame .mg-f-what dd{font-weight:600}
 .mg-frame dd.mg-ask{color:#8696a8;font-weight:400}
 .mg-frame-full{margin:0;gap:6px;font-size:15.5px}
-.mg-frame-full>div{grid-template-columns:52px minmax(0,1fr)}
+.mg-frame-full>div{display:block}
 .mg-frame-full dt{font-size:13.5px}
 .mg-frame-full dd{white-space:normal;overflow-wrap:anywhere}
 .mg-frame-full .mg-f-more dd{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
