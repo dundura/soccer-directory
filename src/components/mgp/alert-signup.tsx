@@ -143,8 +143,8 @@ export function AlertSignup({ defaultKind = "both", compact = false }: { default
             <div>
               <label htmlFor="alert-kind" className={label}>Listings</label>
               <select id="alert-kind" value={kind} onChange={(e) => setKind(e.target.value as typeof kind)} className={field}>
-                <option value="team">Teams needing players</option>
-                <option value="player">Players looking for a team</option>
+                <option value="team">Teams needing guest players (for parents)</option>
+                <option value="player">Players looking to guest (for coaches)</option>
                 <option value="both">Both</option>
               </select>
             </div>
