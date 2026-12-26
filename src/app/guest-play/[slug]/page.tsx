@@ -14,7 +14,9 @@ import { GuestEventsList } from "@/components/mgp/guest-events-list";
 import { eventAgeGender, eventLocation, formatEventDates, getListingEvents, getRequestCountsByEvent, openEvents } from "@/lib/guest-events";
 import { getFollowerCount } from "@/lib/mgp-follows";
 import { LISTING_DESCRIPTION_MAX, LISTING_TITLE_MAX, displayValue, joinParts, listingHeadlineText, plainText } from "@/lib/listing-text";
-import { splitTitleLocation, teamFrame } from "@/lib/listing-frame";
+import { splitTitleLocation } from "@/lib/listing-frame";
+import { ListingFacts } from "@/components/mgp/listing-detail";
+import { defaultListingImage } from "@/lib/mgp-default-images";
 import { ListingSideImage, OwnerWebsiteEdit } from "@/components/mgp/listing-side";
 import { safeHttpUrl } from "@/lib/safe-url";
 import { listingImage } from "@/lib/safe-url";
@@ -85,7 +87,21 @@ export default async function GuestDetailPage({ params }: Props) {
   const heroTitle = splitTitleLocation(opp.teamName, [opp.city, opp.state]);
   // Public contact links for the side card: website + Facebook / Instagram (email and phone stay private).
   const fb = safeHttpUrl(opp.socialMedia?.facebook), ig = safeHttpUrl(opp.socialMedia?.instagram);
-  const frame = teamFrame({ events: frameEvents, level: opp.level, city: opp.city, state: opp.state, country: opp.country, description: opp.description });
+  // Details card rows (approved design, Neil 2026-12-26): next open event (+N more) · ages · level · positions,
+  // its dates and place, the website. Email / phone stay private (Request to play handles contact).
+  const [next, ...rest] = frameEvents;
+  const facts = (
+    <ListingFacts
+      event={next ? next.name || "Club team" : "Club team"}
+      more={rest.length}
+      tags={next ? [eventAgeGender(next), next.level || opp.level, next.positions] : [opp.level]}
+      dates={next ? formatEventDates(next) : ""}
+      where={(next ? eventLocation(next, listingPlace, true) : "") || [displayValue(opp.city), displayValue(opp.state)].filter(Boolean).join(", ") || displayValue(opp.country)}
+      website={safeHttpUrl(opp.websiteUrl) || undefined}
+    >
+      <li className="mg-facts-edit"><OwnerWebsiteEdit ownerId={ownerId} listingId={opp.id} value={opp.websiteUrl} /></li>
+    </ListingFacts>
+  );
   return (
     <TeamListingView
         titleText={opp.teamName}
@@ -93,7 +109,8 @@ export default async function GuestDetailPage({ params }: Props) {
         titleName={heroTitle.name}
         titleSub={heroTitle.loc}
         websiteUrl={opp.websiteUrl}
-        sideImage={<ListingSideImage src={opp.sideImage} alt={opp.teamName} ownerId={ownerId} kind="opportunity" id={opp.id} slug={slug} />}
+        sideImage={<ListingSideImage src={opp.sideImage} alt={opp.teamName} ownerId={ownerId} kind="opportunity" id={opp.id} slug={slug} fallback={defaultListingImage(`/guest-play/${slug}`, "thumb")} />}
+        aboutTitle={`About ${heroTitle.name}`}
         sideExtra={<>
           {(fb || ig) && (
             <div className="mg-sidelinks">
@@ -101,9 +118,8 @@ export default async function GuestDetailPage({ params }: Props) {
               {ig && <a href={ig} target="_blank" rel="noopener noreferrer nofollow">Instagram ↗</a>}
             </div>
           )}
-          <OwnerWebsiteEdit ownerId={ownerId} listingId={opp.id} value={opp.websiteUrl} />
         </>}
-        frame={frame}
+        facts={facts}
         followerCount={followerCount}
         eventsList={
           <GuestEventsList events={listed} openIds={open.map((e) => e.id)} listing={{ ...listingPlace, level: opp.level }} ownerId={ownerId} requestCounts={requestCounts} follow={follow("dark")} />

@@ -6,10 +6,10 @@ import { MgpPage, MgpTitleHero, MgpButton, MgpEyebrow, MgpVideo, OriginalPostLin
 import { TeamListingView, StatusPill, ClosedNotice } from "@/components/mgp/team-listing-view";
 import { defaultListingImage } from "@/lib/mgp-default-images";
 import { playerAvatarSrc } from "@/lib/mgp-avatars";
-import { MgpFrame } from "@/components/mgp/mgp-cards";
+import { ListingAbout, ListingFacts, UpcomingEvents, aboutTitle, monthDay } from "@/components/mgp/listing-detail";
 import { MgpBoardLink } from "@/components/mgp/mgp-host";
-import { postFrame, splitTitleLocation, withPeriod } from "@/lib/listing-frame";
-import { ClampText, ListingSideImage } from "@/components/mgp/listing-side";
+import { splitTitleLocation, withPeriod } from "@/lib/listing-frame";
+import { ListingSideImage } from "@/components/mgp/listing-side";
 import { hasEnded } from "@/lib/listing-dates";
 import { getRequestCount } from "@/lib/mgp-engagement";
 import { DeleteAccountButton, EditPostLink, MarkFilledButton } from "@/components/mgp/mark-filled";
@@ -64,7 +64,24 @@ export default async function GuestPostDetailPage({ params }: Props) {
   // Hero: a location at the end of the title goes on a smaller line (Neil 2026-12-26).
   const heroTitle = splitTitleLocation(post.title, [post.location]);
   // Image above the side card: the owner's own, else the branded tile (Neil 2026-12-26).
-  const sideImage = isListing ? <ListingSideImage src={post.sideImage} alt={post.title} ownerId={post.userId} kind="post" id={post.id} slug={slug} /> : undefined;
+  const sideImage = isListing ? <ListingSideImage src={post.sideImage} alt={post.title} ownerId={post.userId} kind="post" id={post.id} slug={slug} fallback={defaultListingImage(`/guest-play/posts/${slug}`, "thumb")} /> : undefined;
+  // Details card rows (approved design, Neil 2026-12-26). Email / phone are never shown: Contact handles that.
+  const genderWord = (one: boolean) => {
+    const g = (post.gender || "").trim().toLowerCase();
+    if (["boys", "boy", "male", "m"].includes(g)) return one ? "Boy" : "Boys";
+    if (["girls", "girl", "female", "f"].includes(g)) return one ? "Girl" : "Girls";
+    return post.gender;
+  };
+  const contactName = post.originalPoster || (!post.addedByAdmin ? post.userName : "");
+  const facts = (
+    <ListingFacts event={post.eventName}
+      tags={isPlayerPost ? [post.ageGroup, genderWord(true), post.position, post.level] : [[post.ageGroup, genderWord(false)].filter(Boolean).join(" "), post.level, post.position]}
+      dates={post.eventDates} where={post.location} website={post.websiteUrl} contact={contactName} />
+  );
+  // One post = one event row (none when the post names no event or dates).
+  const eventsBlock = isListing && (post.eventName || post.eventDates) ? (
+    <UpcomingEvents rows={[{ key: "post", date: monthDay("", post.eventDates), name: post.eventName || "Guest play", meta: [post.eventDates, post.location].filter(Boolean).join(" · ") }]} />
+  ) : null;
 
   if (isTeamPost) {
     const requestCount = await getRequestCount("post", slug);
@@ -84,7 +101,9 @@ export default async function GuestPostDetailPage({ params }: Props) {
           titleName={heroTitle.name}
           titleSub={heroTitle.loc}
           sideImage={sideImage}
-          frame={postFrame({ kind: "team", ...post })}
+          facts={facts}
+          aboutTitle={`About ${heroTitle.name}`}
+          eventsList={eventsBlock}
           teamProfile={team ? { name: team.name, href: `https://myguestplayers.com/teams/${team.slug}`, logo: team.logo } : undefined}
           description={post.body}
           image={post.photos?.[0]}
@@ -129,9 +148,8 @@ export default async function GuestPostDetailPage({ params }: Props) {
   );
   const side = isPlayerPost ? (
     <>
-      {/* The avatar the player picked (no photo of their own). */}
-      {avatar && <img src={avatar} alt="" width={64} height={64} className="mg-sideav" />}
-      <MgpFrame frame={postFrame({ kind: "player", ...post })} full />
+      {/* The avatar the player picked (no photo of their own) is the hero's profile picture. */}
+      {facts}
       <div className="[&_a]:!w-full [&_button]:!w-full">{contactButton}</div>
       {contactNote && <p className="-mt-2 text-sm text-muted">{contactNote}</p>}
       {(profile || post.originalPostUrl) && (
@@ -147,13 +165,8 @@ export default async function GuestPostDetailPage({ params }: Props) {
     <MgpPage hero={hero} top={top} side={side} sideImage={side ? sideImage : undefined}>
       {isPlayerPost ? (
         <div className="space-y-5">
-          {post.body && (
-            <div>
-              <h2 className="text-2xl font-bold text-primary">About.</h2>
-              {/* Standard height with More / Less (Neil 2026-12-26). */}
-              <div className="mt-2 text-lg leading-relaxed text-primary whitespace-pre-line"><ClampText>{post.body}</ClampText></div>
-            </div>
-          )}
+          {post.body && <ListingAbout title={aboutTitle(profile?.playerName || heroTitle.name)}>{post.body}</ListingAbout>}
+          {eventsBlock}
           <PostPhotos photos={post.photos} alt={post.title} />
           <MgpVideo url={post.videoUrl} />
         </div>

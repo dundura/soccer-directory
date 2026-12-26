@@ -3,8 +3,7 @@
 import { defaultListingImage } from "@/lib/mgp-default-images";
 import type { ReactNode } from "react";
 import { MgpPage, MgpTitleHero, MgpVideo, OriginalPostLink, PostPhotos } from "./mgp-ui";
-import { MgpFrame } from "./mgp-cards";
-import type { ListingFrame } from "@/lib/listing-frame";
+import { ListingAbout } from "./listing-detail";
 import { displayValue } from "@/lib/listing-text";
 import { Suspense } from "react";
 import { ListingLivePanel } from "./share";
@@ -12,7 +11,6 @@ import { AlertSignup } from "./alert-signup";
 import { TripPill, ShowcasePill, LinkedText, WebsiteLink } from "./mgp-ui";
 import { MgpBoardLink } from "./mgp-host";
 import { AmazonPicksStrip } from "@/components/amazon-picks-strip";
-import { ClampText } from "./listing-side";
 
 export type ListingStatus = "filled" | "ended" | undefined;
 
@@ -137,8 +135,10 @@ export function TeamListingView(props: {
   /** Hero title (text, or the owner's inline-edit field); a period is added after it. */
   title: ReactNode;
   titleText: string;
-  /** What / When / Where / More (Neil 2026-12-26). */
-  frame: ListingFrame;
+  /** Details card icon rows (ListingFacts; approved design, Neil 2026-12-26). */
+  facts: ReactNode;
+  /** "About <team name>" heading. */
+  aboutTitle?: string;
   description?: ReactNode;
   /** The owner's own image: the hero photo. None = the listing's default soccer photo. */
   image?: string;
@@ -158,7 +158,7 @@ export function TeamListingView(props: {
   addedByAdmin?: boolean;
   /** Followers of this team/club (hidden when 0). */
   followerCount?: number;
-  /** Events list (listings with two or more events), at the top of the content. */
+  /** "Upcoming events" rows, under About. */
   eventsList?: ReactNode;
   /** Extra sections below the request form. */
   children?: ReactNode;
@@ -176,7 +176,7 @@ export function TeamListingView(props: {
   sideExtra?: ReactNode;
 }) {
   const open = !props.status;
-  const hero = <MgpTitleHero title={<>{props.title}{/[.!?)]$/.test((props.titleName ?? props.titleText).trim()) ? "" : "."}</>} sub={props.titleSub} image={props.image || defaultListingImage(props.sharePath, "inner")} pic={props.image || defaultListingImage(props.sharePath, "inner")} />;
+  const hero = <MgpTitleHero title={<>{props.title}{/[.!?)]$/.test((props.titleName ?? props.titleText).trim()) ? "" : <span className="mg-dot">.</span>}</>} sub={props.titleSub} image={props.image || defaultListingImage(props.sharePath, "inner")} pic={props.image || defaultListingImage(props.sharePath, "inner")} />;
   const top = (
     <>
       <MgpBoardLink href="/guest-play?view=teams#listings">‹ All guest opportunities</MgpBoardLink>
@@ -193,15 +193,14 @@ export function TeamListingView(props: {
           {props.trip && <TripPill />}{props.showcase && <ShowcasePill />}
         </div>
       )}
-      <MgpFrame frame={props.frame} full />
+      {props.facts}
       {open
         ? <a className="mg-btn mg-primary" href="#request-spot">Request to play</a>
         : <button type="button" disabled className="mg-btn bg-gray-300 text-gray-600 cursor-not-allowed">{STATUS_LABEL[props.status!]}</button>}
-      {(props.teamProfile || props.originalPostUrl || props.websiteUrl || (props.followerCount || 0) > 0) && (
+      {(props.teamProfile || props.originalPostUrl || (props.followerCount || 0) > 0) && (
         <div className="mg-sidelinks">
           {props.teamProfile && <a href={props.teamProfile.href}>{props.teamProfile.name} · Team page ›</a>}
           {props.originalPostUrl && <span><OriginalPostLink url={props.originalPostUrl} by={props.originalPoster} /></span>}
-          {props.websiteUrl && <span><WebsiteLink url={props.websiteUrl} /></span>}
           {(props.followerCount || 0) > 0 && <span className="font-normal text-muted">{props.followerCount === 1 ? "1 family follows this club" : `${props.followerCount} families follow this club`}</span>}
         </div>
       )}
@@ -215,17 +214,15 @@ export function TeamListingView(props: {
 
   return (
     <MgpPage hero={hero} top={top} side={side} sideImage={props.sideImage}>
-      <Suspense fallback={null}><ListingLivePanel path={props.sharePath} title={props.titleText} /></Suspense>
+      {props.description && (
+        <ListingAbout title={props.aboutTitle || "About"}>
+          {typeof props.description === "string" ? <LinkedText text={props.description} /> : props.description}
+        </ListingAbout>
+      )}
       {props.eventsList}
-      {(props.description || props.image || props.photos?.length || props.videoUrl) && (
+      <Suspense fallback={null}><ListingLivePanel path={props.sharePath} title={props.titleText} /></Suspense>
+      {(props.image || props.photos?.length || props.videoUrl) && (
         <section className="pb-6 space-y-5">
-          {props.description && (
-            <div>
-              <h2 className="text-2xl font-bold text-primary">About.</h2>
-              {/* Standard height with More / Less (Neil 2026-12-26). */}
-              <div className="mt-2 text-lg leading-relaxed text-primary whitespace-pre-line"><ClampText>{typeof props.description === "string" ? <LinkedText text={props.description} /> : props.description}</ClampText></div>
-            </div>
-          )}
           {/* The hero photo fades into navy, so the owner's own photo also shows in full here. */}
           <PostPhotos photos={props.image ? [props.image, ...(props.photos || [])] : props.photos} alt={props.titleText} />
           <MgpVideo url={props.videoUrl} />
@@ -233,8 +230,8 @@ export function TeamListingView(props: {
       )}
 
       {open ? (
-        <section id="request-spot" className="scroll-mt-24 border-t border-gray-200 pt-6 first:border-t-0 first:pt-0">
-          <h2 className="text-2xl font-bold text-primary mb-4">Request to play.</h2>
+        <section id="request-spot" className="scroll-mt-24 pt-2">
+          <h2 className="mg-disp mb-4">Request to play</h2>
           {props.requestForm}
         </section>
       ) : (

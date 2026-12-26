@@ -155,55 +155,95 @@
 .mg-dbody{padding-block:24px 64px}
 .mg-dcard{padding:clamp(18px,2.6vw,34px)}
 
-/* One title hero for guest play list + listing pages (Neil 2026-12-26): short, title left, photo right fading
-   in from solid navy. Listing pages: details + Contact on the right under it, content on the left. */
+/* One title hero for guest play list + listing pages. Approved design "Player-Listing-Square" (Neil 2026-12-26):
+   navy band, square profile picture, NAME in a condensed bold italic display font with a red period,
+   location under it, photo fading in on the right. */
 .mg-thero{position:relative;isolation:isolate;overflow:hidden;background:var(--navy);color:#fff}
-.mg-thero-img{position:absolute;inset:0 0 0 auto;width:min(60%,820px);z-index:-1;-webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.35) 30%,#000 70%);mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.35) 30%,#000 70%)}
-.mg-thero-img img{width:100%;height:100%;object-fit:cover;object-position:60% 35%;display:block}
-.mg-thero-inner{min-height:128px;display:flex;align-items:center;gap:18px;padding-block:22px}
-.mg-thero-pic{width:84px;height:84px;flex:none;border-radius:12px;object-fit:cover;background:#fff;border:3px solid #fff;box-shadow:0 4px 16px #0006}
-.mgpx .mg-thero h1{color:#fff;margin:0;font-size:clamp(26px,2.9vw,38px);line-height:1.12;max-width:min(60%,700px);text-shadow:0 1px 14px #0f315499;overflow-wrap:anywhere}
-/* Magazine headline (Neil 2026-12-26): bold italic display, like the AST email headlines. */
-.mgpx .mg-thero h1{font-family:"Arial Black","Arial Bold",Gadget,"MGP Geist",sans-serif;font-style:italic;font-weight:900;font-stretch:condensed;letter-spacing:-.02em}
-.mgpx .mg-thero h1 .mg-thero-loc{display:block;margin-top:4px;font-family:"MGP Inter",Inter,sans-serif;font-style:normal;font-weight:600;font-size:.5em;letter-spacing:0;color:#ffffffd9}
+.mg-thero-img{position:absolute;inset:0 0 0 auto;width:min(56%,820px);z-index:-1;-webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.4) 25%,#000 60%);mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.4) 25%,#000 60%)}
+.mg-thero-img img{width:100%;height:100%;object-fit:cover;object-position:60% 30%;display:block}
+.mg-thero-inner{min-height:124px;display:flex;align-items:center;gap:22px;padding-block:18px}
+.mg-thero-pic{width:88px;height:88px;flex:none;border-radius:8px;object-fit:cover;background:#fff;border:2px solid #fff}
+.mg-thero-txt{min-width:0;max-width:min(62%,760px)}
+.mgpx .mg-thero h1{color:#fff;margin:0;font-family:var(--mg-display),"Bebas Neue","Arial Narrow",Impact,sans-serif;font-weight:400;font-style:normal;font-size:clamp(30px,3.6vw,45px);line-height:1.08;letter-spacing:.3px;text-transform:uppercase;transform:skew(-7deg);transform-origin:left bottom;overflow-wrap:anywhere}
+.mg-dot{color:var(--red)}
+.mgpx .mg-thero .mg-thero-loc{margin:3px 0 0 1px;font-size:17px;line-height:1.35;font-weight:400;color:#fff}
 .mg-dtop{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;min-height:28px}
 .mg-dtop>a:first-child{font-size:15px;font-weight:700;color:var(--navy)}
 .mg-dtop>a:first-child:hover{color:#c32933}
 .mg-owner{background:var(--navy);border-radius:10px;padding:8px 12px}
 .mg-owner:empty,.mg-owner:not(:has(*)){display:none}
-.mg-split{display:grid;grid-template-columns:340px minmax(0,1fr);gap:20px;align-items:start}
-.mg-sidecol{grid-column:1;grid-row:1;display:grid;gap:14px;min-width:0}
-.mg-side{padding:20px;display:grid;gap:14px}
+/* Left: one card (image on top, icon rows, button). Right: plain on the page, no box. */
+.mg-split{display:grid;grid-template-columns:322px minmax(0,1fr);gap:48px;align-items:start}
+.mg-sidecol{grid-column:1;grid-row:1;min-width:0}
+.mg-lcard{background:#fff;border:1px solid #dbe2ea;border-radius:12px;overflow:hidden}
+.mg-dmain{grid-column:2;grid-row:1;min-width:0}
+.mg-side{padding:9px 12px 12px;display:grid;gap:9px}
 .mg-sideimg{margin:0;overflow:hidden;padding:0}
-.mg-sideimg>img,.mg-sideimg-def{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
-.mg-sideimg-def{display:flex;align-items:center;justify-content:center;background:#fff;padding:0 28px;border-bottom:4px solid #c32933}
+.mg-sideimg-pic{position:relative;isolation:isolate}
+.mg-sideimg-pic>img:first-child{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.mg-sideimg-pic::after{content:"";position:absolute;left:0;bottom:0;width:62%;height:40%;background:radial-gradient(ellipse 72% 60% at 14% 100%,#fff 0%,#fffffff5 40%,transparent 100%);pointer-events:none}
+.mg-sideimg-logo{position:absolute;left:11px;bottom:11px;width:97px;height:auto;z-index:1;mix-blend-mode:multiply}
+.mg-sideimg-def{display:flex;width:100%;aspect-ratio:1;align-items:center;justify-content:center;background:#fff;padding:0 28px;border-bottom:4px solid #c32933}
 .mg-sideimg-def img{width:100%;height:auto}
 .mg-sideimg-own{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:10px 14px;background:var(--navy);font-size:14px;font-weight:700}
 .mg-sideimg-own>div{flex:1 1 100%;background:#fff;border-radius:8px}
 .mg-sideimg-own button{color:#fff}.mg-sideimg-own button:hover{text-decoration:underline}
 .mg-sideimg-err{flex-basis:100%;color:#fff;font-weight:400;font-size:12.5px}
 .mg-sideedit{justify-self:start;font-size:13px;font-weight:700;color:#c32933}.mg-sideedit:hover{text-decoration:underline}
-.mg-clamp{max-height:calc(1.625em * 6);overflow:hidden;position:relative}
+/* Icon rows of the card */
+.mg-facts{list-style:none;margin:0;padding:0;display:grid;font-size:14px;line-height:1.4;color:var(--navy)}
+.mg-facts>li{display:flex;align-items:flex-start;gap:8px;min-height:25px;padding-block:3px;min-width:0}
+.mg-facts>li>span,.mg-facts>li>a{min-width:0;overflow-wrap:anywhere}
+.mg-facts>li>a{color:var(--navy)}.mg-facts>li>a:hover{color:#c32933;text-decoration:underline}
+.mg-facts .mg-li{flex:none;margin-top:1px;color:#45607b}
+.mg-facts-what{font-weight:700;letter-spacing:-.3px}
+.mg-facts-what .mg-li{color:var(--red)}
+.mg-facts-what small{font-size:12px;color:#c72f39;font-weight:700}
+.mg-facts-edit{padding-left:24px}.mg-facts-edit:empty{display:none}
+.mg-side .mg-btn,.mg-side a.mg-btn{width:100%;min-height:41px}
+/* Display headings (About, Upcoming events) */
+.mgpx h2.mg-disp{font-family:var(--mg-display),"Bebas Neue","Arial Narrow",Impact,sans-serif;font-weight:400;font-size:32px;line-height:1.15;letter-spacing:.2px;text-transform:uppercase;transform:skew(-6deg);transform-origin:left bottom;margin:0 0 10px;color:var(--navy)}
+.mg-about{margin-bottom:24px}
+.mg-about-text{max-width:680px;font-size:16px;line-height:26px;color:#304860;white-space:pre-line}
+.mg-clamp{max-height:calc(26px * 4);overflow:hidden;position:relative}
 .mg-clamp:focus-within,.mg-clamp-open{max-height:none}
-.mg-clamp-btn{margin-top:6px;font-size:15px;font-weight:700;color:#c32933}.mg-clamp-btn:hover{text-decoration:underline}
-.mg-split>.mg-dcard{grid-column:2;grid-row:1;min-width:0}
-.mg-side .mg-btn{width:100%}
+.mg-clamp-btn{margin-top:6px;font-size:14px;font-weight:700;color:#bf2933}.mg-clamp-btn:hover{text-decoration:underline}
+/* Upcoming events rows */
+.mg-events{margin-bottom:28px}
+.mg-events>ul{list-style:none;margin:0;padding:0;border-bottom:1px solid #dbe2ea}
+.mg-events li{display:flex;align-items:center;gap:18px;min-height:80px;padding-block:12px;border-top:1px solid #dbe2ea}
+.mg-ev-date{flex:none;width:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;font-weight:700;line-height:1.1;color:#c72f39;border-right:1px solid #dbe2ea;padding-right:17px;align-self:stretch}
+.mg-ev-date strong{display:block;font-size:23px;line-height:28px;color:var(--navy)}
+.mg-ev-body{flex:1;min-width:0;display:flex;flex-direction:column;line-height:24px;color:#466078}
+.mg-ev-body>strong{font-size:17px;line-height:25px;color:var(--navy)}
+.mg-ev-sub{font-size:14px;line-height:21px;color:#66788c}
+.mg-ev-act{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.mg-ev-btn{display:inline-flex;align-items:center;justify-content:center;border-radius:7px;background:var(--red);color:#fff;font-weight:700;font-size:14px;padding:8px 14px;white-space:nowrap}
+.mg-ev-btn:hover{background:#c32933;color:#fff}
+.mg-ev-off{background:#d1d5db;color:#4b5563;cursor:not-allowed}
+.mg-events li[data-closed] .mg-ev-body,.mg-events li[data-closed] .mg-ev-body>strong,.mg-events li[data-closed] .mg-ev-date,.mg-events li[data-closed] .mg-ev-date strong{color:#9aa6b2}
+.mg-events li:target{background:#fdf2f2}
 .mg-sideav{width:64px;height:64px;border-radius:50%;object-fit:contain;background:#edf7ff}
 .mg-sidelinks{display:grid;gap:6px;font-size:14px;font-weight:600}
 .mg-sidelinks a{color:var(--navy)}.mg-sidelinks a:hover{color:#c32933}
 .mg-sponsor{font-size:13px;color:var(--muted);text-align:center}
 .mg-sponsor b{color:var(--navy)}
 @media (max-width:900px){
- .mg-split{grid-template-columns:minmax(0,1fr);gap:14px}
- .mg-sidecol,.mg-split>.mg-dcard{grid-column:auto;grid-row:auto}
+ .mg-split{grid-template-columns:minmax(0,1fr);gap:24px}
+ .mg-sidecol,.mg-dmain{grid-column:auto;grid-row:auto}
+ .mg-sidecol{max-width:460px;width:100%}
 }
 @media (max-width:700px){
- .mg-thero-inner{min-height:96px;padding-block:16px;gap:12px}
- .mg-thero-pic{width:60px;height:60px;border-radius:10px}
- .mg-thero-img{width:66%}
- .mgpx .mg-thero h1{font-size:24px;max-width:72%}
+ .mg-thero-inner{min-height:100px;padding-block:16px;gap:14px}
+ .mg-thero-pic{width:64px;height:64px}
+ .mg-thero-img{width:62%}
+ .mg-thero-txt{max-width:74%}
+ .mgpx .mg-thero h1{font-size:30px}
+ .mgpx .mg-thero .mg-thero-loc{font-size:15px}
  .mg-dbody{padding-block:14px 48px}
- .mg-side{padding:16px;gap:12px}
+ .mgpx h2.mg-disp{font-size:28px}
+ .mg-events li{gap:14px;flex-wrap:wrap}
+ .mg-ev-act{flex-basis:100%;flex-direction:row;align-items:center;padding-left:70px}
 }
 
 /* What / When / Where / More (Neil 2026-12-26): same lines, same order, labels in one column */

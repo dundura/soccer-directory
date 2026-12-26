@@ -16,7 +16,8 @@ function useCanEdit(ownerId: string | null | undefined) {
 
 /** Image above the side card: the owner's own photo, else the MyGuestPlayers branded tile.
  *  Owner (or admin) gets "Add side photo" / "Change side photo" and "Remove". */
-export function ListingSideImage({ src, alt, ownerId, kind, id, slug }: { src?: string; alt: string; ownerId: string | null | undefined; kind: "post" | "opportunity"; id: string; slug: string }) {
+/** fallback: the listing's default soccer photo (approved design, Neil 2026-12-26); the small MGP logo sits at its bottom-left. */
+export function ListingSideImage({ src, alt, ownerId, kind, id, slug, fallback }: { src?: string; alt: string; ownerId: string | null | undefined; kind: "post" | "opportunity"; id: string; slug: string; fallback?: string }) {
   const canEdit = useCanEdit(ownerId);
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -31,10 +32,15 @@ export function ListingSideImage({ src, alt, ownerId, kind, id, slug }: { src?: 
   }
 
   return (
-    <figure className="mg-sideimg mg-panel">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      {src ? <img src={src} alt={alt} decoding="async" />
-        : <div className="mg-sideimg-def">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={MGP_SIDE_DEFAULT_LOGO} alt="MyGuestPlayers" decoding="async" /></div>}
+    <figure className="mg-sideimg">
+      {src || fallback ? (
+        <div className="mg-sideimg-pic">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={src || fallback} alt={src ? alt : ""} decoding="async" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="mg-sideimg-logo" src="/myguestplayers-assets/brand/homepage-ring-logo-header.png" alt="MyGuestPlayers" width={717} height={144} decoding="async" />
+        </div>
+      ) : <div className="mg-sideimg-def">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={MGP_SIDE_DEFAULT_LOGO} alt="MyGuestPlayers" decoding="async" /></div>}
       {canEdit && (
         <figcaption className="mg-sideimg-own">
           {editing ? (

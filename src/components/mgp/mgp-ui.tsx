@@ -11,6 +11,10 @@ import { MgpBoardLink } from "./mgp-host";
 import { VideoEmbed } from "@/components/profile-ui";
 import { isEmbeddableVideo } from "@/lib/video-embed";
 import { isPlaceholderValue } from "@/lib/listing-text";
+import { Anton } from "next/font/google";
+
+// Display font of the approved listing design (Player-Listing-Square, Neil 2026-12-26): hero name and section headings.
+const anton = Anton({ weight: "400", subsets: ["latin"], display: "swap", variable: "--mg-display" });
 
 export const MGP_POST_HREF = "/guest-play/posts/new";
 
@@ -39,7 +43,7 @@ export function MgpLogo({ className = "", variant = "ring" }: { className?: stri
 /** sideImage: the owner's image (or the branded tile) above the side card (Neil 2026-12-26). */
 export function MgpPage({ children, width = "narrow", hero, bare = false, side, top, sideImage }: { children: ReactNode; width?: "narrow" | "wide"; hero?: ReactNode; bare?: boolean; side?: ReactNode; top?: ReactNode; sideImage?: ReactNode }) {
   return (
-    <div className="mgpx">
+    <div className={`mgpx ${anton.variable}`}>
       <a className="mg-skip" href="#mg-main">Skip to content</a>
       <MgpHeader />
       <div id="mg-main" className="mg-main" tabIndex={-1}>
@@ -49,12 +53,14 @@ export function MgpPage({ children, width = "narrow", hero, bare = false, side, 
             <div className="mg-wrap mg-dbody">
               {top && <div className="mg-dtop">{top}</div>}
               {side ? (
+                /* Approved design (Neil 2026-12-26): one card on the left (image on top, icon rows, button),
+                   the content plain on the page on the right. Phones: the card, then the content. */
                 <div className="mg-split">
-                  <div className="mg-sidecol">
+                  <aside className="mg-sidecol mg-lcard" aria-label="Details">
                     {sideImage}
-                    <aside className="mg-side mg-panel" aria-label="Details">{side}</aside>
-                  </div>
-                  <div className="mgp-body-card mg-panel mg-dcard">{children}</div>
+                    <div className="mg-side">{side}</div>
+                  </aside>
+                  <div className="mg-dmain">{children}</div>
                 </div>
               ) : (
                 <div className="mgp-body-card mg-panel mg-dcard">{children}</div>
@@ -99,7 +105,10 @@ export function MgpTitleHero({ title, image = "/myguestplayers-assets/v2/hero.we
       <div className="mg-wrap mg-thero-inner">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {pic ? <img className="mg-thero-pic" src={pic} alt="" decoding="async" /> : null}
-        <h1>{title}{sub ? <span className="mg-thero-loc">{sub}</span> : null}</h1>
+        <div className="mg-thero-txt">
+          <h1>{typeof title === "string" && /\.$/.test(title) ? <>{title.slice(0, -1)}<span className="mg-dot">.</span></> : title}</h1>
+          {sub ? <p className="mg-thero-loc">{sub}</p> : null}
+        </div>
       </div>
     </section>
   );
