@@ -45,7 +45,8 @@ export function teamFrame(opts: { events: GuestEvent[]; level?: string; city?: s
 /** A community post: team looking for players, or player looking for a team. */
 export function postFrame(p: { kind: "team" | "player"; eventName?: string; eventDates?: string; ageGroup?: string; gender?: string; position?: string; level?: string; location?: string; body?: string }): ListingFrame {
   const what = p.kind === "team"
-    ? join([displayValue(p.eventName) || "Club team", ageGender(p.ageGroup, p.gender, false), p.level, p.position])
+    // Posts keep the event in free text when the eventName field is empty, so no "Club team" guess here.
+    ? join([p.eventName, ageGender(p.ageGroup, p.gender, false), p.level, p.position])
     : join([ageGender(p.ageGroup, p.gender, true), p.position, p.level]);
   return { what: or(what), when: or(p.eventDates), where: or(p.location), more: frameMore(p.body) };
 }

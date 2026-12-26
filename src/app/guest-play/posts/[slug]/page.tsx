@@ -3,7 +3,9 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { PLAYER_SEEKING_TEAM, TEAM_SEEKING_PLAYERS } from "@/lib/types";
 import { MgpPage, MgpTitleHero, MgpButton, MgpEyebrow, MgpVideo, OriginalPostLink, PostPhotos } from "@/components/mgp/mgp-ui";
-import { TeamListingView, DEFAULT_PLAYER_LISTING_IMAGE, StatusPill, ClosedNotice } from "@/components/mgp/team-listing-view";
+import { TeamListingView, StatusPill, ClosedNotice } from "@/components/mgp/team-listing-view";
+import { defaultListingImage } from "@/lib/mgp-default-images";
+import { playerAvatarSrc } from "@/lib/mgp-avatars";
 import { MgpFrame } from "@/components/mgp/mgp-cards";
 import { MgpBoardLink } from "@/components/mgp/mgp-host";
 import { postFrame, withPeriod } from "@/lib/listing-frame";
@@ -101,7 +103,8 @@ export default async function GuestPostDetailPage({ params }: Props) {
   const contactNote = isListing && status ? (isPlayerPost ? "Not looking right now" : status === "filled" ? "Filled" : "This listing has ended")
     : contactBlocked ? "Not accepting messages right now" : "";
   // Hero: title only, photo on the right (Neil 2026-12-26). Players: the 4 lines + Contact on the right.
-  const hero = <MgpTitleHero title={withPeriod(post.title)} image={post.photos?.[0] || (isPlayerPost ? DEFAULT_PLAYER_LISTING_IMAGE : undefined)} />;
+  const hero = <MgpTitleHero title={withPeriod(post.title)} image={post.photos?.[0] || defaultListingImage(`/guest-play/posts/${slug}`, "inner")} />;
+  const avatar = isPlayerPost && !post.photos?.[0] ? playerAvatarSrc(post) : undefined;
   const top = (
     <>
       <MgpBoardLink href={isPlayerPost ? "/guest-play?view=players#listings" : "/guest-play"}>‹ {isPlayerPost ? "All player posts" : "All guest play listings"}</MgpBoardLink>
@@ -116,6 +119,8 @@ export default async function GuestPostDetailPage({ params }: Props) {
   );
   const side = isPlayerPost ? (
     <>
+      {/* The avatar the player picked (no photo of their own). */}
+      {avatar && <img src={avatar} alt="" width={64} height={64} className="mg-sideav" />}
       <MgpFrame frame={postFrame({ kind: "player", ...post })} full />
       <div className="[&_a]:!w-full [&_button]:!w-full">{contactButton}</div>
       {contactNote && <p className="-mt-2 text-sm text-muted">{contactNote}</p>}
