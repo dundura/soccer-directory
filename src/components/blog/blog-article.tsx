@@ -406,7 +406,9 @@ export function BlogArticle(p: BlogArticleProps) {
 // "Best soccer books for kids." card at the end of every MyGuestPlayers article (Neil 2026-12-26).
 // Two books, no ratings or reviews. The Academy is an Amazon affiliate link (disclosure under the
 // card unless the page already shows one).
-const BOOKS = [
+type Book = { title: string; author: string; line: string; href: string; image: string | null; action: string; amazon: boolean };
+
+const BOOKS: Book[] = [
   {
     title: "England or Bust! Book 1: Benched",
     author: "Neil Crawford",
@@ -425,7 +427,7 @@ const BOOKS = [
     action: "View on Amazon",
     amazon: true,
   },
-] as const;
+];
 
 function BooksCard({ disclosed }: { disclosed: boolean }) {
   return (
