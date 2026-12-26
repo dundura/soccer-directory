@@ -39,6 +39,7 @@ import { IndepHero } from "./indep-hero";
 import { IndepSearch } from "./indep-search";
 import { indepCrest, indepMapClubs } from "@/data/mlsnext-independent";
 import { IndepCrest as ClubCrest } from "./indep-crest";
+import ListenButton from "@/components/listen-button";
 import "./blog-article.css";
 import "./camps.css";
 
@@ -292,6 +293,9 @@ export function BlogArticle(p: BlogArticleProps) {
               {published && (<><span aria-hidden="true"> · </span><span>Published <time dateTime={p.datePublished!}>{published}</time></span></>)}
               {modified && (<><span aria-hidden="true"> · </span><span>Updated <time dateTime={p.dateModified!}>{modified}</time></span></>)}
               {p.readTime && (<><span aria-hidden="true"> · </span><span>{p.readTime.replace(/\s*read$/i, "")} read</span></>)}
+              {/* Read-aloud on every post (Neil approved 2026-12-25): title + article body only. */}
+              <span aria-hidden="true"> · </span>
+              <ListenButton variant="discreet" target=".bl-article .bl-head h1, .bl-article .bl-lead, .bl-article .bl-story" />
             </p>
             {needsTopDisclosure && <p className="bl-earn bl-earn-top">{DISCLOSURE}</p>}
           </header>
