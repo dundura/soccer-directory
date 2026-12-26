@@ -98,7 +98,7 @@ export async function GET(req: Request) {
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", background: "#F4F7FB", borderBottom: `12px solid ${RED}` }}>
-        <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", padding: "0 40px 0 72px", width: 690, height: "100%" }}>
+        <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", padding: "0 36px 0 64px", width: 660, height: "100%" }}>
           <div style={{ display: "flex", alignItems: "center", color: RED, fontSize: 22, fontWeight: 700, letterSpacing: 4, fontFamily: "sans-serif" }}>
             <div style={{ width: 48, height: 6, background: RED, marginRight: 16 }} />
             {kicker}
@@ -114,7 +114,7 @@ export async function GET(req: Request) {
         </div>
         {photo && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={photo} alt="" width={440} height={500} style={{ width: 440, height: 500, objectFit: "cover", borderRadius: 24, border: "8px solid #fff", boxShadow: "0 10px 30px rgba(15,49,84,.18)" }} />
+          <img src={photo} alt="" width={480} height={360} style={{ width: 480, height: 360, objectFit: "cover", borderRadius: 24, border: "8px solid #fff", boxShadow: "0 10px 30px rgba(15,49,84,.18)" }} />
         )}
       </div>
     ),
