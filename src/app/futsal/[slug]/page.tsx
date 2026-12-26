@@ -84,7 +84,7 @@ export default async function FutsalDetailPage({ params }: Props) {
   // Same template as clubs, teams and the guest play listings (Neil 2026-12-26: "everything is the same").
   return (
     <OrgFrame
-      title={<InlineEditField ownerId={ownerId} listingType="futsal" listingId={team.id} field="name" value={team.name} tag="h1" />}
+      title={<InlineEditField ownerId={ownerId} listingType="futsal" listingId={team.id} field="name" value={team.name} display={team.name.trim()} tag="h1" />}
       titleText={team.name}
       sub={place}
       pic={ownLogo || own(team.imageUrl || team.teamPhoto)}

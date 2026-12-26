@@ -137,7 +137,7 @@ export default async function ClubDetailPage({ params }: Props) {
         listingId={club.id}
         slug={slug}
         nameText={club.name}
-        title={<InlineEditField ownerId={ownerId} listingType="club" listingId={club.id} field="name" value={club.name} tag="h1" />}
+        title={<InlineEditField ownerId={ownerId} listingType="club" listingId={club.id} field="name" value={club.name} display={club.name.trim()} tag="h1" />}
         location={place}
         logo={club.logo}
         photo={club.imageUrl || club.teamPhoto}

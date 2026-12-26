@@ -106,7 +106,7 @@ export function OrgFrame({ before, title, titleText, sub, pic, picIsLogo = true,
         </div>
       </section>
       <div className="mg-wrap mg-dbody">
-        {(crumbs || tools) && <div className="mg-dtop op-top">{crumbs}{tools && <div className="op-tools">{tools}</div>}</div>}
+        {(crumbs || tools) && <div className="mg-dtop op-top">{crumbs}{tools && <div className="op-tools sn-profiletools">{tools}</div>}</div>}
         <div className="mg-split">
           <aside className="mg-sidecol mg-lcard" aria-label="Details">
             {sideImage}
