@@ -176,7 +176,7 @@ export function TeamListingView(props: {
   sideExtra?: ReactNode;
 }) {
   const open = !props.status;
-  const hero = <MgpTitleHero title={<>{props.title}{/[.!?)]$/.test((props.titleName ?? props.titleText).trim()) ? "" : <span className="mg-dot">.</span>}</>} sub={props.titleSub} image={props.image || defaultListingImage(props.sharePath, "inner")} pic={props.image || defaultListingImage(props.sharePath, "inner")} />;
+  const hero = <MgpTitleHero title={<>{props.title}{/[.!?)]$/.test((props.titleName ?? props.titleText).trim()) ? "" : <span className="mg-dot">.</span>}</>} sub={props.titleSub} image={props.image || defaultListingImage(props.sharePath, "inner", props.titleText)} pic={props.image || defaultListingImage(props.sharePath, "inner", props.titleText)} />;
   const top = (
     <>
       <MgpBoardLink href="/guest-play?view=teams#listings">‹ All guest opportunities</MgpBoardLink>

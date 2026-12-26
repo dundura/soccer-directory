@@ -63,7 +63,7 @@ export default async function GuestPostDetailPage({ params }: Props) {
   // Hero: a location at the end of the title goes on a smaller line (Neil 2026-12-26).
   const heroTitle = splitTitleLocation(post.title, [post.location]);
   // Image above the side card: the owner's own, else the branded tile (Neil 2026-12-26).
-  const sideImage = isListing ? <ListingSideImage src={post.sideImage} alt={post.title} ownerId={post.userId} kind="post" id={post.id} slug={slug} fallback={defaultListingImage(`/guest-play/posts/${slug}`, "thumb")} /> : undefined;
+  const sideImage = isListing ? <ListingSideImage src={post.sideImage} alt={post.title} ownerId={post.userId} kind="post" id={post.id} slug={slug} fallback={defaultListingImage(`/guest-play/posts/${slug}`, "thumb", `${post.gender || ""} ${post.title}`)} /> : undefined;
   // Details card rows (approved design, Neil 2026-12-26). Email / phone are never shown: Contact handles that.
   const genderWord = (one: boolean) => {
     const g = (post.gender || "").trim().toLowerCase();
@@ -131,7 +131,7 @@ export default async function GuestPostDetailPage({ params }: Props) {
     : contactBlocked ? "Not accepting messages right now" : "";
   // Hero: title only, photo on the right (Neil 2026-12-26). Players: the 4 lines + Contact on the right.
   const avatar = isPlayerPost && !post.photos?.[0] ? playerAvatarSrc(post) : undefined;
-  const heroImg = post.photos?.[0] || defaultListingImage(`/guest-play/posts/${slug}`, "inner");
+  const heroImg = post.photos?.[0] || defaultListingImage(`/guest-play/posts/${slug}`, "inner", `${post.gender || ""} ${post.title}`);
   const hero = <MgpTitleHero title={withPeriod(heroTitle.name)} sub={heroTitle.loc || (isListing ? post.location : undefined)} image={heroImg} pic={post.photos?.[0] || avatar || heroImg} />;
   const top = (
     <>

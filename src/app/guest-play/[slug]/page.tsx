@@ -109,7 +109,7 @@ export default async function GuestDetailPage({ params }: Props) {
         titleName={heroTitle.name}
         titleSub={heroTitle.loc}
         websiteUrl={opp.websiteUrl}
-        sideImage={<ListingSideImage src={opp.sideImage} alt={opp.teamName} ownerId={ownerId} kind="opportunity" id={opp.id} slug={slug} fallback={defaultListingImage(`/guest-play/${slug}`, "thumb")} />}
+        sideImage={<ListingSideImage src={opp.sideImage} alt={opp.teamName} ownerId={ownerId} kind="opportunity" id={opp.id} slug={slug} fallback={defaultListingImage(`/guest-play/${slug}`, "thumb", `${opp.gender || ""} ${opp.teamName}`)} />}
         aboutTitle={`About ${heroTitle.name}`}
         sideExtra={<>
           {(fb || ig) && (

@@ -20,9 +20,9 @@ export const NAV_GROUPS: NavGroup[] = [
     hub: { href: "/clubs-and-teams", seoTitle: "Youth Soccer Clubs, Teams and Tryouts", title: "Teams.", intro: "Find a club, a team or a tryout.",
       description: "Find youth soccer clubs, teams and tryouts near you, read club reviews and list your own club or team." },
     links: [
-      { href: "/clubs", label: "Club search", icon: "search", blurb: "Find youth soccer clubs near you." },
-      { href: "/tryouts", label: "Tryouts", icon: "clipboard-list", blurb: "Upcoming tryouts and open spots." },
+      { href: "/clubs", label: "Clubs", icon: "search", blurb: "Find youth soccer clubs near you." },
       { href: "/teams", label: "Teams", icon: "users", blurb: "Browse youth soccer teams." },
+      { href: "/tryouts", label: "Tryouts", icon: "clipboard-list", blurb: "Upcoming tryouts and open spots." },
       { href: "/top-soccer-clubs", label: "Top clubs by state", icon: "trophy", blurb: "Top-ranked clubs in every state and region." },
       { href: "/club-reviews", label: "Club reviews", icon: "star", blurb: "What parents say about clubs." },
       { href: "/futsal", label: "Futsal", icon: "zap", blurb: "Futsal clubs and programs." },

@@ -7,6 +7,7 @@
 // Guest-play cards never show a real player's photo (youth players): the group art only.
 import { ImageResponse } from "next/og";
 import { OG_CARD_GROUPS, type OgCardGroup } from "@/lib/og";
+import { genderedNames } from "@/lib/mgp-default-images";
 
 const NAVY = "#0F3154";
 const RED = "#DC373E";
@@ -31,6 +32,29 @@ async function background(origin: string, group: string): Promise<string | null>
   return src;
 }
 
+
+const PHOTO_NAMES = ["01-girls-futsal","02-boys-futsal-keeper","03-girls-futsal-duel","04-boys-futsal-shot","05-boys-dribble","06-girls-strike","07-boys-duel","08-girls-goalkeeper","09-girls-celebration","10-coach-and-players"];
+let photosP: Promise<{ name: string; src: string }[]> | null = null;
+let logoP: Promise<string | null> | null = null;
+async function dataUrl(u: string): Promise<string | null> {
+  try {
+    const r = await fetch(u, { cache: "force-cache" });
+    const type = r.headers.get("content-type") || "";
+    if (!r.ok || !type.startsWith("image/")) return null;
+    return `data:${type};base64,${Buffer.from(await r.arrayBuffer()).toString("base64")}`;
+  } catch { return null; }
+}
+/** Stock soccer photos (JPG crops of the listing-inner set, public/og-cards/photos). */
+function photoList(origin: string): Promise<{ name: string; src: string }[]> {
+  photosP ??= fetch(`${origin}/og-cards/photos/index.json`).then((r) => r.ok ? r.json() as Promise<string[]> : PHOTO_NAMES.map((n) => `${n}.jpg`)).catch(() => PHOTO_NAMES.map((n) => `${n}.jpg`))
+    .then(async (names) => (await Promise.all(names.map(async (n) => ({ name: n, src: await dataUrl(`${origin}/og-cards/photos/${n}`) })))).filter((x): x is { name: string; src: string } => !!x.src));
+  return photosP;
+}
+function logoSrc(origin: string): Promise<string | null> {
+  logoP ??= dataUrl(`${origin}/myguestplayers-assets/brand/wordmark-exact.png`);
+  return logoP;
+}
+
 /** Headings end with a period (Neil's rule). */
 function heading(t: string): string {
   const s = t.trim();
@@ -53,30 +77,45 @@ export async function GET(req: Request) {
   });
   const [oswald, bg] = await Promise.all([font.catch(() => ((font = null), null)), background(origin, group)]);
 
-  const title = heading(name);
+  // Long titles are cut at a word with "..." (Neil 2026-12-26).
+  const LIMIT = 48;
+  const cut = name.length > LIMIT ? name.slice(0, LIMIT).replace(/[\s,;:.-]+\S*$/, "").replace(/[\s,;:.-]+$/, "") + "..." : null;
+  const title = cut ?? heading(name);
   const n = title.length;
   const size = n > 60 ? 46 : n > 44 ? 54 : n > 32 ? 62 : n > 22 ? 76 : 92;
 
+  // Light card (Neil 2026-12-26: no blend, light colors, navy headline, red subtext, simple for clubs):
+  // text on the left, a stock soccer photo in a rounded frame on the right (never a real player's photo).
+  const photos = await photoList(origin);
+  let h = 0;
+  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+  // Girls listings show a girls photo, boys a boys photo (Neil 2026-12-26).
+  const pool = genderedNames(name, photos.map((p) => p.name)).map((nm) => photos.find((p) => p.name === nm)!.src);
+  const photo = pool.length ? pool[h % pool.length] : null;
+  const logo = await logoSrc(origin);
+  const size2 = n > 60 ? 44 : n > 44 ? 52 : n > 32 ? 60 : n > 22 ? 70 : 84;
+
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", background: NAVY }}>
-        {bg && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={bg} alt="" width={1200} height={630} style={{ position: "absolute", left: 0, top: 0, width: 1200, height: 630, objectFit: "cover" }} />
-        )}
-        <div style={{ position: "relative", display: "flex", flexDirection: "column", justifyContent: "center", padding: "0 0 0 72px", width: 640, height: "100%" }}>
-          <div style={{ display: "flex", alignItems: "center", color: "#fff", fontSize: 22, fontWeight: 700, letterSpacing: 4, fontFamily: "sans-serif" }}>
-            <div style={{ width: 56, height: 6, background: RED, marginRight: 18 }} />
+      <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", background: "#F4F7FB", borderBottom: `12px solid ${RED}` }}>
+        <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", padding: "0 40px 0 72px", width: 690, height: "100%" }}>
+          <div style={{ display: "flex", alignItems: "center", color: RED, fontSize: 22, fontWeight: 700, letterSpacing: 4, fontFamily: "sans-serif" }}>
+            <div style={{ width: 48, height: 6, background: RED, marginRight: 16 }} />
             {kicker}
           </div>
-          <div style={{ display: "flex", marginTop: 26, color: "#fff", fontSize: size, lineHeight: 1.02, fontFamily: oswald ? "Oswald" : "sans-serif", fontWeight: 700, textTransform: "uppercase" }}>
+          <div style={{ display: "flex", marginTop: 22, color: NAVY, fontSize: size2, lineHeight: 1.04, fontFamily: oswald ? "Oswald" : "sans-serif", fontWeight: 700, textTransform: "uppercase" }}>
             {title}
           </div>
-          {sub && <div style={{ display: "flex", marginTop: 24, color: "#e2e8f0", fontSize: 28, fontFamily: "sans-serif" }}>{sub}</div>}
-          <div style={{ display: "flex", alignItems: "center", marginTop: 36, color: "#fff", fontSize: 26, fontWeight: 700, fontFamily: "sans-serif" }}>
-            My<span style={{ color: RED }}>Guest</span>Players
-          </div>
+          {sub && <div style={{ display: "flex", marginTop: 20, color: RED, fontSize: 30, fontWeight: 700, fontFamily: "sans-serif" }}>{sub}</div>}
+          {logo
+            // eslint-disable-next-line @next/next/no-img-element
+            ? <img src={logo} alt="" width={300} height={45} style={{ marginTop: 34, width: 300, height: 45 }} />
+            : <div style={{ display: "flex", marginTop: 34, color: NAVY, fontSize: 28, fontWeight: 700, fontFamily: "sans-serif" }}>My<span style={{ color: RED }}>Guest</span>Players</div>}
         </div>
+        {photo && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={photo} alt="" width={440} height={500} style={{ width: 440, height: 500, objectFit: "cover", borderRadius: 24, border: "8px solid #fff", boxShadow: "0 10px 30px rgba(15,49,84,.18)" }} />
+        )}
       </div>
     ),
     {
