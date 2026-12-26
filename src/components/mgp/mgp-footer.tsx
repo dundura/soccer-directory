@@ -1,6 +1,7 @@
 "use client";
 // MyGuestPlayers footer (Neil 2026-12-18; redesign look 2026-12-19): alerts, site guide links and a short contact form that emails Neil.
 import { Suspense, useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { AlertSignup } from "./alert-signup";
 import { MgpBrand } from "./mgp-header";
 
@@ -92,10 +93,12 @@ export function MgpSiteFooter() {
     const own = alertsRef.current;
     setPageHasAlerts([...document.querySelectorAll("#alerts")].some((el) => !own?.contains(el)));
   }, []);
+  // No listing alerts box on the pro/rel ebook sign-up page (Neil 2026-12-25: "on this page only").
+  const noAlerts = (usePathname() || "").replace(/^\/mgp(?=\/|$)/, "") === "/promotion-and-relegation";
   return (
     <footer className="mg-foot">
       {/* Listing alerts live in the footer (Neil 2026-12-18); confirm/unsubscribe links land on #alerts. */}
-      <div ref={alertsRef} className={`mg-wrap mg-alerts ${pageHasAlerts ? "hidden" : ""}`}>
+      <div ref={alertsRef} className={`mg-wrap mg-alerts ${pageHasAlerts || noAlerts ? "hidden" : ""}`}>
         <Suspense fallback={null}><AlertSignup /></Suspense>
       </div>
       <div className="mg-wrap mg-fmain">

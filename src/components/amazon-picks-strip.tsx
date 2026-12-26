@@ -30,8 +30,8 @@ const SECTION_WORDS: [RegExp, string][] = [
 // (/blog/<slug>) show matched picks inside the article template instead, with no footer gear
 // grid (Blog Redesign standards, Neil 2026-12-21).
 const INLINE_ROUTES = /^\/(blog|camps|blogs|books-and-authors|college-recruiting|consultants|ebooks|facebook-groups|futsal|gear|giveaways|international-trips|photo-video-services|podcasts|scrimmages|services|shop|special-events|tournaments|trainers|training-apps|tryouts|youtube-channels|clubs|teams|players|guest-play\/posts|guest-play)\/(?!posts$)[^/]+$/;
-// Account and form pages: no products at all.
-const NO_PICKS = /^\/(dashboard|admin|reset-password|get-listed)(\/|$)|\/(new|edit)$|^\/guest-play\/(team|admin)(\/|$)/;
+// Account and form pages, and the pro/rel ebook sign-up page (Neil 2026-12-25), get no products at all.
+const NO_PICKS = /^\/promotion-and-relegation$|^\/(dashboard|admin|reset-password|get-listed)(\/|$)|\/(new|edit)$|^\/guest-play\/(team|admin)(\/|$)/;
 
 export function AmazonPicksStrip({ site, placement = "footer" }: { site: "snm" | "mgp"; placement?: "footer" | "inline" }) {
   // myguestplayers.com pages are rewrites into app/mgp: the server render sees
