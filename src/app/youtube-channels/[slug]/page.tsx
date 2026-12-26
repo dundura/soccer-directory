@@ -31,11 +31,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const channel = await getYoutubeChannelBySlug(slug);
   if (!channel) return {};
-  const { ogMeta } = await import("@/lib/og");
+  const { ogMeta, ownImage } = await import("@/lib/og");
   return ogMeta(
     `${channel.name} — ${channel.category} YouTube Channel`,
     channel.description || `${channel.category} YouTube channel created by ${channel.creatorName} from ${channel.city}, ${channel.state}.`,
-    channel.teamPhoto || channel.imageUrl,
+    ownImage(channel.teamPhoto, channel.imageUrl),
     `/youtube-channels/${slug}`,
   );
 }

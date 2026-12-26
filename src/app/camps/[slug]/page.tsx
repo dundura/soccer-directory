@@ -45,14 +45,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const camp = await getCampBySlug(slug);
   if (!camp) return {};
-  const { ogMeta } = await import("@/lib/og");
+  const { ogMeta, ownImage } = await import("@/lib/og");
   const plainDescription = camp.description
     ? camp.description.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim()
     : `Soccer camp in ${camp.city}, ${camp.state}`;
   return ogMeta(
     `${camp.name} | Soccer Camp in ${camp.city}, ${camp.state}`,
     plainDescription,
-    camp.imageUrl || camp.teamPhoto || camp.logo,
+    ownImage(camp.imageUrl, camp.teamPhoto, camp.logo),
     `/camps/${slug}`,
   );
 }

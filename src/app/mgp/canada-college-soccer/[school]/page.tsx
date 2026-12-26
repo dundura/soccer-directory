@@ -10,10 +10,11 @@ import { BestFitCard } from "@/components/best-fit/best-fit-card";
 import { CanadaSearch } from "@/components/blog/canada-search";
 import { IndepCrest as SchoolCrest } from "@/components/blog/indep-crest";
 import {
-  CANADA_HERO_BG, CANADA_MAP, CANADA_SOCIAL, CANADA_PILLAR, CANADA_PROGRAMS, CANADA_TABLE_ID, PROVINCES, canadaPath, canadaProgram,
+  CANADA_HERO_BG, CANADA_MAP, CANADA_PILLAR, CANADA_PROGRAMS, CANADA_TABLE_ID, PROVINCES, canadaPath, canadaProgram,
   canadaCrest, confLabel, conferenceOf, genders, type CanadaProgram,
 } from "@/data/canada-college";
 import { MGP_ORIGIN } from "@/lib/mgp-metadata";
+import { ogCardUrl } from "@/lib/og";
 import "@/components/blog/blog-article.css";
 import "@/components/blog/ecnl-club.css";
 
@@ -46,7 +47,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const url = `${MGP_ORIGIN}${canadaPath(p.slug)}`;
   const title = `${p.team} Soccer 2026-27: ${p.assoc} ${conferenceOf(p).name}, Titles & Recruiting | MyGuestPlayers`;
   const description = describe(p).slice(0, 300);
-  const image = { ...CANADA_SOCIAL, alt: `${p.team} soccer 2026-27` };
+  // Share card with the school's own name (the pillar art was the same picture on every school).
+  const image = { url: ogCardUrl("canada-college-soccer", `${p.team} soccer`, `${p.city}, ${PROVINCES[p.prov] ?? p.prov}`), width: 1200, height: 630, alt: `${p.team} soccer 2026-27` };
   return {
     title: { absolute: title },
     description,

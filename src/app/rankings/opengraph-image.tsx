@@ -16,20 +16,20 @@ export default function Image() {
           flexDirection: 'column',
           justifyContent: 'center',
           padding: '80px',
-          background: 'linear-gradient(135deg, #0B2545 0%, #1E3A5F 55%, #2563EB 100%)',
+          background: '#0F3154',
           color: 'white',
           fontFamily: 'sans-serif',
         }}
       >
-        <div style={{ display: 'flex', fontSize: 30, fontWeight: 700, letterSpacing: 6, color: '#93C5FD' }}>
-          SOCCER NEAR ME
+        <div style={{ display: 'flex', fontSize: 30, fontWeight: 700, letterSpacing: 6, color: '#FFFFFF' }}>
+          MYGUESTPLAYERS
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', marginTop: 28, fontSize: 92, fontWeight: 800, lineHeight: 1.05 }}>
           <span>USA Youth Soccer</span>
-          <span>National Rankings</span>
+          <span>National Rankings.</span>
         </div>
-        <div style={{ display: 'flex', marginTop: 36, width: 160, height: 8, borderRadius: 4, background: '#FFD700' }} />
-        <div style={{ display: 'flex', marginTop: 36, fontSize: 32, color: '#DBEAFE' }}>
+        <div style={{ display: 'flex', marginTop: 36, width: 160, height: 8, borderRadius: 4, background: '#DC373E' }} />
+        <div style={{ display: 'flex', marginTop: 36, fontSize: 32, color: '#E2E8F0' }}>
           Boys &amp; Girls · U13–U19 · Updated weekly
         </div>
       </div>

@@ -7,6 +7,7 @@ import { getGuestBySlug, getGuestPostBySlug, getPlayerProfileBySlug } from "@/li
 import { TEAM_SEEKING_PLAYERS } from "@/lib/types";
 import { metaDescription, mgpMetadata, type MgpHost } from "@/lib/mgp-metadata";
 import { listingImage } from "@/lib/safe-url";
+import { ogCardUrl } from "@/lib/og";
 import { displayValue, joinParts, listingHeadlineText } from "@/lib/listing-text";
 
 export function mgpHomeMeta(): Metadata {
@@ -30,16 +31,17 @@ export async function guestPostMeta(host: MgpHost, slug: string): Promise<Metada
   const post = await getGuestPostBySlug(slug);
   if (!post) return {};
   const isTeam = post.category === TEAM_SEEKING_PLAYERS;
+  const name = isTeam ? listingHeadlineText(post.eventName, post.title) : post.title;
   const meta = mgpMetadata({
     host,
     path: `/guest-play/posts/${slug}`,
-    title: isTeam ? listingHeadlineText(post.eventName, post.title) : post.title,
+    title: name,
     description: metaDescription(post.body),
     image: isTeam ? "teamPost" : "playerPost",
   });
   // The listing's own image is the link preview: the player's photo or the team's image (Neil 2026-12-17).
-  const photo = post.photos?.[0];
-  if (!photo) return meta;
+  // No photo: a card with the post's title on the guest-play art (never a stock youth photo).
+  const photo = post.photos?.[0] || ogCardUrl("guest-play", name, isTeam ? "Team looking for guest players" : "Player looking for a team");
   return {
     ...meta,
     openGraph: { ...meta.openGraph, images: [{ url: photo, alt: post.title }] },
@@ -60,7 +62,8 @@ export async function mgpOpportunityMeta(slug: string): Promise<Metadata> {
     image: "teamPost",
   });
   // A team's own public listing image, when it has one, instead of the default.
-  const own = listingImage(opp.teamPhoto) || listingImage(opp.previewImage);
+  // No image of its own: a card with the listing's name on the guest-play art.
+  const own = listingImage(opp.teamPhoto) || listingImage(opp.previewImage) || ogCardUrl("guest-play", multi ? opp.teamName : listingHeadlineText(opp.tournament, opp.teamName), "Team looking for guest players");
   if (own) {
     const img = { url: own, alt: opp.teamName };
     meta.openGraph = { ...meta.openGraph, images: [img] };

@@ -37,13 +37,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const opp = await getGuestBySlug(slug);
   if (!opp) return {};
-  const { ogMeta } = await import("@/lib/og");
+  const { ogMeta, ownImage } = await import("@/lib/og");
   const event = displayValue(opp.tournament);
   const multi = openEvents(await getListingEvents(opp), opp.filledAt).length >= 2;
   return ogMeta(
     multi ? `${opp.teamName} | Guest Player Opportunities` : `${listingHeadlineText(opp.tournament, opp.teamName)} | Guest Player Opportunity`,
     plainText(opp.description) || `${joinParts([opp.level, "guest player opportunity for", joinParts([opp.ageGroup, opp.gender], " ")], " ")}${event ? ` at ${event}` : ""} in ${joinParts([opp.city, opp.state], ", ")}`,
-    opp.imageUrl || opp.teamPhoto || opp.logo,
+    ownImage(opp.imageUrl, opp.teamPhoto, opp.logo),
     `/guest-play/${slug}`,
   );
 }

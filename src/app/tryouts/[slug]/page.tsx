@@ -46,14 +46,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const tryout = await getTryoutBySlug(slug);
   if (!tryout) return {};
-  const { ogMeta } = await import("@/lib/og");
+  const { ogMeta, ownImage } = await import("@/lib/og");
 const plainDescription = tryout.description
     ? tryout.description.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim()
     : `Soccer tryout in ${tryout.city}, ${tryout.state}`;
     return ogMeta(
     `${tryout.name} | Soccer Tryout in ${tryout.city}, ${tryout.state}`,
     plainDescription,
-    tryout.imageUrl || tryout.teamPhoto || tryout.logo,
+    ownImage(tryout.imageUrl, tryout.teamPhoto, tryout.logo),
     `/tryouts/${slug}`,
   );
 }

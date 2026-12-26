@@ -32,11 +32,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const blog = await getBlogBySlug(slug);
   if (!blog) return {};
-  const { ogMeta } = await import("@/lib/og");
+  const { ogMeta, ownImage } = await import("@/lib/og");
   return ogMeta(
     `${blog.name} — ${blog.category} Blog`,
     blog.description || `${blog.category} blog by ${blog.authorName} from ${blog.city}, ${blog.state}.`,
-    blog.teamPhoto || blog.imageUrl,
+    ownImage(blog.teamPhoto, blog.imageUrl),
     `/blogs/${slug}`,
   );
 }

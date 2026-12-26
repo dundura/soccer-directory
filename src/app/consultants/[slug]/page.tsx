@@ -43,11 +43,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const consultant = await getConsultantBySlug(slug);
   if (!consultant) return {};
-  const { ogMeta } = await import("@/lib/og");
+  const { ogMeta, ownImage } = await import("@/lib/og");
   return ogMeta(
     `${consultant.name} | Soccer Performance Consultant in ${consultant.city}, ${consultant.state}`,
     consultant.description || `${consultant.specialty} specialist serving ${consultant.serviceArea}`,
-    consultant.imageUrl || consultant.teamPhoto || consultant.logo,
+    ownImage(consultant.imageUrl, consultant.teamPhoto, consultant.previewImage, consultant.logo),
     `/consultants/${slug}`,
   );
 }

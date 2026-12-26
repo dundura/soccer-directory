@@ -14,6 +14,7 @@ import {
   hbcuSchool, hbcuSports, type HbcuSchool, type HbcuTeam,
 } from "@/data/hbcu-soccer";
 import { MGP_ORIGIN } from "@/lib/mgp-metadata";
+import { ogCardUrl } from "@/lib/og";
 import "@/components/blog/blog-article.css";
 import "@/components/blog/ecnl-club.css";
 import "@/components/blog/hbcu.css";
@@ -39,7 +40,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const url = `${MGP_ORIGIN}${hbcuPath(s.slug)}`;
   const title = `${s.short} Soccer 2026-27: Division, Coaches & Recruiting | MyGuestPlayers`;
   const description = describe(s).slice(0, 158);
-  const image = { url: HBCU_HERO_BG.headerAbs, width: 1600, height: 900, alt: `${s.n} soccer 2026-27` };
+  // Share card with the school's own name (the header art was the same picture on every school).
+  const image = { url: ogCardUrl("hbcu-soccer", `${s.n} soccer`, place(s)), width: 1200, height: 630, alt: `${s.n} soccer 2026-27` };
   return {
     title: { absolute: title },
     description,

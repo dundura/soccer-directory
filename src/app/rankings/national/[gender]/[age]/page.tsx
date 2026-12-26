@@ -18,7 +18,9 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (!isGender(gender) || !isAge(age)) return {};
   const title = `${ageLabel(age)} ${genderLabel(gender)} National Youth Soccer Rankings | MyGuestPlayers`;
   const description = `${ageLabel(age)} ${genderLabel(gender).toLowerCase()} club soccer rankings across ECNL, MLS NEXT, Girls Academy and National League: records, strength of schedule and ratings. Updated weekly.`;
-  return ogMeta(title, description, null, `/rankings/national/${gender}/${age}`);
+  return ogMeta(title, description, null, `/rankings/national/${gender}/${age}`, {
+    card: { group: "rankings", name: `${ageLabel(age)} ${genderLabel(gender)} national rankings`, sub: "Updated weekly" },
+  });
 }
 
 export default async function NationalRankingsPage({ params }: { params: Promise<Params> }) {

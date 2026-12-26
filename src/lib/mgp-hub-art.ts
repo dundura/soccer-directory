@@ -13,6 +13,11 @@ export const HUB_HERO: Record<string, string> = {
   "/resources": "/hero-soccer.webp",
 };
 
+/** Hub heroes as a share image where a 1200x630 version of the same art exists (else HUB_HERO is used). */
+export const HUB_HERO_SOCIAL: Record<string, string> = {
+  "/tournaments-and-camps": "/blog-tournaments/tournament-generic-social.jpg",
+};
+
 /** Card photo per link. */
 export const LINK_ART: Record<string, string> = {
   // Tournaments & Camps

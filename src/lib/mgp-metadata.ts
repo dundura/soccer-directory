@@ -40,6 +40,8 @@ export function mgpMetadata(opts: {
   title: string; // page title without the site suffix
   description: string;
   image: keyof typeof MGP_OG;
+  /** The page's own hero (site-relative or absolute) instead of the `image` art. */
+  heroImage?: { url: string; width?: number; height?: number };
   absoluteTitle?: boolean;
   noindex?: boolean;
 }): Metadata {
@@ -47,7 +49,10 @@ export function mgpMetadata(opts: {
   const site = "MyGuestPlayers"; // one brand since the merge (2026-12-25)
   const title = opts.absoluteTitle ? opts.title : `${opts.title} | ${site}`;
   const url = `${host === "mgp" ? MGP_ORIGIN : SNM_ORIGIN}${path}`;
-  const image = mgpOgImage(host, opts.image);
+  const art = mgpOgImage(host, opts.image);
+  const image = opts.heroImage
+    ? { ...opts.heroImage, url: opts.heroImage.url.startsWith("/") ? `${MGP_ORIGIN}${opts.heroImage.url}` : opts.heroImage.url, alt: opts.title }
+    : art;
   return {
     title: { absolute: title },
     description: opts.description,

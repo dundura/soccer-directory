@@ -10,9 +10,10 @@ import { BestFitCard } from "@/components/best-fit/best-fit-card";
 import { IndepSearch } from "@/components/blog/indep-search";
 import { IndepCrest as ClubCrest } from "@/components/blog/indep-crest";
 import {
-  INDEP_CLUBS, INDEP_HERO_BG, INDEP_PILLAR_SLUG, INDEP_RANKING_ID, INDEP_SHARE, indepArt, indepCrest, indepProfile, indepProfilePath, type IndepClub,
+  INDEP_CLUBS, INDEP_HERO_BG, INDEP_PILLAR_SLUG, INDEP_RANKING_ID, indepArt, indepCrest, indepProfile, indepProfilePath, type IndepClub,
 } from "@/data/mlsnext-independent";
 import { MGP_ORIGIN } from "@/lib/mgp-metadata";
+import { ogCardUrl } from "@/lib/og";
 import "@/components/blog/blog-article.css";
 import "@/components/blog/ecnl-club.css";
 import "@/components/blog/academy-search.css";
@@ -41,9 +42,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const url = `${MGP_ORIGIN}${indepProfilePath(c.slug)}`;
   const title = `${c.n} MLS NEXT: Rank #${c.r}, Stats & Guest Play 2026-27 | MyGuestPlayers`;
   const description = summary(c);
-  // Share card: the club's own guide art for the top 10, the pillar art for everyone else.
-  const share = (c.g && indepArt(c.g)?.social) || INDEP_SHARE;
-  const image = { url: `${MGP_ORIGIN}${share}`, width: 1200, height: 630, alt: `${c.n} MLS NEXT academy 2026-27` };
+  // Share card: the club's own guide art for the top 10, a card with the club's name for everyone else.
+  const own = c.g && indepArt(c.g)?.social;
+  const image = { url: own ? `${MGP_ORIGIN}${own}` : ogCardUrl("mls-next", c.n, `Rank #${c.r}`), width: 1200, height: 630, alt: `${c.n} MLS NEXT academy 2026-27` };
   return {
     title: { absolute: title },
     description,

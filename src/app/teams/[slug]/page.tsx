@@ -36,14 +36,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const team = await getTeamBySlug(slug);
   if (!team) return {};
-  const { ogMeta } = await import("@/lib/og");
+  const { ogMeta, ownImage } = await import("@/lib/og");
 const plainDescription = team.description
     ? team.description.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim()
     : `${team.level} team for ${team.ageGroup} ${team.gender} in ${team.city}, ${team.state}`;
     return ogMeta(
     `${team.name} | Youth Soccer Team in ${team.city}, ${team.state}`,
     plainDescription,
-    team.imageUrl || team.teamPhoto || team.logo,
+    ownImage(team.imageUrl, team.teamPhoto, team.logo),
     `/teams/${slug}`,
   );
 }

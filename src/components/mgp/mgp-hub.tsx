@@ -8,7 +8,7 @@ import { MgpPage } from "./mgp-ui";
 import { MgpHubLinks } from "./mgp-hub-links";
 import { mgpMetadata } from "@/lib/mgp-metadata";
 import { navGroupForHub } from "@/lib/mgp-nav";
-import { HUB_HERO, LINK_ART } from "@/lib/mgp-hub-art";
+import { HUB_HERO, HUB_HERO_SOCIAL, LINK_ART } from "@/lib/mgp-hub-art";
 import "./mgp-hub.css";
 
 const SITE = "https://myguestplayers.com";
@@ -16,7 +16,9 @@ const SITE = "https://myguestplayers.com";
 export function mgpHubMetadata(href: string): Metadata {
   const g = navGroupForHub(href);
   if (!g?.hub) return {};
-  return mgpMetadata({ host: "mgp", path: href, title: g.hub.seoTitle, description: g.hub.description, image: "home" });
+  // Link preview: the hub's own hero photo, the site image when it has none.
+  const hero = HUB_HERO[href];
+  return mgpMetadata({ host: "mgp", path: href, title: g.hub.seoTitle, description: g.hub.description, image: "home", heroImage: HUB_HERO_SOCIAL[href] ? { url: HUB_HERO_SOCIAL[href], width: 1200, height: 630 } : hero ? { url: hero, width: 1600, height: 900 } : undefined });
 }
 
 /** "Tournaments and camps." -> ["Tournaments and", "camps."] so the last word can be red. */

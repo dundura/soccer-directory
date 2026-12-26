@@ -29,11 +29,15 @@ const DESC =
   "The top-ranked youth soccer clubs in every US state and metro area, from public game results and team rankings. A starting point to help your club search.";
 const TWENTY_Q = "https://www.anytime-soccer.com/20-questions-every-parent-should-ask";
 
+const SHARE_IMAGE = "https://myguestplayers.com/blog-headers/soccer-goal-celebration-082.webp";
+
 export const metadata: Metadata = {
   title: { absolute: TITLE },
   description: DESC,
   alternates: { canonical: URL_ },
-  openGraph: { title: TITLE, description: DESC, url: URL_, siteName: "MyGuestPlayers", type: "website" },
+  // The page has no hero photo: its share image is the photo on its card in the Clubs and teams hub.
+  openGraph: { title: TITLE, description: DESC, url: URL_, siteName: "MyGuestPlayers", type: "website", images: [{ url: SHARE_IMAGE, width: 1600, height: 900, alt: "Top soccer clubs by state." }] },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESC, images: [SHARE_IMAGE] },
 };
 
 // "Around the world" (Neil 2026-12-25): famous youth academies, each line from our world academy data.

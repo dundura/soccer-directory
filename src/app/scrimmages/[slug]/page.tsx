@@ -34,14 +34,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const s = await getScrimmageBySlug(slug);
   if (!s) return {};
-  const { ogMeta } = await import("@/lib/og");
+  const { ogMeta, ownImage } = await import("@/lib/og");
 const plainDescription = s.description
     ? s.description.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim()
     : `${s.level} ${s.ageGroup} ${s.gender} team ${s.availability.toLowerCase()} in ${s.city}, ${s.state}`;
     return ogMeta(
     `${s.teamName} | Scrimmage in ${s.city}, ${s.state}`,
     plainDescription,
-    s.imageUrl || s.teamPhoto || s.logo,
+    ownImage(s.imageUrl, s.teamPhoto, s.logo),
     `/scrimmages/${slug}`,
   );
 }

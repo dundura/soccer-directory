@@ -32,11 +32,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const page = await getInstagramPageBySlug(slug);
   if (!page) return {};
-  const { ogMeta } = await import("@/lib/og");
+  const { ogMeta, ownImage } = await import("@/lib/og");
   return ogMeta(
     `${page.name} — ${page.category} Instagram Page`,
     page.description || `${page.category} Instagram page managed by ${page.ownerName}.`,
-    page.teamPhoto || page.imageUrl,
+    ownImage(page.teamPhoto, page.imageUrl),
     `/instagram-pages/${slug}`,
   );
 }

@@ -31,11 +31,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const group = await getFacebookGroupBySlug(slug);
   if (!group) return {};
-  const { ogMeta } = await import("@/lib/og");
+  const { ogMeta, ownImage } = await import("@/lib/og");
   return ogMeta(
     `${group.name} — ${group.category} Facebook Group`,
     group.description || `${group.category} Facebook group managed by ${group.adminName}.`,
-    group.teamPhoto || group.imageUrl,
+    ownImage(group.teamPhoto, group.imageUrl),
     `/facebook-groups/${slug}`,
   );
 }

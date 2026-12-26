@@ -19,7 +19,9 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const where = t.detail?.meta?.split(' · ')[2] || t.ranked.state;
   const title = `${t.ranked.name} | ${ageLabel(t.age)} ${genderLabel(t.gender)} Soccer Ranking`;
   const description = `${t.ranked.name} (${t.ranked.club}, ${where}) is ranked #${t.ranked.rank} in ${ageLabel(t.age)} ${genderLabel(t.gender).toLowerCase()} club soccer (${t.ranked.w}-${t.ranked.l}-${t.ranked.t}). Results, schedule strength and rank history.`;
-  return ogMeta(title, description, null, `/rankings/teams/${id}`);
+  return ogMeta(title, description, null, `/rankings/teams/${id}`, {
+    card: { group: "rankings", name: t.ranked.name, sub: `#${t.ranked.rank} ${ageLabel(t.age)} ${genderLabel(t.gender)}` },
+  });
 }
 
 function Stat({ label, value, sub }: { label: string; value: React.ReactNode; sub?: React.ReactNode }) {

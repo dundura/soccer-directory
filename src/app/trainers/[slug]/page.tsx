@@ -47,14 +47,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const trainer = await getTrainerBySlug(slug);
   if (!trainer) return {};
-  const { ogMeta } = await import("@/lib/og");
+  const { ogMeta, ownImage } = await import("@/lib/og");
 const plainDescription = trainer.description
     ? trainer.description.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim()
     : `${trainer.specialty} trainer in ${trainer.serviceArea}`;
     return ogMeta(
     `${trainer.name} | Private Soccer Trainer in ${trainer.city}, ${trainer.state}`,
     plainDescription,
-    trainer.imageUrl || trainer.teamPhoto || trainer.logo,
+    ownImage(trainer.imageUrl, trainer.teamPhoto, trainer.logo, trainer.previewImage),
     `/trainers/${slug}`,
   );
 }
