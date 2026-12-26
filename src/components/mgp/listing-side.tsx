@@ -8,7 +8,7 @@ import { ImageUpload } from "@/components/image-upload";
 
 export const MGP_SIDE_DEFAULT_LOGO = "/myguestplayers-assets/brand/homepage-ring-logo.png";
 
-function useCanEdit(ownerId: string | null | undefined) {
+export function useCanEdit(ownerId: string | null | undefined) {
   const { data: session } = useSession();
   const isAdmin = (session?.user as { role?: string } | undefined)?.role === "admin";
   return !!session?.user?.id && (session.user.id === ownerId || isAdmin);

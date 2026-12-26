@@ -18,6 +18,8 @@ import { splitTitleLocation } from "@/lib/listing-frame";
 import { ListingFacts } from "@/components/mgp/listing-detail";
 import { defaultListingImage } from "@/lib/mgp-default-images";
 import { ListingSideImage, OwnerWebsiteEdit } from "@/components/mgp/listing-side";
+import { ListingUpdates } from "@/components/mgp/listing-updates";
+import { getListingUpdates } from "@/lib/listing-updates";
 import { safeHttpUrl } from "@/lib/safe-url";
 import { listingImage } from "@/lib/safe-url";
 import type { Metadata } from "next";
@@ -57,11 +59,12 @@ export default async function GuestDetailPage({ params }: Props) {
   const opp = await getGuestBySlug(slug);
   if (!opp) notFound();
   const ownerId = await getListingOwner("guest", slug);
-  const [allEvents, requestCount, requestCounts, followerCount] = await Promise.all([
+  const [allEvents, requestCount, requestCounts, followerCount, updates] = await Promise.all([
     getListingEvents(opp),
     getRequestCount("opportunity", slug),
     getRequestCountsByEvent(slug),
     getFollowerCount(opp.id),
+    getListingUpdates("opportunity", opp.id),
   ]);
   const open = openEvents(allEvents, opp.filledAt);
   const multi = allEvents.length >= 2;
@@ -121,6 +124,9 @@ export default async function GuestDetailPage({ params }: Props) {
         </>}
         facts={facts}
         followerCount={followerCount}
+        updates={<ListingUpdates updates={updates} ownerId={ownerId} kind="opportunity" id={opp.id} />}
+        heroPos={opp.heroPos}
+        heroMove={{ ownerId, kind: "opportunity", id: opp.id }}
         eventsList={
           <GuestEventsList events={listed} openIds={open.map((e) => e.id)} listing={{ ...listingPlace, level: opp.level }} ownerId={ownerId} requestCounts={requestCounts} follow={follow("dark")} />
         }

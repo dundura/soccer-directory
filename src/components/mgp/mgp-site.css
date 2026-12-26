@@ -487,8 +487,34 @@ a.mg-pg:hover{background:#f2f6fb;border-color:#90a5bb}
 @media (max-width:520px){.mg-dgroup>div,.mg-dextra{grid-template-columns:1fr}}
 
 /* Listing right column: About and Upcoming events sit in white padded cards (Neil 2026-12-26). */
-.mgpx .mg-about,.mgpx .mg-events{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:20px 24px;box-shadow:0 1px 2px #0f31540d;margin-bottom:20px}
-@media (max-width:640px){.mgpx .mg-about,.mgpx .mg-events{padding:16px}}
+.mgpx .mg-about,.mgpx .mg-events,.mgpx .mg-updates{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:20px 24px;box-shadow:0 1px 2px #0f31540d;margin-bottom:20px}
+@media (max-width:640px){.mgpx .mg-about,.mgpx .mg-events,.mgpx .mg-updates{padding:16px}}
+/* "Our Posts" (Neil 2026-12-26) */
+.mg-updates{margin-bottom:28px}
+.mg-updates>ul{list-style:none;margin:0;padding:0}
+.mg-updates li{padding-block:14px;border-top:1px solid #dbe2ea}
+.mg-updates li:first-child{border-top:0;padding-top:4px}
+.mg-upd-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mg-upd-top time{font-size:14px;color:#6b7c8f}
+.mg-updates li p{margin:4px 0 0;font-size:16px;line-height:25px;color:#304860;white-space:pre-line;overflow-wrap:anywhere}
+.mg-updates li img{display:block;margin-top:10px;width:100%;max-height:420px;object-fit:cover;border-radius:10px}
+.mg-upd-add{display:grid;gap:10px;padding-bottom:16px;margin-bottom:4px;border-bottom:1px solid #dbe2ea}
+.mg-upd-add textarea{width:100%;border:1px solid #cfd8e3;border-radius:9px;padding:10px 12px;font-size:16px;line-height:24px;color:#0f3154;resize:vertical}
+.mg-upd-bar{display:flex;align-items:center;justify-content:flex-end;gap:16px}
+.mg-upd-bar .mg-btn:disabled{opacity:.55;cursor:default}
+.mg-upd-link{background:none;border:0;padding:0;font-size:14px;font-weight:700;color:var(--red);cursor:pointer}
+.mg-upd-preview{display:flex;align-items:flex-end;gap:12px}
+.mg-upd-preview img{width:120px;height:90px;object-fit:cover;border-radius:8px}
+.mg-upd-preview button{background:none;border:0;font-size:14px;font-weight:700;color:var(--red);cursor:pointer}
+.mg-upd-err{margin:0;font-size:14px;color:var(--red)}
+/* Hero photo move (owner only, Neil 2026-12-26) */
+.mg-hmove-pad{position:absolute;inset:0 0 0 auto;width:min(56%,820px);z-index:2;cursor:grab;touch-action:none;outline:2px dashed #ffffffb3;outline-offset:-6px;border-radius:0 14px 14px 0}
+.mg-hmove-pad:active{cursor:grabbing}
+.mg-hmove{position:absolute;right:10px;bottom:10px;z-index:3;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700}
+.mg-hmove button{background:#0f3154cc;color:#fff;border:1px solid #ffffff59;border-radius:999px;padding:4px 10px;cursor:pointer}
+.mg-hmove button:disabled{opacity:.6}
+.mg-hmove span{background:#fff;color:var(--red);border-radius:6px;padding:3px 8px}
+@media (max-width:640px){.mg-hmove-pad{width:62%}}
 
 /* Long listing titles: two lines, then "..." (Neil 2026-12-26). */
 .mgpx .mg-thero h1{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}

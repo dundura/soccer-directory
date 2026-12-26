@@ -1,4 +1,5 @@
 import { neon } from "@neondatabase/serverless";
+import { heroPosOrUndefined } from "./hero-pos";
 import { joinParts } from "./listing-text";
 import { checkOptionalHttpUrl, safeHttpUrl } from "./safe-url";
 import { MGP_BLOG_CATEGORY, RETIRED_SNM_BLOG_REDIRECTS } from "./mgp-blog";
@@ -511,6 +512,7 @@ function mapGuest(r: Record<string, unknown>): GuestOpportunity {
     // Undefined until migrations/add_listing_side_image.sql adds the columns.
     websiteUrl: safeHttpUrl(r.website_url) || undefined,
     sideImage: safeHttpUrl(r.side_image) || undefined,
+    heroPos: heroPosOrUndefined(r.hero_pos),
     featured: r.featured as boolean,
     createdAt: r.created_at as string, updatedAt: r.updated_at as string,
     ...mapProfileFields(r),
@@ -3828,6 +3830,7 @@ function mapGuestPost(r: Record<string, unknown>): GuestPost {
     websiteUrl: safeHttpUrl(r.website_url) || undefined,
     avatarId: r.avatar_id === "male" || r.avatar_id === "female" ? r.avatar_id : undefined,
     sideImage: safeHttpUrl(r.side_image) || undefined,
+    heroPos: heroPosOrUndefined(r.hero_pos),
   };
 }
 

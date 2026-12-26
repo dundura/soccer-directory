@@ -298,6 +298,8 @@ export interface GuestOpportunity extends ProfileFields {
   websiteUrl?: string;
   /** The owner's image above the details side card (Neil 2026-12-26); undefined = branded default. */
   sideImage?: string;
+  /** Hero photo position "X% Y%" set by the owner (Neil 2026-12-26; add_listing_updates.sql). */
+  heroPos?: string;
   featured: boolean;
   createdAt: string;
   updatedAt: string;
@@ -510,6 +512,8 @@ export interface GuestPost {
   avatarId?: string;
   /** The owner's image above the details side card (Neil 2026-12-26); undefined = branded default. */
   sideImage?: string;
+  /** Hero photo position "X% Y%" set by the owner (Neil 2026-12-26; add_listing_updates.sql). */
+  heroPos?: string;
 }
 
 /** The two listing kinds of the community board, stored in guest_posts.category. */

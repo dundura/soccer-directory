@@ -174,9 +174,14 @@ export function TeamListingView(props: {
   titleName?: string;
   /** Extra side card lines under the links (owner website edit, public social links). */
   sideExtra?: ReactNode;
+  /** "Our Posts" (ListingUpdates), right under Upcoming events (Neil 2026-12-26). */
+  updates?: ReactNode;
+  /** The owner's saved hero photo position, and who may move it (Neil 2026-12-26). */
+  heroPos?: string;
+  heroMove?: { ownerId: string | null | undefined; kind: "post" | "opportunity"; id: string };
 }) {
   const open = !props.status;
-  const hero = <MgpTitleHero title={<>{props.title}{/[.!?)]$/.test((props.titleName ?? props.titleText).trim()) ? "" : <span className="mg-dot">.</span>}</>} sub={props.titleSub} image={props.image || defaultListingImage(props.sharePath, "inner", props.titleText)} pic={props.image || defaultListingImage(props.sharePath, "inner", props.titleText)} />;
+  const hero = <MgpTitleHero title={<>{props.title}{/[.!?)]$/.test((props.titleName ?? props.titleText).trim()) ? "" : <span className="mg-dot">.</span>}</>} sub={props.titleSub} imagePos={props.heroPos} move={props.heroMove} image={props.image || defaultListingImage(props.sharePath, "inner", props.titleText)} pic={props.image || defaultListingImage(props.sharePath, "inner", props.titleText)} />;
   const top = (
     <>
       <MgpBoardLink href="/guest-play?view=teams#listings">‹ All guest opportunities</MgpBoardLink>
@@ -222,6 +227,7 @@ export function TeamListingView(props: {
         </ListingAbout>
       )}
       {props.eventsList}
+      {props.updates}
       <Suspense fallback={null}><ListingLivePanel path={props.sharePath} title={props.titleText} /></Suspense>
       {(props.image || props.photos?.length || props.videoUrl) && (
         <section className="pb-6 space-y-5">

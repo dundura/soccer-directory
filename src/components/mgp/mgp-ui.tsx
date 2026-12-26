@@ -8,6 +8,7 @@ import { AmazonPicksStrip } from "@/components/amazon-picks-strip";
 import { MgpHeader } from "./mgp-header";
 import "./mgp-site.css";
 import { MgpBoardLink } from "./mgp-host";
+import { HeroPhotoMover } from "./hero-photo-mover";
 import { VideoEmbed } from "@/components/profile-ui";
 import { isEmbeddableVideo } from "@/lib/video-embed";
 import { isPlaceholderValue } from "@/lib/listing-text";
@@ -95,13 +96,16 @@ export function MgpHero({ children }: { children: ReactNode }) {
  *  a photo on the right that fades in from solid navy (no hard edge). Title only. */
 /** pic: the listing's square profile picture (club logo or player photo), left of the name (Neil 2026-12-26). */
 /** sub: the location, on a smaller second line under the name (Neil 2026-12-26). */
-export function MgpTitleHero({ title, image = "/myguestplayers-assets/v2/hero.webp", pic, sub }: { title: ReactNode; image?: string; pic?: string; sub?: ReactNode }) {
+/** imagePos: the owner's saved photo position ("X% Y%"). move: lets the listing's owner drag the photo to fit. */
+export function MgpTitleHero({ title, image = "/myguestplayers-assets/v2/hero.webp", pic, sub, imagePos, move }: { title: ReactNode; image?: string; pic?: string; sub?: ReactNode; imagePos?: string; move?: { ownerId: string | null | undefined; kind: "post" | "opportunity"; id: string } }) {
   return (
     <section className="mg-thero">
-      <div className="mg-thero-img" aria-hidden="true">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={image} alt="" fetchPriority="high" decoding="async" />
-      </div>
+      {move ? <HeroPhotoMover src={image} pos={imagePos} {...move} /> : (
+        <div className="mg-thero-img" aria-hidden="true">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={image} alt="" fetchPriority="high" decoding="async" style={imagePos ? { objectPosition: imagePos } : undefined} />
+        </div>
+      )}
       <div className="mg-wrap mg-thero-inner">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {pic ? <img className="mg-thero-pic" src={pic} alt="" decoding="async" /> : null}

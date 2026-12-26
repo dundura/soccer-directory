@@ -10,6 +10,8 @@ import { ListingAbout, ListingFacts, UpcomingEvents, aboutTitle, monthDay } from
 import { MgpBoardLink } from "@/components/mgp/mgp-host";
 import { splitTitleLocation, withPeriod } from "@/lib/listing-frame";
 import { ListingSideImage } from "@/components/mgp/listing-side";
+import { ListingUpdates } from "@/components/mgp/listing-updates";
+import { getListingUpdates } from "@/lib/listing-updates";
 import { hasEnded } from "@/lib/listing-dates";
 import { getRequestCount } from "@/lib/mgp-engagement";
 import { DeleteAccountButton, EditPostLink, MarkFilledButton } from "@/components/mgp/mark-filled";
@@ -86,6 +88,7 @@ export default async function GuestPostDetailPage({ params }: Props) {
     const requestCount = await getRequestCount("post", slug);
     // The team's Soccer Near Me page (one team, two sites; Neil 2026-12-17).
     const team = post.teamId ? await getTeamById(post.teamId).catch(() => null) : null;
+    const updates = await getListingUpdates("post", post.id);
     return (
       <TeamListingView
           sharePath={`/guest-play/posts/${slug}`}
@@ -103,6 +106,9 @@ export default async function GuestPostDetailPage({ params }: Props) {
           facts={facts}
           aboutTitle={team?.name ? `About ${team.name}` : "About the team"}
           eventsList={eventsBlock}
+          updates={<ListingUpdates updates={updates} ownerId={post.userId} kind="post" id={post.id} />}
+          heroPos={post.heroPos}
+          heroMove={{ ownerId: post.userId, kind: "post", id: post.id }}
           teamProfile={team ? { name: team.name, href: `https://myguestplayers.com/teams/${team.slug}`, logo: team.logo } : undefined}
           description={post.body}
           image={post.photos?.[0]}
