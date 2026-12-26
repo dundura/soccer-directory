@@ -111,6 +111,12 @@ export function TeamProfile({
 
         <div className="sn-wrap tp-body">
           <aside className="tp-side">
+            {/* Square team photo above the details, like the listing pages (Neil 2026-12-26). */}
+            {cover && (
+              <div className="tp-sqimg">
+                <ArtImg src={cover} alt={nameText} fallback={art && ownCover ? DIRECTORY_ART.banner : undefined} style={{ objectPosition: `50% ${ownCover ? photoPosition ?? 45 : 50}%` }} />
+              </div>
+            )}
             {details.length > 0 && (
               <section className="tp-card tp-details" aria-labelledby="tp-details-h">
                 <h2 id="tp-details-h">Team details.</h2>

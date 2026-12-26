@@ -99,3 +99,19 @@ a.tp-video { display: inline-flex; overflow: visible; }
   .tp-spotlist a { flex-direction: column; align-items: stretch; }
   .tp-spotlist .sn-btn { text-align: center; }
 }
+
+/* Neil 2026-12-26: hero inside the page margins; details (with a square photo on top) on the left. */
+.tp-hero { width: min(1160px, 100% - var(--sn-space) * 2); margin: 18px auto 0; border-radius: 16px; }
+.tp-hero .tp-heroin { width: auto; }
+.tp-heroin { padding-inline: 32px; }
+.tp-body { grid-template-columns: 340px minmax(0, 1fr); grid-template-areas: "side main"; }
+.tp-sqimg { aspect-ratio: 1; border-radius: 16px; overflow: hidden; border: 1px solid var(--tp-line); background: #fff; box-shadow: 0 3px 14px #0f31540d; }
+.tp-sqimg img { width: 100%; height: 100%; object-fit: cover; display: block; }
+@media (max-width: 980px) {
+  .tp-body { grid-template-columns: minmax(0, 1fr); grid-template-areas: "side" "main"; }
+  .tp-sqimg { display: none; }
+}
+@media (max-width: 740px) {
+  .tp-hero { border-radius: 12px; margin-top: 12px; }
+  .tp-heroin { padding-inline: 18px; }
+}
