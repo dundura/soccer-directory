@@ -96,6 +96,8 @@ const nextConfig: NextConfig = {
       // The pro/rel ebook PDFs left public/ (Neil 2026-12-25: opening the book needs a sign-up + the right email).
       // Old direct links go to the sign-up page; subscribers' emails carry gated links (/api/mgp-guide/file/...).
       { source: "/guides/prorel/:file(prorel-guide\\.pdf|prorel-summary\\.pdf|prorel-faq\\.pdf)", destination: "/promotion-and-relegation", permanent: false },
+      // Neil 2026-12-26: people type the page with ".com" on the end - send them to the page.
+      { source: "/promotion-and-relegation.com", destination: "/promotion-and-relegation", permanent: true },
       { source: "/shop/:slug", destination: "/gear/:slug", permanent: true },
       { source: "/services/soccer-dad", destination: "/books-and-authors/soccer-dad", permanent: true },
       // Retired index pages (2026-12-16). Individual posts/profiles and the post form stay.
