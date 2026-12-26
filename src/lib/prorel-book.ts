@@ -1,21 +1,18 @@
 // The pro/rel ebook's "read online" version (myguestplayers.com/promotion-and-relegation/read).
-// Source: src/content/prorel/prorel-book.html, the self-contained HTML book from the ChatGPT pack, copied in unchanged.
-// To swap in a new version of the book, replace that one file (same name): this module rebuilds everything from it at
-// build time.
-//   - Keeps the book's <main> and its <style>; drops its own nav bar, contents dialog and script (the page draws its
-//     own toolbar with the shared MyGuestPlayers header, a Contents menu built from the book's contents list, and Listen).
-//   - Scopes every CSS rule under .prb so the book's styles never touch the site header or footer.
-//   - The embedded Anton font is swapped for /guides/prorel/Anton.ttf, and the cover photo (first image) for
-//     /guides/prorel/cover.jpg, so the page isn't ~600 KB of base64. Other images stay as they are.
+// Source: src/content/prorel/prorel-book.html, the HTML book from the ChatGPT pack ("Moving Up, Moving Down.") with its
+// embedded images and fonts moved to public/guides/prorel/book/ by scripts/prorel-book-import.mjs. To swap in a new
+// version of the book, run that script on the new HTML: this module rebuilds everything from it at build time.
+//   - Keeps the book's <main> and its <style>; drops its own toolbar, Listen buttons and script (the page draws its
+//     own toolbar with the shared MyGuestPlayers header, a Contents menu built from the book's Contents page, and Listen).
+//   - Scopes every CSS rule under .prb so the book's styles never touch the site header or footer; its fonts are
+//     renamed (ProRelAnton, ProRelLato) so they never clash with the site's.
 //   - Sanitized: no scripts, inline event handlers, javascript: links, iframes, objects or forms get through.
-//   - Citation links ([4]), "Back to cover" links and the Sources list are marked data-listen-skip, so Listen reads the
-//     book, not 200 reference numbers and URLs.
+//   - Citation links ([4]), the Contents page and the Sources pages are marked data-listen-skip, so Listen reads the
+//     book, not reference numbers and URLs (page footers are skipped by the Listen button itself).
 import { readFileSync } from "fs";
 import path from "path";
 
-import { PROREL_COVER, PROREL_DIR } from "./prorel-book-paths";
 export * from "./prorel-book-paths";
-const FONT = `${PROREL_DIR}/Anton.ttf`;
 const SCOPE = ".mgpx .prb";
 
 export type ProRelBook = { html: string; css: string; toc: { href: string; label: string }[]; title: string };
@@ -49,15 +46,13 @@ function scopeCss(css: string): string {
       }
       const close = src.indexOf("}", open);
       const body = src.slice(open + 1, close);
-      if (head.startsWith("@font-face")) res += `@font-face{font-family:ProRelAnton;src:url(${FONT}) format("truetype");font-display:swap}`;
-      else if (!head.startsWith("@")) res += rule(head, body);
+      if (head.startsWith("@font-face")) res += `@font-face{${body.replace(/font-family:\s*["']?(Anton|Lato)["']?/, "font-family:ProRel$1")};font-display:swap}`;
+      else if (!head.startsWith("@")) res += rule(head, body.replace(/\b(Anton|Lato)\b/g, "ProRel$1"));
       j = close + 1;
     }
     return res;
   };
-  return block(css)
-    .replace(/font-family:\s*Anton/g, "font-family:ProRelAnton")
-    .replace(/([\s/,])Anton,/g, "$1ProRelAnton,");
+  return block(css);
 }
 
 function sanitize(html: string): string {
@@ -78,24 +73,28 @@ let cached: ProRelBook | null = null;
 export function loadProRelBook(): ProRelBook {
   if (cached) return cached;
   const src = readFileSync(path.join(process.cwd(), "src/content/prorel/prorel-book.html"), "utf8");
-  const css = /<style[^>]*>([\s\S]*?)<\/style>/i.exec(src)?.[1] ?? "";
+  const css = Array.from(src.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)).map((m) => m[1]).join("\n");
   const mainMatch = /<main[^>]*>([\s\S]*?)<\/main>/i.exec(src);
   if (!mainMatch) throw new Error("prorel book: no <main> in src/content/prorel/prorel-book.html");
   const title = (/<title>([\s\S]*?)<\/title>/i.exec(src)?.[1] ?? "").split("|")[0].trim();
-  // Contents: the links in the book's own contents dialog.
-  const dialog = /<dialog[^>]*>([\s\S]*?)<\/dialog>/i.exec(src)?.[1] ?? "";
-  const toc = Array.from(dialog.matchAll(/<a href="(#[\w-]+)">([\s\S]*?)<\/a>/g)).map((m) => ({ href: m[1], label: m[2].replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").trim() }));
   let html = mainMatch[1];
-  let firstImg = true;
-  html = html.replace(/<img\b([^>]*?)src="data:[^"]*"([^>]*)>/i, (m, a, b) => {
-    if (!firstImg) return m;
-    firstImg = false;
-    return `<img${a}src="${PROREL_COVER}"${b} width="900" height="1200">`;
-  });
+  const text = (s: string) => s.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+  // Contents: the one-page summary, then every entry of the book's own Contents page.
+  const contentsPage = /<section[^>]*id="contents"[^>]*>([\s\S]*?)<\/section>/i.exec(html)?.[1] ?? "";
+  const toc = Array.from(contentsPage.matchAll(/<a class="item" href="(#[\w-]+)"><span>([\s\S]*?)<\/span>/g)).map((m) => ({ href: m[1], label: text(m[2]) }));
+  const summaryH2 = /<section[^>]*id="summary"[^>]*>[\s\S]*?<h2>([\s\S]*?)<\/h2>/i.exec(html)?.[1];
+  if (summaryH2) toc.unshift({ href: "#summary", label: text(summaryH2) });
+  if (toc.length < 10) throw new Error("prorel book: Contents page not found");
   html = html
-    .replace(/<a class="cite"/g, '<a class="cite" data-listen-skip')
-    .replace(/<a class="back"/g, '<a class="back" data-listen-skip')
-    .replace(/<section id="sources"/, '<section id="sources" data-listen-skip');
+    // The book's own Listen block (button + waveform) on the "Before you start." page: the toolbar has the one Listen.
+    .replace(/<div class="listen">[\s\S]*?<\/button><div aria-hidden="true" class="wave">(?:<i[^>]*><\/i>)*<\/div><\/div>/, "")
+    .replace(/<span class="ref">/g, '<span class="ref" data-listen-skip>')
+    .replace(/<a href="#ref/g, '<a data-listen-skip href="#ref')
+    .replace(/<section([^>]*)id="contents"/, '<section$1id="contents" data-listen-skip')
+    .replace(/<section([^>]*)data-key="sources"/g, '<section$1data-key="sources" data-listen-skip');
+  // Images (from public/guides/prorel/book/): all but the cover photo load as the reader scrolls.
+  let n = 0;
+  html = html.replace(/<img\b/g, (m) => (n++ === 0 ? `${m} fetchpriority="high"` : `${m} loading="lazy" decoding="async"`));
   cached = { html: sanitize(html), css: scopeCss(css), toc, title };
   return cached;
 }
