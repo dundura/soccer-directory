@@ -232,7 +232,7 @@ export function TeamListingView(props: {
       )}
 
       {open ? (
-        <section id="request-spot" className="scroll-mt-24 pt-2">
+        <section id="request-spot" className="scroll-mt-24 mt-2 rounded-xl border border-gray-200 bg-white p-5 shadow-sm sm:p-7">
           <h2 className="mg-disp mb-4">Request to play</h2>
           {props.requestForm}
         </section>
