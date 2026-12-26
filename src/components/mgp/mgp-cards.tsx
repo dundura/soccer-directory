@@ -17,7 +17,8 @@ const FRAME_ASK_TEXT: Record<keyof ListingFrame, string> = { what: "Ask for deta
 export function MgpFrame({ frame, full = false }: { frame: ListingFrame; full?: boolean }) {
   return (
     <dl className={`mg-frame ${full ? "mg-frame-full" : ""}`}>
-      {FRAME_ROWS.map(([k, label]) => (
+      {/* The listing page's details card has no More line: the full text is right beside it (Neil 2026-12-26). */}
+      {FRAME_ROWS.filter(([k]) => !(full && k === "more")).map(([k, label]) => (
         <div key={k} className={`mg-f-${k}`}>
           <dt className="sr-only">{label}</dt>
           <dd className={frame[k] === FRAME_ASK ? "mg-ask" : undefined}>{frame[k] === FRAME_ASK ? FRAME_ASK_TEXT[k] : frame[k]}</dd>
