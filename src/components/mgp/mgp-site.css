@@ -485,3 +485,7 @@ a.mg-pg:hover{background:#f2f6fb;border-color:#90a5bb}
 .mg-dgroup>div a[aria-current]{color:#c32933}
 .mg-dextra{display:grid!important;grid-template-columns:repeat(2,1fr);gap:0 20px;border-top:1px solid var(--line)!important;padding-top:4px}
 @media (max-width:520px){.mg-dgroup>div,.mg-dextra{grid-template-columns:1fr}}
+
+/* Listing right column: About and Upcoming events sit in white padded cards (Neil 2026-12-26). */
+.mgpx .mg-about,.mgpx .mg-events{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:20px 24px;box-shadow:0 1px 2px #0f31540d;margin-bottom:20px}
+@media (max-width:640px){.mgpx .mg-about,.mgpx .mg-events{padding:16px}}
