@@ -16,7 +16,7 @@ export function GuestEventsList({ events, openIds, listing, ownerId, requestCoun
 }) {
   return (
     <section id="events" aria-labelledby="events-h" className="scroll-mt-24 pb-7 mb-7 border-b border-gray-200">
-      <h2 id="events-h" className="text-2xl sm:text-[27px] font-bold text-primary">Guest Play Events</h2>
+      <h2 id="events-h" className="text-2xl sm:text-[27px] font-bold text-primary">Guest play events.</h2>
       <ul className="mt-4 space-y-3">
         {events.map((e) => {
           void requestCounts; // request counts are not shown (Neil 2026-12-17)

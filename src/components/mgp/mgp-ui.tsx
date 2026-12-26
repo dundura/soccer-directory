@@ -34,7 +34,9 @@ export function MgpLogo({ className = "", variant = "ring" }: { className?: stri
 /** Page frame (redesign, Neil 2026-12-19): white header, light page, white footer with alerts and contact.
  *  bare: the page draws its own full-width sections (home, browse, tryouts). hero: listing, post and
  *  profile pages get a navy banner on top and one white card below. */
-export function MgpPage({ children, width = "narrow", hero, bare = false }: { children: ReactNode; width?: "narrow" | "wide"; hero?: ReactNode; bare?: boolean }) {
+/** side: listing pages (Neil 2026-12-26): the key details and Contact sit right under the hero on the right,
+ *  the content on the left; on phones the side comes first. top: a slim line above both (back link, owner links). */
+export function MgpPage({ children, width = "narrow", hero, bare = false, side, top }: { children: ReactNode; width?: "narrow" | "wide"; hero?: ReactNode; bare?: boolean; side?: ReactNode; top?: ReactNode }) {
   return (
     <div className="mgpx">
       <a className="mg-skip" href="#mg-main">Skip to content</a>
@@ -44,7 +46,15 @@ export function MgpPage({ children, width = "narrow", hero, bare = false }: { ch
           <>
             {hero}
             <div className="mg-wrap mg-dbody">
-              <div className="mgp-body-card mg-panel mg-dcard">{children}</div>
+              {top && <div className="mg-dtop">{top}</div>}
+              {side ? (
+                <div className="mg-split">
+                  <aside className="mg-side mg-panel" aria-label="Details">{side}</aside>
+                  <div className="mgp-body-card mg-panel mg-dcard">{children}</div>
+                </div>
+              ) : (
+                <div className="mgp-body-card mg-panel mg-dcard">{children}</div>
+              )}
             </div>
           </>
         ) : (
@@ -67,6 +77,20 @@ export function MgpHero({ children }: { children: ReactNode }) {
   return (
     <section className="mgp-hero mg-dhero">
       <div className="mg-wrap mg-dhero-inner">{children}</div>
+    </section>
+  );
+}
+
+/** The one hero for guest play list and listing pages (Neil 2026-12-26): short navy band, title on the left,
+ *  a photo on the right that fades in from solid navy (no hard edge). Title only. */
+export function MgpTitleHero({ title, image = "/myguestplayers-assets/v2/hero.webp" }: { title: ReactNode; image?: string }) {
+  return (
+    <section className="mg-thero">
+      <div className="mg-thero-img" aria-hidden="true">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={image} alt="" fetchPriority="high" decoding="async" />
+      </div>
+      <div className="mg-wrap mg-thero-inner"><h1>{title}</h1></div>
     </section>
   );
 }

@@ -8,6 +8,7 @@ import { metaLine } from "@/components/mgp/mgp-ui";
 import { PLAYER_SEEKING_TEAM, TEAM_SEEKING_PLAYERS, type GuestOpportunity, type GuestPost, type PlayerProfile } from "@/lib/types";
 import type { BoardItem } from "@/app/guest-play/board";
 import { playerAvatarSrc } from "@/lib/mgp-avatars";
+import { playerProfileFrame, postFrame, quickFrame, teamFrame } from "@/lib/listing-frame";
 import { getLiveQuickPosts } from "@/lib/mgp-quick-posts";
 import type { QuickPost } from "@/lib/quick-posts-shared";
 
@@ -52,6 +53,7 @@ export function quickPostBoardItem(q: QuickPost): BoardItem {
     sortKey: "0" + created,
     createdAt: created,
     endDate: iso(parseEndDate(q.eventDates)),
+    frame: quickFrame(q),
   };
 }
 
@@ -71,6 +73,40 @@ export async function buildBoardItems(all: GuestOpportunity[], allPosts: GuestPo
   const items: BoardItem[] = [];
   for (const opp of all) {
     const open = openEvents(eventsByListing.get(opp.id) || [], opp.filledAt).filter((e) => !!e.tryout === wantTryouts);
+    if (!wantTryouts) {
+      // Guest play: one card per listing (Neil 2026-12-26): the next open event leads, "+N more" for the rest.
+      if (!open.length) continue;
+      const evs = [...open].sort((a, b) => (a.startDate || a.endDate || "9999").localeCompare(b.startDate || b.endDate || "9999"));
+      const ev = evs[0];
+      const state = ev.state || opp.state;
+      const genders = [...new Set(evs.map((e) => e.gender).filter(Boolean))];
+      const ranges = evs.map((e) => [e.startDate || "", e.endDate || iso(parseEndDate(e.datesText))] as [string, string]);
+      items.push({
+        id: `opp-${opp.id}`,
+        kind: "team",
+        href: `/guest-play/${opp.slug}`,
+        title: opp.teamName,
+        meta: metaLine([listingHeadline(ev.name, opp.teamName).title, eventAgeGender(ev), eventLocation(ev, { city: opp.city, state: opp.state }, true)]),
+        ageGroup: ev.ageGroups[0] || "",
+        ageGroups: [...new Set(evs.flatMap((e) => e.ageGroups))],
+        gender: genders.length > 1 ? "Coed" : genders[0] || "",
+        location: [ev.city || (ev.state ? "" : opp.city), state, opp.country].filter(Boolean).join(", "),
+        region: normalizeState(state) || state || "",
+        position: evs.map((e) => e.positions).filter(Boolean).join(", "),
+        featured: !!opp.featured,
+        image: opp.logo || undefined,
+        logo: !!opp.logo,
+        blurb: short(opp.description),
+        sortKey: (opp.featured ? "1" : "0") + (opp.createdAt ? new Date(opp.createdAt).toISOString() : ""),
+        follow: { listingId: opp.id, name: opp.teamName, href: `/guest-play/${opp.slug}#follow` },
+        createdAt: opp.createdAt ? new Date(opp.createdAt).toISOString() : "",
+        startDate: ev.startDate || "",
+        endDate: ev.endDate || iso(parseEndDate(ev.datesText)),
+        ranges: evs.length > 1 ? ranges : undefined,
+        frame: teamFrame({ events: evs, level: opp.level, city: opp.city, state: opp.state, country: opp.country, description: opp.description }),
+      });
+      continue;
+    }
     for (const ev of open) {
       const head = listingHeadline(ev.name, opp.teamName);
       const state = ev.state || opp.state;
@@ -111,7 +147,7 @@ export async function buildBoardItems(all: GuestOpportunity[], allPosts: GuestPo
       id: `post-${post.id}`,
       kind,
       href: `/guest-play/posts/${post.slug}`,
-      title: kind === "team" ? listingHeadline(post.eventName, post.title).title : post.title,
+      title: kind === "team" && wantTryouts ? listingHeadline(post.eventName, post.title).title : post.title,
       meta: structured || shortDate(post.createdAt),
       ageGroup: post.ageGroup || "",
       gender: post.gender || "",
@@ -130,6 +166,7 @@ export async function buildBoardItems(all: GuestOpportunity[], allPosts: GuestPo
       sortKey: (post.isPinned ? "1" : "0") + new Date(post.createdAt).toISOString(),
       createdAt: new Date(post.createdAt).toISOString(),
       endDate: post.endsAt ? String(post.endsAt).slice(0, 10) : iso(parseEndDate(post.eventDates)),
+      frame: wantTryouts ? undefined : postFrame({ kind, ...post }),
     });
   }
   // Guest Player Listings (player profiles open to guest play) are players on the board too (Neil 2026-12-17).
@@ -154,6 +191,7 @@ export async function buildBoardItems(all: GuestOpportunity[], allPosts: GuestPo
       blurb: short(pl.description),
       sortKey: (pl.featured ? "1" : "0") + created,
       createdAt: created,
+      frame: playerProfileFrame(pl),
     });
   }
   for (const q of quickPosts) items.push(quickPostBoardItem(q));

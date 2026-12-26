@@ -10,7 +10,8 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { GENDERS, matchesPosition } from "@/lib/guest-community";
 import type { BoardItem } from "@/app/guest-play/board";
 import { MgpIcon } from "@/components/mgp/mgp-icon";
-import { MgpBanner, MgpCards, MgpEmpty, MgpListRow } from "@/components/mgp/mgp-cards";
+import { MgpCards, MgpEmpty, MgpListRow } from "@/components/mgp/mgp-cards";
+import { MgpTitleHero } from "@/components/mgp/mgp-ui";
 import { ShareOptions } from "@/components/mgp/share";
 
 export const BROWSE_TABS = [
@@ -21,11 +22,12 @@ export const BROWSE_TABS = [
 ] as const;
 type Tab = (typeof BROWSE_TABS)[number]["id"];
 
+// Hero: title only, photo on the right (Neil 2026-12-26).
 const COPY: Record<Tab, [string, string]> = {
-  teams: ["Guest play opportunities", "Tournaments, showcases and teams looking for guest players."],
-  trips: ["International trips", "Teams and organizations taking guest players on trips abroad."],
-  players: ["Find guest players", "Players open to guest play, by age, location and position."],
-  all: ["All listings", "Team openings and player listings in one place, newest first."],
+  teams: ["Find opportunities.", "/myguestplayers-assets/v2/hero.webp"],
+  trips: ["International trips.", "/myguestplayers-assets/v2/hero.webp"],
+  players: ["Find guest players.", "/myguestplayers-assets/v2/teammates-1080.webp"],
+  all: ["All listings.", "/myguestplayers-assets/v2/hero.webp"],
 };
 const PAGE = 15; // listings per page (numbered pages, Neil 2026-12-19)
 const HOME_KEY = "mgp-home-state";
@@ -63,6 +65,7 @@ function monthBounds(ym: string): [string, string] {
 /** An item with dates overlaps [from, to]; items without dates only show when no date filter is set. */
 function inDates(i: BoardItem, from: string, to: string): boolean {
   if (!from && !to) return true;
+  if (i.ranges?.length) return i.ranges.some(([s, e]) => inDates({ ...i, ranges: undefined, startDate: s, endDate: e }, from, to));
   const start = i.startDate || i.endDate || "";
   const end = i.endDate || i.startDate || "";
   if (!start && !end) return false;
@@ -156,7 +159,7 @@ function BrowseBoardView({ items, ages, params, set, limit }: { items: BoardItem
     .filter((i) => !gender || i.gender === gender || i.gender === "Coed")
     .filter((i) => !position || matchesPosition(i.position, position))
     .filter((i) => inDates(i, from, to))
-    .filter((i) => !q || q.toLowerCase().split(/\s+/).every((w) => `${i.title} ${i.meta} ${i.location} ${i.blurb || ""}`.toLowerCase().includes(w)));
+    .filter((i) => !q || q.toLowerCase().split(/\s+/).every((w) => `${i.title} ${i.meta} ${i.location} ${i.blurb || ""} ${i.frame ? Object.values(i.frame).join(" ") : ""}`.toLowerCase().includes(w)));
   // Sort: Recent posts (All tab default), Soonest date, Name A–Z. Teams keep the board order by default.
   // Opportunities and trips: soonest date first with month dividers (Neil 2026-12-19). Players: featured.
   const sort = sortParam || (tab === "all" ? "recent" : tab === "players" ? "featured" : "date");
@@ -179,7 +182,7 @@ function BrowseBoardView({ items, ages, params, set, limit }: { items: BoardItem
   const posInMonth = new Map<string, number>();
   const rank = list.map((i) => { const k = monthKey(i); const n = posInMonth.get(k) || 0; posInMonth.set(k, n + 1); return n; });
   const goPage = (n: number) => { set({ page: n > 1 ? String(n) : "" }); document.getElementById("mg-results")?.scrollIntoView({ behavior: "smooth", block: "start" }); };
-  const [title, text] = COPY[tab];
+  const [title, heroImg] = COPY[tab];
   // Right column: featured listings for this tab first, topped up with upcoming listings that have a photo.
   const tabItems = items.filter((i) => !i.past && inTab(i, tab));
   const featured = [...tabItems.filter((i) => i.featured), ...tabItems.filter((i) => !i.featured && i.image && !i.logo && !i.avatar)].slice(0, 4);
@@ -189,8 +192,7 @@ function BrowseBoardView({ items, ages, params, set, limit }: { items: BoardItem
 
   return (
     <>
-      <MgpBanner title={title} text={text}
-        action={<a className="mg-btn mg-secondary" href="#alerts"><MgpIcon name="bell" size={18} />Get alerts</a>} />
+      <MgpTitleHero title={title} image={heroImg} />
       <div className="mg-wrap mg-page mg-dir">
         {posted && <PostedNote id={posted} items={items} onClose={() => set({ posted: "" })} />}
         <nav className="mg-seg" aria-label="Listing type">
@@ -216,6 +218,7 @@ function BrowseBoardView({ items, ages, params, set, limit }: { items: BoardItem
         <div className="mg-listbar">
           <h2 id="mg-results" aria-live="polite">{shown.length} {shown.length === 1 ? "listing" : "listings"}{pages > 1 ? <span className="mg-pageof"> · Page {page} of {pages}</span> : null}</h2>
           <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+            <a className="mg-alertlink" href="#alerts"><MgpIcon name="bell" size={16} />Get alerts</a>
             {filtering && <button type="button" className="mg-reset" onClick={reset}>Clear filters</button>}
             <label className="mg-sort">
               <span>Sort by</span>

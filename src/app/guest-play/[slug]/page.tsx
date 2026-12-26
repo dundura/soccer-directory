@@ -14,7 +14,8 @@ import { FollowButton } from "@/components/mgp/follow-button";
 import { GuestEventsList } from "@/components/mgp/guest-events-list";
 import { eventAgeGender, eventLocation, formatEventDates, getListingEvents, getRequestCountsByEvent, openEvents } from "@/lib/guest-events";
 import { getFollowerCount } from "@/lib/mgp-follows";
-import { LISTING_DESCRIPTION_MAX, LISTING_TITLE_MAX, displayValue, joinParts, listingHeadline, listingHeadlineText, plainText } from "@/lib/listing-text";
+import { LISTING_DESCRIPTION_MAX, LISTING_TITLE_MAX, displayValue, joinParts, listingHeadlineText, plainText } from "@/lib/listing-text";
+import { teamFrame } from "@/lib/listing-frame";
 import { listingImage } from "@/lib/safe-url";
 import type { Metadata } from "next";
 import { SponsorsSection } from "@/components/sponsors-section";
@@ -71,26 +72,20 @@ export default async function GuestDetailPage({ params }: Props) {
   const image = listingImage(opp.teamPhoto) || undefined; // owner's own image only; none = no image
   const photos = (opp.photos || []).filter((p) => p && p !== image);
 
-  // 2+ events: the club/team name is the title. One event: event name leads.
-  // Sub-line always: "Team · Location", or just "Location" when the title is the team.
-  const head = multi ? { title: opp.teamName, subtitle: "" } : listingHeadline(ev.name, opp.teamName);
-  const heroPlace = multi ? [opp.city, opp.state].filter(Boolean).join(", ") : eventLocation(ev, { city: opp.city, state: opp.state });
-  const subLine = metaLine([head.subtitle, heroPlace]);
-  const titleCls = "text-3xl sm:text-[42px] font-bold leading-tight text-white";
+  // Hero title = the club/team name; the event is in What (Neil 2026-12-26).
+  const titleCls = "inline";
   const listingPlace = { city: opp.city, state: opp.state };
   const follow = (tone: "light" | "dark") => <FollowButton listingId={opp.id} clubName={opp.teamName} tone={tone} />;
+  // What / When / Where / More: the next open event leads, "+N more" for the rest (a closed listing shows its first event).
+  const frameEvents = open.length
+    ? [...open].sort((a, b) => (a.startDate || a.endDate || "9999").localeCompare(b.startDate || b.endDate || "9999"))
+    : allEvents.slice(0, 1);
+  const frame = teamFrame({ events: frameEvents, level: opp.level, city: opp.city, state: opp.state, country: opp.country, description: opp.description });
   return (
     <TeamListingView
-        titleText={multi ? opp.teamName : listingHeadlineText(ev.name, opp.teamName)}
-        title={head.subtitle
-          ? <h1 className={titleCls}>{head.title}</h1>
-          : <InlineEditField ownerId={ownerId} listingType="guest" listingId={opp.id} field="teamName" value={opp.teamName} maxChars={LISTING_TITLE_MAX} tag="h1" className={titleCls} />}
-        subtitle={subLine}
-        location={multi ? [opp.city, opp.state].filter(Boolean).join(", ") : eventLocation(ev, listingPlace)}
-        ageGroup={multi ? undefined : metaLine([eventAgeGender(ev)])}
-        dates={multi ? undefined : formatEventDates(ev)}
-        level={multi ? opp.level : ev.level || opp.level}
-        positions={multi ? undefined : ev.positions}
+        titleText={opp.teamName}
+        title={<InlineEditField ownerId={ownerId} listingType="guest" listingId={opp.id} field="teamName" value={opp.teamName} maxChars={LISTING_TITLE_MAX} tag="span" className={titleCls} />}
+        frame={frame}
         followerCount={followerCount}
         eventsList={
           <GuestEventsList events={listed} openIds={open.map((e) => e.id)} listing={{ ...listingPlace, level: opp.level }} ownerId={ownerId} requestCounts={requestCounts} follow={follow("dark")} />
@@ -101,7 +96,7 @@ export default async function GuestDetailPage({ params }: Props) {
         image={image}
         photos={photos.slice(0, 6)}
         videoUrl={opp.videoUrl}
-        originalPostUrl={multi ? opp.originalPostUrl : ev.originalPostUrl || opp.originalPostUrl}
+        originalPostUrl={multi ? opp.originalPostUrl : ev?.originalPostUrl || opp.originalPostUrl}
         sharePath={`/guest-play/${slug}`}
         status={status}
         requestCount={requestCount}

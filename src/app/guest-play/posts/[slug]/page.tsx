@@ -2,10 +2,12 @@ import { getGuestPostBySlug, incrementGuestPostViewCount, getGuestPostComments, 
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { PLAYER_SEEKING_TEAM, TEAM_SEEKING_PLAYERS } from "@/lib/types";
-import { MgpPage, MgpHero, MgpBackLink, MgpButton, MgpEyebrow, MgpVideo, OriginalPostLink, PostPhotos, metaLine } from "@/components/mgp/mgp-ui";
-import { TeamListingView, DetailsWithImage, DEFAULT_PLAYER_LISTING_IMAGE, StatusPill, ClosedNotice } from "@/components/mgp/team-listing-view";
+import { MgpPage, MgpTitleHero, MgpButton, MgpEyebrow, MgpVideo, OriginalPostLink, PostPhotos } from "@/components/mgp/mgp-ui";
+import { TeamListingView, DEFAULT_PLAYER_LISTING_IMAGE, StatusPill, ClosedNotice } from "@/components/mgp/team-listing-view";
+import { MgpFrame } from "@/components/mgp/mgp-cards";
+import { MgpBoardLink } from "@/components/mgp/mgp-host";
+import { postFrame, withPeriod } from "@/lib/listing-frame";
 import { hasEnded } from "@/lib/listing-dates";
-import { listingHeadline, listingHeadlineText } from "@/lib/listing-text";
 import { getRequestCount } from "@/lib/mgp-engagement";
 import { DeleteAccountButton, EditPostLink, MarkFilledButton } from "@/components/mgp/mark-filled";
 import { ListingLivePanel, ShareButton } from "@/components/mgp/share";
@@ -15,7 +17,6 @@ import { GuestPostComments } from "./guest-post-comments";
 import { RequestSpotForm } from "../../[slug]/request-spot-form";
 import { guestPostMeta } from "@/lib/mgp-page-meta";
 import { AmazonPicksStrip } from "@/components/amazon-picks-strip";
-import { playerAvatarSrc } from "@/lib/mgp-avatars";
 
 export const revalidate = 3600;
 
@@ -26,7 +27,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return guestPostMeta("snm", slug);
 }
 
-const ageGender = (a?: string, g?: string) => [a, g].filter(Boolean).join(" ");
 
 export default async function GuestPostDetailPage({ params }: Props) {
   const { slug } = await params;
@@ -62,8 +62,6 @@ export default async function GuestPostDetailPage({ params }: Props) {
     const requestCount = await getRequestCount("post", slug);
     // The team's Soccer Near Me page (one team, two sites; Neil 2026-12-17).
     const team = post.teamId ? await getTeamById(post.teamId).catch(() => null) : null;
-    // Event name leads; the post's own title is the sub-line (or the title when there's no event).
-    const head = listingHeadline(post.eventName, post.title);
     return (
       <TeamListingView
           sharePath={`/guest-play/posts/${slug}`}
@@ -73,15 +71,10 @@ export default async function GuestPostDetailPage({ params }: Props) {
           requestCount={requestCount}
           addedByAdmin={post.addedByAdmin}
           ownerControls={markFilled}
-          titleText={listingHeadlineText(post.eventName, post.title)}
-          title={<h1 className="text-3xl sm:text-[42px] font-bold leading-tight text-white">{head.title}</h1>}
-          subtitle={head.subtitle}
+          titleText={post.title}
+          title={post.title}
+          frame={postFrame({ kind: "team", ...post })}
           teamProfile={team ? { name: team.name, href: `https://myguestplayers.com/teams/${team.slug}`, logo: team.logo } : undefined}
-          location={metaLine([post.location])}
-          ageGroup={metaLine([ageGender(post.ageGroup, post.gender)])}
-          dates={post.eventDates}
-          level={post.level}
-          positions={post.position}
           description={post.body}
           image={post.photos?.[0]}
           photos={post.photos?.slice(1)}
@@ -99,75 +92,83 @@ export default async function GuestPostDetailPage({ params }: Props) {
   const profile = post.playerProfileId ? await getPlayerProfileById(post.playerProfileId).catch(() => null) : null;
   const contactBlocked = profile ? !profile.contactAvailable : false;
 
-  return (
-    <MgpPage hero={
-      <MgpHero>
-        <div className="flex items-start justify-between gap-3">
-          <MgpBackLink tone="light" href={isPlayerPost ? "/guest-play?view=players#listings" : "/guest-play"}>
-            {isPlayerPost ? "All player posts" : "All guest play listings"}
-          </MgpBackLink>
-          <div className="flex items-start gap-4">
-            {!isPlayerPost && <ShareButton path={`/guest-play/posts/${slug}`} title={post.title} />}
-            {isListing && !isPlayerPost && <EditPostLink ownerId={post.userId} slug={slug} />}
-            {!isPlayerPost && markFilled}
-          </div>
+  const contactButton = (
+    <MgpButton href={`/contact/guestpost/${slug}`} disabled={contactBlocked || (isListing && !!status)}
+      disabledLabel={isListing && status ? (isPlayerPost ? "Not looking right now" : status === "filled" ? "This listing is filled" : "This listing has ended") : "This player is not accepting messages right now"}>
+      Contact
+    </MgpButton>
+  );
+  const contactNote = isListing && status ? (isPlayerPost ? "Not looking right now" : status === "filled" ? "Filled" : "This listing has ended")
+    : contactBlocked ? "Not accepting messages right now" : "";
+  // Hero: title only, photo on the right (Neil 2026-12-26). Players: the 4 lines + Contact on the right.
+  const hero = <MgpTitleHero title={withPeriod(post.title)} image={post.photos?.[0] || (isPlayerPost ? DEFAULT_PLAYER_LISTING_IMAGE : undefined)} />;
+  const top = (
+    <>
+      <MgpBoardLink href={isPlayerPost ? "/guest-play?view=players#listings" : "/guest-play"}>‹ {isPlayerPost ? "All player posts" : "All guest play listings"}</MgpBoardLink>
+      {!isPlayerPost && (
+        <div className="mg-owner flex items-start gap-4">
+          <ShareButton path={`/guest-play/posts/${slug}`} title={post.title} />
+          {isListing && <EditPostLink ownerId={post.userId} slug={slug} />}
+          {markFilled}
         </div>
-        {!isPlayerPost && <MgpEyebrow tone="light">{post.category}</MgpEyebrow>}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
-          <div className="min-w-0">
-            {isListing && status && !isPlayerPost && <StatusPill status={status} />}
-            <h1 className="text-3xl sm:text-[38px] font-bold leading-tight text-white">{post.title}</h1>
-            <p className="text-[15px] text-white/80 mt-1">
-              {post.addedByAdmin ? [[post.ageGroup, post.gender].filter(Boolean).join(" "), post.location, post.eventDates].filter(Boolean).join(" · ") : isPlayerPost ? [post.ageGroup, post.gender === "Boys" ? "Male" : post.gender === "Girls" ? "Female" : post.gender, post.position].filter(Boolean).join(" ") : `Posted by ${post.userName} · ${new Date(post.createdAt).toLocaleDateString()}`}
-            </p>
-          </div>
-          {/* Ended or filled: the Contact button stays, greyed out. Players: Contact sits under the details. */}
-          {!isPlayerPost && <div className="shrink-0">
-            <MgpButton href={`/contact/guestpost/${slug}`} disabled={contactBlocked || (isListing && !!status)}
-              disabledLabel={isListing && status ? (isPlayerPost ? "Not looking right now" : status === "filled" ? "This listing is filled" : "This listing has ended") : "This player is not accepting messages right now"}>
-              Contact
-            </MgpButton>
-            {isListing && status ? <p className="mt-1.5 text-sm text-white/80 sm:text-right">{isPlayerPost ? "Not looking right now" : status === "filled" ? "Filled" : "This listing has ended"}</p>
-              : contactBlocked && <p className="mt-1.5 text-sm text-white/80 sm:text-right">Not accepting messages right now</p>}
-          </div>}
-        </div>
-      </MgpHero>
-    }>
-      {/* Players: the description sits right under the hero (Neil 2026-12-17). */}
-      {isPlayerPost && <p className="mb-6 rounded-r-xl border-l-4 border-accent bg-[#EAF1F8] px-5 py-4 text-lg sm:text-[20px] font-semibold leading-relaxed text-primary whitespace-pre-line">{post.body}</p>}
-      {isListing && !isPlayerPost && <Suspense fallback={null}><ListingLivePanel path={`/guest-play/posts/${slug}`} title={post.title} /></Suspense>}
-      {isListing && (
-        <DetailsWithImage
-          items={[
-            { label: "Position", value: post.position },
-            { label: "Event", value: post.eventName },
-            { label: "Dates", value: post.eventDates },
-            { label: "Location", value: metaLine([post.location]) },
-            { label: isPlayerPost ? "Birth year" : "Age group", value: metaLine([ageGender(post.ageGroup, isPlayerPost ? (post.gender === "Boys" ? "Male" : post.gender === "Girls" ? "Female" : post.gender) : post.gender)]) },
-            { label: "Playing level", value: post.level },
-          ]}
-          image={post.photos?.[0] || (isPlayerPost ? playerAvatarSrc(post) : undefined)}
-          avatar={!post.photos?.[0] && isPlayerPost && !!playerAvatarSrc(post)}
-          originalPostUrl={post.originalPostUrl}
-          originalPoster={post.originalPoster}
-          fallbackImage={DEFAULT_PLAYER_LISTING_IMAGE}
-          alt={post.photos?.[0] ? post.title : ""}
-          action={isPlayerPost ? (
-            <MgpButton href={`/contact/guestpost/${slug}`} disabled={contactBlocked || !!status} disabledLabel={status ? "Not looking right now" : "Not accepting messages right now"}>Contact</MgpButton>
-          ) : undefined}
-        />
       )}
+    </>
+  );
+  const side = isPlayerPost ? (
+    <>
+      <MgpFrame frame={postFrame({ kind: "player", ...post })} full />
+      <div className="[&_a]:!w-full [&_button]:!w-full">{contactButton}</div>
+      {contactNote && <p className="-mt-2 text-sm text-muted">{contactNote}</p>}
+      {(profile || post.originalPostUrl) && (
+        <div className="mg-sidelinks">
+          {profile && <a href={`/players/${profile.slug}`}>View player profile ›</a>}
+          {post.originalPostUrl && <span><OriginalPostLink url={post.originalPostUrl} by={post.originalPoster} /></span>}
+        </div>
+      )}
+    </>
+  ) : undefined;
 
-      <div className={isPlayerPost ? "space-y-6" : "py-5 space-y-6"}>
-        {!isPlayerPost && <p className="text-lg sm:text-[21px] leading-relaxed text-primary whitespace-pre-line">{post.body}</p>}
-        <PostPhotos photos={isListing ? post.photos?.slice(1) : post.photos} alt={post.title} />
-        <MgpVideo url={post.videoUrl} />
-      </div>
+  return (
+    <MgpPage hero={hero} top={top} side={side}>
+      {isPlayerPost ? (
+        <div className="space-y-5">
+          {post.body && (
+            <div>
+              <h2 className="text-2xl font-bold text-primary">About.</h2>
+              <p className="mt-2 text-lg leading-relaxed text-primary whitespace-pre-line">{post.body}</p>
+            </div>
+          )}
+          <PostPhotos photos={post.photos} alt={post.title} />
+          <MgpVideo url={post.videoUrl} />
+        </div>
+      ) : (
+        <>
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-5 border-b border-gray-200">
+            <div className="min-w-0">
+              <MgpEyebrow>{post.category}</MgpEyebrow>
+              {isListing && status && <StatusPill status={status} />}
+              <p className="text-[15px] text-muted">
+                {post.addedByAdmin ? [[post.ageGroup, post.gender].filter(Boolean).join(" "), post.location, post.eventDates].filter(Boolean).join(" · ") : `Posted by ${post.userName} · ${new Date(post.createdAt).toLocaleDateString()}`}
+              </p>
+            </div>
+            <div className="shrink-0">
+              {contactButton}
+              {contactNote && <p className="mt-1.5 text-sm text-muted sm:text-right">{contactNote}</p>}
+            </div>
+          </div>
+          {isListing && <Suspense fallback={null}><ListingLivePanel path={`/guest-play/posts/${slug}`} title={post.title} /></Suspense>}
+          <div className="py-5 space-y-6">
+            <p className="text-lg sm:text-[21px] leading-relaxed text-primary whitespace-pre-line">{post.body}</p>
+            <PostPhotos photos={post.photos} alt={post.title} />
+            <MgpVideo url={post.videoUrl} />
+          </div>
+        </>
+      )}
 
       {!isListing && post.originalPostUrl && (
         <div className="border-t border-gray-200 pt-6 pb-2 text-[17px] font-bold"><OriginalPostLink url={post.originalPostUrl} by={post.originalPoster} /></div>
       )}
-      {profile && (
+      {profile && !isPlayerPost && (
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-end gap-4 border-t border-gray-200 pt-6 pb-2">
           {profile && (
             <a href={`/players/${profile.slug}`} className="inline-flex items-center gap-2 text-[17px] font-bold text-primary hover:text-accent sm:mr-14">

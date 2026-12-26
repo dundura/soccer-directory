@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { AGE_GROUPS, GENDERS, POSITIONS, matchesPosition } from "@/lib/guest-community";
 import { TripPill, ShowcasePill } from "@/components/mgp/mgp-ui";
 import { useIsMgpHost } from "@/components/mgp/mgp-host";
+import type { ListingFrame } from "@/lib/listing-frame";
 
 
 export interface BoardItem {
@@ -45,6 +46,10 @@ export interface BoardItem {
   createdAt?: string;
   startDate?: string;
   endDate?: string;
+  /** What / When / Where / More: the same 4 lines on every guest play card (Neil 2026-12-26). */
+  frame?: ListingFrame;
+  /** Team listings with several open events (one card each listing): every event's [start, end] for the When filter. */
+  ranges?: [string, string][];
 }
 
 function FilterSelect({ label, value, onChange, options }: { label: string; value: string; onChange: (v: string) => void; options: string[] }) {

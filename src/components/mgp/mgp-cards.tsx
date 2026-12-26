@@ -5,6 +5,24 @@ import type { ReactNode } from "react";
 import type { BoardItem } from "@/app/guest-play/board";
 import { MgpIcon } from "./mgp-icon";
 import { mgpDefaultPhoto } from "@/lib/mgp-default-photo";
+import { FRAME_ASK, type ListingFrame } from "@/lib/listing-frame";
+
+const FRAME_ROWS: [keyof ListingFrame, string][] = [["what", "What"], ["when", "When"], ["where", "Where"], ["more", "More"]];
+
+/** What / When / Where / More, always in this order with the same labels (Neil 2026-12-26). Cards: one line
+ *  each, cut with an ellipsis. full: the listing page (lines wrap; More stays short, the full text is below). */
+export function MgpFrame({ frame, full = false }: { frame: ListingFrame; full?: boolean }) {
+  return (
+    <dl className={`mg-frame ${full ? "mg-frame-full" : ""}`}>
+      {FRAME_ROWS.map(([k, label]) => (
+        <div key={k} className={`mg-f-${k}`}>
+          <dt>{label}</dt>
+          <dd className={frame[k] === FRAME_ASK ? "mg-ask" : undefined}>{frame[k]}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
 
 /** "Mar 6–8, 2027" / "Feb 27 – Mar 1, 2027" from date-only YYYY-MM-DD values (no time zone shifts). */
 export function mgpDateRange(start?: string, end?: string): string {
@@ -28,6 +46,8 @@ function kindTag(item: BoardItem, showPlayer: boolean): { label: string; icon: s
   if (item.tryout) return { label: "Tryout", icon: "flag" };
   if (item.trip) return { label: "International trip", icon: "plane" };
   if (item.showcase) return { label: "Showcase", icon: "star" };
+  // Cards with the 4 lines say "event or club team" in What, so the plain tag only shows on All listings.
+  if (item.frame && !showPlayer) return null;
   return { label: "Team opening", icon: "users" };
 }
 
@@ -47,9 +67,13 @@ export function MgpListingCard({ item, showPlayerTag = false, eager = false }: {
         </div>
         <div className="mg-card-text">
           <h3>{item.title}</h3>
-          {item.meta && <p className="mg-subline">{item.meta}</p>}
-          {dates && <div className="mg-meta"><MgpIcon name="calendar-days" size={17} /><span>{dates}</span></div>}
-          {item.blurb && <p className="mg-blurb">{item.blurb}</p>}
+          {item.frame ? <MgpFrame frame={item.frame} /> : (
+            <>
+              {item.meta && <p className="mg-subline">{item.meta}</p>}
+              {dates && <div className="mg-meta"><MgpIcon name="calendar-days" size={17} /><span>{dates}</span></div>}
+              {item.blurb && <p className="mg-blurb">{item.blurb}</p>}
+            </>
+          )}
         </div>
       </a>
     </li>
@@ -140,8 +164,12 @@ export function MgpListRow({ item, showPlayerTag = false, eager = false }: { ite
         <div className="mg-rowtext">
           {tag && <span className={`mg-rowtag ${tag.past ? "mg-past" : ""}`}><MgpIcon name={tag.icon} size={13} />{tag.label}</span>}
           <h3>{item.title}</h3>
-          {item.meta && <p className="mg-subline">{item.meta}</p>}
-          {dates && <div className="mg-meta"><MgpIcon name="calendar-days" size={15} /><span>{dates}</span></div>}
+          {item.frame ? <MgpFrame frame={item.frame} /> : (
+            <>
+              {item.meta && <p className="mg-subline">{item.meta}</p>}
+              {dates && <div className="mg-meta"><MgpIcon name="calendar-days" size={15} /><span>{dates}</span></div>}
+            </>
+          )}
         </div>
         <MgpIcon name="chevron-right" size={20} />
       </a>

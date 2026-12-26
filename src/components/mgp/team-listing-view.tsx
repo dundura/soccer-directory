@@ -2,7 +2,9 @@
 // for "team seeking players" community posts (/guest-play/posts/[slug]).
 import { defaultListingImage } from "@/lib/mgp-default-images";
 import type { ReactNode } from "react";
-import { MgpBackLink, MgpButton, MgpEyebrow, MgpHero, MgpPage, MgpVideo, OriginalPostLink, PostPhotos } from "./mgp-ui";
+import { MgpPage, MgpTitleHero, MgpVideo, OriginalPostLink, PostPhotos } from "./mgp-ui";
+import { MgpFrame } from "./mgp-cards";
+import type { ListingFrame } from "@/lib/listing-frame";
 import { displayValue } from "@/lib/listing-text";
 import { Suspense } from "react";
 import { ListingLivePanel } from "./share";
@@ -131,20 +133,13 @@ export function DetailsGrid({ items, originalPostUrl, originalPoster, websiteUrl
 }
 
 export function TeamListingView(props: {
-  eyebrow?: string;
+  /** Hero title (text, or the owner's inline-edit field); a period is added after it. */
   title: ReactNode;
   titleText: string;
-  subtitle: string;
-  event?: string;
-  dates?: string;
-  /** City, state: shown in the details column (the navy card has only the event and team name). */
-  location?: string;
-  /** Age group + gender, e.g. "U11 Girls" (shown under Dates; the navy card shows only the location). */
-  ageGroup?: string;
-  level?: string;
-  positions?: string;
+  /** What / When / Where / More (Neil 2026-12-26). */
+  frame: ListingFrame;
   description?: ReactNode;
-  /** The owner's own image, shown in the navy card; nothing is shown when absent. */
+  /** The owner's own image: the hero photo. None = the listing's default soccer photo. */
   image?: string;
   photos?: string[];
   videoUrl?: string;
@@ -162,7 +157,7 @@ export function TeamListingView(props: {
   addedByAdmin?: boolean;
   /** Followers of this team/club (hidden when 0). */
   followerCount?: number;
-  /** Events list (listings with two or more open events), shown under the details. */
+  /** Events list (listings with two or more events), at the top of the content. */
   eventsList?: ReactNode;
   /** Extra sections below the request form. */
   children?: ReactNode;
@@ -172,96 +167,63 @@ export function TeamListingView(props: {
   teamProfile?: { name: string; href: string; logo?: string };
 }) {
   const open = !props.status;
-  const hero = (
-    <MgpHero>
-      <div className="flex items-start justify-between gap-3">
-        <MgpBackLink tone="light" href="/guest-play?view=teams#listings">All guest opportunities</MgpBackLink>
-        <div className="flex items-start gap-4">
-          {props.ownerControls}
+  const hero = <MgpTitleHero title={<>{props.title}{/[.!?)]$/.test(props.titleText.trim()) ? "" : "."}</>} image={props.image || defaultListingImage(props.sharePath, "inner")} />;
+  const top = (
+    <>
+      <MgpBoardLink href="/guest-play?view=teams#listings">‹ All guest opportunities</MgpBoardLink>
+      {/* Owner-only buttons are drawn for a navy background. */}
+      {props.ownerControls && <div className="mg-owner flex items-start gap-4">{props.ownerControls}</div>}
+    </>
+  );
+  // Right of the content, right under the hero: the 4 lines, then Request to play (Neil 2026-12-26).
+  const side = (
+    <>
+      {(props.status || props.trip || props.showcase) && (
+        <div className="flex flex-wrap items-center gap-1.5">
+          {props.status && <span className="inline-flex items-center rounded-full bg-[#EAF1F8] px-3 py-1 text-sm font-bold text-primary">{STATUS_LABEL[props.status]}</span>}
+          {props.trip && <TripPill />}{props.showcase && <ShowcasePill />}
         </div>
-      </div>
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
-        <div className="min-w-0">
-          {props.eyebrow && <MgpEyebrow tone="light">{props.eyebrow}</MgpEyebrow>}
-          {props.status && <StatusPill status={props.status} />}
-          {(props.trip || props.showcase) && <div className="flex flex-wrap gap-1.5">{props.trip && <TripPill tone="light" />}{props.showcase && <ShowcasePill tone="light" />}</div>}
-          {props.title}
-          {props.subtitle && <p className="text-lg sm:text-[21px] text-white/80 mt-1.5">{props.subtitle}</p>}
-          {props.teamProfile && (
-            <a href={props.teamProfile.href} className="mt-3 inline-flex items-center gap-2 rounded-full bg-white/10 py-1 pl-1 pr-3 text-[15px] font-semibold text-white hover:bg-white/20">
-              {props.teamProfile.logo ? <img src={props.teamProfile.logo} alt="" className="h-7 w-7 rounded-full object-cover" /> : <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/20 text-[13px] font-bold">{props.teamProfile.name.slice(0, 1)}</span>}
-              {props.teamProfile.name} · View team page ›
-            </a>
-          )}
-          <HeroFacts requestCount={props.requestCount} addedByAdmin={props.addedByAdmin} followerCount={props.followerCount} />
+      )}
+      <MgpFrame frame={props.frame} full />
+      {open
+        ? <a className="mg-btn mg-primary" href="#request-spot">Request to play</a>
+        : <button type="button" disabled className="mg-btn bg-gray-300 text-gray-600 cursor-not-allowed">{STATUS_LABEL[props.status!]}</button>}
+      {(props.teamProfile || props.originalPostUrl || props.websiteUrl || (props.followerCount || 0) > 0) && (
+        <div className="mg-sidelinks">
+          {props.teamProfile && <a href={props.teamProfile.href}>{props.teamProfile.name} · Team page ›</a>}
+          {props.originalPostUrl && <span><OriginalPostLink url={props.originalPostUrl} by={props.originalPoster} /></span>}
+          {props.websiteUrl && <span><WebsiteLink url={props.websiteUrl} /></span>}
+          {(props.followerCount || 0) > 0 && <span className="font-normal text-muted">{props.followerCount === 1 ? "1 family follows this club" : `${props.followerCount} families follow this club`}</span>}
         </div>
-        {/* Right: the owner's image (optional; no default artwork here). Listings with a
-            Guest Play Events list have Request to play on each event card; community team
-            posts (no events list) keep the button here. */}
-        {/* The image sits under the banner, next to the details (Neil 2026-12-17). */}
-        <div className="shrink-0 grid w-full sm:w-[260px] gap-3">
-          {open && !props.eventsList && <div className="[&_a]:!w-full"><MgpButton href="#request-spot">Request to play</MgpButton></div>}
-          {/* Sponsor line on every listing, under Request to play (Neil 2026-12-20). */}
-          <a href="https://www.anytime-soccer.com/?utm_source=myguestplayers&utm_medium=listing&utm_campaign=sponsor" target="_blank" rel="noopener sponsored" className="text-center text-[13px] text-white/75 hover:text-white">
-            Sponsored by <span className="font-semibold text-white underline underline-offset-2">Anytime Soccer Training</span>
-          </a>
-        </div>
-      </div>
-    </MgpHero>
+      )}
+      {/* Sponsor line on every listing (Neil 2026-12-20). */}
+      <a href="https://www.anytime-soccer.com/?utm_source=myguestplayers&utm_medium=listing&utm_campaign=sponsor" target="_blank" rel="noopener sponsored" className="mg-sponsor">
+        Sponsored by <b>Anytime Soccer Training</b>
+      </a>
+    </>
   );
 
   return (
-    <MgpPage hero={hero}>
+    <MgpPage hero={hero} top={top} side={side}>
       <Suspense fallback={null}><ListingLivePanel path={props.sharePath} title={props.titleText} /></Suspense>
-      {/* Guest Play Events first, right under the navy card. */}
       {props.eventsList}
-      {/* No picture of their own: a default soccer photo (MyGuestPlayers-Inner-Images, Neil 2026-12-20),
-          the same one as the listing's thumbnail. Listings with an events list keep the compact grid. */}
-      {props.image || !props.eventsList ? (
-        <DetailsWithImage
-          items={[
-            { label: "Dates", value: props.dates },
-            { label: "Location", value: props.location },
-            ageLevelItem(props.ageGroup, props.level),
-            { label: "Positions needed", value: props.positions },
-          ]}
-          image={props.image}
-          fallbackImage={props.image || defaultListingImage(props.sharePath, "inner")}
-          alt={props.titleText}
-          originalPostUrl={props.originalPostUrl}
-          originalPoster={props.originalPoster}
-          websiteUrl={props.websiteUrl}
-        />
-      ) : (
-      <DetailsGrid
-        compact={!!props.eventsList && !props.dates}
-        items={[
-          { label: "Dates", value: props.dates },
-          { label: "Location", value: props.location },
-          ageLevelItem(props.ageGroup, props.level),
-          { label: "Positions needed", value: props.positions },
-        ]}
-        originalPostUrl={props.originalPostUrl}
-        originalPoster={props.originalPoster}
-          websiteUrl={props.websiteUrl}
-      />
+      {(props.description || props.image || props.photos?.length || props.videoUrl) && (
+        <section className="pb-6 space-y-5">
+          {props.description && (
+            <div>
+              <h2 className="text-2xl font-bold text-primary">About.</h2>
+              <div className="mt-2 text-lg leading-relaxed text-primary whitespace-pre-line">{typeof props.description === "string" ? <LinkedText text={props.description} /> : props.description}</div>
+            </div>
+          )}
+          {/* The hero photo fades into navy, so the owner's own photo also shows in full here. */}
+          <PostPhotos photos={props.image ? [props.image, ...(props.photos || [])] : props.photos} alt={props.titleText} />
+          <MgpVideo url={props.videoUrl} />
+        </section>
       )}
 
-      <section className="py-6 space-y-5">
-        {props.description && (
-          <div>
-            <h2 className="text-2xl sm:text-[27px] font-bold text-primary">About this opportunity</h2>
-            <div className="mt-2 text-lg sm:text-[21px] leading-relaxed text-primary whitespace-pre-line">{typeof props.description === "string" ? <LinkedText text={props.description} /> : props.description}</div>
-          </div>
-        )}
-        <PostPhotos photos={props.photos} alt={props.titleText} />
-        <MgpVideo url={props.videoUrl} />
-      </section>
-
       {open ? (
-        <section id="request-spot" className="scroll-mt-24 mt-2 border-t border-gray-200 pt-6">
-          <h2 className="text-2xl font-bold text-primary mb-1">Request to play</h2>
-          <p className="text-muted text-[15px] mb-5">The team gets your details and replies by email.</p>
+        <section id="request-spot" className="scroll-mt-24 border-t border-gray-200 pt-6 first:border-t-0 first:pt-0">
+          <h2 className="text-2xl font-bold text-primary mb-4">Request to play.</h2>
           {props.requestForm}
         </section>
       ) : (
