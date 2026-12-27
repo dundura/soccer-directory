@@ -1,6 +1,8 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import { WallList } from '@/components/mgp/wall-list';
+import { useSignupWall } from '@/components/mgp/guest-guide';
 
 const US_STATES = [
   { code: 'national', name: 'All States' },
@@ -104,35 +106,39 @@ function EventCard({ event, gender, index }: { event: EventData; gender: string;
   const points = gender === 'boys' ? event.boysPoints : gender === 'girls' ? event.girlsPoints : event.combinedPoints;
   const flightCount = gender === 'boys' ? event.boysFlightCount : gender === 'girls' ? event.girlsFlightCount : event.boysFlightCount + event.girlsFlightCount;
 
+  const stat = (value: string | number, label: string) => (
+    <div className="ev-stat">
+      <div style={{ fontFamily: "'DM Mono', monospace", fontSize: 15, fontWeight: 700, color: '#0F172A' }}>{value}</div>
+      <div style={{ fontSize: 10, color: '#94A3B8' }}>{label}</div>
+    </div>
+  );
+
   return (
     <div
+      className="ev-card"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       style={{
         background: hovered ? '#F8FBFF' : 'white',
         border: `1px solid ${hovered ? '#BFDBFE' : '#E2E8F0'}`,
         borderRadius: 12,
-        padding: '16px 18px',
-        display: 'flex',
-        gap: 14,
-        alignItems: 'flex-start',
         transition: 'all 0.15s ease',
         boxShadow: hovered ? '0 4px 16px rgba(59,130,246,0.1)' : '0 1px 3px rgba(0,0,0,0.04)',
         animation: `fadeIn 0.25s ease ${Math.min(index * 0.04, 0.6)}s both`,
         cursor: 'default',
       }}
     >
-      <RankBadge rank={rank} />
+      <div className="ev-badge"><RankBadge rank={rank} /></div>
 
-      <div style={{ flexShrink: 0, width: 44, height: 44 }}>
+      <div className="ev-logo">
         {event.imageUrl ? (
           <img src={event.imageUrl} alt={event.name}
-            style={{ width: 44, height: 44, borderRadius: 8, objectFit: 'contain', background: '#F8FAFC' }}
+            style={{ width: '100%', height: '100%', borderRadius: 8, objectFit: 'contain', background: '#F8FAFC' }}
             onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }}
           />
         ) : (
           <div style={{
-            width: 44, height: 44, borderRadius: 8,
+            width: '100%', height: '100%', borderRadius: 8,
             background: 'linear-gradient(135deg,#0E3272,#1A5DC8)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             fontSize: 18,
@@ -140,17 +146,17 @@ function EventCard({ event, gender, index }: { event: EventData; gender: string;
         )}
       </div>
 
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, flexWrap: 'wrap', marginBottom: 6 }}>
-          <div style={{
-            fontFamily: "'DM Sans', sans-serif", fontWeight: 700, fontSize: 14,
-            color: '#0F172A', lineHeight: 1.3, flex: 1, minWidth: 0,
-          }}>
-            {event.name}
-          </div>
-          <TierBadge tier={event.rankCategory} />
+      <div className="ev-title">
+        <div className="ev-name" style={{
+          fontFamily: "'DM Sans', sans-serif", fontWeight: 700, fontSize: 14,
+          color: '#0F172A', lineHeight: 1.3, flex: 1, minWidth: 0,
+        }}>
+          {event.name}
         </div>
+        <TierBadge tier={event.rankCategory} />
+      </div>
 
+      <div className="ev-body">
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 8 }}>
           <span style={{ fontSize: 12, color: '#64748B', display: 'flex', alignItems: 'center', gap: 3 }}>
             &#128205; {[event.city, event.state].filter(Boolean).join(', ')}
@@ -159,6 +165,9 @@ function EventCard({ event, gender, index }: { event: EventData; gender: string;
             <span style={{ fontSize: 12, color: '#64748B', display: 'flex', alignItems: 'center', gap: 3 }}>
               &#128197; {event.startDate}{event.endDate && event.endDate !== event.startDate ? ` \u2013 ${event.endDate}` : ''}
             </span>
+          )}
+          {event.region && (
+            <span className="ev-region-m" style={{ fontSize: 12, color: '#64748B' }}>{event.region}</span>
           )}
           {event.playoffs && (
             <span style={{
@@ -175,31 +184,11 @@ function EventCard({ event, gender, index }: { event: EventData; gender: string;
           )}
         </div>
 
-        <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
-          {teamCount > 0 && (
-            <div style={{ textAlign: 'center' }}>
-              <div style={{ fontFamily: "'DM Mono', monospace", fontSize: 15, fontWeight: 700, color: '#0F172A' }}>{teamCount}</div>
-              <div style={{ fontSize: 10, color: '#94A3B8' }}>Teams</div>
-            </div>
-          )}
-          {flightCount > 0 && (
-            <div style={{ textAlign: 'center' }}>
-              <div style={{ fontFamily: "'DM Mono', monospace", fontSize: 15, fontWeight: 700, color: '#0F172A' }}>{flightCount}</div>
-              <div style={{ fontSize: 10, color: '#94A3B8' }}>Flights</div>
-            </div>
-          )}
-          {points > 0 && (
-            <div style={{ textAlign: 'center' }}>
-              <div style={{ fontFamily: "'DM Mono', monospace", fontSize: 15, fontWeight: 700, color: '#0F172A' }}>{points.toLocaleString()}</div>
-              <div style={{ fontSize: 10, color: '#94A3B8' }}>Points</div>
-            </div>
-          )}
-          {event.percentInRegion && event.percentInRegion !== '0%' && (
-            <div style={{ textAlign: 'center' }}>
-              <div style={{ fontFamily: "'DM Mono', monospace", fontSize: 15, fontWeight: 700, color: '#0F172A' }}>{event.percentInRegion}</div>
-              <div style={{ fontSize: 10, color: '#94A3B8' }}>In Region</div>
-            </div>
-          )}
+        <div className="ev-stats">
+          {teamCount > 0 && stat(teamCount, 'Teams')}
+          {flightCount > 0 && stat(flightCount, 'Flights')}
+          {points > 0 && stat(points.toLocaleString(), 'Points')}
+          {event.percentInRegion && event.percentInRegion !== '0%' && stat(event.percentInRegion, 'In Region')}
         </div>
 
         {ageGroups.length > 0 && (
@@ -214,9 +203,9 @@ function EventCard({ event, gender, index }: { event: EventData; gender: string;
         )}
       </div>
 
-      {rank && (
-        <div style={{
-          flexShrink: 0, textAlign: 'right',
+      {rank ? (
+        <div className="ev-side" style={{
+          textAlign: 'right',
           display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 2,
         }}>
           <div style={{ fontSize: 10, color: '#94A3B8', fontFamily: "'DM Sans', sans-serif" }}>Rank</div>
@@ -227,7 +216,7 @@ function EventCard({ event, gender, index }: { event: EventData; gender: string;
             <div style={{ fontSize: 10, color: '#94A3B8' }}>{event.region}</div>
           )}
         </div>
-      )}
+      ) : null}
     </div>
   );
 }
@@ -259,6 +248,8 @@ export default function EventRankingsPage() {
   const [data, setData] = useState<{ events: EventData[]; meta: { total: number; page: number; totalPages: number } } | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  // Sign-up wall (like the camps/tournaments lists): first 3, then 2 faded; everything (and paging) once unlocked.
+  const { unlocked } = useSignupWall();
 
   const fetchEvents = useCallback(async () => {
     setLoading(true); setError(null);
@@ -292,33 +283,33 @@ export default function EventRankingsPage() {
 
         .events-root { min-height: 100vh; background: #F1F5F9; font-family: 'DM Sans', sans-serif; }
 
-        .hero {
+        .er-hero {
           background: linear-gradient(140deg, #071529 0%, #0E3272 50%, #1565C0 100%);
           padding: 52px 24px 44px; position: relative; overflow: hidden;
         }
-        .hero::after {
+        .er-hero::after {
           content: ''; position: absolute; inset: 0;
           background: radial-gradient(ellipse at 70% 40%, rgba(99,179,237,0.12) 0%, transparent 60%);
           pointer-events: none;
         }
-        .hero-inner { max-width: 980px; margin: 0 auto; position: relative; z-index: 1; }
-        .hero-pill {
+        .er-hero-inner { max-width: 980px; margin: 0 auto; position: relative; z-index: 1; }
+        .er-hero-pill {
           display: inline-flex; align-items: center; gap: 7px;
           background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
           padding: 4px 13px; border-radius: 20px; font-size: 10px; font-weight: 700;
           color: rgba(255,255,255,0.8); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 18px;
         }
-        .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #34D399; animation: pulse 1.8s ease-in-out infinite; }
-        .hero-title { font-family: 'Fraunces', serif; font-weight: 900; font-size: clamp(28px,5vw,48px); color: white; line-height: 1.08; margin-bottom: 8px; }
-        .hero-title span { color: #60A5FA; }
-        .hero-sub { font-size: 14px; color: rgba(255,255,255,0.55); }
+        .er-live-dot { width: 7px; height: 7px; border-radius: 50%; background: #34D399; animation: pulse 1.8s ease-in-out infinite; }
+        .er-hero-title { font-family: 'Fraunces', serif; font-weight: 900; font-size: clamp(28px,5vw,48px); color: white; line-height: 1.08; margin-bottom: 8px; }
+        .er-hero-title span { color: #60A5FA; }
+        .er-hero-sub { font-size: 14px; color: rgba(255,255,255,0.55); }
 
         .controls-bar { background: white; border-bottom: 1px solid #E2E8F0; padding: 0 24px; position: sticky; top: 0; z-index: 100; box-shadow: 0 1px 4px rgba(0,0,0,0.07); }
         .controls-inner { max-width: 980px; margin: 0 auto; display: flex; align-items: center; gap: 10px; padding: 11px 0; flex-wrap: wrap; }
 
-        .seg { display: flex; background: #F1F5F9; border-radius: 8px; padding: 3px; gap: 2px; }
-        .seg-btn { padding: 6px 14px; border-radius: 6px; border: none; font-size: 12px; font-weight: 700; font-family: 'DM Sans', sans-serif; cursor: pointer; transition: all 0.14s; background: transparent; color: #64748B; white-space: nowrap; }
-        .seg-btn.active { background: white; color: #0B2545; box-shadow: 0 1px 4px rgba(0,0,0,0.13); }
+        .er-seg { display: flex; background: #F1F5F9; border-radius: 8px; padding: 3px; gap: 2px; }
+        .er-seg-btn { padding: 6px 14px; border-radius: 6px; border: none; font-size: 12px; font-weight: 700; font-family: 'DM Sans', sans-serif; cursor: pointer; transition: all 0.14s; background: transparent; color: #64748B; white-space: nowrap; }
+        .er-seg-btn.active { background: white; color: #0B2545; box-shadow: 0 1px 4px rgba(0,0,0,0.13); }
 
         .age-scroll { display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0; }
         .age-scroll::-webkit-scrollbar { display: none; }
@@ -329,12 +320,12 @@ export default function EventRankingsPage() {
         .state-select { padding: 7px 12px; border: 1.5px solid #E2E8F0; border-radius: 8px; font-size: 13px; font-family: 'DM Sans', sans-serif; font-weight: 500; color: #334155; background: white; cursor: pointer; outline: none; transition: border-color 0.13s; max-width: 165px; }
         .state-select:focus { border-color: #3B82F6; }
 
-        .main { max-width: 980px; margin: 0 auto; padding: 24px; }
+        .er-main { max-width: 980px; margin: 0 auto; padding: 24px; }
         .results-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 8px; }
 
         .events-grid { display: flex; flex-direction: column; gap: 10px; }
 
-        .pagination { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 24px; flex-wrap: wrap; }
+        .er-pagination { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 24px; flex-wrap: wrap; }
         .page-btn { padding: 7px 14px; border-radius: 8px; border: 1.5px solid #E2E8F0; background: white; font-size: 13px; font-weight: 600; font-family: 'DM Sans', sans-serif; color: #334155; cursor: pointer; transition: all 0.13s; }
         .page-btn:hover:not(:disabled) { border-color: #93C5FD; color: #1D4ED8; }
         .page-btn.active { background: #0B2545; border-color: #0B2545; color: white; }
@@ -348,24 +339,57 @@ export default function EventRankingsPage() {
         .error-box { padding: 48px; text-align: center; background: white; border-radius: 12px; border: 1px solid #E2E8F0; }
         .retry-btn { margin-top: 12px; padding: 8px 22px; background: #3B82F6; color: white; border: none; border-radius: 8px; cursor: pointer; font-family: 'DM Sans', sans-serif; font-weight: 600; }
         .empty-box { padding: 60px 24px; text-align: center; background: white; border-radius: 12px; border: 1px solid #E2E8F0; }
+
+        /* Cards: grid so the desktop row stays as it was and phones can restack it. */
+        .ev-card { display: grid; grid-template-columns: 34px 44px minmax(0,1fr) auto; grid-template-areas: "badge logo title side" "badge logo body side"; grid-template-rows: auto 1fr; column-gap: 14px; padding: 16px 18px; align-items: start; }
+        .ev-badge { grid-area: badge; }
+        .ev-badge:empty { display: none; }
+        .ev-logo { grid-area: logo; width: 44px; height: 44px; }
+        .ev-title { grid-area: title; display: flex; align-items: flex-start; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; min-width: 0; }
+        .ev-name { overflow-wrap: anywhere; }
+        .ev-body { grid-area: body; min-width: 0; }
+        .ev-side { grid-area: side; }
+        .ev-stats { display: flex; gap: 16px; flex-wrap: wrap; }
+        .ev-stat { text-align: center; }
+        .ev-region-m { display: none; }
+
+        @media (max-width: 640px) {
+          .er-hero { padding: 32px 16px 28px; }
+          .er-hero-sub { font-size: 13px; }
+          .controls-bar { position: static; padding: 0 12px; }
+          .controls-inner { gap: 8px; padding: 10px 0; }
+          .er-seg { width: 100%; }
+          .er-seg-btn { flex: 1; padding: 8px 6px; }
+          .age-scroll { flex: 1 1 100%; padding-bottom: 2px; }
+          .state-select { width: 100%; max-width: none; padding: 9px 12px; font-size: 14px; }
+          .er-main { padding: 16px 12px; }
+          .ev-card { grid-template-columns: 34px 40px minmax(0,1fr); grid-template-areas: "badge logo title" "body body body"; grid-template-rows: auto auto; column-gap: 10px; row-gap: 10px; padding: 14px; }
+          .ev-logo { width: 40px; height: 40px; }
+          .ev-title { margin-bottom: 0; align-self: center; }
+          .ev-side { display: none; }
+          .ev-region-m { display: inline; }
+          .ev-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 6px; }
+          .ev-stat { background: #F8FAFC; border: 1px solid #EEF2F6; border-radius: 8px; padding: 6px 4px; }
+          .er-pagination .page-btn { padding: 7px 11px; }
+        }
       `}</style>
 
       <div className="events-root">
         {/* Hero */}
-        <div className="hero">
-          <div className="hero-inner">
-            <div className="hero-pill"><span className="live-dot" />Live Data</div>
-            <h1 className="hero-title">Tournament<br /><span>Event Rankings</span></h1>
-            <p className="hero-sub">Top-ranked youth soccer tournaments across the US &mdash; updated weekly</p>
+        <div className="er-hero">
+          <div className="er-hero-inner">
+            <div className="er-hero-pill"><span className="er-live-dot" />Live Data</div>
+            <h1 className="er-hero-title">Tournament<br /><span>Event Rankings</span></h1>
+            <p className="er-hero-sub">Top-ranked youth soccer tournaments across the US &mdash; updated weekly</p>
           </div>
         </div>
 
         {/* Controls */}
         <div className="controls-bar">
           <div className="controls-inner">
-            <div className="seg">
+            <div className="er-seg">
               {([['combined','Combined'],['boys','Boys'],['girls','Girls']] as const).map(([val,label]) => (
-                <button key={val} className={`seg-btn ${gender===val?'active':''}`} onClick={()=>setGender(val)}>{label}</button>
+                <button key={val} className={`er-seg-btn ${gender===val?'active':''}`} onClick={()=>setGender(val)}>{label}</button>
               ))}
             </div>
 
@@ -384,7 +408,7 @@ export default function EventRankingsPage() {
         </div>
 
         {/* Main */}
-        <div className="main">
+        <div className="er-main">
           <div className="results-header">
             <div style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 17, fontWeight: 700, color: '#0F172A' }}>
               {gender === 'combined' ? 'All' : gender === 'boys' ? 'Boys' : 'Girls'} Events
@@ -393,13 +417,13 @@ export default function EventRankingsPage() {
             </div>
             {!loading && data && (
               <div style={{ fontSize: 12, color: '#94A3B8' }}>
-                {data.meta.total.toLocaleString()} events &middot; page {data.meta.page} of {data.meta.totalPages}
+                {data.meta.total.toLocaleString()} events{unlocked && <> &middot; page {data.meta.page} of {data.meta.totalPages}</>}
               </div>
             )}
           </div>
 
+          {loading && <div className="events-grid">{Array.from({length:8}).map((_,i)=><SkeletonCard key={i}/>)}</div>}
           <div className="events-grid">
-            {loading && Array.from({length:8}).map((_,i)=><SkeletonCard key={i}/>)}
 
             {!loading && error && (
               <div className="error-box">
@@ -418,13 +442,21 @@ export default function EventRankingsPage() {
               </div>
             )}
 
-            {!loading && !error && data?.events?.map((event, i) => (
-              <EventCard key={event.id} event={event} gender={gender} index={i} />
-            ))}
           </div>
 
-          {!loading && data && data.meta.totalPages > 1 && (
-            <div className="pagination">
+          {!loading && !error && data && data.events.length > 0 && (
+            <WallList
+              className="events-grid"
+              noun="tournament rankings"
+              total={data.meta.total}
+              items={data.events.map((event, i) => (
+                <EventCard key={event.id} event={event} gender={gender} index={i} />
+              ))}
+            />
+          )}
+
+          {unlocked && !loading && data && data.meta.totalPages > 1 && (
+            <div className="er-pagination">
               <button className="page-btn" onClick={()=>setPage(p=>p-1)} disabled={page<=1}>&larr; Prev</button>
               {Array.from({length: Math.min(data.meta.totalPages, 7)}, (_, i) => {
                 let p;
