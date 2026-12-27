@@ -204,6 +204,14 @@
   .sn-view { padding: 9px; border-radius: 7px; color: var(--sn-muted); }
   .sn-view[aria-pressed="true"] { color: #fff; background: var(--sn-navy); }
   .sn-results { border-bottom: 1px solid var(--sn-line); }
+  /* Hero heading (DirectoryView `hero`, the MGP menu-hub look) and the collapsed past events (camps, tournaments). */
+  .sn-herocrumb { padding-top: 18px; }
+  .sn-past { margin-top: 44px; border-top: 1px solid var(--sn-line); padding-top: 22px; }
+  .sn-past > summary { cursor: pointer; display: flex; align-items: baseline; gap: 8px; font-size: 1.5rem; list-style: none; }
+  .sn-past > summary::-webkit-details-marker { display: none; }
+  .sn-past > summary::before { content: "\25B8"; font-size: 1rem; color: var(--sn-muted); transition: transform .15s; align-self: center; }
+  .sn-past[open] > summary::before { transform: rotate(90deg); }
+  .sn-past-count { font-size: 1.05rem; font-weight: 700; color: var(--sn-muted); }
   .sn-rowcard { position: relative; border-top: 1px solid var(--sn-line); }
   .sn-rowcard > a { display: flex; align-items: center; padding: 22px 62px 22px 0; gap: 24px; }
   .sn-rowcard .sn-visual { flex: 0 0 165px; aspect-ratio: 1.34; border-radius: 11px; }
