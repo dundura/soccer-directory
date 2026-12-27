@@ -1,0 +1,179 @@
+/* MyGuestPlayers /free — copy of anytime-soccer.com free-resource-hub hub.css (v2, approved 2026-12-25). Scoped to .hub2. */
+.hub2{--navy:#0f3154;--red:#dc373e;--line:#dce6ef;--ice:#f2f6fa;color:var(--navy);background:#fff;font:700 14px/1.35 var(--hub-inter),Arial,sans-serif}
+.hub2 *{box-sizing:border-box}
+.hub2 [hidden]{display:none!important}
+.hub2 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.hub2 a{color:inherit;text-decoration:none}
+.hub2 button,.hub2 select,.hub2 input{font:inherit;color:inherit;border:0;background:transparent;cursor:pointer;padding:0;margin:0}
+.hub2 :focus-visible{outline:3px solid #1584d6;outline-offset:3px}
+.hub2 em{font-style:normal;color:var(--red)}
+.hub2 h1,.hub2 h2,.hub2 .h2-tile-title{font:400 84px/1.05 var(--hub-anton),Impact,sans-serif;text-transform:uppercase;letter-spacing:-1px;margin:0}
+.hub2 svg{width:18px;height:18px;flex:none}
+.hub2 .h2-wrap{width:90%;max-width:1320px;margin-inline:auto}
+
+/* Hero */
+.hub2 .h2-hero{position:relative;height:295px;overflow:hidden;border-block:1px solid var(--line);display:flex;align-items:center}
+.hub2 .h2-banner{position:absolute;right:0;top:0;width:55%;height:100%;object-fit:cover;object-position:50% 42%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 19%);mask-image:linear-gradient(90deg,transparent,#000 19%)}
+.hub2 .h2-hero h1{position:relative;font-size:clamp(68px,7.5vw,110px)}
+
+/* Toolbar */
+.hub2 .h2-toolbar{display:flex;align-items:center;gap:20px;height:78px}
+.hub2 .h2-search{display:flex;align-items:center;gap:10px;border-radius:24px;background:var(--ice);color:#48617c;padding:0 17px;height:44px;min-width:272px;font:400 15px var(--hub-inter),Arial,sans-serif}
+.hub2 .h2-search:focus-within{outline:2px solid #94d6ff}
+.hub2 .h2-search input{cursor:text;width:200px;min-width:0;flex:1;outline:0;height:100%}
+.hub2 .h2-search input::placeholder{color:#48617c;opacity:1}
+.hub2 .h2-search input::-webkit-search-cancel-button{display:none}
+.hub2 .h2-clear{display:grid;place-items:center;color:#48617c}
+.hub2 .h2-type{max-width:150px;padding:8px 22px 8px 4px;appearance:none;-webkit-appearance:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%230f3154' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 4px center}
+.hub2 .h2-type option{color:var(--navy);background:#fff}
+.hub2 .h2-saved{display:flex;align-items:center;gap:10px;margin-left:auto;white-space:nowrap}
+.hub2 .h2-type:hover,.hub2 .h2-saved:hover{color:var(--red)}
+.hub2 .h2-saved.on svg,.hub2 .h2-flag.on svg{fill:var(--red);stroke:var(--red)}
+
+/* Audience tiles */
+.hub2 .h2-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;padding-bottom:42px}
+.hub2 .h2-tile{isolation:isolate;position:relative;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;width:100%;text-align:left;background:#fff;border-radius:17px;overflow:hidden;height:38vw;max-height:560px;padding:26px 0 0 24px;box-shadow:0 3px 18px #0f31541a;outline:1px solid #e2e9f1}
+.hub2 .h2-tile[aria-pressed=true]{outline:4px solid var(--red)}
+.hub2 .h2-tile-title{display:block;font-size:min(4.05vw,58px);letter-spacing:-.6px}
+.hub2 .h2-tile-line{display:block;border-left:4px solid var(--red);padding-left:10px;font-size:clamp(14px,1.26vw,20px);margin:14px 24px 14px 0}
+.hub2 .h2-photo{position:absolute;z-index:-1;left:0;right:0;bottom:0;top:26%;width:100%;height:74%;object-fit:cover;object-position:50% 44%;-webkit-mask-image:linear-gradient(transparent,#000 8%);mask-image:linear-gradient(transparent,#000 8%)}
+.hub2 .h2-go{display:grid;place-items:center;position:absolute;bottom:18px;right:18px;background:var(--red);color:#fff;width:47px;height:47px;border-radius:50%;box-shadow:0 3px 10px #15223533;transition:background .15s}
+.hub2 .h2-go svg{width:24px;height:24px}
+.hub2 .h2-tile:hover .h2-go{background:var(--navy)}
+
+/* Picks */
+.hub2 .h2-band{border-block:1px solid var(--line);padding:40px 5% 36px;scroll-margin-top:76px}
+.hub2 .h2-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;max-width:1320px;margin-inline:auto}
+.hub2 .h2-bar h2,.hub2 .h2-faq h2{font-size:42px}
+.hub2 .h2-reset{color:var(--red);margin-left:auto;margin-right:22px}
+.hub2 .h2-reset:hover{text-decoration:underline}
+.hub2 .h2-modes{display:flex;gap:3px;padding:4px;border-radius:12px;background:#edf3f8}
+.hub2 .h2-modes button{color:#16395c;padding:8px 13px;display:flex;align-items:center;gap:7px;border-radius:9px;font-size:14px}
+.hub2 .h2-modes svg{width:16px;height:16px}
+.hub2 .h2-modes [aria-pressed=true]{background:var(--navy);color:#fff}
+.hub2 .h2-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;max-width:1320px;margin-inline:auto}
+.hub2 .h2-cards.h2-list,.hub2 .h2-cards.h2-table{display:block}
+.hub2 .h2-card{background:#fff;border-radius:15px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 3px 18px #0f31541a;outline:1px solid #e2e9f1}
+.hub2 .h2-art img{width:100%;height:auto;aspect-ratio:1;display:block}
+.hub2 .h2-meta{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px 13px;font-size:11px;text-transform:uppercase;letter-spacing:0;margin-top:auto}
+.hub2 .h2-flag{width:34px;height:34px;background:#edf4fa;border-radius:50%;display:grid;place-items:center;flex:none}
+.hub2 .h2-flag:hover{color:var(--red)}
+.hub2 .h2-cta{background:var(--red);color:#fff;padding:14px;text-align:center;border-radius:9px;margin:0 12px 13px;display:block;font-size:16px}
+/* List view */
+.hub2 .h2-line{display:grid;grid-template-columns:85px 1fr 44px 140px;gap:24px;align-items:center;padding:16px 12px;border-bottom:1px solid #d9e3eb}
+.hub2 .h2-line img{width:85px;height:auto;aspect-ratio:1;display:block;box-shadow:0 2px 8px #0f31541f;border-radius:6px}
+.hub2 .h2-line small,.hub2 .h2-table small{display:block;color:#536980;font:400 14px/1.4 var(--hub-inter),Arial,sans-serif;margin-bottom:4px}
+.hub2 .h2-line h3{font-size:20px;margin:0}
+.hub2 .h2-line h3 a:hover,.hub2 .h2-table th a:hover{color:var(--red)}
+.hub2 .h2-line .h2-cta,.hub2 .h2-table .h2-cta{margin:0}
+/* Table view */
+.hub2 .h2-table table{width:100%;border-collapse:collapse;text-align:left}
+.hub2 .h2-table thead{background:var(--navy);color:#fff}
+.hub2 .h2-table th,.hub2 .h2-table td{padding:16px 12px;font-size:15px;border-bottom:1px solid #dbe4ec}
+.hub2 .h2-table td{font:400 15px/1.4 var(--hub-inter),Arial,sans-serif}
+.hub2 .h2-table tbody tr:nth-child(even of :not([hidden])){background:#e8f3fc}
+.hub2 .h2-list .h2-line:nth-child(even of :not([hidden])){background:#e8f3fc}
+.hub2 .h2-list .h2-line{background:#fff;border-radius:10px;border-bottom:0}
+.hub2 .h2-table tbody small{display:none}
+.hub2 .h2-table .h2-cta{font-size:14px;white-space:nowrap;padding:11px 14px}
+.hub2 .h2-cta:hover{background:#bc2830}
+.hub2 .h2-empty{grid-column:1/-1;font-weight:400;font-size:16px;margin:10px 0}
+.hub2 .h2-more{margin:28px auto 0;background:var(--navy);color:#fff;border-radius:28px;padding:14px 34px;display:block}
+.hub2 .h2-more:hover{background:#204e79}
+
+/* FAQ */
+.hub2 .h2-faq{display:grid;grid-template-columns:34% 1fr;padding:56px 5%;max-width:calc(1320px + 10%);margin-inline:auto}
+.hub2 .h2-faq details{border-bottom:1px solid #d3e0eb}
+.hub2 .h2-faq summary{font-size:17px;padding:21px 0;display:flex;justify-content:space-between;cursor:pointer;gap:10px;list-style:none}
+.hub2 .h2-faq summary::-webkit-details-marker{display:none}
+.hub2 .h2-faq summary:after{content:'+';color:var(--red);font-size:22px;line-height:1}
+.hub2 .h2-faq details[open] summary:after{content:'−'}
+.hub2 .h2-faq p{font:400 16px/1.55 var(--hub-inter),Arial,sans-serif;margin:0 0 20px}
+.hub2 .h2-faq a{text-decoration:underline;font-weight:700}
+
+@media(max-width:1000px){.hub2 .h2-cards{gap:13px}}
+@media(max-width:950px){
+  .hub2 .h2-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hub2 .h2-wide{display:none}
+  .hub2 .h2-table tbody small{display:block;margin:5px 0 0}
+  .hub2 .h2-bar{flex-wrap:wrap}
+  .hub2 .h2-line{grid-template-columns:76px 1fr 36px 112px;gap:16px}
+  .hub2 .h2-line img{width:76px}
+}
+@media(max-width:900px){
+  .hub2 .h2-wrap{width:92%}
+  .hub2 .h2-hero{height:142px}
+  .hub2 .h2-hero h1{font-size:37px;line-height:1.1;letter-spacing:-.5px}
+  .hub2 .h2-banner{width:52%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 16%);mask-image:linear-gradient(90deg,transparent,#000 16%);object-position:50% 38%}
+  .hub2 .h2-toolbar{gap:7px;height:62px;font-size:12px}
+  .hub2 .h2-search{min-width:0;gap:5px;padding:0 9px;height:36px}
+  .hub2 .h2-search input{width:115px;font-size:13px}
+  .hub2 svg{width:16px;height:16px}
+  .hub2 .h2-type{max-width:90px;padding-right:18px}
+  .hub2 .h2-saved{gap:4px}
+  .hub2 .h2-tiles{grid-template-columns:1fr;gap:13px;padding-bottom:26px}
+  .hub2 .h2-tile{height:180px;padding:18px;border-radius:14px}
+  .hub2 .h2-tile-title{font-size:31px;letter-spacing:-.4px}
+  .hub2 .h2-tile-line{font-size:12px;max-width:139px;line-height:1.3;margin:9px 0;padding-left:7px;border-left-width:3px}
+  .hub2 .h2-photo{top:0;left:49%;width:51%;height:100%;object-position:50% 40%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%);mask-image:linear-gradient(90deg,transparent,#000 22%)}
+  .hub2 .player .h2-photo{object-position:50% 56%}
+  .hub2 .h2-go{left:18px;bottom:13px;width:32px;height:32px}
+  .hub2 .h2-go svg{width:18px;height:18px}
+  .hub2 .h2-band{padding:26px 4%}
+  .hub2 .h2-bar h2,.hub2 .h2-faq h2{font-size:32px}
+  .hub2 .h2-bar button{font-size:12px}
+  .hub2 .h2-meta{font-size:11px}
+  .hub2 .h2-faq{display:block;padding:36px 5%}
+  .hub2 .h2-faq h2{margin-bottom:8px}
+  .hub2 .h2-faq summary{font-size:15px}
+  .hub2 .h2-faq p{font-size:15px}
+}
+@media(max-width:700px){
+  .hub2 .h2-modes{padding:3px}
+  .hub2 .h2-modes button{padding:7px 8px}
+  .hub2 .h2-modes span{display:none}
+  .hub2 .h2-reset{margin-right:0}
+  .hub2 .h2-cards{gap:12px}
+  .hub2 .h2-meta{font-size:9px;padding:6px 7px;min-height:48px;gap:3px}
+  .hub2 .h2-flag{width:32px;height:32px}
+  .hub2 .h2-card .h2-cta{margin:0 7px 8px;font-size:13px;padding:11px 3px}
+  .hub2 .h2-line{grid-template-columns:72px 1fr 34px;gap:7px 12px;padding:12px 10px}
+  .hub2 .h2-line .h2-art{grid-row:1/3}
+  .hub2 .h2-line img{width:72px}
+  .hub2 .h2-line h3{font-size:15px}
+  .hub2 .h2-line .h2-cta{grid-column:2;justify-self:start;padding:7px 14px;font-size:14px}
+  .hub2 .h2-line small{font-size:11px}
+  .hub2 .h2-table td,.hub2 .h2-table th{padding:12px 5px;font-size:13px}
+  .hub2 .h2-table tbody small{font-size:11px}
+  .hub2 .h2-table .h2-cta{padding:9px 6px;font-size:12px}
+  .hub2 .h2-table thead th:nth-last-child(-n+2){text-align:center}
+}
+@media(max-width:680px){
+  .hub2 .h2-bar h2{font-size:30px}
+  .hub2 .h2-tile{height:173px}
+  .hub2 .h2-photo{left:48%;width:52%}
+}
+@media(max-width:375px){
+  .hub2 .h2-tile-title{font-size:27px}
+  .hub2 .h2-hero h1{font-size:32px}
+  .hub2 .h2-search input{width:85px}
+  .hub2 .h2-toolbar{gap:4px}
+  .hub2 .h2-type{max-width:76px}
+  .hub2 .h2-saved{font-size:11px}
+}
+.hub2 .h2-tiles[hidden]{display:none}
+
+.hub2 .h2-line h3{margin:0 0 4px}
+.hub2 .h2-line small{margin:0}
+.hub2 .h2-home{color:var(--red);font-weight:700;white-space:nowrap}
+.hub2 .h2-home:hover{text-decoration:underline}
+
+/* MGP: navy text tile for resources with no Anytime hub picture (30-Day plan, age group calculator). */
+.hub2 .h2-textart{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;width:100%;aspect-ratio:1;background:linear-gradient(135deg,var(--navy),#1d4f80);color:#fff;text-align:center;padding:12%}
+.hub2 .h2-textart b{font:400 clamp(26px,3.2vw,46px)/1.02 var(--hub-anton),Impact,sans-serif;text-transform:uppercase;letter-spacing:-.5px}
+.hub2 .h2-textart small{font:700 clamp(11px,1vw,15px)/1.2 var(--hub-inter),Arial,sans-serif;text-transform:uppercase;letter-spacing:1.5px;color:#fff!important;opacity:.85;margin:0!important}
+.hub2 .h2-line .h2-textart{width:85px;border-radius:6px;padding:6px;gap:2px;box-shadow:0 2px 8px #0f31541f}
+.hub2 .h2-line .h2-textart b{font-size:17px}
+.hub2 .h2-line .h2-textart small{font-size:8px;letter-spacing:.5px}
+@media(max-width:950px){.hub2 .h2-line .h2-textart{width:76px}}
+@media(max-width:700px){.hub2 .h2-line .h2-textart{width:72px}.hub2 .h2-textart b{font-size:24px}}
