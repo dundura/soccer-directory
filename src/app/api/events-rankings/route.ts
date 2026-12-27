@@ -61,22 +61,25 @@ export async function GET(request: Request) {
     // Use in-memory cache to avoid fetching 83 pages on every request
     if (!cachedEvents || Date.now() - cacheTimestamp > CACHE_TTL) {
       const fetchOpts = { headers: FETCH_HEADERS, next: { revalidate: 86400 } };
-      const firstRes = await fetch(`${GOTSPORT_URL}?page=1`, fetchOpts);
+      // GotSport pages with search[page] now; plain ?page= always returns page 1 (Neil 2026-12-26).
+      const firstRes = await fetch(`${GOTSPORT_URL}?search%5Bpage%5D=1`, fetchOpts);
       if (!firstRes.ok) throw new Error(`GotSport returned ${firstRes.status}`);
       const firstJson = await firstRes.json();
       const { total_pages } = firstJson.pagination || { total_pages: 1 };
 
       const allPages = [firstJson];
-      const remainingPages = Array.from({ length: Math.min(total_pages - 1, 82) }, (_, i) => i + 2);
+      const remainingPages = Array.from({ length: Math.min(total_pages - 1, 149) }, (_, i) => i + 2);
       for (let i = 0; i < remainingPages.length; i += 10) {
         const batch = remainingPages.slice(i, i + 10);
         const results = await Promise.all(
-          batch.map(p => fetch(`${GOTSPORT_URL}?page=${p}`, fetchOpts).then(r => r.ok ? r.json() : ({})).catch(() => ({})))
+          batch.map(p => fetch(`${GOTSPORT_URL}?search%5Bpage%5D=${p}`, fetchOpts).then(r => r.ok ? r.json() : ({})).catch(() => ({})))
         );
         allPages.push(...results);
       }
 
-      cachedEvents = allPages.flatMap(p => p.event_ranking_data || []);
+      // One row per event, even if a page repeats.
+      const seen = new Set<number>();
+      cachedEvents = allPages.flatMap(p => p.event_ranking_data || []).filter((e: GotSportEvent) => (seen.has(e.id) ? false : (seen.add(e.id), true)));
       cacheTimestamp = Date.now();
     }
 
