@@ -69,7 +69,15 @@ const NEARBY_REGIONS: Record<string, string[]> = { DC: ["dc-suburbs", "baltimore
  *  gets its own box after the state list. Facts checked 2026-12-28 on charlottefootballclub.com (academy FAQ,
  *  Discovery Program, Homestay pages); the place among MLS academies is MyGuestPlayers' own Best MLS Academies 2026-27
  *  ranking (src/data/mls-academies.ts). */
-type ProAcademy = { match: string; mls: string; title: string; site: string; body: (c: TopClub | undefined, rankLine: string) => string };
+type ProAcademy = {
+  match: string; title: string; site: string; body: (c: TopClub | undefined, rankLine: string) => string;
+  /** Slug in the MLS academy ranking (src/data/mls-academies.ts), for MLS academies. */
+  mls?: string;
+  /** The pill on the box (default "PRO ACADEMY"). */
+  pill?: string;
+  /** The "How it ranks among pro academies" text, for academies outside the MLS ranking. */
+  rank?: (c: TopClub, date: string) => string;
+};
 const PRO_ACADEMIES: Record<string, ProAcademy[]> = {
   NC: [{
     match: "Charlotte FC", mls: "charlotte-fc", title: "Charlotte FC Academy", site: "https://www.charlottefootballclub.com/charlotte-fc-academy",
@@ -78,6 +86,17 @@ const PRO_ACADEMIES: Record<string, ProAcademy[]> = {
 <h4>What it is.</h4><ul><li>Free for every selected full-time player.</li><li>Full-time teams at U14, U15, U16 and U18. They play in MLS NEXT's top division, against other pro academies.</li><li>A Discovery Program for U12 and U13: free training two evenings a week. Players stay with their own club.</li><li>Host families (homestay) for some players from farther away.</li><li>It looks for players across North and South Carolina, and sometimes beyond.</li></ul>
 <h4>How it ranks among pro academies.</h4><p>${rankLine}</p>
 <h4>What it takes to get in.</h4><ol><li>Stand out where you play now. The academy finds most players through scouting.</li><li>Fill out the Player Interest form on the academy's Apply page.</li><li>In U12 or U13? Aim for the Discovery Program. Players get in through scouting, a personal application, the club's youth programs or its training centers.</li><li>Keep at it. No open tryouts are listed, and the club looks at players all year.</li></ol>`,
+  }, {
+    // Neil 2026-12-28: "yes take carolina core out and give it a box". Facts checked 2026-12-28 on ccfcyouth.com
+    // (home, /programs/mls-next/, /tryouts/, /financial-aid/, /about/history/) and the 2024 mlsnextpro.com
+    // announcement. The 2024 "free academy" plan is no longer on the club's site: it now lists MLS NEXT tuition.
+    match: "Carolina Core FC", title: "Carolina Core FC", site: "https://ccfcyouth.com/programs/mls-next/", pill: "PRO CLUB ACADEMY",
+    rank: (c, date) => `It is not an MLS academy, so it is not in our Best MLS Academies 2026-27 ranking. Its U15 Homegrown team was No. 1 in the UpNextAnalytics 2026-27 MLS NEXT preseason power rankings (an independent ranking, not league standings).${c.best ? ` Its best team is No. ${c.best} in the nation (${esc(tableLabel(c.bestTable))}) in the ${esc(date)} national rankings.` : ""}`,
+    body: (_c, rankLine) => `<p>Carolina Core FC is the MLS NEXT Pro team in High Point. Its youth club, Carolina Core FC Youth, runs the team's MLS NEXT program. So we show it here with the pro academies, not in the club ranking.</p>
+<h4>What it is.</h4><ul><li><b>The pro academy part:</b> MLS NEXT teams for boys U13 to U19. The top teams play in the Homegrown Division, train at Phillips Park next to the pro team, and are evaluated by the pro team's staff.</li><li><b>The club part:</b> Carolina Core FC Youth (once Piedmont Triad FC) is a big community club in High Point and Kernersville, from rec to Girls Academy and National 1 League (N1).</li><li><b>Cost:</b> It is not free. The club lists MLS NEXT tuition of $3,700 a year for Homegrown and $2,800 to $3,200 for the Academy Division, plus uniforms and travel. Need-based aid is available.</li></ul>
+<h4>Why it's not in the ranking.</h4><p>Its MLS NEXT teams are the youth arm of a pro team, so we show them with the pro academies instead of ranking them against regular clubs. Its girls and community teams are a regular club you can join.</p>
+<h4>How it ranks among pro academies.</h4><p>${rankLine}</p>
+<h4>What it takes to get in.</h4><ol><li>Go to an open tryout. Every competitive team, up to MLS NEXT Homegrown, holds open tryouts each spring. MLS NEXT Homegrown goes first, in early March.</li><li>Can't wait? The club also holds MLS NEXT and Girls Academy ID sessions in January. Sign up on its tryouts page.</li><li>Already on another MLS NEXT team? MLS NEXT player movement rules apply.</li><li>Aim for the Homegrown team. That's where the pro team's staff evaluates players.</li></ol>`,
   }],
 };
 const proOf = (code: string, c: TopClub) => (PRO_ACADEMIES[code] || []).find((p) => norm(p.match) === norm(c.name));
@@ -194,15 +213,23 @@ const flow = (cls: string, label: string, size: string, items: string[]) =>
 // ---------------------------------------------------------------- pro academies (taken out of the ranking, own box)
 const PRO = new Map<string, TopClub[]>();
 const PRO_REGION = new Map<string, ProAcademy[]>();
+/** "X is a pro academy, so it isn't ranked..." / "X and Y are pro academies, so they aren't ranked...". */
+const proNote = (ps: ProAcademy[]) => {
+  const names = ps.map((p) => esc(p.title));
+  const list = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names[0];
+  return ps.length > 1
+    ? `${list} are pro academies, so they aren't ranked. See their boxes after the state list.`
+    : `${list} is a pro academy, so it isn't ranked. See its box after the state list.`;
+};
 async function proBox(s: StateTop, c: TopClub, date: string): Promise<string> {
   const p = proOf(s.code, c)!;
-  const a = MLS_ACADEMIES.find((x) => x.club === p.mls);
+  const a = p.mls ? MLS_ACADEMIES.find((x) => x.club === p.mls) : undefined;
   const rankUrl = `${SITE}/blog/${MLS_PILLAR_SLUG}#${MLS_RANKING_ID}`;
-  const rankLine = (a
+  const rankLine = p.rank ? p.rank(c, date) : (a
     ? `No. ${a.rank} of ${MLS_ACADEMIES.length} MLS academies in the MyGuestPlayers <a href="${rankUrl}">Best MLS Academies 2026-27</a> ranking. It averages four published numbers: Homegrown signings, Homegrown players on the MLS roster, MLS NEXT Cup finals and boys teams in the national top 25.`
     : "")
     + (c.best ? ` Its best team is No. ${c.best} in the nation (${esc(tableLabel(c.bestTable))}) in the ${esc(date)} national rankings.` : "");
-  return `<div class="pro"><div class="club"><img class="crest" src="${(await crest(c.crest)) || ""}" alt=""><div class="details"><strong>${esc(p.title)} <span>- ${esc(place(c))}</span> <mark>PRO ACADEMY</mark></strong><div><b>Website:</b> <a href="${esc(p.site)}">${esc(host(p.site))}</a></div></div></div>${p.body(c, rankLine)}</div>`;
+  return `<div class="pro"><div class="club"><img class="crest" src="${(await crest(c.crest)) || ""}" alt=""><div class="details"><strong>${esc(p.title)} <span>- ${esc(place(c))}</span> <mark>${esc(p.pill || "PRO ACADEMY")}</mark></strong><div><b>Website:</b> <a href="${esc(p.site)}">${esc(host(p.site))}</a></div></div></div>${p.body(c, rankLine)}</div>`;
 }
 
 // ---------------------------------------------------------------- one state's book
@@ -245,10 +272,10 @@ function welcome(s: StateTop, hasRegions: boolean, few: boolean): string {
 const sourceText = (s: StateTop) => s.listSources.map((x) => esc(x.label)).join(" and ");
 function method(s: StateTop, date: string, hasRegions: boolean): string {
   const nc = (s.code === "NC" ? `<li>In North Carolina, IDF is our local pick and is listed first; the rest follow the public-information ranking.</li>` : "")
-    + (PRO_ACADEMIES[s.code] || []).map((p) => `<li>${esc(p.title)} is a pro academy, so it isn't ranked. See its box after the state list.</li>`).join("");
+    + (PRO_ACADEMIES[s.code] ? `<li>${proNote(PRO_ACADEMIES[s.code])}</li>` : "");
   return page("method", BOOK_LABEL, `<h1>How we built this <em>list.</em></h1><p>This list is built from public information: published game results and team rankings. It is not a measure of player development or coaching. Here is exactly how we did it.</p><div class="step"><i>Step 1.</i><div><h3>We started with the national rankings.</h3>We used the National Youth Soccer Rankings (usysrankings.com), the same rankings you can see on MyGuestPlayers. They rank teams from their game results. There are 12 tables: boys and girls, U13, U14, U15, U16, U17 and U19. This guide uses the rankings dated ${esc(date)}.</div></div><div class="step"><i>Step 2.</i><div><h3>We ranked the clubs in ${esc(shown(s))}.</h3>We counted how many of each ${esc(shown(s))} club's teams show up in those 12 tables, and ranked the clubs against each other. The more ranked teams a club has, the higher it is in the state.</div></div><div class="step"><i>Step 3.</i><div><h3>We broke ties.</h3>If two clubs had the same number of ranked teams, the club with the higher-ranked best team went first. If they were still tied, we looked at the highest league the club plays in. Clubs with no ranked teams come next, by league level.</div></div>${s.listSources.length
     ? `<div class="step"><i>Step 4.</i><div><h3>We added clubs from the member list.</h3>Some ${esc(shown(s))} clubs have no teams in the rankings. We list them after the ranked clubs, from ${sourceText(s)}: league clubs first, then competitive clubs, then A to Z.</div></div>`
-    : `<div class="step"><i>Step 4.</i><div><h3>We kept it to ${esc(shown(s))}.</h3>Each club is listed in the state where it is based. This guide shows up to ${STATE_ROWS} clubs.${hasRegions ? ` The metro area pages use the same ranking, with only the clubs in that area.` : ""}</div></div>`}<h3>A few honest notes.</h3><li>When a club has teams in the national rankings, its card shows how many and its best one. </li><li>Big clubs with many teams have an edge. A small club with one great team won't rank high here. </li><li>A ranking is about game results. It doesn't tell you about coaching, playing time, cost or fit. </li><li>Some clubs don't list a city, so they are in the state list but not in a metro area. </li><li>Rankings change every week. This is a snapshot. </li>${nc}<div class="panel rose"><h3>We may have missed great clubs.</h3>This is one way to look at it. If we got something wrong, or your club should be here, tell us: <a href="${SITE}/contact">myguestplayers.com/contact</a></div>`, PRO_ACADEMIES[s.code] ? "font-size: 14.9px;" : "font-size: 15.4px;");
+    : `<div class="step"><i>Step 4.</i><div><h3>We kept it to ${esc(shown(s))}.</h3>Each club is listed in the state where it is based. This guide shows up to ${STATE_ROWS} clubs.${hasRegions ? ` The metro area pages use the same ranking, with only the clubs in that area.` : ""}</div></div>`}<h3>A few honest notes.</h3><li>When a club has teams in the national rankings, its card shows how many and its best one. </li><li>Big clubs with many teams have an edge. A small club with one great team won't rank high here. </li><li>A ranking is about game results. It doesn't tell you about coaching, playing time, cost or fit. </li><li>Some clubs don't list a city, so they are in the state list but not in a metro area. </li><li>Rankings change every week. This is a snapshot. </li>${nc}<div class="panel rose"><h3>We may have missed great clubs.</h3>This is one way to look at it. If we got something wrong, or your club should be here, tell us: <a href="${SITE}/contact">myguestplayers.com/contact</a></div>`, PRO_ACADEMIES[s.code] ? "font-size: 14.6px;" : "font-size: 15.4px;");
 }
 
 const LEVELS_PAGE = page("levels", BOOK_LABEL, `<h1>The league levels, made <em>simple.</em></h1><p>You'll see these names on every club card. Here's what each one means.</p><div class="step"><i>1.</i><div><h3>MLS NEXT (boys)</h3>Run by Major League Soccer. The top level is the Homegrown Division. MLS NEXT Academy Division is the next level.</div></div><div class="step"><i>2.</i><div><h3>ECNL (girls and boys) The Elite Clubs National League. ECNL Regional League (ECNL RL)</h3>is its regional level, often a club's second team.</div></div><div class="step"><i>3.</i><div><h3>Girls Academy (GA) (girls)</h3>A national girls league. GA Aspire is its regional level.</div></div><div class="step"><i>4.</i><div><h3>National 1 League (N1) (girls and boys)</h3>New for 2026-27. It brings together US Club Soccer's old National Premier Leagues and US Youth Soccer's National League into one league.</div></div><div class="step"><i>5.</i><div><h3>Elite Academy (EA) (boys)</h3>A boys league with conferences around the country.</div></div><div class="panel rose"><h3>Higher league does not mean better fit.</h3>The right level is the one where your child plays, learns and wants to come back.</div>`);
@@ -286,7 +313,11 @@ async function stateBook({ s, byCode, date }: Ctx): Promise<{ html: string; note
     items.push(await clubCard(c, i + 1));
   }
   if (s.totalClubs > s.clubs.length) items.push(`<aside>Showing the top ${s.clubs.length} of ${s.totalClubs} clubs. See more clubs in ${S}: <a href="${SITE}/clubs?state=${s.code}">myguestplayers.com/clubs</a></aside>`);
-  for (const c of PRO.get(s.code) || []) items.push(`<div class="strip">A pro academy in ${S}.</div>`, await proBox(s, c, date));
+  const pros = PRO.get(s.code) || [];
+  for (const [i, c] of pros.entries()) {
+    if (i === 0) items.push(`<div class="strip">${pros.length > 1 ? "Pro academies" : "A pro academy"} in ${S}.</div>`);
+    items.push(await proBox(s, c, date));
+  }
   for (const n of near) {
     items.push(`<div class="strip">Nearby: ${esc(n.name)}.</div>`);
     for (const [i, c] of n.clubs.slice(0, NEARBY_ROWS).entries()) items.push(await clubCard(c, i + 1));
@@ -302,7 +333,8 @@ async function stateBook({ s, byCode, date }: Ctx): Promise<{ html: string; note
     for (const r of s.regions) {
       items.push(`<div class="strip">${esc(r.name)}.</div>`);
       for (const [i, c] of r.clubs.entries()) items.push(await miniCard(c, i + 1));
-      for (const p of PRO_REGION.get(`${s.code}|${r.slug}`) || []) items.push(`<aside>${esc(p.title)} is a pro academy, so it is not ranked here. See its box after the state list.</aside>`);
+      const out = PRO_REGION.get(`${s.code}|${r.slug}`);
+      if (out) items.push(`<aside>${proNote(out)}</aside>`);
       if (r.total > r.clubs.length) items.push(`<aside>${r.total} clubs in this area on our list. See them all at <a href="${SITE}/top-soccer-clubs#${r.anchor}">myguestplayers.com/top-soccer-clubs</a></aside>`);
     }
     parts.push(flow("directory metro", `Metro areas in ${shown(s)}.`, "13px", items));
@@ -379,7 +411,8 @@ h1 em{color:${accentVars(s.code).h};font-style:normal}
 // Extra rows so a state still shows STATE_ROWS clubs after its pro academies come out.
 const [states, idx] = await Promise.all([getTopClubsByState({ stateRows: STATE_ROWS + 5, regionRows: REGION_ROWS + 5 }), loadIndex()]);
 for (const s of states) {
-  const pros = s.clubs.filter((c) => proOf(s.code, c));
+  const order = (c: TopClub) => (PRO_ACADEMIES[s.code] || []).indexOf(proOf(s.code, c)!);
+  const pros = s.clubs.filter((c) => proOf(s.code, c)).sort((x, y) => order(x) - order(y));
   if (pros.length) PRO.set(s.code, pros);
   s.clubs = s.clubs.filter((c) => !proOf(s.code, c)).slice(0, STATE_ROWS);
   s.totalClubs -= pros.length;
