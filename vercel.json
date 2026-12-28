@@ -48,5 +48,6 @@
       "path": "/api/cron/mgp-prorel-guide-sequence",
       "schedule": "15 16 * * *"
     }
-  ]
+  ],
+  "ignoreCommand": "[ \"$VERCEL_GIT_COMMIT_REF\" != \"master\" ] && [ \"$VERCEL_GIT_COMMIT_REF\" != \"main\" ]"
 }
