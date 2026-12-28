@@ -126,6 +126,8 @@
 /* Legacy boxes and promo panels become white editorial notes with a thin red rule. */
 .bl .bl-story :is([class*="-box"],.cta-box,.ast-cta,.feature-card,.stat-card,.camp-card,.app-card,.pricing-card,.step-box,.snm-quick,.snm-facts,.snm-note,.snm-answer,.snm-final,.snm-about,.mgp-callout,.mgp-intro,.mgp-pick,.author-bio,.benchmark-section){background:#fff !important;background-image:none !important;box-shadow:none !important;border:0 !important;border-left:3px solid var(--red) !important;border-radius:0 !important;color:var(--ink) !important;padding:2px 0 2px 18px !important;margin:26px 0 !important;text-align:left !important}
 .bl .bl-story :is([class*="-box"],.cta-box,.ast-cta,.feature-card,.stat-card,.camp-card,.app-card,.pricing-card) :is(p,li,span,div,strong,em,small){color:inherit !important}
+/* Red/navy badges inside those boxes keep white letters (rank numbers, "Editor's Pick"; Neil 2026-12-28). */
+.bl .bl-story .camp-card :is(.camp-rank,.camp-badge){color:#fff !important}
 .bl .bl-story :is([class*="-box"],.cta-box,.ast-cta) :is(h2,h3,h4){color:var(--navy) !important;margin-top:6px !important}
 /* Pasted buttons become red text links. */
 .bl .bl-story :is(.cta-button,.snm-btn,.amazon-button,.ast-cta>a,.cta-box a,.secondary){display:inline-block !important;background:none !important;background-image:none !important;border:0 !important;box-shadow:none !important;border-radius:0 !important;padding:6px 0 !important;color:var(--red-text) !important;font-weight:700 !important;text-decoration:none !important;transform:none !important;width:auto !important}
