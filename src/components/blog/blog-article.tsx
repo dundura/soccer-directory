@@ -186,7 +186,12 @@ export function dateLabel(iso: string | null): string {
   return isNaN(d.getTime()) ? "" : d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 }
 
-export function BlogArticle(p: BlogArticleProps) {
+// Neil 2026-12-28: posts with the new titled thumbnails open like anytime-soccer.com posts: category tab, title,
+// byline, then the thumbnail full width. The older navy panel + stock photo header would hide the thumbnail.
+const TITLED_THUMB = /\/images\/blog\/thumbs\//;
+
+export function BlogArticle(props: BlogArticleProps) {
+  const p: BlogArticleProps = props.hero && TITLED_THUMB.test(props.hero.src) ? { ...props, banner: null } : props;
   const prep = p.prepared;
   // ECNL clubs pillars (MGP): interactive club map above the article body.
   const mapSide = p.site === "mgp" ? ecnlMapSide(p.canonical) : null;
