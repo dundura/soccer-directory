@@ -51,6 +51,7 @@ export function bfReminderHtml(o: { first: string; noun: string; count: number; 
 export function bfListHtml(o: {
   subject: string; first: string; noun: string; count: number; loc: string; allLevels: boolean; pdfAttached: boolean;
   age: { num: string; label: string } | null; listUrl: string; changeUrl: string; unsubscribeUrl: string;
+  hbcu?: boolean;
 }) {
   const noun = o.count === 1 ? singular(o.noun) : o.noun;
   const where = o.loc && !/^anywhere$/i.test(o.loc) ? ` in ${o.loc}` : "";
@@ -61,7 +62,10 @@ export function bfListHtml(o: {
   const p1 = `Here ${o.count === 1 ? "is the" : "are the"} ${noun} that ${o.count === 1 ? "fits" : "fit"} your search${where}.${tail}`;
   return e17Html({
     brand: "mgp", hero: "187.jpg", heroAlt: `Your ${singular(o.noun)} matches.`, headline: "Start your search with the best fits for your player.", subject: o.subject, preheader: p1,
-    blocks: [...(hi ? [{ p: hi }] : []), { p: p1 }, { stats: [
+    blocks: [...(hi ? [{ p: hi }] : []), { p: p1 },
+      // Neil 2026-12-28: on HBCU searches, say he went to Morehouse.
+      ...(o.hbcu ? [{ p: "I went to Morehouse, so I know how special the HBCU experience is. I hope this list helps your player find the right fit." }] : []),
+      { stats: [
       { num: `${o.count} ${noun}`, label: "Best matches", color: "#E3F8EE" },
       ...(o.age ? [{ ...o.age, color: "#FFF2D9" }] : []),
     ] }],   // Neil 2026-12-26: no "Want different matches?" line or "Change your answers" link

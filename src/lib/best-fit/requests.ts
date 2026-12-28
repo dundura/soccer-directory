@@ -237,6 +237,7 @@ export async function buildListEmail(r: BfRequest) {
     subject: listSubject(r), first: r.first_name, noun: nounOf(r.guide), count: r.matches.length, loc: r.answers.loc ?? "",
     allLevels: r.answers.lvl === "any", pdfAttached: !!pdf, age: listAgeTile(r.answers, r.guide),
     listUrl: listUrl(r.id), changeUrl: changeUrl(r), unsubscribeUrl: unsubscribeUrl(r.id),
+    hbcu: r.guide === "hbcu",
   });
   const attachments: Attachment[] = pdf ? [{ filename: `Best-Fit-${nounOf(r.guide).charAt(0).toUpperCase()}${nounOf(r.guide).slice(1)}.pdf`, content: pdf, contentType: "application/pdf" }] : [];
   return { subject: listSubject(r), html, attachments, pdf };
