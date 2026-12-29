@@ -122,6 +122,8 @@ export function MgpSiteFooter() {
         <span>© {new Date().getFullYear()} MyGuestPlayers</span>
         <span><a href="/dashboard">My account</a> · <a href="/site-map">Site map</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></span>
       </div>
+      {/* The one place the Amazon Associates line appears (Neil 2026-12-29); the program requires it on the site. */}
+      <p className="mg-wrap" style={{ fontSize: 12, color: "var(--muted)", paddingBottom: 18 }}>As an Amazon Associate we earn from qualifying purchases.</p>
     </footer>
   );
 }
