@@ -104,7 +104,7 @@ export default async function TeamDetailPage({ params }: Props) {
     { icon: "user-round", label: "Coach", value: team.coach || null },
     { icon: "trophy", label: season && /^\d{4}/.test(season) ? "Season" : "League", value: season || null },
     { icon: "shirt", label: "Team", value: [team.ageGroup, team.gender, n1(team.level)].map((v) => (v || "").trim()).filter(Boolean).join(" · ") || null },
-    { icon: "user-round-plus", label: "Recruiting", value: team.lookingForPlayers ? (team.positionsNeeded ? `Yes: ${team.positionsNeeded}` : "Yes") : null },
+    { icon: "user-round-plus", label: "Recruiting", value: team.lookingForPlayers ? (team.positionsNeeded ? `Looking for players: ${team.positionsNeeded}` : "Looking for players") : null },
     { icon: "map-pin", label: "Practice location", value: team.address ? (mapUrl ? <a href={mapUrl} target="_blank" rel="noopener noreferrer">{team.address}</a> : team.address) : place || null },
     { icon: "calendar-days", label: "Practices", value: practiceDays.length ? practiceDays.join(", ") : null },
     { icon: "phone", label: "Phone", value: team.phone ? <a href={`tel:${team.phone.replace(/[^\d+]/g, "")}`}>{team.phone}</a> : null },

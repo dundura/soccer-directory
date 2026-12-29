@@ -59,3 +59,13 @@
  .op-owner h2,.op-main>.op-shell .sn-sectionhead h2{font-size:24px}
  .op-tools{margin-left:0}
 }
+
+/* Promo cards keep their own navy background (their text is white). */
+.op-main>.op-shell>[class*="bg-gradient"]:not(:empty){background:linear-gradient(135deg,#0f3154,#1d4a78);border-color:#0f3154}
+
+/* Phones: long names fit, and the photo fades behind the text so its own lettering never clashes. */
+@media (max-width:700px){
+ .mgpx .op-hero.mg-thero h1{font-size:25px;-webkit-line-clamp:3}
+ .op-hero .mg-thero-txt{max-width:none;flex:1}
+ .op-hero .mg-thero-img{width:55%;opacity:.3}
+}
