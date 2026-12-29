@@ -2,17 +2,21 @@
 
 import { useSession } from "next-auth/react";
 import { SpecialEvent } from "@/lib/types";
+import { listingEndedOn } from "@/lib/listing-past";
 import { DirectoryView, dirItem, uniq, type FilterDef, type DirItem } from "@/components/snm/directory-view";
 
-export function SpecialEventFilters({ events, extra = [] }: { events: SpecialEvent[]; extra?: DirItem[] }) {
+export function SpecialEventFilters({ events, extra = [], today }: { events: SpecialEvent[]; extra?: DirItem[]; today: string }) {
   const { data: session } = useSession();
   const isAdmin = (session?.user as { role?: string } | undefined)?.role === "admin";
   const bySlug = new Map(events.map((e) => [e.slug, e]));
 
+  // Past once the last day has gone by, or when an admin moved it by hand.
+  const endedByDate = (e: SpecialEvent) => !!listingEndedOn(e.dates, e.createdAt, today);
+
   const baseItems = events.map((e) => dirItem(e, {
     path: "special-events", kind: e.eventType || "Event", icon: "calendar",
     facts: [e.dates, e.ageGroup, e.gender],
-    values: { state: e.state, gender: e.gender, type: e.eventType, past: e.isPast ? "past" : "current" },
+    values: { state: e.state, gender: e.gender, type: e.eventType, past: e.isPast || endedByDate(e) ? "past" : "current" },
     extraText: [e.organizerName, e.clubName, e.eventType],
   }));
   // Club and team events of this type (listing_events), listed alongside the directory records.
@@ -43,7 +47,8 @@ export function SpecialEventFilters({ events, extra = [] }: { events: SpecialEve
       ] }}
       rowExtra={isAdmin ? (i) => {
         const e = bySlug.get(i.href.split("/").pop() || "");
-        return e ? (
+        // Ended by its dates: nothing to move by hand (change the dates to bring it back).
+        return e && (e.isPast || !endedByDate(e)) ? (
           <button type="button" onClick={() => togglePast(e.slug)} className="inline-flex items-center px-3 py-1.5 rounded-lg border border-[var(--sn-line)] text-xs font-semibold text-muted hover:bg-[var(--sn-ice)]">
             {e.isPast ? "Move to Current" : "Move to Past"}
           </button>

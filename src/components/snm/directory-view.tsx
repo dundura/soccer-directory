@@ -249,8 +249,8 @@ function DirectoryViewInner({
 
         {upcoming.length === 0 ? (
           <div className="sn-emptystate">
-            <h2>No {past.length ? `upcoming ${nounPlural}` : nounPlural} match your search</h2>
-            <p>Try a nearby city, another state or fewer filters.</p>
+            <h2>{hasFilters ? `No ${past.length ? "upcoming " : ""}${nounPlural} match your search` : `No ${activeTab?.label.toLowerCase() || "upcoming"} ${nounPlural} right now.`}</h2>
+            {hasFilters && <p>Try a nearby city, another state or fewer filters.</p>}
             {hasFilters && <button type="button" className="sn-btn sn-secondary" onClick={clearAll}>Clear all filters</button>}
           </div>
         ) : view === "grid" ? (
