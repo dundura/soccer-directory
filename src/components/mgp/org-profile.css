@@ -69,3 +69,16 @@
  .op-hero .mg-thero-txt{max-width:none;flex:1}
  .op-hero .mg-thero-img{width:55%;opacity:.3}
 }
+
+/* Contact form under an event row: on phones it takes the full card width, so nothing runs off the screen. */
+.op-evpanel .sp-form{min-width:0}
+.op-evpanel .sp-form>*{min-width:0}
+.op-evpanel .sp-form input,.op-evpanel .sp-form textarea{width:100%;min-width:0;box-sizing:border-box}
+@media (max-width:700px){
+ .op .mg-events li:has(.sp-panel:not([hidden])) .mg-ev-date{display:none}
+ .op .mg-events li:has(.sp-panel:not([hidden])) .mg-ev-body{flex:1 1 100%;border-left:0;padding-left:0;min-width:0}
+ .op .mg-events li:has(.sp-panel:not([hidden])) .mg-ev-act{padding-left:0}
+ .op-evpanel .sp-contact{padding:12px 0 0;background:none;border:0;box-shadow:none}
+ .op-evpanel .sp-form{grid-template-columns:minmax(0,1fr)}
+ .op-evpanel .sp-form>*{grid-column:1/-1}
+}
