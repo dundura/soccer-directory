@@ -149,7 +149,7 @@ function EventCard({ event, gender, index }: { event: EventData; gender: string;
       <div className="ev-title">
         <div className="ev-name" style={{
           fontFamily: "'DM Sans', sans-serif", fontWeight: 700, fontSize: 14,
-          color: '#0F172A', lineHeight: 1.3, flex: 1, minWidth: 0,
+          color: '#0F172A', lineHeight: 1.3,
         }}>
           {event.name}
         </div>
@@ -204,10 +204,7 @@ function EventCard({ event, gender, index }: { event: EventData; gender: string;
       </div>
 
       {rank ? (
-        <div className="ev-side" style={{
-          textAlign: 'right',
-          display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 2,
-        }}>
+        <div className="ev-side">
           <div style={{ fontSize: 10, color: '#94A3B8', fontFamily: "'DM Sans', sans-serif" }}>Rank</div>
           <div style={{ fontFamily: "'DM Mono', monospace", fontSize: 22, fontWeight: 800, color: rank <= 10 ? '#1D4ED8' : '#334155', lineHeight: 1 }}>
             #{rank}
@@ -346,9 +343,9 @@ export default function EventRankingsPage() {
         .ev-badge:empty { display: none; }
         .ev-logo { grid-area: logo; width: 44px; height: 44px; }
         .ev-title { grid-area: title; display: flex; align-items: flex-start; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; min-width: 0; }
-        .ev-name { overflow-wrap: anywhere; }
+        .ev-name { flex: 1; min-width: 0; overflow-wrap: break-word; }
         .ev-body { grid-area: body; min-width: 0; }
-        .ev-side { grid-area: side; }
+        .ev-side { grid-area: side; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; text-align: right; }
         .ev-stats { display: flex; gap: 16px; flex-wrap: wrap; }
         .ev-stat { text-align: center; }
         .ev-region-m { display: none; }
@@ -366,6 +363,8 @@ export default function EventRankingsPage() {
           .ev-card { grid-template-columns: 34px 40px minmax(0,1fr); grid-template-areas: "badge logo title" "body body body"; grid-template-rows: auto auto; column-gap: 10px; row-gap: 10px; padding: 14px; }
           .ev-logo { width: 40px; height: 40px; }
           .ev-title { margin-bottom: 0; align-self: center; }
+          /* The tier badge goes under the name, so long names keep the full width. */
+          .ev-name { flex: 1 1 100%; }
           .ev-side { display: none; }
           .ev-region-m { display: inline; }
           .ev-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 6px; }
