@@ -40,7 +40,6 @@ const nextConfig: NextConfig = {
         { source: "/quick-posts", has: onMgp, destination: "/mgp/quick-posts" },
         { source: "/browse", has: onMgp, destination: "/mgp/browse" },
         { source: "/tryouts", has: onMgp, destination: "/mgp/tryouts" },
-        { source: "/tryouts/:slug", has: onMgp, destination: "/mgp/tryouts/:slug" },
         { source: "/blog", has: onMgp, destination: "/mgp/blog" },
         { source: "/blog/:slug", has: onMgp, destination: "/mgp/blog/:slug" },
         // ECNL club profile pages (Neil 2026-12-24): /ecnl/girls/<club>, /ecnl/boys/<club> (+ /card share image).

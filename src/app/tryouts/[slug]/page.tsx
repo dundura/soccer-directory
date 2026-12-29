@@ -1,5 +1,7 @@
 import { Suspense } from "react";
-import { getTryoutBySlug, getTryoutSlugs, getListingOwner } from "@/lib/db";
+import { getTryoutBySlug, getTryouts, getTryoutSlugs, getListingOwner } from "@/lib/db";
+import { MgpCards, MgpSectionTop } from "@/components/mgp/mgp-cards";
+import { isPastTryout, tryoutCard } from "@/lib/mgp-tryouts";
 import { ManageListingButton, EditSectionLink } from "@/components/manage-listing-button";
 import { InlineEditField } from "@/components/inline-edit";
 import { VideoEmbed, ShareButtons } from "@/components/profile-ui";
@@ -76,6 +78,14 @@ export default async function TryoutDetailPage({ params }: Props) {
     ownerId = null;
   }
 
+  // Also serves myguestplayers.com/tryouts/[slug] since 2026-12-29 (one shared profile design).
+  const past = tryout.isPast || isPastTryout(tryout);
+  const others = (await getTryouts().catch(() => []))
+    .filter((o) => o.slug !== slug && !o.isPast && !isPastTryout(o))
+    .sort((a, b) => Number(b.state === tryout.state) - Number(a.state === tryout.state))
+    .slice(0, 3)
+    .map(tryoutCard);
+
   const pageUrl = `https://myguestplayers.com/tryouts/${slug}`;
   const heroPos = tryout.heroImagePosition ?? 50;
   const tryoutPhotos = tryout.photos || [];
@@ -105,7 +115,7 @@ export default async function TryoutDetailPage({ params }: Props) {
       title={<InlineEditField ownerId={ownerId} listingType="tryout" listingId={tryout.id} field="name" value={tryout.name} tag="h1" />}
       tagline={tryout.tagline ? <InlineEditField ownerId={ownerId} listingType="tryout" listingId={tryout.id} field="tagline" value={tryout.tagline} tag="p" /> : undefined}
       where={[tryout.organizerName, tryout.clubName, [tryout.city, tryout.state].filter(Boolean).join(", ")].filter(Boolean).join(" · ")}
-      badges={tryout.isPast ? [{ label: "Past tryout" }] : []}
+      badges={past ? [{ label: "Past tryout" }] : []}
       facts={[
         { label: "Dates", value: tryout.dates },
         { label: "Time", value: tryout.time },
@@ -191,6 +201,13 @@ export default async function TryoutDetailPage({ params }: Props) {
         <p className="text-muted mb-5">Have questions about this tryout? Send a message to the organizer.</p>
         <ContactTryoutForm tryoutName={tryout.name} slug={slug} />
       </section>
+
+      {others.length > 0 && (
+        <section>
+          <MgpSectionTop title="More upcoming tryouts." href="/tryouts" cta="All tryouts" />
+          <MgpCards items={others} />
+        </section>
+      )}
 
       <Suspense fallback={<div className="h-24 bg-[var(--sn-ice)] rounded-2xl animate-pulse" />}>
         <AmazonPicksStrip site="snm" placement="inline" />
