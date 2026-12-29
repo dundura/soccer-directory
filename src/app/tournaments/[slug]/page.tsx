@@ -14,6 +14,9 @@ import type { Metadata } from "next";
 import { SponsorsSection } from "@/components/sponsors-section";
 import { ListingPostsSidebar } from "@/components/listing-posts";
 import { ListingEventsSection, ListingEventsSidebar } from "@/components/listing-events-section";
+import { EndedButton, EndedNotice } from "@/components/ended-notice";
+import { listingEndedOn } from "@/lib/listing-past";
+import { todayIso } from "@/lib/event-dates";
 import { AmazonPicksStrip } from "@/components/amazon-picks-strip";
 
 export const revalidate = 3600;
@@ -60,6 +63,7 @@ export default async function TournamentDetailPage({ params }: Props) {
   if (!tournament) notFound();
   const ownerId = await getListingOwner("tournament", slug);
 
+  const ended = !!listingEndedOn(tournament.dates, tournament.createdAt, todayIso());
   const pageUrl = `https://myguestplayers.com/tournaments/${slug}`;
   const imgPos = tournament.imagePosition ?? 50;
   const heroPos = tournament.heroImagePosition ?? 50;
@@ -105,13 +109,19 @@ export default async function TournamentDetailPage({ params }: Props) {
                   <p className="text-sm text-muted mt-1.5 mb-3 font-medium">
                     {tournament.organizer} {" \u00b7 "} {tournament.city}, {tournament.state}
                   </p>
+                  {ended && <EndedNotice noun="tournament" dates={tournament.dates} />}
                   {tournament.description && (
                     <div className="mb-0">
                       <InlineEditField ownerId={ownerId} listingType="tournament" listingId={tournament.id} field="description" value={tournament.description} tag="div" className="text-sm leading-relaxed text-gray-500 whitespace-pre-line [&>p]:mb-2 [&>p:last-child]:mb-0" multiline />
                     </div>
                   )}
                   <div className="flex gap-2.5 mt-[18px] flex-wrap">
-                    {tournament.registrationUrl ? (
+                    {ended ? (
+                      <>
+                        <EndedButton />
+                        <a href={`/contact/tournament/${slug}`} className="border border-accent text-accent px-[22px] py-[11px] rounded-lg text-sm font-bold hover:bg-accent hover:text-white transition-colors">Contact Organizer</a>
+                      </>
+                    ) : tournament.registrationUrl ? (
                       <a
                         href={tournament.registrationUrl}
                         target="_blank"
@@ -185,7 +195,9 @@ export default async function TournamentDetailPage({ params }: Props) {
                 <p className="text-sm text-muted mt-1">{tournament.city}, {tournament.state}</p>
               </div>
               <div className="flex items-center justify-center px-4 py-2.5 border-t border-border gap-2.5">
-                {tournament.registrationUrl ? (
+                {ended ? (
+                  <EndedButton />
+                ) : tournament.registrationUrl ? (
                   <a
                     href={tournament.registrationUrl}
                     target="_blank"

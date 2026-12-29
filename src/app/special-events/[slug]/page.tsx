@@ -15,6 +15,9 @@ import { ContactSpecialEventForm } from "./contact-form";
 import { SponsorsSection } from "@/components/sponsors-section";
 import { ListingPostsSidebar } from "@/components/listing-posts";
 import { ListingEventsSection, ListingEventsSidebar } from "@/components/listing-events-section";
+import { EndedButton, EndedNotice } from "@/components/ended-notice";
+import { listingEndedOn } from "@/lib/listing-past";
+import { todayIso } from "@/lib/event-dates";
 import { AmazonPicksStrip } from "@/components/amazon-picks-strip";
 
 export const revalidate = 3600;
@@ -73,6 +76,7 @@ export default async function SpecialEventDetailPage({ params }: Props) {
     ownerId = null;
   }
 
+  const ended = event.isPast || !!listingEndedOn(event.dates, event.createdAt, todayIso());
   const pageUrl = `https://myguestplayers.com/special-events/${slug}`;
   const imgPos = event.imagePosition ?? 50;
   const heroPos = event.heroImagePosition ?? 50;
@@ -110,7 +114,9 @@ export default async function SpecialEventDetailPage({ params }: Props) {
                 <p className="text-sm text-muted mt-1">{event.city}, {event.state}</p>
               </div>
               <div className="flex items-center justify-center px-4 py-2.5 border-t border-border gap-2.5">
-                {event.registrationUrl ? (
+                {ended ? (
+                  <EndedButton />
+                ) : event.registrationUrl ? (
                   <a
                     href={event.registrationUrl.startsWith("http") ? event.registrationUrl : `https://${event.registrationUrl}`}
                     target="_blank"
@@ -227,13 +233,19 @@ export default async function SpecialEventDetailPage({ params }: Props) {
                     {event.clubName && <> {" \u00b7 "} {event.clubName}</>}
                     {" \u00b7 "} {event.city}, {event.state}
                   </p>
+                  {ended && <EndedNotice noun="event" dates={event.dates} />}
                   {event.description && (
                     <div className="mb-0">
                       <InlineEditField ownerId={ownerId} listingType="specialevent" listingId={event.id} field="description" value={event.description} tag="div" className="text-sm leading-relaxed text-gray-500 whitespace-pre-line [&>p]:mb-2 [&>p:last-child]:mb-0" multiline />
                     </div>
                   )}
                   <div className="flex gap-2.5 mt-[18px] flex-wrap">
-                    {event.registrationUrl ? (
+                    {ended ? (
+                      <>
+                        <EndedButton />
+                        <a href="#contact" className="border border-accent text-accent px-[22px] py-[11px] rounded-lg text-sm font-bold hover:bg-accent hover:text-white transition-colors">Contact Organizer</a>
+                      </>
+                    ) : event.registrationUrl ? (
                       <a
                         href={event.registrationUrl.startsWith("http") ? event.registrationUrl : `https://${event.registrationUrl}`}
                         target="_blank"

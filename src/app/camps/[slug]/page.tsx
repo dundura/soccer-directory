@@ -17,6 +17,9 @@ import { SponsorsSection } from "@/components/sponsors-section";
 import { AnnouncementSection } from "@/components/announcement-section";
 import { ListingPostsSidebar } from "@/components/listing-posts";
 import { ListingEventsSection, ListingEventsSidebar } from "@/components/listing-events-section";
+import { EndedButton, EndedNotice } from "@/components/ended-notice";
+import { listingEndedOn } from "@/lib/listing-past";
+import { todayIso } from "@/lib/event-dates";
 import { AmazonPicksStrip } from "@/components/amazon-picks-strip";
 
 export const revalidate = 3600;
@@ -75,6 +78,7 @@ export default async function CampDetailPage({ params }: Props) {
     ownerId = null;
   }
 
+  const ended = !!listingEndedOn(camp.dates, camp.createdAt, todayIso());
   const pageUrl = `https://myguestplayers.com/camps/${slug}`;
 
   const hasAnnouncements = camp.announcementHeading || camp.announcementText || camp.announcementImage ||
@@ -129,20 +133,22 @@ export default async function CampDetailPage({ params }: Props) {
         ]}
         actions={
           <>
-            {register ? (
+            {ended ? (
+              <><EndedButton className="w-full sm:w-auto" /><a className="sn-btn sn-secondary" href={`/contact/camp/${slug}`}>Contact the organizer</a></>
+            ) : register ? (
               <a className="sn-btn" href={register} target="_blank" rel="noopener noreferrer">Register ↗</a>
             ) : (
               <a className="sn-btn" href={`/contact/camp/${slug}`}>Contact the organizer</a>
             )}
-            {register && <a className="sn-btn sn-secondary" href={`/contact/camp/${slug}`}>Ask a question</a>}
+            {!ended && register && <a className="sn-btn sn-secondary" href={`/contact/camp/${slug}`}>Ask a question</a>}
           </>
         }
         side={
           <>
             <div className="sn-actionbox">
-              <h2>Before you register</h2>
-              <p>Check the dates, age group and what is included with the organizer.</p>
-              {register ? (
+              <h2>{ended ? "This camp has ended." : "Before you register"}</h2>
+              <p>{ended ? "Ask the organizer about the next dates." : "Check the dates, age group and what is included with the organizer."}</p>
+              {register && !ended ? (
                 <a className="sn-btn" href={register} target="_blank" rel="noopener noreferrer">Register ↗</a>
               ) : (
                 <a className="sn-btn" href={`/contact/camp/${slug}`}>Contact the organizer</a>
@@ -162,6 +168,8 @@ export default async function CampDetailPage({ params }: Props) {
           </>
         }
       >
+        {ended && <EndedNotice noun="camp" dates={camp.dates} />}
+
         <section>
           <SectionHead title={`About ${camp.name}`} edit={<EditSectionLink ownerId={ownerId} listingType="camp" listingId={camp.id} />} />
           {camp.description ? (
