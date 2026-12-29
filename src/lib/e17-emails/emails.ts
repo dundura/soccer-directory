@@ -27,7 +27,7 @@ const singular = (noun: string) => noun.replace(/ies$/, "y").replace(/s$/, "");
 export function bfConfirmHtml(o: { first: string; noun: string; count: number; confirmUrl: string }) {
   const p1 = `${namePrefix(o.first) ? namePrefix(o.first) + "your" : "Your"} ${singular(o.noun)} matches are ready. Confirm your email and we’ll send the list.`;
   return e17Html({
-    brand: "mgp", hero: "185.jpg", heroAlt: "Confirm your email.", headline: "Your player’s best matches are one click away.", subject: "Confirm your email to get your list", preheader: p1,
+    brand: "mgp", hero: "185.jpg", heroAlt: "Confirm your email.", headline: "Your player’s best matches are one click away.", compact: true, subject: "Confirm your email to get your list", preheader: p1,
     blocks: [{ p: p1 }, { stats: [
       ...(o.count > 0 ? [{ num: `${o.count} ${o.count === 1 ? singular(o.noun) : o.noun}`, label: "Best matches", color: "#DFF7F7" }] : []),
       { num: "7 days", label: "Link stays active", color: "#E8F4FF" },

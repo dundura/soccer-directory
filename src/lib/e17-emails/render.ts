@@ -33,6 +33,8 @@ export type E17Email = {
   heroAlt: string;
   /** The big headline under the hero (Neil 2026-12-25): a second benefit to the reader, not the hero's own words; ends with a period. */
   headline: string;
+  /** Smaller headline and stat numbers, same size on phones (Neil 2026-12-29: the best-fit confirm email's text was too big). */
+  compact?: boolean;
   /** 222 for most emails, 300 for the follow-up series. */
   heroHeight?: number;
   /** The email's subject: also the page <title>. */
@@ -66,11 +68,12 @@ const P = `<p style="margin:0 0 14px;font:18px/26px Inter,Arial,sans-serif;color
 const segs = (p: E17Seg | E17Seg[]) =>
   (Array.isArray(p) ? p : [p]).map((s) => (typeof s === "string" ? text(s, "paragraph") : `<strong>${text(s.b, "bold text")}</strong>`)).join("");
 
-function stats(list: E17Stat[]) {
+function stats(list: E17Stat[], compact = false) {
+  const num = compact ? `<div style="font:900 24px/30px Inter,Arial,sans-serif;letter-spacing:-.5px">` : `<div class="num" style="font:900 38px/44px Inter,Arial,sans-serif;letter-spacing:-1px">`;
   if (!list.length || list.length > 2) throw new Error("E17 email: 1 or 2 stat tiles");
   const w = list.length === 2 ? "49%" : "100%";
   const tile = (s: E17Stat) =>
-    `<td class="stat" align="center" width="${w}" bgcolor="${e17Esc(s.color)}" style="border-radius:12px;color:#0F3154"><div style="padding:14px 5px"><div class="num" style="font:900 38px/44px Inter,Arial,sans-serif;letter-spacing:-1px">${text(s.num, "stat number")}</div><div style="font:bold 12px/17px Inter,Arial,sans-serif;text-transform:uppercase;letter-spacing:1.1px;padding-top:3px">${text(s.label, "stat label")}</div></div></td>`;
+    `<td class="stat" align="center" width="${w}" bgcolor="${e17Esc(s.color)}" style="border-radius:12px;color:#0F3154"><div style="padding:14px 5px">${num}${text(s.num, "stat number")}</div><div style="font:bold 12px/17px Inter,Arial,sans-serif;text-transform:uppercase;letter-spacing:1.1px;padding-top:3px">${text(s.label, "stat label")}</div></div></td>`;
   const gap = `<td class="gap" width="2%" style="font-size:0;line-height:0">&nbsp;</td>`;
   return `<div style="padding:2px 0 9px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>${list.map(tile).join(gap)}</tr></table></div><div style="height:6px;font-size:1px">&nbsp;</div>`;
 }
@@ -110,10 +113,10 @@ export function e17Preheader(s: string, max = 140) {
 export function e17Html(e: E17Email): string {
   // No brand logo at the top (Neil 2026-12-25: "no one cares about that"): the email starts with its hero.
   const hero = `<tr><td bgcolor="#0F3154"><img src="${href(e17Asset(req(e.hero, "hero")), "hero")}" width="600" height="${e.heroHeight ?? 222}" alt="${text(e.heroAlt, "hero alt")}" style="display:block;width:100%;height:auto;color:white;border:0;font:bold 26px Arial"></td></tr>`;
-  const body = e.blocks.map((b) => ("p" in b ? `${P}${segs(b.p)}</p>\n` : "table" in b ? table(b.table) : stats(b.stats))).join("");
+  const body = e.blocks.map((b) => ("p" in b ? `${P}${segs(b.p)}</p>\n` : "table" in b ? table(b.table) : stats(b.stats, e.compact))).join("");
   const links = (e.links ?? []).filter((l): l is E17Link => !!l)
     .map((l) => `<div style="font:bold 16px/23px Arial;padding:0 0 14px;overflow-wrap:anywhere"><a style="color:#0F527F;text-decoration:underline" href="${href(l.href, "link")}">${text(l.text, "link text")}</a></div>`).join("");
-  const headline = `<tr><td class="hl" style="padding:27px 32px 0;text-align:left"><h1 class="heading" style="margin:0;font:900 32px/38px Inter,Arial,sans-serif;color:#0F3154;letter-spacing:-1.05px">${text(e.headline, "headline")}</h1></td></tr>`;
+  const headline = `<tr><td class="hl" style="padding:27px 32px 0;text-align:left"><h1 ${e.compact ? `style="margin:0;font:900 20px/27px Inter,Arial,sans-serif;color:#0F3154;letter-spacing:-.4px"` : `class="heading" style="margin:0;font:900 32px/38px Inter,Arial,sans-serif;color:#0F3154;letter-spacing:-1.05px"`}>${text(e.headline, "headline")}</h1></td></tr>`;
   const copy = `<tr><td class="copy" style="padding:16px 32px 6px;text-align:left;overflow-wrap:anywhere">${body}${links}</td></tr>`;
   const cta = e.cta
     ? `<tr><td class="cta" align="center" style="padding:6px 32px 22px"><a href="${href(e.cta.href, "button")}" class="go" style="font:bold 20px/24px Inter,Arial,sans-serif;background-color:#0F3154;border-radius:32px;padding:18px 36px;text-decoration:none;display:inline-block;text-align:center;color:white;mso-padding-alt:18px 36px">${text(e.cta.text, "button text")}</a></td></tr>`
