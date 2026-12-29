@@ -194,10 +194,6 @@ export function ShopFilters({ items }: { items: MarketplaceItem[] }) {
             );
           })}
 
-          {/* Affiliate Disclosure */}
-          <p className="text-center text-xs text-muted mt-4 mb-8">
-            <strong>Disclosure:</strong> As an Amazon Associate and affiliate partner, we earn from qualifying purchases at no extra cost to you.
-          </p>
         </div>
       </div>
 

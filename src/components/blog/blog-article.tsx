@@ -45,7 +45,6 @@ import "./camps.css";
 
 
 const AST = "https://www.anytime-soccer.com";
-export const DISCLOSURE = "As an Amazon Associate we earn from qualifying purchases.";
 
 type CtaKind = "skill" | "resources" | "picks";
 const CTAS: Record<CtaKind, [string, string, string, string]> = {
@@ -116,7 +115,7 @@ function gearHtml(picks: Pick[]): string {
       return `<a class="bl-product" href="${escapeHtml(pickHref(p))}" target="_blank" rel="${rel}">${img}<span><b>${escapeHtml(p.name)}</b>${escapeHtml(p.why)}<em>${isAmazon(p) ? "View on Amazon" : "See the book"} <span aria-hidden="true">→</span></em></span></a>`;
     })
     .join("");
-  return `<aside class="bl-gear" aria-label="Recommended gear"><p class="bl-earn">${DISCLOSURE}</p>${ctaHtml("picks")}<div class="bl-products">${items}</div></aside>`;
+  return `<aside class="bl-gear" aria-label="Recommended gear">${ctaHtml("picks")}<div class="bl-products">${items}</div></aside>`;
 }
 
 export type BlogArticleProps = {
@@ -218,7 +217,6 @@ export function BlogArticle(props: BlogArticleProps) {
   // Posts without a free slot between sections get the card at the end of the article.
   const story = fillSlots(prep.body, fill) + (showRank && rankSlot == null ? rankingsHtml(rankHref) : "");
   const showsPicks = slots.some((_, i) => queue[i].includes("bl-gear"));
-  const needsTopDisclosure = prep.hasAffiliateLinks && !prep.hasDisclosure;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -302,7 +300,6 @@ export function BlogArticle(props: BlogArticleProps) {
               <span aria-hidden="true"> · </span>
               <ListenButton variant="discreet" target=".bl-article .bl-head h1, .bl-article .bl-lead, .bl-article .bl-story" />
             </p>
-            {needsTopDisclosure && <p className="bl-earn bl-earn-top">{DISCLOSURE}</p>}
           </header>
 
           {p.hero && !p.banner && p.ecnlClub && (
@@ -375,7 +372,7 @@ export function BlogArticle(props: BlogArticleProps) {
               </nav>
             )}
             <div className="bl-story" data-picks={showsPicks ? "1" : undefined} dangerouslySetInnerHTML={{ __html: story }} />
-            {p.site === "mgp" && <BooksCard disclosed={needsTopDisclosure || prep.hasDisclosure || showsPicks} />}
+            {p.site === "mgp" && <BooksCard />}
           </div>
         </article>
 
@@ -434,7 +431,7 @@ const BOOKS: Book[] = [
   },
 ];
 
-function BooksCard({ disclosed }: { disclosed: boolean }) {
+function BooksCard() {
   return (
     <aside className="bl-books" aria-labelledby="bl-books-title">
       <h2 id="bl-books-title">Best soccer books for kids.</h2>
@@ -458,7 +455,6 @@ function BooksCard({ disclosed }: { disclosed: boolean }) {
           </li>
         ))}
       </ul>
-      {!disclosed && <p className="bl-earn">{DISCLOSURE}</p>}
     </aside>
   );
 }

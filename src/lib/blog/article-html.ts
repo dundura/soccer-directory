@@ -173,6 +173,9 @@ export function prepareArticleHtml(raw: string, opts: { title: string; heroImage
   html = html.replace(/<table\b/gi, '<div class="bl-table"><table').replace(/<\/table>/gi, "</table></div>");
 
   // 6. Affiliate links keep their tracking and get the sponsored relationship.
+  // No "As an Amazon Associate..." line inside articles (Neil 2026-12-29).
+  html = html.replace(/<p\b[^>]*>\s*(?:<(?:em|i|small|strong)\b[^>]*>\s*)*As an Amazon Associate[^<]*(?:<\/(?:em|i|small|strong)>\s*)*<\/p>/gi, "");
+
   let hasAffiliateLinks = false;
   html = html.replace(/<a\b([^>]*\bhref\s*=\s*["'][^"']*(?:amazon\.[a-z.]+|amzn\.to)[^"']*["'][^>]*)>/gi, (_m, attrs: string) => {
     hasAffiliateLinks = true;

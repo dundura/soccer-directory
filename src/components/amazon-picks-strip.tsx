@@ -103,10 +103,6 @@ export function AmazonPicksStrip({ site, placement = "footer" }: { site: "snm" |
             </a>
           ))}
         </div>
-
-        <p className="text-xs text-[#52667b] mt-4 mb-0">
-          As an Amazon Associate we earn from qualifying purchases, at no extra cost to you.
-        </p>
       </div>
     </section>
   );
