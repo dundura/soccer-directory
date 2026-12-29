@@ -6,7 +6,8 @@
 
 export type NavLink = { href: string; label: string; icon: string; blurb: string };
 export type NavHub = { href: string; title: string; seoTitle: string; intro: string; description: string };
-export type NavGroup = { key: string; label: string; hub?: NavHub; links: NavLink[] };
+/** hidden: kept for its hub page, but shown in the menu only as a link inside another group (Neil 2026-12-29). */
+export type NavGroup = { key: string; label: string; hub?: NavHub; links: NavLink[]; hidden?: boolean };
 
 /** How many links a hub group shows in the menu before "More". */
 export const NAV_TOP = 3;
@@ -15,6 +16,7 @@ export const NAV_GROUPS: NavGroup[] = [
   { key: "guest", label: "Guest Play", links: [
     { href: "/browse?tab=teams", label: "Find opportunities", icon: "search", blurb: "Teams looking for guest players." },
     { href: "/browse?tab=players", label: "Find guest players", icon: "users", blurb: "Players looking for a team." },
+    { href: "/tournaments-and-camps", label: "Tournaments & camps", icon: "trophy", blurb: "Tournaments, camps and trips." },
   ] },
   { key: "clubs", label: "Teams",
     hub: { href: "/clubs-and-teams", seoTitle: "Youth Soccer Clubs, Teams and Tryouts", title: "Teams.", intro: "Find a club, a team or a tryout.",
@@ -29,7 +31,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/npl", label: "National 1 League (N1)", icon: "shield", blurb: "Clubs and leagues in the N1." },
       { href: "/get-listed", label: "List your club or team", icon: "plus", blurb: "Add your club or team for free." },
     ] },
-  { key: "events", label: "Tournaments & Camps",
+  { key: "events", label: "Tournaments & Camps", hidden: true, /* in Guest Play (Neil 2026-12-29) */
     hub: { href: "/tournaments-and-camps", seoTitle: "Youth Soccer Tournaments and Camps", title: "Tournaments and camps.", intro: "Pick where you want to go.",
       description: "Find youth soccer tournaments, camps, special events and international trips near you and across the country." },
     links: [
@@ -40,7 +42,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/special-events", label: "Special events", icon: "flag", blurb: "Clinics, showcases and more." },
       { href: "/international-trips", label: "International trips", icon: "plane", blurb: "Play and train abroad." },
     ] },
-  { key: "college", label: "College",
+  { key: "college", label: "College", hidden: true, /* in Resources (Neil 2026-12-29) */
     hub: { href: "/college", seoTitle: "College Soccer Recruiting", title: "College soccer.", intro: "Get ready to play in college.",
       description: "College soccer recruiting help: how recruiting works, an email to send college coaches, recruiting consultants, HBCU, Canadian and club college soccer." },
     links: [
@@ -51,7 +53,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/canada-college-soccer", label: "College soccer in Canada", icon: "flag", blurb: "Programs at Canadian schools." },
       { href: "/college-club-soccer", label: "College club soccer", icon: "users", blurb: "Keep playing at any college." },
     ] },
-  { key: "rankings", label: "Rankings",
+  { key: "rankings", label: "Rankings", hidden: true, /* in Resources (Neil 2026-12-29) */
     hub: { href: "/rankings/all", seoTitle: "Youth Soccer Rankings and Club Lists", title: "Rankings.", intro: "Pick the rankings you want to see.",
       description: "Youth soccer rankings: national team rankings, event rankings, ECNL, Girls Academy and independent MLS NEXT club lists." },
     links: [
@@ -67,6 +69,8 @@ export const NAV_GROUPS: NavGroup[] = [
     hub: { href: "/resources", seoTitle: "Youth Soccer Resources", title: "Resources.", intro: "Trainers, books, apps and more.",
       description: "Youth soccer resources: private trainers, training apps, free resources, ebooks, gear picks, podcasts, videos and more." },
     links: [
+      { href: "/college", label: "College", icon: "book-open", blurb: "College soccer recruiting help." },
+      { href: "/rankings/all", label: "Rankings", icon: "trophy", blurb: "Youth soccer rankings and club lists." },
       { href: "/trainers", label: "Private trainers", icon: "user-round", blurb: "Find a trainer near you." },
       { href: "/free", label: "Free resources", icon: "book-open", blurb: "Free drills, plans and guides." },
       { href: "/ebooks", label: "Ebooks", icon: "book-open", blurb: "Soccer books to read." },

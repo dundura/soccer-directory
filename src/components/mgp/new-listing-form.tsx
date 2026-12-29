@@ -16,6 +16,31 @@ const outlineBtn = "inline-flex items-center justify-center rounded-md border-2 
 
 type Profile = { id: string; slug: string; playerName: string };
 
+/** "What you can post" box (Neil 2026-12-29): the page makes clear there are three kinds of listings. */
+function PostChoices({ signedIn }: { signedIn: boolean }) {
+  const to = (href: string) => (signedIn ? href : `/dashboard?next=${encodeURIComponent(href)}`);
+  const items = [
+    { icon: "⚽", title: "Guest player listing.", text: "Your player wants a guest spot, or your team needs a guest player.", href: signedIn ? "#post-form" : to("/guest-play/posts/new"), cta: signedIn ? "Post below" : "Post a listing" },
+    { icon: "🛡️", title: "Your team.", text: "Create a team page. Guest spots you post show on it.", href: to("/dashboard?type=team"), cta: "Create a team" },
+    { icon: "🎯", title: "Your soccer services.", text: "Training, coaching, camps, photos or any soccer service.", href: to("/dashboard?type=service"), cta: "List a service" },
+  ];
+  return (
+    <section className="mt-5 rounded-xl border-2 border-primary/15 bg-[#f4f7fb] p-5">
+      <h2 className="text-xl font-bold text-primary">What you can post.</h2>
+      <div className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-3">
+        {items.map((it) => (
+          <a key={it.title} href={it.href} className="group flex flex-col rounded-lg border border-gray-200 bg-white p-4 hover:border-primary transition-colors">
+            <span className="text-2xl" aria-hidden>{it.icon}</span>
+            <span className="mt-2 text-[17px] font-bold text-primary">{it.title}</span>
+            <span className="mt-1 text-[15px] text-primary/80">{it.text}</span>
+            <span className="mt-3 text-[15px] font-bold text-accent group-hover:underline">{it.cta} →</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 /** The post form. adminQuickAdd: "Add listing for someone" (admins only; typed by the admin
  *  with the poster's permission, attributed to MyGuestPlayers, original post link required). */
 /** editSlug: the owner edits their post (same form, filled in). */
@@ -94,6 +119,7 @@ export function NewListingForm({ adminQuickAdd = false, editSlug = "" }: { admin
       <MgpPage>
         <h1 className="text-4xl sm:text-[44px] font-bold text-primary">Post a listing</h1>
         <a href="https://www.anytime-soccer.com/?utm_source=myguestplayers&utm_medium=post-listing&utm_campaign=sponsor" target="_blank" rel="noopener sponsored" className="mt-1 inline-block text-[14px] text-primary/70 hover:text-primary">Sponsored by <span className="font-semibold underline underline-offset-2">Anytime Soccer Training</span></a>
+        <PostChoices signedIn={false} />
         <p className="mt-3 text-lg text-primary">Sign in to post a listing. It only takes a minute to create an account.</p>
         <a href={`/dashboard?next=${encodeURIComponent(`/guest-play/posts/new?kind=${kind}`)}`} className="mt-6 inline-flex rounded-lg bg-accent px-8 py-3.5 text-[17px] font-bold text-white hover:bg-accent-hover">Sign in / Sign up</a>
       </MgpPage>
@@ -174,9 +200,10 @@ export function NewListingForm({ adminQuickAdd = false, editSlug = "" }: { admin
       {adminQuickAdd && (
         <p className="mt-2 text-[16px] text-primary">Type the listing in from the poster&apos;s post, with their permission. It is published as &quot;Added by MyGuestPlayers&quot; with a link to the original post. Nothing is imported from Facebook.</p>
       )}
-      <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+      {!editSlug && !adminQuickAdd && <PostChoices signedIn />}
+      <form id="post-form" onSubmit={handleSubmit} className="mt-5 space-y-4 scroll-mt-24">
         {!editSlug && <fieldset>
-          <legend className="text-lg font-bold text-primary mb-3">What are you posting?</legend>
+          <legend className="text-lg font-bold text-primary mb-3">{adminQuickAdd ? "What are you posting?" : "Post a guest player listing."}</legend>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {kindBtn("player", "Player seeking a team")}
             {kindBtn("team", "Team seeking players")}

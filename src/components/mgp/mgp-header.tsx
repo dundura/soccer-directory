@@ -11,7 +11,7 @@ import { NAV_GROUPS, NAV_TOP, type NavGroup } from "@/lib/mgp-nav";
 export const MGP_BRAND_SRC = "/myguestplayers-assets/v2/brand-520.png";
 
 // Soccer Near Me merged into MyGuestPlayers (Neil approved 2026-12-25): one menu for the whole site, grouped
-// Guest Play / Teams / Tournaments & Camps / College / Rankings / Resources. The groups live in
+// Guest Play / Teams / Resources (Tournaments & Camps in Guest Play; College and Rankings in Resources, Neil 2026-12-29). The groups live in
 // src/lib/mgp-nav.ts: each shows its top 3 links, then "More" to its hub page (Neil 2026-12-25).
 
 export function MgpBrand() {
@@ -73,7 +73,7 @@ export function MgpHeader() {
       <div className="mg-wrap mg-navbar">
         <MgpBrand />
         <nav className="mg-navlist" aria-label="Find soccer">
-          {NAV_GROUPS.map((g) => (
+          {NAV_GROUPS.filter((g) => !g.hidden).map((g) => (
             <div className="mg-group" key={g.key}>
               {g.hub ? (
                 <>
@@ -108,7 +108,7 @@ export function MgpHeader() {
       </div>
       <nav className="mg-drawer" id="mg-mobile" aria-label="Mobile menu" hidden={menu !== "mob"}>
         <div className="mg-wrap">
-          {NAV_GROUPS.map((g) => (
+          {NAV_GROUPS.filter((g) => !g.hidden).map((g) => (
             <details key={g.key} className="mg-dgroup" open={groupCurrent(g) || undefined}>
               <summary>{g.label} <MgpIcon name="chevron-down" size={15} /></summary>
               <div>{links(g)}</div>
