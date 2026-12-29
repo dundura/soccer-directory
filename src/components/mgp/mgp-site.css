@@ -27,7 +27,7 @@
 .mg-brand{display:inline-block;flex:none;width:clamp(194px,16.6vw,226px);line-height:0}
 .mg-brand img{width:100%;height:auto;display:block}
 .mg-navlist,.mg-navend,.mg-access{display:flex;align-items:center;font-weight:700;font-size:15px;letter-spacing:-.02em}
-.mg-navlist{gap:clamp(18px,2.2vw,34px)}
+.mg-navlist{gap:clamp(18px,2.2vw,34px);margin-left:auto} /* right side, next to Post a listing (Neil 2026-12-29) */
 .mg-access{gap:22px}.mg-navend{gap:24px}
 .mg-navlist>a,.mg-access a,.mg-trigger{display:flex;align-items:center;min-height:44px;gap:6px;white-space:nowrap;position:relative;color:var(--navy)}
 .mg-navlist>a[aria-current]::after{content:"";position:absolute;left:0;right:0;bottom:-18px;height:3px;background:var(--red)}
