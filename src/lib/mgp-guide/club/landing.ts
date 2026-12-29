@@ -26,7 +26,11 @@ export type GuideLanding = { areas?: string; ogImage?: string; cover?: string; h
 
 export const GUIDE_LANDINGS: Record<string, GuideLanding> = {
   // Week 2 (Neil 2026-12-28): PDF cover + shared game photo until ChatGPT makes the Facebook image / hero / crests.
-  "south-carolina": { areas: "Greenville, Columbia and Charleston" },
+  "south-carolina": {
+    areas: "Greenville, Columbia and Charleston",
+    ogImage: "/guides/club-guide/south-carolina-facebook.jpg",
+    hero: "/guides/club-guide/south-carolina-hero.webp", // NC hero in garnet and black (ChatGPT, Neil 2026-12-28)
+  },
   "north-carolina": {
     areas: "the Triangle and Charlotte",
     ogImage: "/guides/club-guide/north-carolina-facebook.jpg",
