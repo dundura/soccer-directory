@@ -16,6 +16,7 @@ import { MgpPage } from "@/components/mgp/mgp-ui";
 import { TopClubsOpener } from "@/components/mgp/top-clubs-opener";
 import { ClubGuideStateButton, SignupWall } from "@/components/mgp/guest-guide";
 import { clubWallUnlocked } from "@/lib/mgp-guide/club/wall";
+import { landingPath } from "@/lib/mgp-guide/club/landing";
 import { clubNote, getTopClubsByState, tableLabel, type StateTop, type TopClub } from "@/lib/top-clubs";
 import { loadIndex } from "@/lib/usys-rankings";
 import { WORLD_ACADEMIES, worldCrest } from "@/data/world-academies";
@@ -132,36 +133,9 @@ const GhostRows = ({ from }: { from: number }) => (
 
 const FREE = 3;
 
-function StateSection({ s, unlocked }: { s: StateTop; unlocked: boolean }) {
-  const lead = leaderKey(s.clubs);
+function StateSection({ s }: { s: StateTop }) {
   const name = s.code === "DC" ? "Washington, DC" : s.name;
-  if (!unlocked) {
-    return (
-      <details className="tc-state" id={s.slug}>
-        <summary>
-          <h3>{s.name}.</h3>
-          <span>{`${s.totalClubs} ${s.totalClubs === 1 ? "club" : "clubs"}`}</span>
-        </summary>
-        <div className="tc-sbody">
-          <p className="tc-guide"><ClubGuideStateButton slug={s.slug} name={name} /></p>
-          {s.clubs.length ? (
-            <>
-              <ol className="tc-list">{s.clubs.slice(0, FREE).map((c, i) => <OpenRow key={c.key} c={c} n={i + 1} />)}</ol>
-              {(s.totalClubs > FREE || s.clubs.length > FREE || s.regions.length > 0) && (
-                <div className="tc-wall">
-                  <GhostRows from={FREE + 1} />
-                  <SignupWall total={Math.max(s.totalClubs, s.clubs.length)} noun={`${name} clubs and rankings`} state={s.slug} server />
-                </div>
-              )}
-            </>
-          ) : (
-            <p className="tc-empty"><a href={`/clubs?state=${s.code}`}>Search clubs in {s.name} ›</a></p>
-          )}
-          <p className="tc-more"><a href="/tryouts">Find tryouts ›</a> <a href="/browse?tab=teams">Guest play spots ›</a></p>
-        </div>
-      </details>
-    );
-  }
+  // Everyone sees the short list (Neil 2026-12-29: "you only supposed to show a couple"), signed in or not.
   return (
     <details className="tc-state" id={s.slug}>
       <summary>
@@ -169,43 +143,16 @@ function StateSection({ s, unlocked }: { s: StateTop; unlocked: boolean }) {
         <span>{`${s.totalClubs} ${s.totalClubs === 1 ? "club" : "clubs"}`}</span>
       </summary>
       <div className="tc-sbody">
-        {/* Each state has its own free PDF (Neil 2026-12-25): opens the Find Your Club popup with this state picked. */}
-        <p className="tc-guide"><ClubGuideStateButton slug={s.slug} name={s.code === "DC" ? "Washington, DC" : s.name} /></p>
+        <p className="tc-guide"><ClubGuideStateButton slug={s.slug} name={name} /></p>
         {s.clubs.length ? (
           <>
-            <ol className="tc-list">
-              {s.clubs.map((c, i) => <ClubRow key={c.key} c={c} n={i + 1} note={i < 3 ? clubNote(c, c.key === lead, s.name) : ""} />)}
-            </ol>
-            {s.listSources.length > 0 && (
-              <p className="tc-more">
-                {s.rankedClubs ? "Clubs with no ranking data come after the ranked clubs, " : `No ${s.name} teams are in the national rankings this week, so these clubs are `}
-                from {s.listSources.map((x, i) => <span key={x.url}>{i ? " and " : ""}<a href={x.url} target="_blank" rel="nofollow noopener">{x.label}</a></span>)}: league clubs first, then competitive clubs, then A to Z.
-              </p>
-            )}
-            {s.totalClubs > s.clubs.length && (
-              <p className="tc-more">Showing the top {s.clubs.length} of {s.totalClubs} clubs. <a href={`/clubs?state=${s.code}`}>See every club in {s.name} ›</a></p>
-            )}
+            <ol className="tc-list">{s.clubs.slice(0, FREE).map((c, i) => <OpenRow key={c.key} c={c} n={i + 1} />)}</ol>
+            {/* A couple of clubs, then the state's lead gen page for the rest (Neil 2026-12-29). */}
+            <p className="tc-more"><a className="mg-btn mg-primary" href={landingPath(s.slug)}>See all {Math.max(s.totalClubs, s.clubs.length)} {name} clubs, ranked ›</a></p>
           </>
         ) : (
           <p className="tc-empty"><a href={`/clubs?state=${s.code}`}>Search clubs in {s.name} ›</a></p>
         )}
-        {s.regions.map((r) => (
-          <section key={r.slug} className="tc-region" id={r.anchor} aria-labelledby={`${r.anchor}-h`}>
-            <h4 id={`${r.anchor}-h`}>{r.name}.</h4>
-            <ol className="tc-mini">
-              {r.clubs.map((c, i) => (
-                <li key={c.key}>
-                  <span className="tc-n">{i + 1}</span>
-                  <Crest c={c} size={28} />
-                  <a href={c.href}>{c.name}</a>
-                  {c.localPick && <span className="tc-badge">Local pick</span>}
-                  <small>{[c.city, c.ranked ? `${c.ranked} nationally ranked` : ""].filter(Boolean).join(" · ")}</small>
-                </li>
-              ))}
-            </ol>
-            {r.total > r.clubs.length && <p className="tc-more">{r.total} clubs in this area on our list.</p>}
-          </section>
-        ))}
         <p className="tc-more"><a href="/tryouts">Find tryouts ›</a> <a href="/browse?tab=teams">Guest play spots ›</a></p>
       </div>
     </details>
@@ -315,7 +262,7 @@ export default async function TopSoccerClubsPage() {
         </nav>
 
         <div className="tc-states">
-          {states.map((s) => <StateSection key={s.code} s={s} unlocked={unlocked} />)}
+          {states.map((s) => <StateSection key={s.code} s={s} />)}
         </div>
 
         <section id="around-the-world" className="tc-sec" aria-labelledby="tc-world">
