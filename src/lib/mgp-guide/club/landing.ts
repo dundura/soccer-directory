@@ -17,6 +17,7 @@ import { STATE_GUIDE_NAMES } from "./state-pdfs";
 
 export const PUBLISHED_GUIDE_STATES: readonly string[] = [
   "north-carolina", // week 1, 2026-12-25
+  "south-carolina", // week 2, 2026-12-28 (Neil)
 ];
 
 /** A club crest in the hero row (display order only, unnumbered). `tight`: the crest fills its round badge (less padding). */
@@ -24,6 +25,8 @@ export type GuideCrest = { src: string; alt: string; tight?: boolean };
 export type GuideLanding = { areas?: string; ogImage?: string; cover?: string; hero?: string; crests?: GuideCrest[] };
 
 export const GUIDE_LANDINGS: Record<string, GuideLanding> = {
+  // Week 2 (Neil 2026-12-28): PDF cover + shared game photo until ChatGPT makes the Facebook image / hero / crests.
+  "south-carolina": { areas: "Greenville, Columbia and Charleston" },
   "north-carolina": {
     areas: "the Triangle and Charlotte",
     ogImage: "/guides/club-guide/north-carolina-facebook.jpg",
