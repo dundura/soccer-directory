@@ -13,6 +13,7 @@ import { ListingSideImage } from "@/components/mgp/listing-side";
 import { ListingUpdates } from "@/components/mgp/listing-updates";
 import { getListingUpdates } from "@/lib/listing-updates";
 import { hasEnded } from "@/lib/listing-dates";
+import { postEventList } from "@/lib/post-events";
 import { getRequestCount } from "@/lib/mgp-engagement";
 import { DeleteAccountButton, EditPostLink, MarkFilledButton } from "@/components/mgp/mark-filled";
 import { ListingLivePanel, ShareButton } from "@/components/mgp/share";
@@ -79,8 +80,12 @@ export default async function GuestPostDetailPage({ params }: Props) {
       tags={isPlayerPost ? [post.ageGroup, genderWord(true), post.position, post.level] : [[post.ageGroup, genderWord(false)].filter(Boolean).join(" "), post.level, post.position]}
       dates={post.eventDates} where={post.location} website={post.websiteUrl} contact={contactName} />
   );
-  // One post = one event row (none when the post names no event or dates).
-  const eventsBlock = isListing && (post.eventName || post.eventDates) ? (
+  // A post that lists its events ("1. Name: dates") gets one row each; otherwise one post = one row
+  // (none when the post names no event or dates).
+  const listedEvents = isListing ? postEventList(post.body, post.createdAt) : [];
+  const eventsBlock = listedEvents.length ? (
+    <UpcomingEvents rows={listedEvents.map((e, i) => ({ key: `post-${i}`, date: monthDay(e.start), name: e.name, meta: e.ended ? `${e.dates} · Event ended` : e.dates, closed: e.ended }))} />
+  ) : isListing && (post.eventName || post.eventDates) ? (
     <UpcomingEvents rows={[{ key: "post", date: monthDay("", post.eventDates), name: post.eventName || "Guest play", meta: [post.eventDates, post.location].filter(Boolean).join(" · ") }]} />
   ) : null;
 
