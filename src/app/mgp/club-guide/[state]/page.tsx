@@ -43,7 +43,7 @@ export default async function ClubGuideLanding({ params }: { params: P }) {
             <img className="cgl-cover" src={st.cover} width={st.coverW} height={st.coverH} alt={`${st.name} youth soccer guide`} />
           </div>
           <div className="cgl-headline">
-            <h1>See the top-ranked<br /> youth soccer clubs in<br /> <em>{st.name}.</em></h1>
+            <h1>See the top-ranked<br /> youth soccer clubs in<br /> <em style={st.accent ? { color: st.accent } : undefined}>{st.name}.</em></h1>
             {st.crests.length > 0 && (
               <div className="cgl-crests" role="group" aria-label="Featured clubs">
                 {st.crests.map((c) => <img key={c.src} className={c.tight ? "cgl-crest-tight" : undefined} src={c.src} width={78} height={78} alt={c.alt} />)}
