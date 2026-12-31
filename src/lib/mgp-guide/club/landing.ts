@@ -22,8 +22,8 @@ export const PUBLISHED_GUIDE_STATES: readonly string[] = [
 
 /** A club crest in the hero row (display order only, unnumbered). `tight`: the crest fills its round badge (less padding). */
 export type GuideCrest = { src: string; alt: string; tight?: boolean };
-/** `accent`: the color of the state name in the hero headline (default: the guide blue). */
-export type GuideLanding = { areas?: string; ogImage?: string; cover?: string; hero?: string; crests?: GuideCrest[]; accent?: string };
+/** `accent`: the color of the state name in the hero headline (default: the guide blue). `black`: black in place of the page's navy and blues. */
+export type GuideLanding = { areas?: string; ogImage?: string; cover?: string; hero?: string; crests?: GuideCrest[]; accent?: string; black?: boolean };
 
 export const GUIDE_LANDINGS: Record<string, GuideLanding> = {
   // Week 2 (Neil 2026-12-28): PDF cover + shared game photo until ChatGPT makes the Facebook image / hero / crests.
@@ -31,7 +31,8 @@ export const GUIDE_LANDINGS: Record<string, GuideLanding> = {
     areas: "Greenville, Columbia and Charleston",
     ogImage: "/guides/club-guide/south-carolina-facebook.jpg",
     hero: "/guides/club-guide/south-carolina-hero.webp", // NC hero in garnet and black (ChatGPT, Neil 2026-12-28)
-    accent: "#73000A", // "South Carolina" in USC garnet, matching the v2 PDF (Neil 2026-12-29)
+    accent: "#B41133", // garnet, brightened to read on black (USC #73000A is only 1.7:1) (Neil 2026-12-30)
+    black: true, // garnet and black: no navy or light blue on this page (Neil 2026-12-30)
   },
   "north-carolina": {
     areas: "the Triangle and Charlotte",
@@ -56,7 +57,7 @@ const NAME = new Map<string, string>(STATE_GUIDE_NAMES.map((n) => [clubStateSlug
 /** True once all 50 states + DC are published: then the sitewide popup (with its state field) turns on. */
 export const ALL_GUIDE_STATES_PUBLISHED = ALL_SLUGS.every((s) => PUBLISHED_GUIDE_STATES.includes(s));
 
-export type LandingState = { slug: string; name: string; areas: string | null; cover: string; coverW: number; coverH: number; hero: string; crests: GuideCrest[]; accent: string | null; ogImage: string; ogW: number; ogH: number };
+export type LandingState = { slug: string; name: string; areas: string | null; cover: string; coverW: number; coverH: number; hero: string; crests: GuideCrest[]; accent: string | null; black: boolean; ogImage: string; ogW: number; ogH: number };
 
 /** The published state's page data, or null (unknown or not yet published -> 404). */
 export function landingState(slug: string | null | undefined): LandingState | null {
@@ -70,7 +71,7 @@ export function landingState(slug: string | null | undefined): LandingState | nu
     slug: s, name, areas: o.areas ?? null, cover, coverW, coverH,
     hero: o.hero ?? "/guides/club-guide/hero-game.webp",
     crests: o.crests ?? [],
-    accent: o.accent ?? null,
+    accent: o.accent ?? null, black: o.black ?? false,
     ogImage: o.ogImage ?? cover,
     ...(o.ogImage ? { ogW: 1200, ogH: 630 } : { ogW: coverW, ogH: coverH }),
   };

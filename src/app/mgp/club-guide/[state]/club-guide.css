@@ -4,7 +4,9 @@
 @font-face{font-family:"CGL Anton";src:url(/guides/club-guide/fonts/Anton.woff) format("woff");font-display:swap}
 @font-face{font-family:"MGP Inter";src:url(/myguestplayers-assets/v2/fonts/inter-400.woff) format("woff");font-weight:400 500;font-display:swap}
 @font-face{font-family:"MGP Inter";src:url(/myguestplayers-assets/v2/fonts/inter-700.woff) format("woff");font-weight:600 900;font-display:swap}
-.cgl{--navy:#0f3154;--red:#dc373e;--blue:#7bafd4;--edge:max(7vw,(100vw - 1320px)/2);min-height:100vh;background:#f3f7fb;color:var(--navy);font:16px/1.5 "MGP Inter",Inter,Arial,sans-serif;overflow-x:hidden}
+.cgl{--navy:#0f3154;--base:15 49 84;--deep:6 31 59;--page:#f3f7fb;--line:#dee7ef;--rule:#dbe5ed;--field:#afbdcc;--soft:#50667a;--about:#405973;--hint:#6b7f92;--tint:#eef6fb;--focus:#3988bf;--sheet:#b8cbdb;--sheet2:#b1bdcb;--red:#dc373e;--blue:#7bafd4;--edge:max(7vw,(100vw - 1320px)/2);min-height:100vh;background:var(--page);color:var(--navy);font:16px/1.5 "MGP Inter",Inter,Arial,sans-serif;overflow-x:hidden}
+/* Black in place of every blue (`black` in landing.ts), e.g. South Carolina garnet and black. */
+.cgl-black{--navy:#000;--base:0 0 0;--deep:0 0 0;--page:#f5f5f5;--line:#e4e4e4;--rule:#e0e0e0;--field:#b8b8b8;--soft:#5c5c5c;--about:#4a4a4a;--hint:#757575;--tint:#f4f4f4;--focus:#73000a;--sheet:#cfcfcf;--sheet2:#bdbdbd}
 .cgl *{box-sizing:border-box}
 .cgl-hero{position:relative;isolation:isolate;background:var(--navy);color:#fff;padding:clamp(28px,3vw,52px) 0 clamp(46px,4.5vw,90px);overflow:hidden}
 .cgl-brand{position:relative;width:fit-content;margin-left:var(--edge)}
@@ -12,19 +14,19 @@
 .cgl-photos{position:absolute;inset:0 0 0 37%;z-index:-1}
 .cgl-match{width:100%;height:100%;display:block;object-fit:cover;object-position:center top}
 /* The blend: solid navy at the photo's left edge, fading smoothly into the photo (no hard edge). */
-.cgl-photos:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--navy) 0%,#0f3154e6 17%,#0f31547d 28%,transparent 45%),linear-gradient(0deg,#061f3b59,transparent 32%)}
-.cgl-cover{width:min(23%,222px);height:auto;position:absolute;bottom:9%;right:6%;z-index:1;transform:perspective(900px) rotateY(-15deg) rotateZ(8deg);box-shadow:-2px 1px #b8cbdb,-4px 2px #fff,-6px 3px #b1bdcb,-8px 4px #fff,-10px 6px #0f3154,-14px 18px 23px #071c2d96}
+.cgl-photos:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--navy) 0%,rgb(var(--base)/.9) 17%,rgb(var(--base)/.49) 28%,transparent 45%),linear-gradient(0deg,rgb(var(--deep)/.35),transparent 32%)}
+.cgl-cover{width:min(23%,222px);height:auto;position:absolute;bottom:9%;right:6%;z-index:1;transform:perspective(900px) rotateY(-15deg) rotateZ(8deg);box-shadow:-2px 1px var(--sheet),-4px 2px #fff,-6px 3px var(--sheet2),-8px 4px #fff,-10px 6px var(--navy),-14px 18px 23px rgb(var(--deep)/.59)}
 .cgl-headline{margin:min(4vw,68px) 0 0 var(--edge);width:52%}
 .cgl h1,.cgl h2{font:400 min(5.48vw,93px)/1.04 "CGL Anton",Impact,sans-serif;letter-spacing:-.013em;text-transform:uppercase;transform:skew(-4deg);transform-origin:bottom left;margin:0;color:inherit}
 .cgl em{font-style:normal;color:var(--blue)}
 /* Club crest row under the headline: round white badges. */
 .cgl-crests{display:flex;flex-wrap:wrap;gap:clamp(8px,1vw,16px);margin-top:clamp(18px,2vw,36px)}
-.cgl-crests img{width:clamp(46px,4.6vw,78px);height:auto;aspect-ratio:1;object-fit:contain;padding:5px;border-radius:50%;background:#fff;box-shadow:0 5px 12px #03172f4a}
+.cgl-crests img{width:clamp(46px,4.6vw,78px);height:auto;aspect-ratio:1;object-fit:contain;padding:5px;border-radius:50%;background:#fff;box-shadow:0 5px 12px rgb(var(--deep)/.29)}
 .cgl-crests img.cgl-crest-tight{padding:1px}
 /* Raised white panels. */
-.cgl-body,.cgl-about{background:#fff;border:1px solid #dee7ef;border-radius:20px;box-shadow:0 10px 32px #0f315412;position:relative;margin:26px var(--edge);padding:clamp(22px,2.6vw,44px)}
+.cgl-body,.cgl-about{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 10px 32px rgb(var(--base)/.07);position:relative;margin:26px var(--edge);padding:clamp(22px,2.6vw,44px)}
 .cgl-body{display:grid;grid-template-columns:1fr 1.04fr;gap:5%;margin-top:-28px;align-items:center}
-.cgl-signup{border-left:1px solid #dbe5ed;padding-left:8%}
+.cgl-signup{border-left:1px solid var(--rule);padding-left:8%}
 .cgl h2{font-size:clamp(32px,3.05vw,50px);line-height:1.1}
 .cgl h2 em{color:var(--red)}
 .cgl ul{list-style:none;margin:25px 0 0;padding:0;display:grid;gap:15px}
@@ -34,23 +36,23 @@
 .cgl-fields{display:grid;grid-template-columns:1fr 1.34fr;gap:15px}
 .cgl label{display:block;font-weight:700;font-size:15px}
 .cgl input,.cgl button{display:block;border-radius:8px;width:100%;min-width:0;font:16px "MGP Inter",Inter,Arial,sans-serif;color:inherit}
-.cgl input{margin-top:7px;padding:0 14px;height:56px;border:1px solid #afbdcc;background:#fff;font-weight:400}
-.cgl input::placeholder{color:#6b7f92}
-.cgl input:focus-visible,.cgl button:focus-visible,.cgl-about a:focus-visible{outline:3px solid #3988bf;outline-offset:3px}
+.cgl input{margin-top:7px;padding:0 14px;height:56px;border:1px solid var(--field);background:#fff;font-weight:400}
+.cgl input::placeholder{color:var(--hint)}
+.cgl input:focus-visible,.cgl button:focus-visible,.cgl-about a:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 .cgl button{background:var(--red);color:#fff;font-weight:700;font-size:clamp(17px,1.32vw,22px);margin-top:18px;padding:17px 9px;min-height:61px;cursor:pointer;border:0}
 .cgl button:hover{background:#c32831}
 .cgl button:disabled{opacity:.72}
-.cgl small{display:block;color:#50667a;margin-top:13px;text-align:center;font-size:14px}
+.cgl small{display:block;color:var(--soft);margin-top:13px;text-align:center;font-size:14px}
 .cgl-error:not(:empty){color:#aa2028;margin-top:12px;font-size:14px}
 .cgl [aria-invalid=true]{border-color:#bc2630}
 .cgl-hp{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}
-.cgl-thanks{background:#eef6fb;border-radius:12px;padding:24px 26px;outline:none}
+.cgl-thanks{background:var(--tint);border-radius:12px;padding:24px 26px;outline:none}
 .cgl-thanks h2{color:var(--navy);font-size:clamp(28px,2.6vw,42px);margin-bottom:10px}
 .cgl-thanks p{margin:8px 0 0;font-size:17px}
 /* About card: the only outbound link on the page. */
 .cgl-about{display:flex;gap:24px;align-items:center;justify-content:space-between;margin-bottom:40px;padding-block:24px}
 .cgl-about h3{font-size:19px;margin:0;font-weight:700}
-.cgl-about p{margin:4px 0 0;color:#405973;font-size:15px}
+.cgl-about p{margin:4px 0 0;color:var(--about);font-size:15px}
 .cgl-about a{display:inline-flex;align-items:center;gap:10px;white-space:nowrap;color:var(--navy);text-decoration:none;font-weight:700;font-size:15px}
 .cgl-about a:hover{text-decoration:underline}
 .cgl-about a span{color:var(--red);font-size:24px}
@@ -62,13 +64,13 @@
 .cgl-photos{position:relative;inset:auto;z-index:0;height:clamp(154px,45vw,245px)}
 .cgl-photos:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(var(--navy),transparent 8%)}
 .cgl-photos:after{background:linear-gradient(0deg,var(--navy),transparent 32%)}
-.cgl-cover{width:min(21%,117px);bottom:13%;right:5%;z-index:2;box-shadow:-2px 1px #b8cbdb,-4px 2px #fff,-6px 3px #0f3154,-7px 10px 13px #071c2d88}
+.cgl-cover{width:min(21%,117px);bottom:13%;right:5%;z-index:2;box-shadow:-2px 1px var(--sheet),-4px 2px #fff,-6px 3px var(--navy),-7px 10px 13px rgb(var(--deep)/.53)}
 .cgl-headline{margin:0 5%;width:90%;position:relative;z-index:1}
 .cgl h1{font-size:9.65vw}
 .cgl-crests{margin-top:15px;gap:2.5vw;flex-wrap:nowrap}.cgl-crests img{width:min(12.4vw,62px);padding:4px}
 .cgl-body,.cgl-about{padding:19px 16px;margin:15px 4vw;border-radius:15px}
 .cgl-body{display:block;margin-top:-18px}
-.cgl-signup{padding:14px 0 0;border:0;border-top:1px solid #dbe5ed}
+.cgl-signup{padding:14px 0 0;border:0;border-top:1px solid var(--rule)}
 .cgl h2{font-size:clamp(25px,6.9vw,36px)}
 .cgl ul{gap:8px;margin:13px 0 15px}
 .cgl li{padding-left:25px;font-size:14px;line-height:1.42}

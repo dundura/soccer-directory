@@ -33,7 +33,7 @@ export default async function ClubGuideLanding({ params }: { params: P }) {
   const st = landingState((await params).state);
   if (!st) notFound();
   return (
-    <div className="cgl">
+    <div className={st.black ? "cgl cgl-black" : "cgl"}>
       <main>
         <header className="cgl-hero">
           {/* The white + red wordmark sits on the navy hero; not a link (the About card has the only outbound link). */}
