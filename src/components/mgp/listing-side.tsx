@@ -91,7 +91,7 @@ export function OwnerWebsiteEdit({ ownerId, listingId, value }: { ownerId: strin
 }
 
 /** About text at a standard height (about 6 lines) with More / Less; short text shows no button. */
-export function ClampText({ children }: { children: ReactNode }) {
+export function ClampText({ children, lines }: { children: ReactNode; lines?: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [long, setLong] = useState(false);
@@ -106,7 +106,7 @@ export function ClampText({ children }: { children: ReactNode }) {
   }, [open]);
   return (
     <div>
-      <div ref={ref} className={`mg-clamp ${open ? "mg-clamp-open" : ""}`}>{children}</div>
+      <div ref={ref} className={`mg-clamp ${open ? "mg-clamp-open" : ""}`} style={lines && !open ? { maxHeight: lines * 26 } : undefined}>{children}</div>
       {(long || open) && (
         <button type="button" className="mg-clamp-btn" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "Less" : "More"}</button>
       )}

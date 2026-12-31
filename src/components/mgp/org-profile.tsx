@@ -58,7 +58,7 @@ export function OrgFacts({ facts }: { facts: OrgFact[] }) {
 /** Square image on top of the side card, small MyGuestPlayers logo at its bottom-left. */
 export function OrgSideImage({ src, fallback, alt, position }: { src?: string | null; fallback: string; alt: string; position?: number }) {
   return (
-    <figure className="mg-sideimg">
+    <figure className={`mg-sideimg${src ? " op-ownimg" : ""}`}>
       <div className="mg-sideimg-pic">
         {src
           ? <ArtImg src={src} fallback={fallback} alt={alt} style={{ objectPosition: `50% ${position ?? 45}%` }} />
@@ -154,7 +154,7 @@ export type GuestSpot = { id: string; slug: string; title: string; eventName?: s
  *  guest spots and owner content all work as before; only the layout changed. */
 export function OrgProfile({
   listingType, listingId, slug, nameText, title, location, logo, photo, photoPosition, useDirectoryArt, tagline,
-  facts, events, aboutTitle, about, aboutVideo, guestSpots, guestPostHref, website, ownerId, crumbs, save, shareUrl, side, children,
+  facts, events, aboutTitle, about, aboutVideo, guestSpots, guestPostHref, website, ownerId, crumbs, save, shareUrl, side, announcements, children,
 }: {
   listingType: "club" | "team";
   listingId: string;
@@ -181,7 +181,8 @@ export function OrgProfile({
   save: { href: string; name: string; kind?: string; place?: string; image?: string | null };
   shareUrl: string;
   side?: ReactNode;            // owner posts, under the side card's rows
-  children?: ReactNode;        // owner content: announcements, photos, teams, news, fundraiser, sponsors
+  announcements?: ReactNode;   // owner announcements, above About (Neil 2026-12-31)
+  children?: ReactNode;        // owner content: photos, teams, news, fundraiser, sponsors
 }) {
   const ownCover = realImage(photo);
   const ownCrest = realImage(logo);
@@ -238,11 +239,13 @@ export function OrgProfile({
 
         {ownerAdd}
 
+        {announcements}
+
         {(about || aboutVideo || tagline) && (
           <section className="mg-about" aria-labelledby="mg-about-h">
             <h2 id="mg-about-h" className="mg-disp">{aboutTitle}</h2>
             {tagline && <div className="op-tagline">{tagline}</div>}
-            {about && <div className="mg-about-text op-abouttext"><ClampText>{about}</ClampText></div>}
+            {about && <div className="mg-about-text op-abouttext"><ClampText lines={24}>{about}</ClampText></div>}
             {aboutVideo ? <div className="op-video">{aboutVideo}</div> : (
               <OwnerOnly listingType={listingType} listingId={listingId}>
                 <a className="sp-ownerlink op-video" href={`/dashboard?editType=${listingType}&editId=${encodeURIComponent(listingId)}`}><Icon name="square-play" size={16} />Add your own video</a>

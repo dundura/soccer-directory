@@ -15,8 +15,6 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { AmazonPicksStrip } from "@/components/amazon-picks-strip";
 
-const DEFAULT_VIDEO = "https://youtu.be/JqombeGBALU"; // Anytime Soccer Training video for profiles without their own
-
 export const revalidate = 3600;
 
 function normalizeUrl(url?: string) { return url ? (url.startsWith("http") ? url : `https://${url}`) : undefined; }
@@ -83,9 +81,8 @@ export default async function ClubDetailPage({ params }: Props) {
   const pageUrl = `https://myguestplayers.com/clubs/${slug}`;
   const clubPhotos = club.photos && club.photos.length > 0 ? club.photos : []; // no stock placeholder photos
   const videoUrl = club.videoUrl || null; // the owner's own video (used in structured data)
-  // About shows the owner's video, or the Anytime Soccer default when they never added one
-  // (an owner who cleared the field on purpose, "", gets none).
-  const aboutVideoUrl = videoUrl || (club.videoUrl === "" ? null : DEFAULT_VIDEO);
+  // About shows the owner's own video only; no Anytime Soccer default (Neil 2026-12-31).
+  const aboutVideoUrl = videoUrl;
   const practiceSet = new Set((club.practiceSchedule || []).map((d) => d.trim().slice(0, 3).toLowerCase()));
   const practiceDays = ALL_DAYS.filter((d) => practiceSet.has(d.toLowerCase()));
   const website = webUrl(club.website);
@@ -160,18 +157,14 @@ export default async function ClubDetailPage({ params }: Props) {
         /* Guest spots: open guest play listings of the club's teams (also on the guest play board). */
         guestSpots={guestSpots.map((g) => ({ id: g.id, slug: g.slug, title: g.title, eventName: g.eventName || undefined, eventDates: g.eventDates || undefined, ageGroup: g.ageGroup || undefined, position: g.position || undefined }))}
         guestPostHref="/guest-play/posts/new?kind=team"
-      >
-        {(club.announcementHeading || club.announcementText || club.announcementImage || club.announcementHeading2 || club.announcementText2 || club.announcementImage2 || club.announcementHeading3 || club.announcementText3 || club.announcementImage3) && (
-          <div className="sp-block space-y-4">
+        announcements={(club.announcementHeading || club.announcementText || club.announcementImage || club.announcementHeading2 || club.announcementText2 || club.announcementImage2 || club.announcementHeading3 || club.announcementText3 || club.announcementImage3) && (
+          <div className="an-list">
             {(club.announcementHeading || club.announcementText || club.announcementImage) && <AnnouncementSection listingName={club.name} heading={club.announcementHeading} text={club.announcementText} image={club.announcementImage} ctaUrl={normalizeUrl(club.announcementCtaUrl || club.website)} ctaLabel={club.announcementCta || "Learn More →"} />}
             {(club.announcementHeading2 || club.announcementText2 || club.announcementImage2) && <AnnouncementSection listingName={club.name} heading={club.announcementHeading2} text={club.announcementText2} image={club.announcementImage2} ctaUrl={normalizeUrl(club.announcementCtaUrl2 || club.website)} ctaLabel={club.announcementCta2 || "Learn More →"} />}
             {(club.announcementHeading3 || club.announcementText3 || club.announcementImage3) && <AnnouncementSection listingName={club.name} heading={club.announcementHeading3} text={club.announcementText3} image={club.announcementImage3} ctaUrl={normalizeUrl(club.announcementCtaUrl3 || club.website)} ctaLabel={club.announcementCta3 || "Learn More →"} />}
           </div>
         )}
-
-
-
-
+      >
         <ProfileMedia
           listingType="club"
           listingId={club.id}
@@ -180,14 +173,12 @@ export default async function ClubDetailPage({ params }: Props) {
           video={null}
         />
 
-        <AmazonPicksStrip site="snm" placement="inline" />
-
         {club.openPositions && club.openPositions.length > 0 && (
           <section className="sp-block">
             <div className="sp-blockhead"><h2>Open positions</h2>{edit}</div>
             <div>
               {club.openPositions.map((pos, i) => (
-                <div key={i} className="flex items-start justify-between gap-4 py-4 border-t border-[var(--sn-line)]">
+                <div key={i} className="op-job">
                   <div className="min-w-0">
                     <h3 className="sn-h text-lg">{pos.title}</h3>
                     {pos.description && <p className="text-muted mt-1">{pos.description}</p>}
@@ -202,6 +193,8 @@ export default async function ClubDetailPage({ params }: Props) {
             </div>
           </section>
         )}
+
+        <AmazonPicksStrip site="snm" placement="inline" />
 
         {clubTeams.length > 0 && (
           <section className="sp-block">

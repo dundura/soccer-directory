@@ -232,6 +232,9 @@ export function EventRow({ event: e, listingType, slug, recipient }: { event: Pr
 }
 
 /** Soccer Near Me resources: featured articles from the blog feed. */
+// Magazine thumbnails in the Anytime Soccer Training blog style (Neil 2026-12-31): public/images/article-thumbs.
+const ARTICLE_THUMBS = new Set(["best-soccer-training-apps-for-kids-2027", "questions-before-joining-club", "hidden-problem-overcrowded-soccer-practices"]);
+
 export async function ProfileResources() {
   // The design's three family articles; the newest posts fill in if any is unpublished.
   // "7 best training apps" is always first (Neil 2026-12-19), then two family articles.
@@ -254,15 +257,18 @@ export async function ProfileResources() {
               <a className="sn-arrow" href="/blog">All articles <Icon name="arrow-right" size={17} /></a>
             </div>
             <div className="sp-stories">
-              {articles.map((a) => (
-                <a key={a.slug} className={`sp-story ${realImage(a.coverImage) ? "sp-hasimg" : ""}`} href={`/blog/${a.slug}`}>
-                  {realImage(a.coverImage) && <img src={realImage(a.coverImage)!} alt="" loading="lazy" />}
+              {articles.map((a) => {
+                const thumb = ARTICLE_THUMBS.has(a.slug) ? `/images/article-thumbs/${a.slug}.jpg` : realImage(a.coverImage);
+                return (
+                <a key={a.slug} className="sp-story sp-thumbcard" href={`/blog/${a.slug}`}>
+                  {thumb && <img src={thumb} alt="" loading="lazy" />}
                   <div>
                     {a.category && <small>{a.category}</small>}
                     <h3>{a.title}</h3>
                   </div>
                 </a>
-              ))}
+                );
+              })}
             </div>
           </>
         )}
