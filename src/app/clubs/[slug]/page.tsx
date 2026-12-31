@@ -183,7 +183,7 @@ export default async function ClubDetailPage({ params }: Props) {
                 <div key={i} className="op-job">
                   <div className="min-w-0">
                     <h3 className="sn-h text-lg">{pos.title}</h3>
-                    {pos.description && <p className="text-muted mt-1">{pos.description}</p>}
+                    {pos.description && <p className="text-muted mt-1 whitespace-pre-line">{pos.description}</p>}
                   </div>
                   {pos.applyUrl ? (
                     <a href={externalUrl(pos.applyUrl)} target="_blank" rel="noopener noreferrer" className="sn-btn shrink-0">Apply ↗</a>
