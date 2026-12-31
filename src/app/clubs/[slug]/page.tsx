@@ -159,6 +159,8 @@ export default async function ClubDetailPage({ params }: Props) {
         guestPostHref="/guest-play/posts/new?kind=team"
         announcements={(club.announcementHeading || club.announcementText || club.announcementImage || club.announcementHeading2 || club.announcementText2 || club.announcementImage2 || club.announcementHeading3 || club.announcementText3 || club.announcementImage3) && (
           <div className="an-list">
+            {/* Neil 2026-12-31. A club with its own dated events list already has an "Upcoming events" heading further down. */}
+            <h2 className="mg-disp an-title">{events.length > 0 ? "Announcements" : "Upcoming events"}<span className="an-dot">.</span></h2>
             {(club.announcementHeading || club.announcementText || club.announcementImage) && <AnnouncementSection listingName={club.name} heading={club.announcementHeading} text={club.announcementText} image={club.announcementImage} ctaUrl={normalizeUrl(club.announcementCtaUrl || club.website)} ctaLabel={club.announcementCta || "Learn More →"} />}
             {(club.announcementHeading2 || club.announcementText2 || club.announcementImage2) && <AnnouncementSection listingName={club.name} heading={club.announcementHeading2} text={club.announcementText2} image={club.announcementImage2} ctaUrl={normalizeUrl(club.announcementCtaUrl2 || club.website)} ctaLabel={club.announcementCta2 || "Learn More →"} />}
             {(club.announcementHeading3 || club.announcementText3 || club.announcementImage3) && <AnnouncementSection listingName={club.name} heading={club.announcementHeading3} text={club.announcementText3} image={club.announcementImage3} ctaUrl={normalizeUrl(club.announcementCtaUrl3 || club.website)} ctaLabel={club.announcementCta3 || "Learn More →"} />}

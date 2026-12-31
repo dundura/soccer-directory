@@ -1,24 +1,25 @@
 /* Owner announcements in the magazine look (Neil 2026-12-31): white card, navy side bar, slanted headline. */
-.an-list{display:grid;gap:16px;margin:0 0 20px}
-.an-card{display:flex;align-items:flex-start;gap:22px;background:#fff;border:1px solid #e5e7eb;border-left:6px solid #0f3154;border-radius:12px;padding:22px 24px;box-shadow:0 1px 2px #0f31540d;color:#304860}
-.an-img{flex:none;width:150px;padding:0;border:0;background:none;cursor:zoom-in}
-.an-img img{display:block;width:100%;height:auto;max-height:200px;object-fit:contain;border-radius:8px}
+.an-list{display:grid;gap:12px;margin:0 0 20px}
+.mgpx .an-list h2.an-title{margin:0}
+.an-card{display:flex;align-items:flex-start;gap:16px;background:#fff;border:1px solid #e5e7eb;border-left:6px solid #0f3154;border-radius:12px;padding:14px 18px;box-shadow:0 1px 2px #0f31540d;color:#304860}
+.an-img{flex:none;width:104px;padding:0;border:0;background:none;cursor:zoom-in}
+.an-img img{display:block;width:100%;height:auto;max-height:140px;object-fit:contain;border-radius:8px}
 .an-body{min-width:0;flex:1}
-.an-card .an-h{font-weight:800;font-size:22px;line-height:1.2;margin:0 0 8px;color:#0f3154;overflow-wrap:anywhere;text-wrap:balance}
+.an-card .an-h{font-weight:800;font-size:19px;line-height:1.2;margin:0 0 4px;color:#0f3154;overflow-wrap:anywhere;text-wrap:balance}
 /* The magazine font is only loaded on the shared profile pages (.op). */
-.op .an-card .an-h{font-family:var(--mg-display),"Bebas Neue","Arial Narrow",Impact,sans-serif;font-weight:400;font-size:32px;line-height:1.12;letter-spacing:.2px;text-transform:uppercase;transform:skew(-6deg);transform-origin:left bottom}
+.op .an-card .an-h{font-family:var(--mg-display),"Bebas Neue","Arial Narrow",Impact,sans-serif;font-weight:400;font-size:24px;line-height:1.12;letter-spacing:.2px;text-transform:uppercase;transform:skew(-6deg);transform-origin:left bottom}
 .an-dot{color:#dc373e}
-.an-text{margin:0;font-size:16px;line-height:26px;white-space:pre-line;overflow-wrap:anywhere}
-.an-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-top:14px;padding:10px 22px;border-radius:9px;background:#dc373e;color:#fff;font-size:15px;font-weight:700}
+.an-text{margin:0;font-size:15px;line-height:22px;white-space:pre-line;overflow-wrap:anywhere}
+.an-btn{display:inline-flex;align-items:center;justify-content:center;min-height:38px;margin-top:10px;padding:7px 16px;border-radius:9px;background:#dc373e;color:#fff;font-size:14px;font-weight:700}
 .an-btn:hover{background:#c32933;color:#fff}
 @media (max-width:640px){
- .an-card{gap:14px;padding:16px}
- .an-img{width:84px}
- .op .an-card .an-h{font-size:26px}
+ .an-card{gap:12px;padding:14px}
+ .an-img{width:72px}
+ .op .an-card .an-h{font-size:22px}
 }
 @media (max-width:480px){
  .an-card{display:block}
  .an-img{float:left;margin:0 14px 8px 0}
  .an-body{display:contents}
- .an-btn{display:flex;clear:both;width:100%}
+ .an-btn{display:flex;clear:both;width:100%;min-height:44px}
 }

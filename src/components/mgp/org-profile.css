@@ -102,3 +102,12 @@
 
 /* Phones: the owner's picture is shown whole right under the hero, so it isn't repeated behind the name. */
 @media (max-width:700px){.op:has(.op-ownimg) .op-hero .mg-thero-img{display:none}}
+/* Bullets and call-out (bold) words in the About text; the site reset hides list dots (Neil 2026-12-31). */
+.op-abouttext ul,.op-abouttext ol{margin:0 0 12px;padding-left:22px;white-space:normal}
+.op-abouttext ul{list-style:disc}
+.op-abouttext ol{list-style:decimal}
+.op-abouttext li{margin:0 0 6px;padding-left:2px}
+.op-abouttext li::marker{color:#dc373e}
+.op-abouttext li>p{margin:0}
+.op-abouttext strong{font-weight:800;color:var(--navy,#0f3154)}
+.op-abouttext a{color:#bf2933;font-weight:700;text-decoration:underline}
