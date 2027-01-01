@@ -3245,6 +3245,11 @@ export async function getListingOwnerIdById(type: string, id: string): Promise<s
     case "fbgroup": rows = await sql`SELECT user_id FROM facebook_groups WHERE id = ${id} LIMIT 1`; break;
     case "instagrampage": rows = await sql`SELECT user_id FROM instagram_pages WHERE id = ${id} LIMIT 1`; break;
     case "tiktokpage": rows = await sql`SELECT user_id FROM tiktok_pages WHERE id = ${id} LIMIT 1`; break;
+    case "fundraiser": rows = await sql`SELECT user_id FROM fundraisers WHERE id = ${id} LIMIT 1`; break;
+    case "marketplace": rows = await sql`SELECT user_id FROM marketplace WHERE id = ${id} LIMIT 1`; break;
+    case "soccerbook": rows = await sql`SELECT user_id FROM books WHERE id = ${id} LIMIT 1`; break;
+    case "photovideo": rows = await sql`SELECT user_id FROM photo_video_services WHERE id = ${id} LIMIT 1`; break;
+    case "player": rows = await sql`SELECT user_id FROM player_profiles WHERE id = ${id} LIMIT 1`; break;
     default: return null;
   }
   return (rows[0]?.user_id as string) || null;

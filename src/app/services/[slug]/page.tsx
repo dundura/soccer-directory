@@ -1,26 +1,30 @@
-import { Suspense } from "react";
 import { getServiceBySlug, getServiceSlugs, getListingOwner } from "@/lib/db";
-import { ManageListingButton, EditSectionLink } from "@/components/manage-listing-button";
+import { EditSectionLink } from "@/components/manage-listing-button";
 import { InlineEditField } from "@/components/inline-edit";
 import { VideoEmbed, ShareButtons } from "@/components/profile-ui";
 import { AnytimeInlineCTA } from "@/components/ui";
 import { InternalLinkBlock } from "@/components/internal-link-block";
-import { FeaturedArticles } from "@/components/featured-articles";
 import { PhotoGrid } from "@/components/photo-grid";
 import { ListingPostsSidebar } from "@/components/listing-posts";
-import { ReviewSection } from "@/components/review-section";
 import { AnnouncementSection } from "@/components/announcement-section";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { SponsorsSection } from "@/components/sponsors-section";
 import { ListingEventsSection } from "@/components/listing-events-section";
 import { AmazonPicksStrip } from "@/components/amazon-picks-strip";
+import { OrgFrame, OrgFacts, OrgSideImage, OrgSideFooter, type OrgFact } from "@/components/mgp/org-profile";
+import { ProfileResources } from "@/components/snm/club-profile";
+import { OwnerBar } from "@/components/snm/profile-client";
+import { Crumbs, realImage } from "@/components/snm/cards";
+import { SaveButton } from "@/components/snm/saved";
+import { ShareLink } from "@/components/snm/share-link";
+import { defaultListingImage } from "@/lib/mgp-default-images";
+import { serviceAbout } from "@/lib/service-about";
 import "../service-detail.css";
 
 export const revalidate = 3600;
 
 function normalizeUrl(url?: string) { return url ? (url.startsWith("http") ? url : `https://${url}`) : undefined; }
-const DEFAULT_IMAGE = "https://media.anytime-soccer.com/wp-content/uploads/2026/02/news_soccer08_16-9-ratio.webp";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -68,7 +72,7 @@ export default async function ServiceDetailPage({ params }: Props) {
   }
 
   const pageUrl = `https://myguestplayers.com/services/${slug}`;
-  const image = service.imageUrl || DEFAULT_IMAGE;
+  const image = realImage(service.imageUrl);
   let photos: string[] = [];
   if (service.photos && service.photos.length > 0) {
     photos = service.photos;
@@ -82,155 +86,101 @@ export default async function ServiceDetailPage({ params }: Props) {
     { href: service.socialMedia?.twitter, label: "X / Twitter" },
   ].filter((s): s is { href: string; label: string } => !!s.href);
   const location = [service.city, service.state].filter(Boolean).join(", ");
+  const path = `/services/${slug}`;
+  const hint = `${service.name} ${service.category}`;
+  const edit = <EditSectionLink ownerId={ownerId} listingType="service" listingId={service.id} />;
+
+  // Same side card rows as the club, team and trainer pages (Neil 2027-01-01).
+  const facts: OrgFact[] = [
+    { icon: "compass", label: "Category", value: service.category },
+    { icon: "user-round", label: "Provider", value: service.providerName },
+    { icon: "map-pin", label: "Location", value: location || null },
+    { icon: "tags", label: "Price", value: service.price || null },
+    { icon: "phone", label: "Phone", value: service.phone ? <a href={`tel:${service.phone.replace(/[^\d+]/g, "")}`}>{service.phone}</a> : null },
+    { icon: "share", label: "Follow", value: social.length ? (
+      <span className="sp-follow">
+        {social.map((s, i) => <span key={s.label}>{i > 0 && " \u00b7 "}<a href={normalizeUrl(s.href)} target="_blank" rel="noopener noreferrer">{s.label}</a></span>)}
+      </span>
+    ) : null },
+  ];
+
+  const offers = [
+    [service.announcementHeading, service.announcementText, service.announcementImage, service.announcementCtaUrl, service.announcementCta],
+    [service.announcementHeading2, service.announcementText2, service.announcementImage2, service.announcementCtaUrl2, service.announcementCta2],
+    [service.announcementHeading3, service.announcementText3, service.announcementImage3, service.announcementCtaUrl3, service.announcementCta3],
+  ].filter(([h, t, img]) => h || t || img);
 
   return (
-    <div className="svc-page">
-      {/* Breadcrumb */}
-      <div className="svc-crumbs">
-        <div>
-          <a href="/services">Products &amp; Services</a>
-          {" \u203A "}
-          <span>{service.category}</span>
-          {" \u203A "}
-          <span>{service.name}</span>
-        </div>
-        <ManageListingButton ownerId={ownerId} listingType="service" listingId={service.id} />
-      </div>
-
-      {/* Hero: name, provider, buttons + product image */}
-      <section className="svc-hero">
-        <div className="svc-hero-text">
-          <span className="svc-pill">{service.category}</span>
-          <InlineEditField ownerId={ownerId} listingType="service" listingId={service.id} field="name" value={service.name} tag="h1" className="svc-title" />
-          {service.tagline && (
-            <InlineEditField ownerId={ownerId} listingType="service" listingId={service.id} field="tagline" value={service.tagline} tag="p" className="svc-tagline" />
-          )}
-          <p className="svc-by">
-            <span>by {service.providerName}</span>
-            {location && (
-              <span>
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z" /><circle cx="12" cy="10" r="2.5" /></svg>
-                {location}
-              </span>
-            )}
-          </p>
-          {service.price && <div className="svc-price">{service.price}</div>}
-          <div className="svc-actions">
-            {websiteUrl && (
-              <a href={websiteUrl} target="_blank" rel="noopener" className="svc-btn svc-btn-red">Visit Website &rarr;</a>
-            )}
-            <a href={`/contact/service/${slug}`} className="svc-btn svc-btn-ghost">Contact Provider</a>
+    <OrgFrame
+      before={<OwnerBar listingType="service" listingId={service.id} slug={slug} name={service.name} ownerId={ownerId} />}
+      title={<InlineEditField ownerId={ownerId} listingType="service" listingId={service.id} field="name" value={service.name} tag="h1" />}
+      titleText={service.name}
+      pic={image}
+      picIsLogo={false}
+      heroImage={image || defaultListingImage(path, "inner", hint)}
+      crumbs={<Crumbs items={[["Products & Services", "/services"], [service.category, `/services?category=${encodeURIComponent(service.category)}`], [service.name]]} />}
+      tools={<><SaveButton item={{ href: path, name: service.name, kind: "Service", place: location, image }} withText /><ShareLink url={pageUrl} title={service.name} /></>}
+      sideImage={<OrgSideImage src={image} fallback={defaultListingImage(path, "thumb", hint)} alt={service.name} />}
+      side={(
+        <>
+          <OrgFacts facts={facts} />
+          {websiteUrl && <a href={websiteUrl} target="_blank" rel="noopener noreferrer" className="mg-btn mg-primary">Visit website &rarr;</a>}
+          <a href={`/contact/service/${slug}`} className={websiteUrl ? "mg-btn svc-ghost" : "mg-btn mg-primary"}>Contact provider</a>
+          <div className="svc-share">
+            <h2>Share this listing.</h2>
+            <ShareButtons url={pageUrl} title={service.name} />
           </div>
+          <OrgSideFooter />
+          <div className="sp-posts sp-sideposts"><ListingPostsSidebar listingType="service" listingId={service.id} slug={slug} ownerId={ownerId} /></div>
+        </>
+      )}
+      after={<ProfileResources />}
+    >
+      {offers.length > 0 && (
+        <div className="an-list">
+          {offers.map(([h, t, img, url, cta], i) => (
+            <AnnouncementSection key={i} heading={h || "Special Offer"} text={t} image={img} ctaUrl={normalizeUrl(url || service.website)} ctaLabel={cta || "Learn More \u2192"} />
+          ))}
         </div>
-        <div className="svc-hero-media">
-          <img src={image} alt={service.name} />
-        </div>
-      </section>
+      )}
 
-      <div className="svc-body">
-        <div className="svc-main">
+      {(service.description || service.tagline) && (
+        <section className="mg-about" aria-labelledby="mg-about-h">
+          <h2 id="mg-about-h" className="mg-disp">About {service.name}</h2>
+          {service.tagline && <div className="op-tagline"><InlineEditField ownerId={ownerId} listingType="service" listingId={service.id} field="tagline" value={service.tagline} tag="p" /></div>}
           {service.description && (
-            <section className="svc-card">
-              <div className="svc-card-head"><h2 className="svc-h2">About {service.name}.</h2></div>
-              <InlineEditField ownerId={ownerId} listingType="service" listingId={service.id} field="description" value={service.description} tag="div" className="svc-prose" multiline />
-            </section>
-          )}
-
-          {/* Special Offers */}
-          {(service.announcementHeading || service.announcementText || service.announcementImage || service.announcementHeading2 || service.announcementText2 || service.announcementImage2 || service.announcementHeading3 || service.announcementText3 || service.announcementImage3) && (
-            <div className="svc-offers">
-              {(service.announcementHeading || service.announcementText || service.announcementImage) && (
-                <AnnouncementSection heading={service.announcementHeading || "Special Offer"} text={service.announcementText} image={service.announcementImage} ctaUrl={normalizeUrl(service.announcementCtaUrl || service.website)} ctaLabel={service.announcementCta || "Learn More →"} />
-              )}
-              {(service.announcementHeading2 || service.announcementText2 || service.announcementImage2) && (
-                <AnnouncementSection heading={service.announcementHeading2 || "Special Offer"} text={service.announcementText2} image={service.announcementImage2} ctaUrl={normalizeUrl(service.announcementCtaUrl2 || service.website)} ctaLabel={service.announcementCta2 || "Learn More →"} />
-              )}
-              {(service.announcementHeading3 || service.announcementText3 || service.announcementImage3) && (
-                <AnnouncementSection heading={service.announcementHeading3 || "Special Offer"} text={service.announcementText3} image={service.announcementImage3} ctaUrl={normalizeUrl(service.announcementCtaUrl3 || service.website)} ctaLabel={service.announcementCta3 || "Learn More →"} />
-              )}
+            <div className="mg-about-text op-abouttext">
+              <InlineEditField ownerId={ownerId} listingType="service" listingId={service.id} field="description" value={service.description} display={serviceAbout(service.description)} tag="div" className="sn-profiletext svc-about" multiline />
             </div>
           )}
+        </section>
+      )}
 
-          {/* About the Author */}
-          {service.aboutAuthor && (
-            <section className="svc-card">
-              <div className="svc-card-head"><h2 className="svc-h2">About the Author.</h2></div>
-              <InlineEditField ownerId={ownerId} listingType="service" listingId={service.id} field="aboutAuthor" value={service.aboutAuthor} tag="div" className="svc-prose" multiline />
-            </section>
-          )}
-
-          {/* Additional Photos */}
-          {photos.length > 0 && (
-            <section className="svc-card">
-              <div className="svc-card-head">
-                <h2 className="svc-h2">Photos.</h2>
-                <EditSectionLink ownerId={ownerId} listingType="service" listingId={service.id} />
-              </div>
-              <div className="svc-photos">
-                <PhotoGrid photos={photos} alt="Service photo" />
-              </div>
-            </section>
-          )}
-
-          {/* Video */}
-          {service.videoUrl && (
-            <section className="svc-card">
-              <div className="svc-card-head">
-                <h2 className="svc-h2">Video.</h2>
-                <EditSectionLink ownerId={ownerId} listingType="service" listingId={service.id} />
-              </div>
-              <VideoEmbed url={service.videoUrl} />
-            </section>
-          )}
-        </div>
-
-        <aside className="svc-side">
-          {/* Details */}
-          <section className="svc-card">
-            <h2 className="svc-h3">Details.</h2>
-            <dl className="svc-details">
-              <div><dt>Category</dt><dd>{service.category}</dd></div>
-              <div><dt>Provider</dt><dd>{service.providerName}</dd></div>
-              {location && <div><dt>Location</dt><dd>{location}</dd></div>}
-              {service.email && <div><dt>Email</dt><dd><a href={`/contact/service/${slug}`}>Contact</a></dd></div>}
-              {service.phone && <div><dt>Phone</dt><dd>{service.phone}</dd></div>}
-            </dl>
-            {social.length > 0 && (
-              <div className="svc-social">
-                {social.map((s) => (
-                  <a key={s.label} href={s.href} target="_blank" rel="noopener">{s.label}</a>
-                ))}
-              </div>
-            )}
+      <div className="op-owner">
+        {service.aboutAuthor && (
+          <section className="sp-block">
+            <div className="sp-blockhead"><h2>About the author</h2>{edit}</div>
+            <InlineEditField ownerId={ownerId} listingType="service" listingId={service.id} field="aboutAuthor" value={service.aboutAuthor} display={serviceAbout(service.aboutAuthor, false)} tag="div" className="sn-profiletext svc-about" multiline />
           </section>
-
-          {/* Share */}
-          <section className="svc-card">
-            <h2 className="svc-h3">Share this listing.</h2>
-            <ShareButtons url={pageUrl} title={service.name} />
-          </section>
-        </aside>
-      </div>
-
-      <div className="svc-after">
-        <Suspense fallback={<div className="bg-white rounded-2xl p-6 shadow-sm"><div className="h-5 w-24 bg-gray-200 rounded animate-pulse mb-4" /><div className="h-20 bg-gray-200 rounded animate-pulse" /></div>}>
-          <AmazonPicksStrip site="snm" placement="inline" />
-          <ReviewSection listingType="service" listingId={service.id} />
-        </Suspense>
-
-        {/* ====== Sponsors ====== */}
-        {service.sponsors && service.sponsors.length > 0 && (
-          <SponsorsSection sponsors={service.sponsors} />
         )}
-
-        {/* Events */}
+        {photos.length > 0 && (
+          <section className="sp-block">
+            <div className="sp-blockhead"><h2>Photos</h2>{edit}</div>
+            <div className="svc-photos"><PhotoGrid photos={photos} alt={`${service.name} photo`} /></div>
+          </section>
+        )}
+        {service.videoUrl && (
+          <section className="sp-block">
+            <div className="sp-blockhead"><h2>Video</h2>{edit}</div>
+            <VideoEmbed url={service.videoUrl} />
+          </section>
+        )}
         <ListingEventsSection listingType="service" listingId={service.id} listingSlug={slug} ownerId={ownerId} />
-
-        <FeaturedArticles />
-        <ListingPostsSidebar listingType="service" listingId={service.id} slug={slug} ownerId={ownerId} />
-        <div><InternalLinkBlock type="service" />
-          <AnytimeInlineCTA /></div>
+        <AmazonPicksStrip site="snm" placement="inline" />
+        {service.sponsors && service.sponsors.length > 0 && <div className="sp-block"><SponsorsSection sponsors={service.sponsors} /></div>}
       </div>
-    </div>
+      <InternalLinkBlock type="service" />
+      <AnytimeInlineCTA />
+    </OrgFrame>
   );
 }

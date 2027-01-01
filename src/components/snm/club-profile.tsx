@@ -235,7 +235,7 @@ export function EventRow({ event: e, listingType, slug, recipient }: { event: Pr
 // Magazine thumbnails in the Anytime Soccer Training blog style (Neil 2026-12-31): public/images/article-thumbs.
 const ARTICLE_THUMBS = new Set(["best-soccer-training-apps-for-kids-2027", "questions-before-joining-club", "hidden-problem-overcrowded-soccer-practices"]);
 
-export async function ProfileResources() {
+export async function getFamilyArticles() {
   // The design's three family articles; the newest posts fill in if any is unpublished.
   // "7 best training apps" is always first (Neil 2026-12-19), then two family articles.
   const PINNED = ["best-soccer-training-apps-for-kids-2027", "questions-before-joining-club", "hidden-problem-overcrowded-soccer-practices"];
@@ -247,6 +247,11 @@ export async function ProfileResources() {
   } catch {
     articles = [];
   }
+  return articles.map((a) => ({ slug: a.slug, title: a.title, category: a.category, thumb: ARTICLE_THUMBS.has(a.slug) ? `/images/article-thumbs/${a.slug}.jpg` : realImage(a.coverImage) }));
+}
+
+export async function ProfileResources() {
+  const articles = await getFamilyArticles();
   return (
     <aside className="sp-family" aria-label="From Soccer Near Me">
       <div className="sn-wrap">
@@ -258,7 +263,7 @@ export async function ProfileResources() {
             </div>
             <div className="sp-stories">
               {articles.map((a) => {
-                const thumb = ARTICLE_THUMBS.has(a.slug) ? `/images/article-thumbs/${a.slug}.jpg` : realImage(a.coverImage);
+                const thumb = a.thumb;
                 return (
                 <a key={a.slug} className="sp-story sp-thumbcard" href={`/blog/${a.slug}`}>
                   {thumb && <img src={thumb} alt="" loading="lazy" />}

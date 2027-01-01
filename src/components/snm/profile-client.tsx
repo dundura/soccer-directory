@@ -37,7 +37,7 @@ export function OwnerOnly({ listingType, listingId, children }: { listingType: s
   return useCanManage(listingType, listingId) ? <>{children}</> : null;
 }
 
-export function OwnerBar({ listingType, listingId, slug, name, ownerId }: { listingType: "club" | "team"; listingId: string; slug: string; name: string; ownerId: string | null }) {
+export function OwnerBar({ listingType, listingId, slug, name, ownerId }: { listingType: "club" | "team" | "service"; listingId: string; slug: string; name: string; ownerId: string | null }) {
   const can = useCanManage(listingType, listingId);
   if (!can) return null;
   const q = `type=${listingType}&id=${encodeURIComponent(listingId)}&slug=${encodeURIComponent(slug)}`;

@@ -8,7 +8,7 @@ import { getListingOwnerIdById, getUserByEmail } from "@/lib/db";
 // the owner id baked into the page.
 export const dynamic = "force-dynamic";
 
-const ALLOWED_TYPES = new Set(["club", "team"]);
+const ALLOWED_TYPES = new Set(["club", "team", "service"]);
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);

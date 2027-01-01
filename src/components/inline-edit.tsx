@@ -108,15 +108,16 @@ export function InlineEditField({
     );
   }
 
-  const hasHtml = /<[a-z][\s\S]*>/i.test(current);
+  const shown = display !== undefined && current === value ? display : current;
+  const hasHtml = /<[a-z][\s\S]*>/i.test(shown);
 
   return (
     <div className="group/inline relative">
       {current ? (
         hasHtml ? (
-          <Tag className={className} dangerouslySetInnerHTML={{ __html: current }} />
+          <Tag className={className} dangerouslySetInnerHTML={{ __html: shown }} />
         ) : (
-          <Tag className={className}>{display !== undefined && current === value ? display : current}</Tag>
+          <Tag className={className}>{shown}</Tag>
         )
       ) : (
         <Tag className={className}><span className="text-muted italic">Not set</span></Tag>
