@@ -206,12 +206,16 @@ export default async function PostPage({ params }: Props) {
 
           {/* Preview image */}
           {(post.imageUrl || post.ogImageUrl) && (
-            <ClickableImage
-              src={post.ogImageUrl || post.imageUrl!}
-              alt={post.title || "Post"}
-              className="w-full object-cover cursor-zoom-in"
-              style={{ maxHeight: "460px", objectPosition: "center top" }}
-            />
+            <div style={{ position: "relative", overflow: "hidden", background: "#0F3154" }}>
+              {/* A tall or odd-shaped picture shows whole, over a soft blurred copy of itself, so nothing is cut off */}
+              <img src={post.ogImageUrl || post.imageUrl!} alt="" aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", filter: "blur(28px) brightness(0.65)", transform: "scale(1.15)" }} />
+              <ClickableImage
+                src={post.ogImageUrl || post.imageUrl!}
+                alt={post.title || "Post"}
+                className="relative block w-full object-contain"
+                style={{ maxHeight: "min(540px, 75vh)" }}
+              />
+            </div>
           )}
 
           <div className="p-6 sm:p-8 md:p-10">

@@ -48,6 +48,15 @@ function insertLink(textarea: HTMLTextAreaElement, body: string, setBody: (v: st
   setTimeout(() => { textarea.focus(); }, 0);
 }
 
+// Display only (the saved text is never changed): a short first line above a line break, like
+// "Deposits<br>Friends your kid...", reads as a small heading; a stray dot after a player is dropped.
+function prettyBody(html: string): string {
+  return html
+    .replace(/<p>\s*([^<>]{2,40}?)\s*<br\s*\/?>/gi, (m, line: string) =>
+      /[.!?:;,]$/.test(line) ? m : `<p><span class="post-label">${line}</span>`)
+    .replace(/<\/iframe>\s*(?:·|&middot;)\s*/g, "</iframe>");
+}
+
 export function PostEditableContent({
   postId,
   title,
@@ -253,7 +262,7 @@ export function PostEditableContent({
             {!blogLayout && titleValue && (
               <h1 className="text-2xl font-extrabold text-primary mb-3 font-[family-name:var(--font-display)]">{titleValue}</h1>
             )}
-            <div className={`${bodyClassName} [&_img]:cursor-pointer [&_img]:hover:opacity-90 [&_img]:transition-opacity`} onClick={handleBodyClick} dangerouslySetInnerHTML={{ __html: bodyValue }} />
+            <div className={`${bodyClassName} [&_img]:cursor-pointer [&_img]:hover:opacity-90 [&_img]:transition-opacity`} onClick={handleBodyClick} dangerouslySetInnerHTML={{ __html: blogLayout ? prettyBody(bodyValue) : bodyValue }} />
             {canEdit && (
               <button
                 onClick={() => setEditingBody(true)}
@@ -280,7 +289,7 @@ export function PostEditableContent({
 
       {/* CTA - embed video if URL is a video link, plus show button */}
       {ctaUrl && !editingMedia && (
-        <div className="px-6 pb-4">
+        <div className={blogLayout ? "pt-2 pb-4" : "px-6 pb-4"}>
           <CtaVideoEmbed ctaUrl={ctaUrl} videoUrl={videoUrl} />
           <a
             href={ctaUrl}
@@ -417,8 +426,29 @@ export function PostEditableContent({
         <style>{`
           .blog-article-body {
             font-size: 18px;
-            line-height: 1.9;
-            color: #333;
+            line-height: 1.75;
+            color: #33475b;
+            overflow-wrap: break-word;
+          }
+          .blog-article-body > p:first-child {
+            font-size: 1.15em;
+            line-height: 1.6;
+            color: #0F3154;
+          }
+          .blog-article-body .post-label {
+            display: block;
+            font-size: 1.1em;
+            font-weight: 700;
+            line-height: 1.4;
+            color: #0F3154;
+            margin-bottom: 4px;
+          }
+          .blog-article-body iframe {
+            display: block;
+            max-width: 100%;
+          }
+          @media (max-width: 640px) {
+            .blog-article-body { font-size: 17px; }
           }
           .blog-article-body h2 {
             font-size: 1.8em;
@@ -441,7 +471,7 @@ export function PostEditableContent({
             margin: 25px 0 10px;
           }
           .blog-article-body p {
-            margin-bottom: 20px;
+            margin-bottom: 24px;
           }
           .blog-article-body strong {
             font-weight: 700;
