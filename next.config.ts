@@ -16,6 +16,7 @@ const nextConfig: NextConfig = {
     "/rankings/teams/[id]": ["./src/data/rankings/**/*"],
     "/api/rankings/national": ["./src/data/rankings/national/**/*"],
     "/mgp/blog": ["./src/content/mgp-blog/**/*"],
+    "/search": ["./src/content/mgp-blog/**/*"],
     "/mgp/promotion-and-relegation/read": ["./src/content/prorel/**/*"],
     // The pro/rel ebook PDFs, gated (not in public/): src/lib/mgp-guide/prorel/access.ts.
     "/api/mgp-guide/file/[f]": ["./private/prorel/**/*"],

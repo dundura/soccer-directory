@@ -39,6 +39,7 @@
 .mg-dropdown a{display:flex;align-items:center;gap:12px;border-radius:8px;padding:12px;color:var(--navy)}
 .mg-dropdown a:hover{background:var(--bg);color:#c32933}
 .mg-newpost{padding:11px 17px}
+.mg-searchlink{display:grid;place-items:center;min-width:44px;height:44px;color:var(--navy)}.mg-searchlink:hover,.mg-searchlink[aria-current]{color:#c32933}
 .mg-mob{display:none;background:none;border:0;color:var(--navy);cursor:pointer}
 .mg-drawer{display:none}
 

@@ -99,6 +99,8 @@ export function MgpHeader() {
             {isAdmin && <a href="/guest-play/admin/quick-add">Quick add</a>}
             {account}
           </div>
+          {/* Site-wide search, on every page (Neil 2027-01-02). */}
+          <a className="mg-searchlink" href="/search" aria-label="Search the site" {...cur(path === "/search")}><MgpIcon name="search" size={22} /></a>
           <a className="mg-btn mg-primary mg-newpost" href="/guest-play/posts/new"><MgpIcon name="plus" size={18} /><span>Post<span className="mg-long"> a listing</span></span></a>
           <button type="button" className="mg-mob" aria-label={menu === "mob" ? "Close menu" : "Menu"} aria-controls="mg-mobile" aria-expanded={menu === "mob"}
             onClick={(e) => { e.stopPropagation(); setMenu(menu === "mob" ? "" : "mob"); }}>

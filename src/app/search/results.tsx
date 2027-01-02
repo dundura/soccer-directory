@@ -101,14 +101,14 @@ export function SearchResults({
             Search Everything
           </h1>
           <p className="text-white/60 text-base md:text-lg max-w-2xl mx-auto mb-8">
-            Clubs, teams, trainers, camps, tournaments, tryouts and more &mdash; all in one place.
+            Guest play, clubs, teams, tournaments, trainers, articles and more.
           </p>
           <form onSubmit={submit} className="bg-white rounded-2xl sm:rounded-full shadow-2xl p-2 max-w-3xl mx-auto flex flex-col sm:flex-row items-stretch">
             <input
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Search by name, city, or state..."
+              placeholder="Team, club, city or topic"
               className="px-5 py-3 sm:rounded-l-full text-sm text-primary placeholder:text-muted focus:outline-none min-w-0 flex-1"
               autoFocus={!query}
             />
@@ -125,11 +125,11 @@ export function SearchResults({
       {/* ====== RESULTS ====== */}
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
         {!query ? (
-          <p className="text-center text-muted py-12">Type a name above to search every listing on the site.</p>
+          <p className="text-center text-muted py-12">Type a team, club, city or topic.</p>
         ) : results.length === 0 ? (
           <div className="text-center py-12">
             <p className="text-primary font-semibold text-lg mb-2">
-              No listings match &ldquo;{query}&rdquo;.
+              No results for &ldquo;{query}&rdquo;.
             </p>
             <p className="text-muted text-sm">Try a shorter name, or search by city or state.</p>
           </div>
@@ -137,7 +137,7 @@ export function SearchResults({
           <>
             <p className="text-sm text-muted mb-4">
               <span className="font-semibold text-primary">{results.length}</span>{" "}
-              {results.length === 1 ? "listing" : "listings"} matching &ldquo;{query}&rdquo;
+              {results.length === 1 ? "result" : "results"} for &ldquo;{query}&rdquo;
             </p>
 
             {/* Type filter chips */}

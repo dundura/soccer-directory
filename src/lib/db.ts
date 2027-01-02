@@ -5143,6 +5143,8 @@ const SEARCH_TYPE_META: Record<string, { label: string; path: string }> = {
   scrimmage: { label: "Scrimmages", path: "scrimmages" },
   soccerbook: { label: "Books", path: "books-and-authors" },
   photovideo: { label: "Photo & Video", path: "photo-video-services" },
+  guestpost: { label: "Guest Play", path: "guest-play/posts" },
+  article: { label: "Articles", path: "blog" },
 };
 
 /**
@@ -5181,6 +5183,9 @@ export async function searchAllListings(query: string, limit = 300): Promise<Sit
     sql`SELECT id, slug, team_name AS name, city, state, description, COALESCE(logo, team_photo, image_url) AS image, featured, 'scrimmage' AS type FROM scrimmages WHERE status = 'approved' AND (team_name ILIKE ${p} OR city ILIKE ${p} OR state ILIKE ${p})`,
     sql`SELECT id, slug, name, city, state, description, COALESCE(logo, image_url) AS image, featured, 'soccerbook' AS type FROM books WHERE status = 'approved' AND (name ILIKE ${p} OR city ILIKE ${p} OR state ILIKE ${p})`,
     sql`SELECT id, slug, name, city, state, description, COALESCE(logo, image_url) AS image, featured, 'photovideo' AS type FROM photo_video_services WHERE status = 'approved' AND (name ILIKE ${p} OR city ILIKE ${p} OR state ILIKE ${p})`,
+    // Board listings that are still open, and the MyGuestPlayers articles (Neil 2027-01-02: search the whole site).
+    sql`SELECT id, slug, title AS name, location AS city, '' AS state, body AS description, NULL AS image, is_pinned AS featured, 'guestpost' AS type FROM guest_posts WHERE hidden_at IS NULL AND filled_at IS NULL AND (title ILIKE ${p} OR location ILIKE ${p} OR event_name ILIKE ${p} OR body ILIKE ${p})`,
+    sql`SELECT id, slug, title AS name, '' AS city, '' AS state, excerpt AS description, cover_image AS image, false AS featured, 'article' AS type FROM blog_posts WHERE category = ${MGP_BLOG_CATEGORY} AND (title ILIKE ${p} OR excerpt ILIKE ${p})`,
   ]);
 
   const lower = q.toLowerCase();
