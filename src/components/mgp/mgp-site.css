@@ -522,3 +522,6 @@ a.mg-pg:hover{background:#f2f6fb;border-color:#90a5bb}
 
 /* Alerts heading in the magazine font (Neil 2026-12-26). */
 .mg-alert-h{font-family:var(--mg-display),"Bebas Neue","Arial Narrow",Impact,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.2px;transform:skew(-6deg)}
+/* Room for the search icon on phones (Neil 2027-01-02). */
+@media (max-width:520px){.mg-navbar .mg-brand{width:160px}.mg-searchlink{min-width:38px}}
+@media (max-width:370px){.mg-navbar .mg-brand{width:144px}}
